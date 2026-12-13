@@ -1,0 +1,29 @@
+{
+  "slug": "fangxia-hotel",
+  "category": "hospitality",
+  "year": 2023,
+  "title": { "en": "Fangxia Hotel", "cn": "放下酒店" },
+  "location": { "en": "Wuxi, China", "cn": "中国无锡" },
+  "description": {
+    "en": "Located in the tourist town of Nianhuawan in Wuxi, Fangxia is a boutique hotel built around healthy sleep and Zen culture.\n\nIn Zen, Fangxia means letting go of mundane desires to find one's true self.",
+    "cn": "放下酒店位于无锡拈花湾小镇，是一家以健康睡眠与禅文化为主题的精品酒店。\n\n在禅宗里，“放下”意为放下执念，找回真我。"
+  },
+  "cover": {
+    "id": "3f9a1c0e7b2d4a61",
+    "width": 3000,
+    "height": 2000,
+    "focus": { "x": 0.4, "y": 0.55 }
+  },
+  "images": [
+    { "id": "3f9a1c0e7b2d4a61", "width": 3000, "height": 2000 },
+    {
+      "id": "b81e6d2c9a4f7035",
+      "width": 2000,
+      "height": 3000,
+      "rotate": 90,
+      "crop": { "x": 0, "y": 200, "width": 3000, "height": 1600 }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": []
+}

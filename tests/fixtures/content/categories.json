@@ -1,0 +1,6 @@
+[
+  { "id": "arts-and-culture", "name": { "en": "Arts & Culture", "cn": "文化艺术" } },
+  { "id": "city-and-landscape", "name": { "en": "City & Landscape", "cn": "城市景观" } },
+  { "id": "commercial", "name": { "en": "Commercial", "cn": "商业办公" } },
+  { "id": "hospitality", "name": { "en": "Hospitality", "cn": "酒店餐饮" } }
+]
