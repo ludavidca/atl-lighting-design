@@ -5,7 +5,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 ## Roles
 | Role | Does | Never |
 |---|---|---|
-| Orchestrator | Picks ready tickets (at most 3 at once), starts one worker each in its own worktree, sends work to reviewers, merges | Writes feature code |
+| Orchestrator | Starts every ticket as soon as all its "Runs after" tickets are merged, one worker each in its own worktree, sends work to reviewers, merges | Writes feature code |
 | Worker | Builds one ticket on one branch | Reviews or merges its own work |
 | Reviewer A and reviewer B | Independent reviews: the ticket, and the code ([`REVIEW.md`](REVIEW.md)) | Edit the code |
 | Comment reviewer | Flags comments that break the rules below | |
@@ -51,6 +51,8 @@ If the screen changes, the description shows them inline, design reference besid
 - Self-host fonts, scripts and images.
 - Touch only files your ticket owns. If you must, ask.
 - The V1 repo is read-only. No secrets in git.
+- No README outside the repo root, and no repo text addressed to David. Notes for him go in the docs folder.
+- No hard-coded account, repository or project IDs; read them at run time or from GitHub repository variables.
 
 ## When stuck
 Don't guess on the data model, URLs, how the site looks, or anything another ticket depends on. Write the question, options and your recommendation, report to the orchestrator, and carry on with what isn't blocked.
