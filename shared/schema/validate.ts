@@ -33,28 +33,40 @@ const rank = (file: string) => {
 
 const FOLDER = /^(projects|news)\/([^/]+)\.json$/
 
+const LIMITS = { files: 2000, bytes: 20_000_000, fileBytes: 256_000, depth: 64, problems: 200 }
+
+const ALL = '*'
+
 type Path = readonly PropertyKey[]
 
 const field = (path: Path) => path.map(String).join('.')
+
+function add(list: Problem[], problem: Problem) {
+  if (list.length < LIMITS.problems) list.push(problem)
+  else if (list.length === LIMITS.problems) {
+    list.push({ file: ALL, field: '', message: MESSAGES['too-many-errors'] })
+  }
+}
 
 class Collector {
   readonly errors: Problem[] = []
   readonly warnings: Problem[] = []
 
   error(file: string, path: Path, key: MessageKey) {
-    this.errors.push({ file, field: field(path), message: MESSAGES[key] })
+    add(this.errors, { file, field: field(path), message: MESSAGES[key] })
   }
 
   warn(file: string, path: Path, key: MessageKey) {
-    this.warnings.push({ file, field: field(path), message: MESSAGES[key] })
+    add(this.warnings, { file, field: field(path), message: MESSAGES[key] })
   }
 
   issues(file: string, issues: readonly z.core.$ZodIssue[]) {
     for (const issue of issues) {
       const keys = issue.code === 'unrecognized_keys' ? issue.keys : [undefined]
       for (const key of keys) {
+        if (this.errors.length > LIMITS.problems) return
         const path = key === undefined ? issue.path : [...issue.path, key]
-        this.errors.push({ file, field: field(path), message: issueMessage(issue) })
+        add(this.errors, { file, field: field(path), message: issueMessage(issue) })
       }
     }
   }
@@ -66,14 +78,28 @@ class Collector {
   }
 }
 
-function prototypeKeys(value: unknown, path: Path = []): Path[] {
-  if (typeof value !== 'object' || value === null) return []
-  return Object.entries(value).flatMap(([key, child]) =>
-    key === '__proto__' ? [[...path, key]] : prototypeKeys(child, [...path, key]),
-  )
+type Shape = { kind: 'ok' } | { kind: 'too-deep' } | { kind: 'unsafe'; paths: Path[] }
+
+function inspect(json: unknown): Shape {
+  const paths: Path[] = []
+  const stack: [unknown, Path][] = [[json, []]]
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    const [value, path] = next
+    if (typeof value !== 'object' || value === null) continue
+    if (path.length >= LIMITS.depth) return { kind: 'too-deep' }
+    for (const [key, child] of Object.entries(value)) {
+      if (key === '__proto__') paths.push([...path, key])
+      else stack.push([child, [...path, key]])
+    }
+  }
+  return paths.length > 0 ? { kind: 'unsafe', paths } : { kind: 'ok' }
 }
 
 function read<T>(out: Collector, file: string, text: string, rules: z.ZodType<T>): T | undefined {
+  if (text.length > LIMITS.fileBytes) {
+    out.error(file, [], 'too-large')
+    return undefined
+  }
   let json: unknown
   try {
     json = JSON.parse(text)
@@ -81,9 +107,13 @@ function read<T>(out: Collector, file: string, text: string, rules: z.ZodType<T>
     out.error(file, [], 'invalid-json')
     return undefined
   }
-  const unsafe = prototypeKeys(json)
-  if (unsafe.length > 0) {
-    for (const path of unsafe) out.error(file, path, 'unknown-field')
+  const shape = inspect(json)
+  if (shape.kind === 'too-deep') {
+    out.error(file, [], 'too-deep')
+    return undefined
+  }
+  if (shape.kind === 'unsafe') {
+    for (const path of shape.paths) out.error(file, path, 'unknown-field')
     return undefined
   }
   const result = rules.safeParse(json)
@@ -127,16 +157,22 @@ function readFolder<T extends { slug: string }>(
 
 export function validateContent(
   files: Readonly<Record<string, string>>,
-  options: { photos?: ReadonlySet<string> } = {},
+  options: { photos: ReadonlySet<string> | 'skip' },
 ): Report {
   const out = new Collector()
+  const entries = Object.entries(files)
+  const bytes = entries.reduce((sum, [, text]) => sum + text.length, 0)
+  if (entries.length > LIMITS.files || bytes > LIMITS.bytes) {
+    out.error(ALL, [], 'too-many-files')
+    return out.report()
+  }
   const texts = new Map<string, string>()
   const folders = {
     projects: [] as [string, string, string][],
     news: [] as [string, string, string][],
   }
 
-  for (const [file, text] of Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [file, text] of entries.sort(([a], [b]) => (a < b ? -1 : 1))) {
     const [, folder, name] = FOLDER.exec(file) ?? []
     if (name) folders[folder as 'projects' | 'news'].push([file, name, text])
     else if ((SINGLE_FILES as readonly string[]).includes(file)) texts.set(file, text)
@@ -205,7 +241,7 @@ export function validateContent(
   }
 
   const known = options.photos
-  if (known) {
+  if (known !== 'skip') {
     const photo = (file: string, path: Path, image: Image | undefined) => {
       if (image && !known.has(image.id)) out.error(file, path, 'unknown-photo')
     }

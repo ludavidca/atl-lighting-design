@@ -12,7 +12,7 @@ const samples = Object.fromEntries(
 
 describe('T002-1 samples', () => {
   it('pass, warning only about the project with no year or description', () => {
-    const { errors, warnings } = validateContent(samples)
+    const { errors, warnings } = validateContent(samples, { photos: 'skip' })
     expect(errors).toEqual([])
     expect(warnings.map((w) => `${w.file} ${w.field}`)).toEqual([
       'projects/han-culture-museum.json year',

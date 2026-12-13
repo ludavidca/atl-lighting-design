@@ -4,7 +4,10 @@ import { validateContent, type Problem } from './validate.ts'
 
 type Files = Record<string, unknown>
 
-function check(change: (files: Files) => void = () => {}, photos?: ReadonlySet<string>) {
+function check(
+  change: (files: Files) => void = () => {},
+  photos: ReadonlySet<string> | 'skip' = 'skip',
+) {
   const files = validFiles()
   change(files)
   return validateContent(asText(files), { photos })
@@ -284,7 +287,7 @@ describe('T002-5 references', () => {
     ])
   })
 
-  it('without known photos, photos are not checked', () => {
+  it('with photos skipped, photos are not checked', () => {
     const report = check((files) => {
       at(files, 'projects/fangxia-hotel.json').images = [photo('gone')]
     })
@@ -389,7 +392,7 @@ describe('T002-8 every message in both languages', () => {
   it('invalid JSON names the file', () => {
     const files = asText(validFiles())
     files['pages/site.json'] = '{ "tabTitle": '
-    expect(where(validateContent(files).errors)).toEqual(['pages/site.json '])
+    expect(where(validateContent(files, { photos: 'skip' }).errors)).toEqual(['pages/site.json '])
   })
 
   it('a leap day in a leap year passes', () => {
@@ -397,5 +400,148 @@ describe('T002-8 every message in both languages', () => {
       at(files, 'news/ies-2023.json').date = '2024-02-29'
     })
     expect(report.errors).toEqual([])
+  })
+})
+
+describe('hostile input (adversarial review)', () => {
+  const site = (text: string) => {
+    const files = asText(validFiles())
+    files['pages/site.json'] = text
+    return validateContent(files, { photos: 'skip' })
+  }
+
+  it('deep nesting gives an error instead of throwing', () => {
+    const report = site('['.repeat(3000) + ']'.repeat(3000))
+    expect(where(report.errors)).toEqual(['pages/site.json '])
+  })
+
+  it('nesting a little past the limit inside a known field fails', () => {
+    const deep = '{"a":'.repeat(70) + '1' + '}'.repeat(70)
+    const report = site(`{"tabTitle":${deep},"footer":{"en":"x","cn":"x"}}`)
+    expect(where(report.errors)).toEqual(['pages/site.json '])
+  })
+
+  it.each([
+    [
+      'a very long title',
+      (f: Files) =>
+        (at(f, 'projects/fangxia-hotel.json').title = { en: 'x'.repeat(301), cn: '酒店' }),
+    ],
+    [
+      'a very long description',
+      (f: Files) =>
+        (at(f, 'projects/fangxia-hotel.json').description = { en: 'x'.repeat(20_001), cn: '酒店' }),
+    ],
+    [
+      'a very long photo id',
+      (f: Files) => (at(f, 'projects/fangxia-hotel.json').cover = photo('a'.repeat(101))),
+    ],
+    [
+      'a very long slug',
+      (f: Files) =>
+        (at(f, 'awards.json').bodies = [
+          { id: 'a'.repeat(101), name: { en: 'x', cn: '奖' }, international: true },
+        ]),
+    ],
+    [
+      'a huge photo',
+      (f: Files) =>
+        (at(f, 'projects/fangxia-hotel.json').cover = photo('a1b2c3', 2 ** 53 - 1, 100)),
+    ],
+    [
+      'too many photos',
+      (f: Files) =>
+        (at(f, 'projects/fangxia-hotel.json').images = Array.from({ length: 201 }, () => photo())),
+    ],
+    ['a very long phone', (f: Files) => (firstOffice(f).phone = '1'.repeat(51))],
+  ])('%s fails', (_, change) => {
+    expect(check(change).errors.length).toBeGreaterThan(0)
+  })
+
+  it('the longest allowed description passes', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').description = { en: 'x'.repeat(20_000), cn: '酒店' }
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it('a file over the size limit fails without being read', () => {
+    const report = site(
+      `{"tabTitle":{"en":"${'x'.repeat(300_000)}","cn":"x"},"footer":{"en":"x","cn":"x"}}`,
+    )
+    expect(where(report.errors)).toEqual(['pages/site.json '])
+  })
+
+  it('too many files fail', () => {
+    const files = asText(validFiles())
+    for (let i = 0; i < 2001; i++) files[`news/n-${String(i)}.json`] = '{}'
+    const report = validateContent(files, { photos: 'skip' })
+    expect(where(report.errors)).toEqual(['* '])
+  })
+
+  it('stops listing errors after 200, and says so', () => {
+    const keys = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`k${String(i)}`, 0]))
+    const started = performance.now()
+    const report = site(
+      JSON.stringify({ ...keys, tabTitle: { en: 'x', cn: 'x' }, footer: { en: 'x', cn: 'x' } }),
+    )
+    expect(performance.now() - started).toBeLessThan(2000)
+    expect(report.errors).toHaveLength(201)
+    expect(report.errors.at(-1)?.file).toBe('*')
+  })
+
+  it.each([
+    '\u3164',
+    '\u2800',
+    '\u00ad',
+    '\u200e',
+    '\u034f',
+    '\u115f',
+    '\u180e',
+    '\u2062',
+    ' \u200b\ufeff',
+  ])('text made only of invisible %s is missing', (invisible) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').title = { en: 'Hotel', cn: invisible }
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json title.cn'])
+  })
+
+  it.each([
+    ['a bidi override', 'Hotel \u202e'],
+    ['a bidi isolate', '\u2066Hotel\u2069'],
+    ['a control character', 'Ho\u0007tel'],
+    ['a newline in a title', 'Fangxia\nHotel'],
+    ['a tab', 'Fangxia\tHotel'],
+  ])('%s anywhere in text fails', (_, value) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').title = { en: value, cn: '酒店' }
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json title.en'])
+  })
+
+  it('a control character in a plain field fails', () => {
+    const report = check((files) => {
+      firstOffice(files).phone = '+86\u202e21'
+    })
+    expect(where(report.errors)).toEqual(['offices.json 0.phone'])
+  })
+
+  it('newlines are allowed in body text and addresses', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').description = {
+        en: 'One.\n\nTwo.',
+        cn: '一。\n\n二。',
+      }
+      firstOffice(files).address = { en: 'Line 1\nLine 2', cn: '上海\n黄浦区' }
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it('an award listing the same project twice fails', () => {
+    const report = check((files) => {
+      firstAward(files).projects = ['fangxia-hotel', 'fangxia-hotel']
+    })
+    expect(where(report.errors)).toEqual(['awards.json awards.0.projects.1'])
   })
 })

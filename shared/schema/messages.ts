@@ -11,6 +11,18 @@ export const MESSAGES = {
   'crop-outside': { en: 'The crop goes outside the photo', cn: '裁剪范围超出照片' },
   'order-key': { en: 'Use a year or "none"', cn: '请使用年份或 "none"' },
   'unknown-field': { en: 'Unknown field', cn: '未知字段' },
+  'bad-character': {
+    en: 'Contains a hidden control character or line break',
+    cn: '含有隐藏的控制字符或换行',
+  },
+  'too-many': { en: 'Too many entries', cn: '条目过多' },
+  'too-deep': { en: 'This file is nested too deeply', cn: '文件嵌套层级过深' },
+  'too-large': { en: 'This file is too large', cn: '文件过大' },
+  'too-many-files': { en: 'Too many files, or too much content', cn: '文件过多或内容过大' },
+  'too-many-errors': {
+    en: 'Too many problems; only the first are listed',
+    cn: '问题过多，仅列出前面部分',
+  },
   'invalid-json': { en: 'This file is not valid JSON', cn: '文件不是有效的 JSON' },
   'unknown-file': { en: 'This file does not belong here', cn: '此文件不应放在这里' },
   'missing-file': { en: 'This file is missing', cn: '缺少此文件' },
@@ -64,6 +76,12 @@ export function issueMessage(issue: z.core.$ZodIssue): Text {
     }
     case 'too_big': {
       const maximum = String(issue.maximum)
+      if (issue.origin === 'string') {
+        return { en: `At most ${maximum} characters`, cn: `最多 ${maximum} 个字符` }
+      }
+      if (issue.origin === 'array') {
+        return { en: `At most ${maximum} entries`, cn: `最多 ${maximum} 项` }
+      }
       return { en: `Must be at most ${maximum}`, cn: `不能大于 ${maximum}` }
     }
     case 'invalid_format':

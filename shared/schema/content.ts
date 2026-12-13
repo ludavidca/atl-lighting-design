@@ -1,20 +1,75 @@
 import { z } from 'zod'
 
-const ZERO_WIDTH = /[\u200b-\u200d\u2060\ufeff]/g
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zs}\p{M}\u3164\u115f\u1160\uffa0\u2800\s]/gu
+const NEWLINE = 0x0a
 
-const words = z
+function hidden(code: number, lines: boolean) {
+  if (code === NEWLINE) return !lines
+  return (
+    code < 0x20 ||
+    (code >= 0x7f && code <= 0x9f) ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2066 && code <= 0x2069)
+  )
+}
+
+function plain(max: number, lines = false) {
+  return z
+    .string()
+    .max(max)
+    .refine((value) => ![...value].some((char) => hidden(char.charCodeAt(0), lines)), {
+      error: 'bad-character',
+    })
+}
+
+function words(max: number, lines = false) {
+  return plain(max, lines)
+    .trim()
+    .refine((value) => value.replace(INVISIBLE, '') !== '', { error: 'required' })
+}
+
+const bilingual = (rules: z.ZodType<string>) => z.strictObject({ en: rules, cn: rules })
+const text = bilingual(words(300))
+const address = bilingual(words(500, true))
+const prose = bilingual(words(20_000, true))
+
+const slug = z
   .string()
-  .trim()
-  .refine((value) => value.replace(ZERO_WIDTH, '').trim() !== '', { error: 'required' })
-const text = z.strictObject({ en: words, cn: words })
-const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: 'slug' })
+  .max(100)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: 'slug' })
+
+function list<T extends z.ZodType>(item: T, max: number) {
+  return z.array(item).max(max)
+}
+
+function unique<T extends z.ZodType<string>>(item: T, max: number) {
+  return list(item, max).superRefine((items, context) => {
+    items.forEach((value, index) => {
+      if (items.indexOf(value) !== index) {
+        context.addIssue({ code: 'custom', message: 'listed-twice', path: [index] })
+      }
+    })
+  })
+}
+
+const fieldPaths = unique(
+  z
+    .string()
+    .max(200)
+    .regex(/^[A-Za-z0-9.]+$/),
+  200,
+).default([])
+
 const year = z.number().int().min(1990).max(2100)
 const unit = z.number().min(0).max(1)
-const pixel = z.number().int()
+const pixel = z.number().int().max(20_000)
 
 export const image = z
   .strictObject({
-    id: z.string().regex(/^[A-Za-z0-9_-]+$/, { error: 'photo-id' }),
+    id: z
+      .string()
+      .max(100)
+      .regex(/^[A-Za-z0-9_-]+$/, { error: 'photo-id' }),
     width: pixel.positive(),
     height: pixel.positive(),
     rotate: z.literal([90, 180, 270]).optional(),
@@ -53,26 +108,27 @@ export const project = z.strictObject({
   year: year.optional(),
   title: text,
   location: text,
-  description: text.optional(),
+  description: prose.optional(),
   cover: image,
-  images: z.array(image).min(1),
+  images: list(image, 200).min(1),
   hidden: z.boolean().default(false),
-  machineTranslated: z.array(z.string()).default([]),
+  machineTranslated: fieldPaths,
 })
 
 export const news = z.strictObject({
   slug,
   date: z.iso.date(),
   title: text,
-  body: z.array(
+  body: list(
     z.discriminatedUnion('type', [
-      z.strictObject({ type: z.literal('paragraph'), text }),
+      z.strictObject({ type: z.literal('paragraph'), text: prose }),
       z.strictObject({ type: z.literal('image'), image }),
     ]),
+    500,
   ),
   cover: image.optional(),
   hidden: z.boolean().default(false),
-  machineTranslated: z.array(z.string()).default([]),
+  machineTranslated: fieldPaths,
 })
 
 const awardBody = z.strictObject({ id: slug, name: text, international: z.boolean() })
@@ -83,42 +139,42 @@ const award = z.strictObject({
   name: text,
   body: slug,
   result: z.enum(['won', 'shortlisted']),
-  projects: z.array(slug).default([]),
+  projects: unique(slug, 50).default([]),
   image: image.optional(),
 })
 
-export const awards = z.strictObject({ bodies: z.array(awardBody), awards: z.array(award) })
+export const awards = z.strictObject({ bodies: list(awardBody, 200), awards: list(award, 2000) })
 
-export const categories = z.array(z.strictObject({ id: slug, name: text }))
+export const categories = list(z.strictObject({ id: slug, name: text }), 100)
 
-export const offices = z.array(
+export const offices = list(
   z.strictObject({
     id: slug,
     name: text,
-    address: text,
+    address,
     map: z.enum(['google', 'amap']),
-    phone: z.string(),
-    email: z.email(),
+    phone: plain(50),
+    email: z.email().max(254),
     photo: image.optional(),
   }),
+  50,
 )
 
-export const order = z.record(
-  z.string().regex(/^(none|\d{4})$/, { error: 'order-key' }),
-  z.array(slug),
-)
+export const order = z
+  .record(z.string().regex(/^(none|\d{4})$/, { error: 'order-key' }), list(slug, 2000))
+  .refine((value) => Object.keys(value).length <= 200, { error: 'too-many' })
 
 export const home = z.strictObject({
-  slides: z.array(z.strictObject({ image, project: slug.optional() })).min(1),
-  about: z.array(text),
-  values: z.array(z.strictObject({ title: text, body: text })),
-  figures: z.array(z.strictObject({ value: z.string(), label: text })),
-  designer: z.strictObject({ name: text, bio: text, photo: image.optional() }),
+  slides: list(z.strictObject({ image, project: slug.optional() }), 50).min(1),
+  about: list(prose, 50),
+  values: list(z.strictObject({ title: text, body: prose }), 50),
+  figures: list(z.strictObject({ value: plain(50), label: text }), 50),
+  designer: z.strictObject({ name: text, bio: prose, photo: image.optional() }),
 })
 
 export const contact = z.strictObject({
   heading: text,
-  careers: z.strictObject({ body: text, photo: image.optional() }),
+  careers: z.strictObject({ body: prose, photo: image.optional() }),
 })
 
 export const site = z.strictObject({ tabTitle: text, footer: text })
