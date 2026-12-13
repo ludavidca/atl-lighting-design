@@ -1,0 +1,12 @@
+.claude
+.nuxt
+.output
+content
+node_modules
+functions/node_modules
+functions/lib
+test-results
+playwright-report
+package-lock.json
+functions/package-lock.json
+*.md

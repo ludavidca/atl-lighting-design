@@ -1,0 +1,45 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import {
+  findBlockedDomains,
+  findBrokenLinks,
+  findOversizedImages,
+  type OutputFile,
+} from './lib/output-checks.ts'
+
+const output = '.output/public'
+const report = 'node_modules/.cache/public-boundary/editor-files.json'
+
+if (!existsSync(join(output, 'index.html')) || !existsSync(report)) {
+  console.error('No build found. Run `npm run build` first.')
+  process.exit(1)
+}
+
+const files: OutputFile[] = readdirSync(output, { recursive: true, encoding: 'utf8' })
+  .map((name) => join(output, name))
+  .filter((path) => statSync(path).isFile())
+  .map((path) => ({
+    path: relative(output, path).split(sep).join('/'),
+    size: statSync(path).size,
+    text: /\.(css|html|js|json|mjs|svg|txt|webmanifest|xml)$/.test(path)
+      ? readFileSync(path, 'utf8')
+      : undefined,
+  }))
+
+const editorFiles = new Set<string>(
+  (JSON.parse(readFileSync(report, 'utf8')) as string[]).map((name) =>
+    name.startsWith('_nuxt/') ? name : `_nuxt/${name}`,
+  ),
+)
+
+const problems = [
+  ...findBlockedDomains(files, editorFiles),
+  ...findBrokenLinks(files),
+  ...findOversizedImages(files),
+]
+
+if (problems.length) {
+  console.error(problems.join('\n'))
+  process.exit(1)
+}
+console.log(`Checked ${files.length} built files: domains, links and image sizes are fine.`)
