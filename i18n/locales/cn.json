@@ -1,4 +1,19 @@
 {
-  "site": { "name": "上海艾特照明设计" },
+  "site": {
+    "name": "上海艾特照明设计",
+    "owner": "© 上海艾特照明设计有限公司",
+    "places": "上海 · 西安 · 卡尔加里"
+  },
+  "nav": {
+    "label": "主菜单",
+    "projects": "案例",
+    "news": "新闻",
+    "awards": "荣誉",
+    "contact": "联系",
+    "home": "上海艾特照明设计，首页",
+    "menu": "菜单",
+    "closeMenu": "关闭菜单"
+  },
+  "language": { "other": "EN", "switchTo": "Switch to English" },
   "admin": { "title": "ATL 内容管理" }
 }

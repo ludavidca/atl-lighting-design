@@ -1,4 +1,19 @@
 {
-  "site": { "name": "ATL Lighting Design" },
+  "site": {
+    "name": "ATL Lighting Design",
+    "owner": "© ATL Lighting Design",
+    "places": "Shanghai · Xi’an · Calgary"
+  },
+  "nav": {
+    "label": "Main",
+    "projects": "Projects",
+    "news": "News",
+    "awards": "Awards",
+    "contact": "Contact",
+    "home": "ATL Lighting Design, home",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
+  },
+  "language": { "other": "中", "switchTo": "切换到中文" },
   "admin": { "title": "ATL Admin" }
 }
