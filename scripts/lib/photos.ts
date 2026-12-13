@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { image as imageRules, type Image } from '../../shared/schema/content.ts'
-import { editedSize, photoFolder, photoWidths, PHOTO_FORMATS } from '../../shared/schema/photos.ts'
+import { photoFolder, photoWidths, PHOTO_FORMATS } from '../../shared/schema/photos.ts'
 import { blank, render } from '../../functions/src/photos/resize.ts'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
 
@@ -26,7 +26,7 @@ export function referencedImages(files: Readonly<Record<string, string>>): Refer
 }
 
 export function photoFiles(image: Image): string[] {
-  const widths = photoWidths(editedSize(image).width)
+  const widths = photoWidths(image)
   return [
     'meta.json',
     ...widths.flatMap((width) => PHOTO_FORMATS.map((format) => `${String(width)}.${format}`)),

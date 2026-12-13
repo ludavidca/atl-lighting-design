@@ -9,8 +9,9 @@ export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff
 export const MAX_PHOTO_BYTES = 30 * 1024 * 1024
 
 export type Edit = Pick<Image, 'rotate' | 'crop'>
+type Shape = Pick<Image, 'width' | 'height' | 'rotate' | 'crop'>
 
-export function editedSize(image: Image): { width: number; height: number } {
+export function editedSize(image: Shape): { width: number; height: number } {
   const { width, height } = image.crop ?? rotatedSize(image)
   return { width, height }
 }
@@ -22,7 +23,8 @@ export function photoFolder(image: Image): string {
   return `${id}/${[rotate ?? 0, box.x, box.y, box.width, box.height].join('-')}`
 }
 
-export function photoWidths(width: number): number[] {
+export function photoWidths(image: Shape): number[] {
+  const { width } = editedSize(image)
   const below = PHOTO_WIDTHS.filter((size) => size < width)
   return width <= PHOTO_WIDTHS.at(-1)! ? [...below, width] : below
 }

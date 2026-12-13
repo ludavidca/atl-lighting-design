@@ -1,8 +1,14 @@
 import sharp, { type Metadata } from 'sharp'
 import type { MessageKey } from '../../../shared/schema/messages.ts'
-import { photoWidths, PHOTO_FORMATS, type Edit } from '../../../shared/schema/photos.ts'
+import {
+  photoWidths,
+  PHOTO_FORMATS,
+  PHOTO_WIDTHS,
+  type Edit,
+} from '../../../shared/schema/photos.ts'
 
-const QUALITY = { avif: 60, webp: 85 } as const
+const AVIF_QUALITY = 60
+const webpQuality = (width: number) => (width >= PHOTO_WIDTHS.at(-1)! ? 70 : 85)
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp', 'tiff'])
 const PLACEHOLDER_WIDTH = 16
@@ -55,13 +61,13 @@ export async function render(original: Buffer, edit: Edit = {}): Promise<Rendere
   const raw = { raw: { width: info.width, height: info.height, channels: info.channels } }
 
   const files: Rendered['files'] = []
-  for (const width of photoWidths(info.width)) {
+  for (const width of photoWidths(info)) {
     for (const format of PHOTO_FORMATS) {
       const resized = sharp(data, raw).resize({ width })
       const encoded =
         format === 'avif'
-          ? resized.avif({ quality: QUALITY.avif })
-          : resized.webp({ quality: QUALITY.webp })
+          ? resized.avif({ quality: AVIF_QUALITY })
+          : resized.webp({ quality: webpQuality(width) })
       files.push({
         name: `${String(width)}.${format}`,
         data: await encoded.toBuffer(),

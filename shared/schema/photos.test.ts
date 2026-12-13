@@ -26,12 +26,22 @@ describe('photo address', () => {
 
 describe('photo widths', () => {
   it.each([
-    [300, [300]],
-    [1100, [480, 960, 1100]],
-    [2560, [480, 960, 1600, 2560]],
-    [8000, [480, 960, 1600, 2560]],
-  ])('a photo %i wide gets %j, never larger', (width, widths) => {
-    expect(photoWidths(width)).toEqual(widths)
+    ['300 wide', { width: 300, height: 200 }, [300]],
+    ['1100 wide', { width: 1100, height: 800 }, [480, 960, 1100]],
+    ['2560 wide', { width: 2560, height: 1700 }, [480, 960, 1600, 2560]],
+    ['8000 wide', { width: 8000, height: 5300 }, [480, 960, 1600, 2560]],
+    [
+      'cropped to 700',
+      { width: 8000, height: 5300, crop: { x: 0, y: 0, width: 700, height: 500 } },
+      [480, 700],
+    ],
+    [
+      '1100 by 2000, turned on its side',
+      { width: 1100, height: 2000, rotate: 90 as const },
+      [480, 960, 1600, 2000],
+    ],
+  ])('%s gets %j, never larger', (_, image, widths) => {
+    expect(photoWidths(image)).toEqual(widths)
   })
 })
 

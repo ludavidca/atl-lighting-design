@@ -1,7 +1,10 @@
+import { setGlobalOptions } from 'firebase-functions'
 import { onCall, HttpsError } from 'firebase-functions/https'
 import { onObjectFinalized } from 'firebase-functions/storage'
 import { ORIGINAL, processEdit, processUpload } from './process.ts'
 import { bucketStore } from './store.ts'
+
+setGlobalOptions({ serviceAccount: 'functions-runtime@' })
 
 const heavy = { memory: '2GiB', cpu: 2, timeoutSeconds: 540 } as const
 

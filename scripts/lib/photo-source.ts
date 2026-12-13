@@ -1,9 +1,9 @@
 import { bucketStore, type PhotoStore } from '../../functions/src/photos/store.ts'
 
-const BUCKET = process.env.PHOTO_BUCKET ?? 'atl-lighting-design-v2.firebasestorage.app'
-
 export function photoStore(): PhotoStore | undefined {
-  const { FIREBASE_STORAGE_EMULATOR_HOST, GOOGLE_APPLICATION_CREDENTIALS } = process.env
+  const { FIREBASE_STORAGE_EMULATOR_HOST, GOOGLE_APPLICATION_CREDENTIALS, PHOTO_BUCKET } =
+    process.env
   if (!FIREBASE_STORAGE_EMULATOR_HOST && !GOOGLE_APPLICATION_CREDENTIALS) return undefined
-  return bucketStore(BUCKET)
+  if (!PHOTO_BUCKET) throw new Error('Set PHOTO_BUCKET to the Storage bucket that holds photos')
+  return bucketStore(PHOTO_BUCKET)
 }
