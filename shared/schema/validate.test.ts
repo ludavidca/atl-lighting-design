@@ -649,3 +649,58 @@ describe('final review fixes', () => {
     ])
   })
 })
+
+describe('last low-severity fixes', () => {
+  it.each(['', '\u{F0000}', '͸'])(
+    'text made only of private or unassigned %j is missing',
+    (blank) => {
+      const report = check((files) => {
+        at(files, 'projects/fangxia-hotel.json').title = { en: 'Hotel', cn: blank }
+      })
+      expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json title.cn'])
+    },
+  )
+
+  it.each([
+    ['a lone surrogate', 'Hotel \ud800'],
+    ['a lone low surrogate', '\udc00Hotel'],
+    ['the noncharacter U+FFFF', 'Hotel ￿'],
+    ['the noncharacter U+FDD0', 'Hotel ﷐'],
+    ['the noncharacter U+1FFFE', 'Hotel \u{1fffe}'],
+  ])('%s fails', (_, value) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').title = { en: value, cn: '酒店' }
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json title.en'])
+  })
+
+  it('accepts characters outside the basic plane', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').title = { en: 'Hotel 𝐀', cn: '𠀀酒店' }
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it('cuts long file names and fields in errors to 200 characters', () => {
+    const files = asText(validFiles())
+    files[`${'x'.repeat(5000)}.json`] = '{}'
+    const keys = JSON.stringify({
+      ...JSON.parse(files['pages/site.json'] ?? '{}'),
+      ['k'.repeat(5000)]: 1,
+    })
+    files['pages/site.json'] = keys
+    const { errors } = validateContent(files, { photos: 'skip' })
+    expect(errors).toHaveLength(2)
+    for (const { file, field } of errors) {
+      expect(file.length).toBeLessThanOrEqual(200)
+      expect(field.length).toBeLessThanOrEqual(200)
+    }
+  })
+
+  it('counts file names in the total size', () => {
+    const files = asText(validFiles())
+    for (let i = 0; i < 1000; i++) files[`news/${String(i)}-${'a'.repeat(20_000)}.json`] = '{}'
+    const { errors } = validateContent(files, { photos: 'skip' })
+    expect(errors.map((p) => p.message.en)).toEqual(['Too many files, or too much content'])
+  })
+})

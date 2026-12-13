@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zs}\p{M}\u3164\u115f\u1160\uffa0\u2800\s]/gu
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zs}\p{M}\u3164\u115f\u1160\uffa0\u2800\s]/gu
 const NEWLINE = 0x0a
 
 function hidden(code: number, lines: boolean) {
@@ -9,7 +9,10 @@ function hidden(code: number, lines: boolean) {
     code < 0x20 ||
     (code >= 0x7f && code <= 0x9f) ||
     (code >= 0x202a && code <= 0x202e) ||
-    (code >= 0x2066 && code <= 0x2069)
+    (code >= 0x2066 && code <= 0x2069) ||
+    (code >= 0xd800 && code <= 0xdfff) ||
+    (code >= 0xfdd0 && code <= 0xfdef) ||
+    (code & 0xfffe) === 0xfffe
   )
 }
 
@@ -17,7 +20,7 @@ function plain(max: number, lines = false) {
   return z
     .string()
     .max(max)
-    .refine((value) => ![...value].some((char) => hidden(char.charCodeAt(0), lines)), {
+    .refine((value) => ![...value].some((char) => hidden(char.codePointAt(0) ?? 0, lines)), {
       error: 'bad-character',
     })
 }

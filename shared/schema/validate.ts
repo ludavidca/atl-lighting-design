@@ -44,8 +44,12 @@ type Path = readonly PropertyKey[]
 
 const field = (path: Path) => path.map(String).join('.')
 
-function add(list: Problem[], problem: Problem) {
-  if (list.length < LIMITS.problems) list.push(problem)
+const ECHO = 200
+
+const cut = (value: string) => (value.length > ECHO ? `${value.slice(0, ECHO - 1)}…` : value)
+
+function add(list: Problem[], { file, field, message }: Problem) {
+  if (list.length < LIMITS.problems) list.push({ file: cut(file), field: cut(field), message })
   else if (list.length === LIMITS.problems) {
     list.push({ file: ALL, field: '', message: MESSAGES['too-many-errors'] })
   }
@@ -177,7 +181,7 @@ export function validateContent(
 ): Report {
   const out = new Collector()
   const entries = Object.entries(files)
-  const bytes = entries.reduce((sum, [, text]) => sum + byteLength(text), 0)
+  const bytes = entries.reduce((sum, [file, text]) => sum + byteLength(file) + byteLength(text), 0)
   if (entries.length > LIMITS.files || bytes > LIMITS.bytes) {
     out.error(ALL, [], 'too-many-files')
     return out.report()
