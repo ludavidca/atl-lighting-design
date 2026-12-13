@@ -5,8 +5,12 @@
 - Reviewers are new sessions started by the orchestrator, never by the worker. They get the ticket, the diff, this file and the running preview; not the worker's reasoning or chat.
 - Two reviewers on every change, working separately: **A** and **B**. Changes on screen add the **design reviewer**.
 - Each answers every line: pass, fail (with file and line, or screenshot) or not applicable. "Looks good" alone is not a review.
-- Block only on problems that affect a visitor, an editor or the site. Minor ones go in a non-blocking "Optional" list.
-- After fixes, the same checks run again on the new diff. Three rounds at most, then rethink.
+- Rank every finding:
+  - **High**: breaks the site, loses data, publishes what it shouldn't, exposes secrets or private data, or misses a ticket requirement.
+  - **Medium**: a real problem a visitor or editor would notice, a broken rule in `CLAUDE.md`, or a listed behaviour left untested.
+  - **Low**: real but minor; hardening against unlikely input.
+  - **Nit**: style or preference.
+- High and Medium need changes. The worker fixes them and the same reviewers check the new diff, round after round, until none are left. Low and Nit need no reply.
 
 ## Reviewer A: does it do what the ticket says?
 1. Each requirement and "Done when" item is met; run it, don't trust the description.
@@ -41,4 +45,4 @@ Added for any change to something that needs admin rights: `functions/` (sign-in
 6. Each fault is shown with a failing test or command against fakes or the emulators, never the live project or a real inbox. A check that was not run is reported as not run.
 
 ## Report
-Verdict (pass or changes needed), then findings ranked, each with where and why it matters.
+Verdict: changes needed if any High or Medium finding is open, otherwise pass. Then findings, each with its rank (High, Medium, Low or Nit), where, and why it matters.
