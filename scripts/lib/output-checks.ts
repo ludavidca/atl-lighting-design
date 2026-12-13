@@ -4,6 +4,7 @@ export const BLOCKED_DOMAINS = [
   'google-analytics.com',
   'googletagmanager.com',
   'google.com/recaptcha',
+  'google.com/maps/embed',
   'firebaseio.com',
 ]
 
@@ -20,11 +21,21 @@ const IMAGE = /\.(avif|gif|jpe?g|png|svg|webp)$/i
 export function findBlockedDomains(files: OutputFile[], editorFiles: ReadonlySet<string>) {
   return files
     .filter((file) => !isEditorFile(file.path, editorFiles))
-    .flatMap((file) =>
-      BLOCKED_DOMAINS.filter((domain) => file.text?.includes(domain)).map(
+    .flatMap((file) => [
+      ...BLOCKED_DOMAINS.filter((domain) => file.text?.includes(domain)).map(
         (domain) => `${file.path} mentions ${domain}`,
       ),
-    )
+      ...findGoogleResources(file).map((address) => `${file.path} loads ${address}`),
+    ])
+}
+
+const GOOGLE = /^(https?:)?\/\/([a-z0-9-]+\.)*google\.[a-z.]+\//i
+
+function findGoogleResources({ path, text }: OutputFile) {
+  if (!path.endsWith('.html') || !text) return []
+  return findLinks(path, text.replace(/<(a|area)\b[^>]*>/gi, '')).filter((link) =>
+    GOOGLE.test(link),
+  )
 }
 
 function isEditorFile(path: string, editorFiles: ReadonlySet<string>) {
@@ -42,9 +53,11 @@ export function findLinks(path: string, text: string): string[] {
     return [...text.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((match) => match[1]!)
   }
   const markup = text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1')
-  const tags = markup.matchAll(/<(?:a|area|link|img|script|source|video|audio|iframe)\b[^>]*>/gi)
+  const tags = markup.matchAll(
+    /<(?:a|area|link|img|script|source|video|audio|iframe|embed|object)\b[^>]*>/gi,
+  )
   return [...tags].flatMap(([tag]) =>
-    [...tag.matchAll(/\s(href|src|srcset|poster)="([^"]*)"/g)].flatMap(([, name, value]) =>
+    [...tag.matchAll(/\s(href|src|srcset|poster|data)="([^"]*)"/g)].flatMap(([, name, value]) =>
       name === 'srcset' ? value!.split(',').map((part) => part.trim().split(/\s+/)[0]!) : [value!],
     ),
   )

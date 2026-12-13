@@ -1,7 +1,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addVitePlugin, defineNuxtModule } from '@nuxt/kit'
-import { editorOnlyModules, findViolations, type Graph, type ModuleInfo } from './module-graph.ts'
+import {
+  editorOnlyModules,
+  findViolations,
+  isEditorChunk,
+  type Graph,
+  type ModuleInfo,
+} from './module-graph.ts'
 
 export default defineNuxtModule({
   meta: { name: 'public-boundary' },
@@ -33,16 +39,25 @@ export default defineNuxtModule({
           }
 
           const editorOnly = editorOnlyModules(graph)
-          const editorFiles = Object.values(bundle).flatMap((file) => {
-            if (file.type !== 'chunk' || !file.moduleIds.every((id) => editorOnly.has(id)))
-              return []
-            const assets = file.viteMetadata
-            return [
-              file.fileName,
-              ...(assets?.importedCss ?? []),
-              ...(assets?.importedAssets ?? []),
-            ]
-          })
+          const chunks = Object.values(bundle).filter((file) => file.type === 'chunk')
+          const editorChunks = chunks.filter((chunk) =>
+            isEditorChunk(
+              [...chunk.moduleIds, ...(chunk.facadeModuleId ? [chunk.facadeModuleId] : [])],
+              editorOnly,
+            ),
+          )
+          const loadedByPublic = new Set(
+            chunks
+              .filter((chunk) => !editorChunks.includes(chunk))
+              .flatMap((chunk) => chunk.imports),
+          )
+          const editorFiles = editorChunks
+            .filter((chunk) => !loadedByPublic.has(chunk.fileName))
+            .flatMap((chunk) => [
+              chunk.fileName,
+              ...(chunk.viteMetadata?.importedCss ?? []),
+              ...(chunk.viteMetadata?.importedAssets ?? []),
+            ])
           mkdirSync(reportDir, { recursive: true })
           writeFileSync(join(reportDir, 'editor-files.json'), JSON.stringify(editorFiles))
         },

@@ -17,9 +17,26 @@ describe('T001-4 visible text in a component', () => {
     },
   )
 
-  it('fails lint: text wrapped in braces', async () => {
-    const code = "<template>\n  <h1>{{ 'Hello' }}</h1>\n</template>\n"
-    expect(await rules(code, 'app/pages/index.vue')).toContain('vue/no-useless-mustaches')
+  it.each([
+    "<h1>{{ 'Hello' }}</h1>",
+    "<h1>{{ ok ? 'Yes' : 'No' }}</h1>",
+    "<h1>{{ 'Hello ' + name }}</h1>",
+    "<h1>{{ name || '匿名' }}</h1>",
+    '<h1>{{ `Hello ${name}` }}</h1>',
+    `<img :alt="ok ? 'Lobby' : ''" src="/a.jpg" />`,
+  ])('fails lint inside an expression: %s', async (markup) => {
+    const code = `<template>\n  ${markup}\n</template>\n`
+    expect(await rules(code, 'app/pages/index.vue')).toContain('local/no-text-in-expressions')
+  })
+
+  it.each([
+    "<h1>{{ $t(ok ? 'site.yes' : 'site.no') }}</h1>",
+    "<h1>{{ state === 'saved' ? $t('site.saved') : '' }}</h1>",
+    '<h1>{{ $t(`site.${name}`) }}</h1>',
+    "<h1 :class=\"ok ? 'big' : 'small'\">{{ count + ' / ' + total }}</h1>",
+  ])('allows keys and values that are not shown: %s', async (markup) => {
+    const code = `<template>\n  ${markup}\n</template>\n`
+    expect(await rules(code, 'app/pages/index.vue')).toEqual([])
   })
 
   it('passes translated text', async () => {

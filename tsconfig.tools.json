@@ -11,6 +11,12 @@
     "allowJs": true,
     "types": ["node"]
   },
-  "include": ["build/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "*.config.ts"],
+  "include": [
+    "build/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "functions/test/**/*.ts",
+    "*.config.ts"
+  ],
   "exclude": ["nuxt.config.ts"]
 }

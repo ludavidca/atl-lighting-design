@@ -12,6 +12,8 @@ functions/lib/
 .env.*
 !.env.example
 serviceAccount*.json
+*-firebase-adminsdk-*.json
+.secret.local
 *.pem
 
 .firebase/

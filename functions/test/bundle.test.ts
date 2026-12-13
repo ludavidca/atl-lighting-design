@@ -1,6 +1,6 @@
 import { build } from 'esbuild'
 import { describe, expect, it } from 'vitest'
-import { options } from '../build-options.mjs'
+import { options, root } from '../build-options.ts'
 
 describe('functions build', () => {
   it('puts shared/schema inside the deployed file', async () => {
@@ -10,12 +10,12 @@ describe('functions build', () => {
       outfile: undefined,
       stdin: {
         contents: "export { LOCALES } from '../../shared/schema/locales'",
-        resolveDir: `${options.absWorkingDir}src`,
+        resolveDir: `${root}src`,
         loader: 'ts',
       },
       write: false,
     })
-    const code = result.outputFiles[0]!.text
+    const code = result.outputFiles![0]!.text
     expect(code).not.toMatch(/from\s+["']\./)
 
     const bundled = await import(`data:text/javascript,${encodeURIComponent(code)}`)

@@ -24,6 +24,28 @@ describe('T001-2 blocked domains', () => {
   })
 })
 
+describe('Google resources', () => {
+  const found = (html: string) => findBlockedDomains([file('index.html', html)], new Set())
+
+  it.each([
+    '<iframe src="https://www.google.com/maps/embed?pb=1">',
+    '<iframe src="https://maps.google.com/maps?q=x&amp;output=embed">',
+    '<script src="//www.google.com/x.js">',
+    '<img src="https://maps.google.ca/staticmap">',
+  ])('fails: %s', (html) => {
+    expect(found(html)).not.toEqual([])
+  })
+
+  it('fails on an embed address inside a script', () => {
+    const files = [file('_nuxt/a.js', 'f.src="https://www.google.com/maps/embed?pb=1"')]
+    expect(findBlockedDomains(files, new Set())).not.toEqual([])
+  })
+
+  it('allows plain map links', () => {
+    expect(found('<a href="https://www.google.com/maps/place/Calgary">')).toEqual([])
+  })
+})
+
 describe('T001-3 image size', () => {
   it('fails at 801 KB and passes at 799 KB', () => {
     expect(findOversizedImages([file('a.jpg', '', 801 * 1024)])).toEqual(['a.jpg is 801 KB'])

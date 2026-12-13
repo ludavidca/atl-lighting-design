@@ -11,59 +11,74 @@ export interface Graph {
 }
 
 const FIREBASE = /\/node_modules\/(@firebase|firebase|firebaseui|vuefire|nuxt-vuefire)\//
+const NUXT_REGISTRY = /^virtual:nuxt:.*(routes|layouts|middleware)\.mjs$/
+const EDITOR_ROUTE = /\/layers\/admin\/app\/(pages|layouts|middleware)\//
 
-const isAdmin = (graph: Graph, id: string) => id.startsWith(`${graph.root}/layers/admin/`)
-
-const isRestricted = (graph: Graph, id: string) => isAdmin(graph, id) || FIREBASE.test(id)
+const isRestricted = (graph: Graph, id: string) =>
+  id.startsWith(`${graph.root}/layers/admin/`) || FIREBASE.test(id)
 
 const isPublicSource = (graph: Graph, id: string) =>
   ['app', 'shared'].some((folder) => id.startsWith(`${graph.root}/${folder}/`))
 
 const isPageMeta = (id: string) => id.includes('?macro=true')
 
-function reach(graph: Graph, starts: string[], next: (info: ModuleInfo) => string[]) {
-  const seen = new Set<string>()
-  const queue = [...starts]
+function publicModules(graph: Graph) {
+  const importers = new Map<string, string | undefined>()
+  const queue: string[] = []
+  const visit = (id: string, importer?: string) => {
+    if (importers.has(id)) return
+    importers.set(id, importer)
+    queue.push(id)
+  }
+
+  const sources = [...graph.modules.keys()].filter((id) => isPublicSource(graph, id))
+  for (const id of [...graph.entries, ...sources]) visit(id)
+
   while (queue.length) {
     const id = queue.pop()!
-    if (seen.has(id)) continue
-    seen.add(id)
+    if (isRestricted(graph, id) && !isPageMeta(id)) continue
     const info = graph.modules.get(id)
-    if (info) queue.push(...next(info))
+    if (!info) continue
+    for (const target of info.imports) visit(target, id)
+    for (const target of info.dynamicImports) {
+      if (!(NUXT_REGISTRY.test(id) && EDITOR_ROUTE.test(target))) visit(target, id)
+    }
   }
-  return seen
+
+  return importers
 }
 
 export function findViolations(graph: Graph): string[] {
-  const violations = new Set<string>()
-  const relative = (id: string) => id.replace(`${graph.root}/`, '')
-
-  for (const id of reach(graph, graph.entries, (info) => info.imports)) {
-    if (isRestricted(graph, id) && !isPageMeta(id)) {
-      violations.add(`every page loads ${relative(id)}`)
-    }
+  const importers = publicModules(graph)
+  const relative = (id: string) => id.replace('\0', '').replace(`${graph.root}/`, '')
+  const chain = (id: string): string[] => {
+    const importer = importers.get(id)
+    return importer === undefined ? [relative(id)] : [...chain(importer), relative(id)]
   }
 
-  for (const info of graph.modules.values()) {
-    if (!isPublicSource(graph, info.id)) continue
-    for (const target of [...info.imports, ...info.dynamicImports]) {
-      if (isRestricted(graph, target)) {
-        violations.add(`${relative(info.id)} imports ${relative(target)}`)
-      }
-    }
-  }
-
-  return [...violations]
+  return [...importers.keys()]
+    .filter((id) => isRestricted(graph, id) && !isPageMeta(id))
+    .map((id) => chain(id).join(' > '))
 }
 
 export function editorOnlyModules(graph: Graph): Set<string> {
-  const all = (info: ModuleInfo) => [...info.imports, ...info.dynamicImports]
-  const publicRoots = [...graph.modules.keys()].filter((id) => isPublicSource(graph, id))
-  const usedByPublic = reach(graph, [...graph.entries, ...publicRoots], (info) =>
-    all(info).filter((id) => !isRestricted(graph, id) || isPageMeta(id)),
-  )
-  const adminRoots = [...graph.modules.keys()].filter((id) => isRestricted(graph, id))
-  const usedByEditor = reach(graph, adminRoots, all)
+  const usedByPublic = publicModules(graph)
+  const editor = new Set([...graph.modules.keys()].filter((id) => isRestricted(graph, id)))
+  for (const id of editor) {
+    const info = graph.modules.get(id)
+    for (const target of [...(info?.imports ?? []), ...(info?.dynamicImports ?? [])]) {
+      editor.add(target)
+    }
+  }
 
-  return new Set([...usedByEditor].filter((id) => !usedByPublic.has(id) && !isPageMeta(id)))
+  return new Set(
+    [...editor].filter(
+      (id) => !isPageMeta(id) && (isRestricted(graph, id) || !usedByPublic.has(id)),
+    ),
+  )
+}
+
+export function isEditorChunk(moduleIds: string[], editorOnly: ReadonlySet<string>) {
+  const own = moduleIds.filter((id) => !id.startsWith('\0rolldown/'))
+  return own.length > 0 && own.every((id) => editorOnly.has(id))
 }

@@ -1,7 +1,10 @@
 import { fileURLToPath } from 'node:url'
+import type { BuildOptions } from 'esbuild'
 
-export const options = {
-  absWorkingDir: fileURLToPath(new URL('.', import.meta.url)),
+export const root = fileURLToPath(new URL('.', import.meta.url))
+
+export const options: BuildOptions = {
+  absWorkingDir: root,
   entryPoints: ['src/index.ts'],
   outfile: 'lib/index.js',
   bundle: true,
