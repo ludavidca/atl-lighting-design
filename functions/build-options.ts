@@ -11,5 +11,5 @@ export const options: BuildOptions = {
   platform: 'node',
   format: 'esm',
   target: 'node24',
-  packages: 'external',
+  external: ['firebase-admin', 'firebase-functions'],
 }

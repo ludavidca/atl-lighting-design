@@ -64,8 +64,8 @@ export function issueMessage(issue: z.core.$ZodIssue): Text {
   switch (issue.code) {
     case 'invalid_type': {
       if (issue.input === undefined) return MESSAGES.required
-      const name = TYPES[issue.expected] ?? { en: issue.expected, cn: issue.expected }
-      return { en: `Expected ${name.en}`, cn: `应为${name.cn}` }
+      const name = TYPES[issue.expected]
+      return name ? { en: `Expected ${name.en}`, cn: `应为${name.cn}` } : invalid
     }
     case 'too_small': {
       const minimum = String(issue.minimum)
@@ -94,7 +94,7 @@ export function issueMessage(issue: z.core.$ZodIssue): Text {
     case 'invalid_union':
       return { en: 'Not one of the allowed kinds', cn: '不是允许的类型' }
     case 'invalid_key':
-      return issue.issues[0] ? issueMessage(issue.issues[0]) : invalid
+      return MESSAGES['order-key']
     case 'unrecognized_keys':
       return MESSAGES['unknown-field']
     default:

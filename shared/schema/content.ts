@@ -1,34 +1,19 @@
 import { z } from 'zod'
 
-const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zs}\p{M}\u3164\u115f\u1160\uffa0\u2800\s]/gu
-const NEWLINE = 0x0a
-
-function hidden(code: number, lines: boolean) {
-  if (code === NEWLINE) return !lines
-  return (
-    code < 0x20 ||
-    (code >= 0x7f && code <= 0x9f) ||
-    (code >= 0x202a && code <= 0x202e) ||
-    (code >= 0x2066 && code <= 0x2069) ||
-    (code >= 0xd800 && code <= 0xdfff) ||
-    (code >= 0xfdd0 && code <= 0xfdef) ||
-    (code & 0xfffe) === 0xfffe
-  )
-}
+const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
+const CONTROL = /\p{Cc}/u
 
 function plain(max: number, lines = false) {
   return z
     .string()
     .max(max)
-    .refine((value) => ![...value].some((char) => hidden(char.codePointAt(0) ?? 0, lines)), {
+    .refine((value) => !CONTROL.test(lines ? value.replaceAll('\n', '') : value), {
       error: 'bad-character',
     })
 }
 
 function words(max: number, lines = false) {
-  return plain(max, lines)
-    .trim()
-    .refine((value) => value.replace(INVISIBLE, '') !== '', { error: 'required' })
+  return plain(max, lines).refine((value) => VISIBLE.test(value), { error: 'required' })
 }
 
 const bilingual = (rules: z.ZodType<string>) => z.strictObject({ en: rules, cn: rules })

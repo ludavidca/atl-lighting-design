@@ -3,7 +3,6 @@ import { join, relative, sep } from 'node:path'
 import { validateContent, type Problem } from '../shared/schema/validate.ts'
 
 const root = process.argv[2] ?? 'content'
-const SKIPPED = '_samples'
 const FINDER = '.DS_Store'
 
 const entries = readdirSync(root, { recursive: true, withFileTypes: true }).map((entry) => ({
@@ -11,8 +10,7 @@ const entries = readdirSync(root, { recursive: true, withFileTypes: true }).map(
   path: relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'),
 }))
 
-const skipped = (path: string) => path === SKIPPED || path.startsWith(`${SKIPPED}/`)
-const links = entries.filter(({ entry, path }) => entry.isSymbolicLink() && !skipped(path))
+const links = entries.filter(({ entry }) => entry.isSymbolicLink())
 
 if (links.length > 0) {
   for (const { path } of links) {
@@ -21,11 +19,9 @@ if (links.length > 0) {
   process.exit(1)
 }
 
-if (entries.some(({ path }) => path === SKIPPED)) console.log(`skipped  ${SKIPPED}`)
-
 const files = Object.fromEntries(
   entries
-    .filter(({ entry, path }) => entry.isFile() && entry.name !== FINDER && !skipped(path))
+    .filter(({ entry }) => entry.isFile() && entry.name !== FINDER)
     .map(({ path }) => [path, readFileSync(join(root, path), 'utf8')]),
 )
 
