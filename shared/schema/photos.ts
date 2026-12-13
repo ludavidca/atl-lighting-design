@@ -1,10 +1,39 @@
 import { rotatedSize, type Image } from './content.ts'
+import type { MessageKey } from './messages.ts'
 
-export function photoPath(image: Image, width: number, format: 'avif' | 'webp'): string {
+export const PHOTO_WIDTHS = [480, 960, 1600, 2560] as const
+export const PHOTO_FORMATS = ['avif', 'webp'] as const
+export type PhotoFormat = (typeof PHOTO_FORMATS)[number]
+
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff'] as const
+export const MAX_PHOTO_BYTES = 30 * 1024 * 1024
+
+export type Edit = Pick<Image, 'rotate' | 'crop'>
+
+export function editedSize(image: Image): { width: number; height: number } {
+  const { width, height } = image.crop ?? rotatedSize(image)
+  return { width, height }
+}
+
+export function photoFolder(image: Image): string {
   const { id, rotate, crop } = image
-  const file = `${String(width)}.${format}`
-  if (!rotate && !crop) return `/photos/${id}/${file}`
+  if (!rotate && !crop) return id
   const box = crop ?? { x: 0, y: 0, ...rotatedSize(image) }
-  const edit = [rotate ?? 0, box.x, box.y, box.width, box.height].join('-')
-  return `/photos/${id}/${edit}/${file}`
+  return `${id}/${[rotate ?? 0, box.x, box.y, box.width, box.height].join('-')}`
+}
+
+export function photoWidths(width: number): number[] {
+  const below = PHOTO_WIDTHS.filter((size) => size < width)
+  return width <= PHOTO_WIDTHS.at(-1)! ? [...below, width] : below
+}
+
+export function photoPath(image: Image, width: number, format: PhotoFormat): string {
+  return `/photos/${photoFolder(image)}/${String(width)}.${format}`
+}
+
+export function uploadProblem(file: { type: string; size: number }): MessageKey | undefined {
+  if (/^image\/hei[cf]/.test(file.type)) return 'photo-heic'
+  if (!(PHOTO_TYPES as readonly string[]).includes(file.type)) return 'photo-type'
+  if (file.size > MAX_PHOTO_BYTES) return 'photo-too-large'
+  return undefined
 }

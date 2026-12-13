@@ -25,6 +25,10 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             functions/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
       - run: npm ci
       - run: npx playwright install-deps chromium webkit
       - run: npm run check

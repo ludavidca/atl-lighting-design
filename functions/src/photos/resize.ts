@@ -1,0 +1,91 @@
+import sharp, { type Metadata } from 'sharp'
+import type { MessageKey } from '../../../shared/schema/messages.ts'
+import { photoWidths, PHOTO_FORMATS, type Edit } from '../../../shared/schema/photos.ts'
+
+const QUALITY = { avif: 60, webp: 85 } as const
+
+const ACCEPTED = new Set(['jpeg', 'png', 'webp', 'tiff'])
+const PLACEHOLDER_WIDTH = 16
+
+export interface Meta {
+  width: number
+  height: number
+  placeholder: string
+}
+
+interface Rendered {
+  files: { name: string; data: Buffer; contentType: string }[]
+  meta: Meta
+}
+
+type Inspection =
+  { kind: 'accepted'; width: number; height: number } | { kind: 'refused'; message: MessageKey }
+
+sharp.concurrency(2)
+sharp.cache(false)
+
+export async function inspect(original: Buffer): Promise<Inspection> {
+  let info: Metadata
+  try {
+    info = await sharp(original).metadata()
+  } catch {
+    return { kind: 'refused', message: 'photo-type' }
+  }
+  if (info.format === 'heif' && info.compression !== 'av1') {
+    return { kind: 'refused', message: 'photo-heic' }
+  }
+  if (!ACCEPTED.has(info.format) || !info.width || !info.height) {
+    return { kind: 'refused', message: 'photo-type' }
+  }
+  const { width, height } = info.autoOrient
+  return { kind: 'accepted', width, height }
+}
+
+export async function render(original: Buffer, edit: Edit = {}): Promise<Rendered> {
+  let upright = sharp(original, { limitInputPixels: 20_000 * 20_000 }).autoOrient()
+  if (edit.rotate) upright = sharp(await upright.toBuffer()).rotate(edit.rotate)
+  if (edit.crop) {
+    const { x, y, width, height } = edit.crop
+    upright = sharp(await upright.toBuffer()).extract({ left: x, top: y, width, height })
+  }
+  const { data, info } = await upright
+    .toColourspace('srgb')
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const raw = { raw: { width: info.width, height: info.height, channels: info.channels } }
+
+  const files: Rendered['files'] = []
+  for (const width of photoWidths(info.width)) {
+    for (const format of PHOTO_FORMATS) {
+      const resized = sharp(data, raw).resize({ width })
+      const encoded =
+        format === 'avif'
+          ? resized.avif({ quality: QUALITY.avif })
+          : resized.webp({ quality: QUALITY.webp })
+      files.push({
+        name: `${String(width)}.${format}`,
+        data: await encoded.toBuffer(),
+        contentType: `image/${format}`,
+      })
+    }
+  }
+  const tiny = await sharp(data, raw)
+    .resize({ width: PLACEHOLDER_WIDTH })
+    .blur(1)
+    .webp({ quality: 40 })
+    .toBuffer()
+  return {
+    files,
+    meta: {
+      width: info.width,
+      height: info.height,
+      placeholder: `data:image/webp;base64,${tiny.toString('base64')}`,
+    },
+  }
+}
+
+export function blank(width: number, height: number, background: string): Promise<Buffer> {
+  return sharp({ create: { width, height, channels: 3, background } })
+    .png()
+    .toBuffer()
+}
