@@ -156,10 +156,10 @@ watch(
 .cross::after {
   content: '';
   position: absolute;
-  top: 21px;
+  top: 22.75px;
   left: 12px;
   width: 20px;
-  height: 2px;
+  height: 2.5px;
   background: currentColor;
   transform: rotate(45deg);
 }

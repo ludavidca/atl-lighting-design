@@ -116,6 +116,7 @@ test.describe('header', () => {
     await page.goto(`${DEV}/dev/components`)
     expect((await page.locator(`${live} .logo img`).boundingBox())!.width).toBe(55)
     await expect(page.locator(`${live} .nav`)).toBeHidden()
+    await expect(page.locator(`${live} .bar .language-switch`)).toBeHidden()
     await expect(page.locator(`${live} .burger`)).toBeVisible()
   })
 

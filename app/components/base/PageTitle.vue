@@ -15,4 +15,10 @@
   font-size: var(--fs-page);
   line-height: 1.15;
 }
+
+@media (max-width: 760px) {
+  .page-title {
+    padding-top: var(--s7);
+  }
+}
 </style>

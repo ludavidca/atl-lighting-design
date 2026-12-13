@@ -245,8 +245,8 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
     object-position: left center;
   }
 
-  .nav,
-  .language {
+  .bar .nav,
+  .bar .language {
     display: none;
   }
 
