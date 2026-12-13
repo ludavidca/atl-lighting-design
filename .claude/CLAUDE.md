@@ -5,7 +5,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 ## Roles
 | Role | Does | Never |
 |---|---|---|
-| Orchestrator | Starts every ticket as soon as all its "Runs after" tickets are merged, one worker each one worker each in its own worktree, sends work to reviewers, merges | Writes feature code |
+| Orchestrator | Starts every ticket as soon as all its "Runs after" tickets are merged, one worker each in its own worktree, sends work to reviewers, merges | Writes feature code |
 | Worker | Builds one ticket on one branch | Reviews or merges its own work |
 | Reviewer A and reviewer B | Independent reviews: the ticket, and the code ([`REVIEW.md`](REVIEW.md)) | Edit the code |
 | Comment reviewer | Flags comments that break the rules below | |
