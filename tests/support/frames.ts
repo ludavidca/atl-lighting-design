@@ -11,15 +11,20 @@ export interface Frame {
   spread: number
   still: Record<string, Box | null>
   photos?: number[]
+  unseen?: boolean
 }
 
 export interface FrameRules {
   expectedMs: number
+  slackMs?: number
 }
 
 const BLANK = 0.004
-const SETTLED = 0.006
-const DARKER = 0.5
+const SETTLED = 0.05
+const NOISE = 0.002
+const TOO_SMALL_TO_TIME = 0.003
+const SITE_BACKGROUND = 11 / 255
+const LOW_LIGHT_FLOOR = 0.15
 const DARKER_BY = 0.03
 const BRIGHTER_BY = 0.25
 const MOVED_PX = 1
@@ -41,25 +46,43 @@ function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
     const low = Math.min(before.cells[i]!, after.cells[i]!)
     const high = Math.max(before.cells[i]!, after.cells[i]!)
     if (value > high + BRIGHTER_BY) return 'white'
-    if (value < low * DARKER && low - value > DARKER_BY) return 'black'
+    const lit = value - SITE_BACKGROUND
+    if (lit < (low - SITE_BACKGROUND) * LOW_LIGHT_FLOOR && low - value > DARKER_BY) return 'black'
   }
   return undefined
 }
 
-function settledAt(frames: Frame[]) {
+function changeTook(frames: Frame[]) {
+  const first = frames[0]!
   const last = frames[frames.length - 1]!
-  let index = frames.length - 1
-  while (index > 0 && meanDiff(frames[index - 1]!.cells, last.cells) < SETTLED) index--
-  return frames[index]!.t
+  const change = meanDiff(first.cells, last.cells)
+  if (change < TOO_SMALL_TO_TIME) return undefined
+  let settled = frames.length - 1
+  while (
+    settled > 0 &&
+    meanDiff(frames[settled - 1]!.cells, last.cells) < Math.max(change * SETTLED, NOISE)
+  )
+    settled--
+  let began = 1
+  while (
+    began < settled &&
+    meanDiff(frames[began]!.cells, first.cells) < Math.max(change * SETTLED, NOISE)
+  )
+    began++
+  return {
+    least: Math.max(0, frames[settled - 1]!.t - frames[began]!.t),
+    most: frames[settled]!.t - frames[began - 1]!.t,
+  }
 }
 
 export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   if (frames.length < 2) return ['too few frames to judge the transition']
-  const before = frames[0]!
-  const after = frames[frames.length - 1]!
+  const seen = frames.filter((frame, i) => !frame.unseen || i === 0 || i === frames.length - 1)
+  const before = seen[0]!
+  const after = seen[seen.length - 1]!
   const problems: string[] = []
 
-  for (const frame of frames.slice(1, -1)) {
+  for (const frame of seen.slice(1, -1)) {
     const kind = flash(frame, before, after)
     if (kind) problems.push(`${kind} flash at ${frame.t} ms`)
     if (frame.spread < BLANK && before.spread >= BLANK && after.spread >= BLANK)
@@ -75,10 +98,12 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
     if (spread < BLANK) problems.push(`photo area ${i + 1} is still empty at the end`)
   })
 
-  const took = settledAt(frames)
-  const slack = Math.max(150, rules.expectedMs * 0.5)
-  if (Math.abs(took - rules.expectedMs) > slack)
-    problems.push(`took about ${took} ms, noted ${rules.expectedMs} ms`)
+  const took = changeTook(frames)
+  const slack = rules.slackMs ?? Math.max(150, rules.expectedMs * 0.5)
+  if (took && took.least > rules.expectedMs + slack)
+    problems.push(`took about ${took.least} ms, noted ${rules.expectedMs} ms`)
+  if (took && took.most < rules.expectedMs - slack)
+    problems.push(`took about ${took.most} ms, noted ${rules.expectedMs} ms`)
 
   return problems
 }

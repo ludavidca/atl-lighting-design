@@ -1,13 +1,41 @@
 import tailwindcss from '@tailwindcss/vite'
+import type { NuxtPage } from 'nuxt/schema'
 import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES } from './shared/schema/locales'
+
+const devPages = process.env.ATL_DEV_PAGES === '1'
+
+const dropDevPages = (pages: NuxtPage[]) => {
+  for (let i = pages.length - 1; i >= 0; i--) {
+    if (pages[i]!.path.startsWith('/dev/') || pages[i]!.path === '/dev') pages.splice(i, 1)
+  }
+}
 
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary'],
   devtools: { enabled: true },
+  components: [{ path: '~/components', pathPrefix: false }],
   css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      link: [
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      ],
+      meta: [{ name: 'color-scheme', content: 'dark' }],
+    },
+  },
+  experimental: { viewTransition: true },
   compatibilityDate: '2025-07-15',
-  nitro: { prerender: { failOnError: true } },
+  nitro: {
+    prerender: { failOnError: true },
+    ...(devPages && { output: { dir: 'node_modules/.cache/dev-site' } }),
+  },
   vite: { plugins: [tailwindcss()] },
+  hooks: {
+    'pages:extend'(pages) {
+      if (!devPages && process.env.NODE_ENV === 'production') dropDevPages(pages)
+    },
+  },
   i18n: {
     strategy: 'prefix_except_default',
     defaultLocale: DEFAULT_LOCALE,

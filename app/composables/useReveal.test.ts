@@ -14,7 +14,10 @@ describe('reveal plan', () => {
   })
 
   it('starts entries 80ms apart, no later than the fourth', () => {
-    const plan = revealPlan([0, 1, 2, 3, 4, 5].map((i) => box(i * 100, 50)), 900)
+    const plan = revealPlan(
+      [0, 1, 2, 3, 4, 5].map((i) => box(i * 100, 50)),
+      900,
+    )
     expect(plan.map((step) => step.delay)).toEqual([80, 160, 240, 320, 320, 320])
   })
 

@@ -53,6 +53,55 @@ describe('transition frame analysis', () => {
     ])
   })
 
+  it('passes entries that come up from low light', () => {
+    const frames = dissolve(0.3, 0.32, 320)
+    const low = frame(frames[3]!.t, 0.3)
+    low.cells[5] = 11 / 255 + 0.2 * (low.cells[5]! - 11 / 255)
+    frames[3] = low
+    expect(analyseFrames(frames, { expectedMs: 320 }).filter((p) => p.includes('flash'))).toEqual(
+      [],
+    )
+  })
+
+  it('fails a part of the screen that drops to the background', () => {
+    const frames = dissolve(0.3, 0.32, 320)
+    const empty = frame(frames[3]!.t, 0.3)
+    empty.cells[5] = 11 / 255
+    frames[3] = empty
+    expect(analyseFrames(frames, { expectedMs: 320 })).toContainEqual(
+      expect.stringMatching(/^black flash at 105 ms/),
+    )
+  })
+
+  it('times the change from when it starts, not from the action', () => {
+    const frames = [
+      frame(0, 0.3),
+      frame(150, 0.3),
+      ...dissolve(0.3, 0.1, 320)
+        .slice(1)
+        .map((f) => ({ ...f, t: f.t + 150 })),
+    ]
+    expect(analyseFrames(frames, { expectedMs: 320, slackMs: 60 })).toEqual([])
+  })
+
+  it('does not blame the timing on a gap in the recording', () => {
+    const frames = dissolve(0.3, 0.1, 320).filter((f) => f.t < 140 || f.t >= 700)
+    expect(analyseFrames(frames, { expectedMs: 320 })).toEqual([])
+  })
+
+  it('still fails a change that took far too long despite a gap', () => {
+    const frames = dissolve(0.3, 0.1, 1600).filter((f) => f.t < 140 || f.t > 400)
+    expect(analyseFrames(frames, { expectedMs: 320 })).toEqual([
+      expect.stringMatching(/^took about \d+ ms, noted 320 ms$/),
+    ])
+  })
+
+  it('does not judge frames the capture could not see', () => {
+    const frames = dissolve(0.3, 0.25, 320)
+    frames[5] = frame(frames[5]!.t, 0.02, { spread: 0, unseen: true })
+    expect(analyseFrames(frames, { expectedMs: 320 })).toEqual([])
+  })
+
   it('fails a blank frame', () => {
     const frames = dissolve(0.2, 0.2, 320)
     frames[2] = frame(frames[2]!.t, 0.2, { spread: 0 })
@@ -97,9 +146,20 @@ describe('transition frame analysis', () => {
     ])
   })
 
+  it('takes a wider allowance when the check gives one', () => {
+    expect(analyseFrames(dissolve(0.3, 0.1, 900), { expectedMs: 600, slackMs: 400 })).toEqual([])
+    expect(analyseFrames(dissolve(0.3, 0.1, 900), { expectedMs: 600, slackMs: 100 })).toHaveLength(
+      1,
+    )
+  })
+
   it('passes an instant change when nothing should move', () => {
     const frames = [frame(0, 0.3), ...dissolve(0.1, 0.1, 0).map((f) => ({ ...f, t: f.t + 30 }))]
     expect(analyseFrames(frames, { expectedMs: 0 })).toEqual([])
+  })
+
+  it('does not judge the time of a change too small to see', () => {
+    expect(analyseFrames(dissolve(0.2, 0.201, 900), { expectedMs: 0 })).toEqual([])
   })
 
   it('needs at least two frames', () => {

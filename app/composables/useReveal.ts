@@ -49,8 +49,11 @@ function animatePart(part: HTMLElement, isUnit: boolean, delay: number) {
     const go = () => {
       if (animation.playState === 'paused') animation.play()
     }
+    const skip = () => {
+      if (animation.playState === 'paused') animation.finish()
+    }
     img.addEventListener('load', go, { once: true })
-    img.addEventListener('error', go, { once: true })
+    img.addEventListener('error', skip, { once: true })
   }
   return animation
 }

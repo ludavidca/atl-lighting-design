@@ -1,1 +1,199 @@
 @import 'tailwindcss';
+@import './fonts.css';
+
+:root {
+  --bg: #0b0b0d;
+  --surface: #141416;
+  --line: #24231f;
+  --ink: #ece8e1;
+  --ink-2: #cfc9bf;
+  --ink-3: #9c978f;
+  --ink-nav: rgb(236 232 225 / 0.74);
+  --hi: #fff;
+  --red: #d91214;
+
+  --f-display:
+    Marcellus, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, serif;
+  --f-text:
+    Commissioner, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    'Source Han Sans SC', system-ui, sans-serif;
+
+  --fs-label: 12px;
+  --fs-small: 15px;
+  --fs-body: 17px;
+  --fs-lead: 21px;
+  --fs-name: clamp(20px, 1.55vw, 22px);
+  --fs-head: clamp(28px, 2.4vw, 34px);
+  --fs-page: clamp(34px, 2.8vw, 40px);
+  --fs-figure: clamp(44px, 6vw, 88px);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 32px;
+  --s6: 48px;
+  --s7: 64px;
+  --s8: 96px;
+  --pad: clamp(20px, 3.6vw, 56px);
+
+  --quick: 160ms;
+  --change: 320ms;
+  --travel: 640ms;
+  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  background: var(--bg);
+  color-scheme: dark;
+  scrollbar-color: #3a3833 var(--bg);
+}
+
+:root:lang(zh-Hans) {
+  --fs-name: clamp(19px, 1.45vw, 21px);
+  --fs-head: clamp(26px, 2.2vw, 31px);
+  --fs-page: clamp(30px, 2.5vw, 36px);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --fs-body: 16px;
+    --fs-lead: 18px;
+    --fs-name: 20px;
+    --fs-head: 28px;
+    --fs-page: 36px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-text);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:lang(zh-Hans) :is(h1, h2, h3) {
+  font-weight: 500;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--hi);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+:is(a, button):hover {
+  color: var(--hi);
+}
+
+.kicker {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:lang(zh-Hans) .kicker {
+  font-size: var(--fs-small);
+  letter-spacing: 0.05em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+::view-transition {
+  background: var(--bg);
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: fade-in var(--change) var(--out) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(site-header) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
