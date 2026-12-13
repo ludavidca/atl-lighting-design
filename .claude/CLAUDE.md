@@ -28,7 +28,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 
 ## Review
 Follow [`REVIEW.md`](REVIEW.md): two independent reviewers on every pull request, plus a design reviewer when the screen changes and an adversarial reviewer when something needing admin rights changes, each a new session started by the orchestrator.
-- Every blocking finding is fixed or answered with a reason; Optional items need no reply. Three rounds at most.
+- Findings are ranked High, Medium, Low or Nit. Every High and Medium is fixed, or answered with evidence, and reviewed again until none are left. Low and Nit need no reply.
 - A finding that keeps coming back becomes a lint rule, a skill or a line in `REVIEW.md`.
 - Merge only with checks green and every reviewer passing. Risky changes (`functions/`, Firebase rules, deploy workflows) also need David.
 

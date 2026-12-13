@@ -35,16 +35,15 @@ Everything changed since `git merge-base main HEAD`, including uncommitted and u
 - A behaviour fault must be shown failing: the command, its output, and what should have happened. A failing test or short script is best. If you could have run it and did not, leave it out. If it cannot be run here, say why and mark it unproven.
 - A rule or design breach counts without a run: give `file:line` and quote the rule.
 - Leave out personal preference and risks that need a future change to matter.
-- Report as findings only problems that would affect a visitor, an editor or the site. Put minor or theoretical ones in an "Optional" list; it does not block.
+- Rank each finding High, Medium, Low or Nit, as `.claude/REVIEW.md` defines them. Theoretical or minor points are Low or Nit.
 
 Put throwaway scripts in a `mktemp -d` folder. If one must sit inside the project to run, delete it afterwards. Do not edit, commit, stash, check out or push.
 
 ## Report
 
-1. **Verdict**: pass, or changes needed.
+1. **Verdict**: changes needed if any High or Medium finding is open, otherwise pass.
 2. **Criteria**: each one with its status and how you know.
-3. **Findings**, worst first: what is wrong, `file:line`, the rule or criterion, the evidence.
-4. **Optional**: minor or theoretical points. These do not block.
-5. **Not checked**: what you could not verify.
+3. **Findings**, worst first, each ranked High, Medium, Low or Nit: what is wrong, `file:line`, the rule or criterion, the evidence.
+4. **Not checked**: what you could not verify.
 
 No findings is a valid result.

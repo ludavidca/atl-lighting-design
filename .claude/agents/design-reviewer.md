@@ -33,8 +33,8 @@ The design canvas and the browser render differently, so compare by eye. Never a
 
 ## Report
 
-1. **Verdict**: pass, or changes needed. A visible mismatch is changes needed.
-2. **Differences**, worst first: screen, width, language, reference image, your screenshot, what differs.
+1. **Verdict**: changes needed if any High or Medium difference is open, otherwise pass.
+2. **Differences**, worst first, each ranked: High (a visitor would notice at a glance), Medium (noticeable when compared with the design), Low (a few pixels), or Nit. Give screen, width, language, reference image, your screenshot and what differs.
 3. **Not checked**: what you could not capture or compare.
 
 Do not edit, commit, stash, check out or push.
