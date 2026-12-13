@@ -1,0 +1,45 @@
+{
+  "name": "atl-lighting-design",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate && npm --prefix functions run build",
+    "preview": "sirv .output/public --port 4173",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "nuxt typecheck && tsc -p tsconfig.tools.json && npm --prefix functions run typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright install chromium webkit && playwright test",
+    "check:output": "node scripts/check-output.ts",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:output && npm run test:e2e",
+    "screenshots": "node scripts/screenshots.ts",
+    "postinstall": "nuxt prepare && npm ci --prefix functions"
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "^10.8.0",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
+  },
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxt/test-utils": "^4.5.0",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.2",
+    "sirv-cli": "^3.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  }
+}
