@@ -45,14 +45,23 @@ describe('T002-1 npm run validate', () => {
     expect(out).toContain('error  pages/site.json  tabTitle.cn  Required / 必填')
   })
 
-  it('reports hidden and underscore files instead of skipping them', () => {
+  it('ignores Finder .DS_Store files', () => {
+    const content = copy()
+    writeFileSync(join(content, '.DS_Store'), 'x')
+    writeFileSync(join(content, 'projects/.DS_Store'), 'x')
+    const { code, out } = run(content)
+    expect(code).toBe(0)
+    expect(out).not.toContain('.DS_Store')
+  })
+
+  it('reports other hidden and underscore files instead of skipping them', () => {
     const broken = copy()
-    writeFileSync(join(broken, '.DS_Store'), 'x')
+    writeFileSync(join(broken, 'projects/.gitkeep'), '')
     mkdirSync(join(broken, 'projects/_drafts'))
     writeFileSync(join(broken, 'projects/_drafts/x.json'), '{}')
     const { code, out } = run(broken)
     expect(code).toBe(1)
-    expect(out).toContain('error  .DS_Store')
+    expect(out).toContain('error  projects/.gitkeep')
     expect(out).toContain('error  projects/_drafts/x.json')
   })
 

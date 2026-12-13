@@ -4,6 +4,7 @@ import { validateContent, type Problem } from '../shared/schema/validate.ts'
 
 const root = process.argv[2] ?? 'content'
 const SKIPPED = '_samples'
+const FINDER = '.DS_Store'
 
 const entries = readdirSync(root, { recursive: true, withFileTypes: true }).map((entry) => ({
   entry,
@@ -24,7 +25,7 @@ if (entries.some(({ path }) => path === SKIPPED)) console.log(`skipped  ${SKIPPE
 
 const files = Object.fromEntries(
   entries
-    .filter(({ entry, path }) => entry.isFile() && !skipped(path))
+    .filter(({ entry, path }) => entry.isFile() && entry.name !== FINDER && !skipped(path))
     .map(({ path }) => [path, readFileSync(join(root, path), 'utf8')]),
 )
 

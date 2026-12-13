@@ -37,6 +37,9 @@ const LIMITS = { files: 2000, bytes: 20_000_000, fileBytes: 256_000, depth: 64, 
 
 const ALL = '*'
 
+const encoder = new TextEncoder()
+const byteLength = (text: string) => encoder.encode(text).length
+
 type Path = readonly PropertyKey[]
 
 const field = (path: Path) => path.map(String).join('.')
@@ -96,7 +99,7 @@ function inspect(json: unknown): Shape {
 }
 
 function read<T>(out: Collector, file: string, text: string, rules: z.ZodType<T>): T | undefined {
-  if (text.length > LIMITS.fileBytes) {
+  if (byteLength(text) > LIMITS.fileBytes) {
     out.error(file, [], 'too-large')
     return undefined
   }
@@ -161,7 +164,7 @@ function readFolder<T extends { slug: string; machineTranslated: string[] }>(
       if (seen.has(data.slug)) out.error(file, ['slug'], 'duplicate')
       seen.add(data.slug)
       data.machineTranslated.forEach((path, index) => {
-        if (!isTextField(data, path)) out.error(file, ['machineTranslated', index], 'unknown-field')
+        if (!isTextField(data, path)) out.error(file, ['machineTranslated', index], 'text-field')
       })
     }
     return { file, name, data }
@@ -174,7 +177,7 @@ export function validateContent(
 ): Report {
   const out = new Collector()
   const entries = Object.entries(files)
-  const bytes = entries.reduce((sum, [, text]) => sum + text.length, 0)
+  const bytes = entries.reduce((sum, [, text]) => sum + byteLength(text), 0)
   if (entries.length > LIMITS.files || bytes > LIMITS.bytes) {
     out.error(ALL, [], 'too-many-files')
     return out.report()

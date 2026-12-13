@@ -15,6 +15,7 @@ export const MESSAGES = {
     en: 'Contains a hidden control character or line break',
     cn: '含有隐藏的控制字符或换行',
   },
+  'text-field': { en: 'Not a text field', cn: '不是文本字段' },
   'too-many': { en: 'Too many entries', cn: '条目过多' },
   'too-deep': { en: 'This file is nested too deeply', cn: '文件嵌套层级过深' },
   'too-large': { en: 'This file is too large', cn: '文件过大' },

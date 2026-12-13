@@ -624,3 +624,28 @@ describe('machine-translated fields are real text fields', () => {
     expect(where(bad.errors)).toEqual(['news/ies-2023.json machineTranslated.0'])
   })
 })
+
+describe('final review fixes', () => {
+  it.each(['title..en', 'title en', 'titel.en'])(
+    'machine-translated %j says it is not a text field',
+    (path) => {
+      const report = check((files) => {
+        at(files, 'projects/fangxia-hotel.json').machineTranslated = [path]
+      })
+      expect(report.errors.map((p) => p.message)).toEqual([
+        { en: 'Not a text field', cn: '不是文本字段' },
+      ])
+    },
+  )
+
+  it('measures the file limit in bytes, not characters', () => {
+    const files = asText(validFiles())
+    const chinese = '灯'.repeat(90_000)
+    files['pages/site.json'] =
+      `{"tabTitle":{"en":"x","cn":"${chinese}"},"footer":{"en":"x","cn":"x"}}`
+    const report = validateContent(files, { photos: 'skip' })
+    expect(report.errors.map((p) => `${p.file} ${p.field} ${p.message.en}`)).toEqual([
+      'pages/site.json  This file is too large',
+    ])
+  })
+})

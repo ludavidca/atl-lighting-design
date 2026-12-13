@@ -56,7 +56,7 @@ const fieldPaths = unique(
   z
     .string()
     .max(200)
-    .regex(/^[A-Za-z0-9.]+$/),
+    .regex(/^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*$/, { error: 'text-field' }),
   200,
 ).default([])
 
