@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { recordTransition } from './support/transitions'
+import { DEV } from './support/servers'
 
-const DEV = 'http://localhost:3100'
 const still = { header: '.site > .site-header .logo' }
 const photos = ['[data-reveal] img']
 const DISSOLVE = 320
@@ -120,7 +120,7 @@ test.describe('page changes', () => {
   test('Back during a page change returns cleanly', async ({ page }, testInfo) => {
     await warm(page)
     const link = page.locator('.site-main a.link')
-    await link.scrollIntoViewIfNeeded()
+    await link.hover()
     const problems = await recordTransition(
       page,
       async () => {

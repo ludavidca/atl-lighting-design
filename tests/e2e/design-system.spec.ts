@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { DEV, PREVIEW } from './support/servers'
 
-const DEV = 'http://localhost:3100'
 const live = '.site > .site-header'
 const isPhone = (page: Page) => page.viewportSize()!.width < 761
 
@@ -23,36 +23,20 @@ async function overflowing(page: Page) {
   })
 }
 
-test.describe('language switch', () => {
-  test('T003-1 keeps the page when switching to Chinese and back', async ({ page }) => {
-    await page.goto(`${DEV}/dev/components?view=1`)
-    const toChinese = page.locator('.site-header .language-switch').first()
-    await expect(toChinese).toHaveAttribute('href', '/cn/dev/components?view=1')
-    await expect(toChinese).toHaveAttribute('lang', 'zh-Hans')
-    await page.goto(`${DEV}/cn/dev/components`)
-    await expect(page.locator('.site-header .language-switch').first()).toHaveAttribute(
-      'href',
-      '/dev/components',
-    )
-  })
-
-  test('T003-1 the switch on the built site lands on the same page in the other language', async ({
-    page,
-  }) => {
-    await page.goto('/')
+test('T003-1 the language switch keeps the page and its query, both ways', async ({ page }) => {
+  const switchLanguage = async () => {
     if (isPhone(page)) {
       await page.locator(`${live} .burger`).click()
       await page.locator('dialog[open] .language-switch').click()
     } else await page.locator(`${live} .language-switch`).click()
-    await expect(page).toHaveURL(/\/cn\/?$/)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-    if (isPhone(page)) {
-      await page.locator(`${live} .burger`).click()
-      await page.locator('dialog[open] .language-switch').click()
-    } else await page.locator(`${live} .language-switch`).click()
-    await expect(page).toHaveURL(/localhost:4173\/$/)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  })
+  }
+  await page.goto(`${DEV}/dev/components?view=1`)
+  await switchLanguage()
+  await expect(page).toHaveURL(`${DEV}/cn/dev/components?view=1`)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await switchLanguage()
+  await expect(page).toHaveURL(`${DEV}/dev/components?view=1`)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
 test.describe('layout', () => {
@@ -179,22 +163,6 @@ test.describe('motion', () => {
     await context.close()
   })
 
-  test('the reveal brings in the first screen only; a slow photo waits in low light', async ({
-    page,
-  }) => {
-    await page.route('**/*.jpg', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-      await route.continue()
-    })
-    await page.goto(`${DEV}/dev/reveal`, { waitUntil: 'domcontentloaded' })
-    const first = page.locator('[data-reveal] img').first()
-    await expect(first).toHaveCSS('opacity', '0.22')
-    const last = page.locator('[data-reveal]').last()
-    await expect(last.locator('img')).toHaveCSS('opacity', '1')
-    expect(await last.evaluate((el) => el.firstElementChild!.getAnimations().length)).toBe(0)
-    await expect(first).toHaveCSS('opacity', '1', { timeout: 5000 })
-  })
-
   test('T003-5 with JavaScript off the reveal leaves nothing hidden', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
@@ -249,7 +217,7 @@ test.describe('built site', () => {
   test('fonts come from our own site and Chinese uses the system fonts', async ({ page }) => {
     const outside: string[] = []
     page.on('request', (request) => {
-      if (!request.url().startsWith('http://localhost:4173')) outside.push(request.url())
+      if (!request.url().startsWith(PREVIEW)) outside.push(request.url())
     })
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)

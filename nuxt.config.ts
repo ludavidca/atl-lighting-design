@@ -22,6 +22,7 @@ export default defineNuxtConfig({
         { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
       ],
       meta: [{ name: 'color-scheme', content: 'dark' }],
+      style: [{ innerHTML: 'html{background:#0b0b0d}' }],
     },
   },
   experimental: { viewTransition: true },

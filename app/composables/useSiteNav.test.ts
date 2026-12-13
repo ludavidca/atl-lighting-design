@@ -1,33 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import {
-  SITE_SECTIONS,
-  currentSection,
-  isLanguageSwitch,
-  navItems,
-  pathWithoutLocale,
-} from './useSiteNav'
+import { currentSection, isLanguageSwitch, navItems, pathWithoutLocale } from './useSiteNav'
 
 describe('site nav', () => {
-  it('has the four canvas sections in order', () => {
-    expect(SITE_SECTIONS).toEqual(['projects', 'news', 'awards', 'contact'])
-  })
-
-  it('marks the section of the current page, including pages under it', () => {
-    expect(currentSection('/projects')).toBe('projects')
-    expect(currentSection('/projects/confucian-palace')).toBe('projects')
-    expect(currentSection('/news/')).toBe('news')
-  })
-
-  it('reads the section under /cn/ too', () => {
-    expect(currentSection('/cn/projects/confucian-palace')).toBe('projects')
-    expect(currentSection('/cn/awards')).toBe('awards')
-  })
-
-  it('marks nothing on home or an unknown page', () => {
-    expect(currentSection('/')).toBeUndefined()
-    expect(currentSection('/cn/')).toBeUndefined()
-    expect(currentSection('/projectsx')).toBeUndefined()
-    expect(currentSection('/dev/components')).toBeUndefined()
+  it.each([
+    ['/projects', 'projects'],
+    ['/projects/confucian-palace', 'projects'],
+    ['/news/', 'news'],
+    ['/cn/projects/confucian-palace', 'projects'],
+    ['/cn/awards', 'awards'],
+    ['/', undefined],
+    ['/cn/', undefined],
+    ['/projectsx', undefined],
+    ['/dev/components', undefined],
+  ])('marks the section of %s', (path, section) => {
+    expect(currentSection(path)).toBe(section)
   })
 
   it('lists only sections whose page exists, with the current one marked', () => {
@@ -42,6 +28,7 @@ describe('site nav', () => {
       { section: 'awards', path: '/cn/awards', current: false },
     ])
   })
+
   it('strips the language from a path', () => {
     expect(pathWithoutLocale('/cn/projects/x')).toBe('/projects/x')
     expect(pathWithoutLocale('/cn')).toBe('/')

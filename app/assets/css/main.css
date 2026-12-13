@@ -39,6 +39,7 @@
 
   --quick: 160ms;
   --change: 320ms;
+  --dissolve: var(--change);
   --travel: 640ms;
   --out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --soft: cubic-bezier(0.4, 0, 0.2, 1);
@@ -157,7 +158,7 @@ button {
 }
 
 ::view-transition-new(root) {
-  animation: fade-in var(--change) var(--out) both;
+  animation: fade-in var(--dissolve) var(--out) both;
   mix-blend-mode: normal;
 }
 

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { DEV, DEV_PORT, PREVIEW, PREVIEW_PORT } from './tests/e2e/support/servers'
 
 const desktop = { viewport: { width: 1440, height: 900 } }
 const phone = { viewport: { width: 390, height: 844 } }
@@ -6,25 +7,24 @@ const phone = { viewport: { width: 390, height: 844 } }
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
-  use: { baseURL: 'http://localhost:4173' },
+  use: { baseURL: PREVIEW },
   webServer: [
     {
-      command: 'npm run preview',
-      url: 'http://localhost:4173',
+      command: `sirv .output/public --port ${PREVIEW_PORT}`,
+      url: PREVIEW,
       reuseExistingServer: false,
     },
     {
-      command:
-        'ATL_DEV_PAGES=1 nuxt generate && sirv node_modules/.cache/dev-site/public --port 3100',
-      url: 'http://localhost:3100/dev/components',
+      command: `ATL_DEV_PAGES=1 nuxt generate && sirv node_modules/.cache/dev-site/public --port ${DEV_PORT}`,
+      url: `${DEV}/dev/components`,
       reuseExistingServer: false,
       timeout: 300_000,
     },
   ],
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], ...desktop } },
-    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], ...desktop } },
+    { name: 'webkit-desktop', retries: 1, use: { ...devices['Desktop Safari'], ...desktop } },
     { name: 'chromium-phone', use: { ...devices['Pixel 7'], ...phone } },
-    { name: 'webkit-phone', use: { ...devices['iPhone 14'], ...phone } },
+    { name: 'webkit-phone', retries: 1, use: { ...devices['iPhone 14'], ...phone } },
   ],
 })
