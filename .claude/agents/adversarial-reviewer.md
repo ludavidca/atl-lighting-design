@@ -7,10 +7,12 @@ model: sonnet
 
 Assume the caller is hostile and try to break in. Report; do not fix.
 
+The editors are two trusted people behind sign-in. Ask for changes only for an attack that causes a crash, data loss, a publish that shouldn't happen, or exposure of secrets or private data. Hardening against exotic input that causes none of these goes under "Optional". A fix's test is a new row in an existing test where it fits, not a new test or section.
+
 ## Read first
 
 1. The ticket the caller names.
-2. `REVIEW.md`, "Adversarial reviewer", and `AGENTS.md`, "Hard rules".
+2. `.claude/REVIEW.md`, "Adversarial reviewer", and `.claude/CLAUDE.md`, "Hard rules", in this repo.
 3. Decision 0005 and every Accepted decision it depends on, in `~/Desktop/atl-lighting-design-docs/decisions/`.
 
 ## Scope
@@ -30,6 +32,7 @@ Use unit tests, fakes and the Firebase emulators with `--project demo-atl`. Neve
 1. **Verdict**: pass, or changes needed.
 2. **Actions**: each privileged action and who can call it.
 3. **Findings**, worst first: the attack, the command or test that shows it, `file:line`, the harm.
-4. **Not checked**: what you could not run. Unproven worries go here, marked unproven.
+4. **Optional**: hardening without that harm. It does not block.
+5. **Not checked**: what you could not run. Unproven worries go here, marked unproven.
 
 Do not edit, commit, stash, check out or push.

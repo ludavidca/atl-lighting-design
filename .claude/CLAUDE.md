@@ -20,7 +20,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 4. Post a short plan: files you'll create, shared parts you'll reuse, open questions.
 
 ## Building it
-1. Write the test and edge cases in plain English; a second agent looks for gaps and David skims them. Then write the tests and see them fail.
+1. List the behaviours to test in plain English, not every edge case; a second agent looks for missing behaviours and redundant tests, and David skims them. Then write the tests and see them fail.
 2. Build the smallest thing that passes. Search for an existing component or function before writing one.
 3. If the screen changes: screenshot at 390 and 1440 wide in both languages, capture transitions, and compare with `design/reference/`. Fix, repeat.
 4. Run `npm run check`.
@@ -28,7 +28,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 
 ## Review
 Follow [`REVIEW.md`](REVIEW.md): two independent reviewers on every pull request, plus a design reviewer when the screen changes and an adversarial reviewer when something needing admin rights changes, each a new session started by the orchestrator.
-- Every finding is fixed or answered with a reason. Three rounds at most.
+- Every blocking finding is fixed or answered with a reason; Optional items need no reply. Three rounds at most.
 - A finding that keeps coming back becomes a lint rule, a skill or a line in `REVIEW.md`.
 - Merge only with checks green and every reviewer passing. Risky changes (`functions/`, Firebase rules, deploy workflows) also need David.
 

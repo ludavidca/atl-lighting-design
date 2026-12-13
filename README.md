@@ -69,4 +69,4 @@ The editor cannot have its own layouts or named middleware, because any public p
 
 ## Working on a ticket
 
-Read `AGENTS.md`. Reviews follow `REVIEW.md`.
+Read `.claude/CLAUDE.md`. Reviews follow `.claude/REVIEW.md`.
