@@ -545,3 +545,82 @@ describe('hostile input (adversarial review)', () => {
     expect(where(report.errors)).toEqual(['awards.json awards.0.projects.1'])
   })
 })
+
+describe('wrong type versus missing (review B)', () => {
+  const message = (change: (files: Files) => void) => check(change).errors[0]?.message
+
+  it.each([
+    [
+      'year as text',
+      (f: Files) => (at(f, 'projects/fangxia-hotel.json').year = '2020'),
+      'Expected a number',
+      '应为数字',
+    ],
+    [
+      'hidden as text',
+      (f: Files) => (at(f, 'projects/fangxia-hotel.json').hidden = 'yes'),
+      'Expected true or false',
+      '应为是或否',
+    ],
+    [
+      'a fractional crop',
+      (f: Files) =>
+        (at(f, 'projects/fangxia-hotel.json').cover = {
+          ...photo(),
+          crop: { x: 0.5, y: 0, width: 10, height: 10 },
+        }),
+      'Expected a whole number',
+      '应为整数',
+    ],
+    [
+      'title as a list',
+      (f: Files) => (at(f, 'projects/fangxia-hotel.json').title = []),
+      'Expected an object',
+      '应为对象',
+    ],
+    [
+      'a missing title',
+      (f: Files) => delete at(f, 'projects/fangxia-hotel.json').title,
+      'Required',
+      '必填',
+    ],
+    [
+      'a title of null',
+      (f: Files) => (at(f, 'projects/fangxia-hotel.json').title = null),
+      'Expected an object',
+      '应为对象',
+    ],
+  ])('%s says so', (_, change, en, cn) => {
+    expect(message(change)).toEqual({ en, cn })
+  })
+})
+
+describe('machine-translated fields are real text fields', () => {
+  it.each(['title.en', 'description.cn'])('%s passes', (path) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').machineTranslated = [path]
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it.each(['titel.en', 'title', 'year', 'images.0.id', 'title.fr', 'cover.width'])(
+    '%s fails',
+    (path) => {
+      const report = check((files) => {
+        at(files, 'projects/fangxia-hotel.json').machineTranslated = [path]
+      })
+      expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json machineTranslated.0'])
+    },
+  )
+
+  it('works for news body paragraphs', () => {
+    const ok = check((files) => {
+      at(files, 'news/ies-2023.json').machineTranslated = ['body.0.text.en']
+    })
+    const bad = check((files) => {
+      at(files, 'news/ies-2023.json').machineTranslated = ['body.1.text.en']
+    })
+    expect(ok.errors).toEqual([])
+    expect(where(bad.errors)).toEqual(['news/ies-2023.json machineTranslated.0'])
+  })
+})

@@ -49,24 +49,23 @@ const isKey = (message: string): message is MessageKey => Object.hasOwn(MESSAGES
 
 const invalid = { en: 'Not a valid value', cn: '无效的值' }
 
-const TYPES: Record<string, string> = {
-  string: '文字',
-  number: '数字',
-  int: '整数',
-  boolean: '是或否',
-  array: '列表',
-  object: '对象',
+const TYPES: Record<string, Text> = {
+  string: { en: 'text', cn: '文字' },
+  number: { en: 'a number', cn: '数字' },
+  int: { en: 'a whole number', cn: '整数' },
+  boolean: { en: 'true or false', cn: '是或否' },
+  array: { en: 'a list', cn: '列表' },
+  object: { en: 'an object', cn: '对象' },
 }
 
 export function issueMessage(issue: z.core.$ZodIssue): Text {
   if (isKey(issue.message)) return MESSAGES[issue.message]
   switch (issue.code) {
-    case 'invalid_type':
+    case 'invalid_type': {
       if (issue.input === undefined) return MESSAGES.required
-      return {
-        en: `Expected ${issue.expected}`,
-        cn: `应为${TYPES[issue.expected] ?? issue.expected}`,
-      }
+      const name = TYPES[issue.expected] ?? { en: issue.expected, cn: issue.expected }
+      return { en: `Expected ${name.en}`, cn: `应为${name.cn}` }
+    }
     case 'too_small': {
       const minimum = String(issue.minimum)
       if (issue.origin === 'array') {

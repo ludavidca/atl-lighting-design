@@ -116,7 +116,7 @@ function read<T>(out: Collector, file: string, text: string, rules: z.ZodType<T>
     for (const path of shape.paths) out.error(file, path, 'unknown-field')
     return undefined
   }
-  const result = rules.safeParse(json)
+  const result = rules.safeParse(json, { reportInput: true })
   if (!result.success) {
     out.issues(file, result.error.issues)
     return undefined
@@ -138,7 +138,17 @@ interface Entry<T> {
   data: T | undefined
 }
 
-function readFolder<T extends { slug: string }>(
+function isTextField(record: unknown, path: string) {
+  const parts = path.split('.')
+  let node = record
+  for (const part of parts) {
+    if (typeof node !== 'object' || node === null || !Object.hasOwn(node, part)) return false
+    node = (node as Record<string, unknown>)[part]
+  }
+  return typeof node === 'string' && ['en', 'cn'].includes(parts.at(-1) ?? '')
+}
+
+function readFolder<T extends { slug: string; machineTranslated: string[] }>(
   out: Collector,
   entries: [string, string, string][],
   rules: z.ZodType<T>,
@@ -150,6 +160,9 @@ function readFolder<T extends { slug: string }>(
       if (data.slug !== name) out.error(file, ['slug'], 'slug-file')
       if (seen.has(data.slug)) out.error(file, ['slug'], 'duplicate')
       seen.add(data.slug)
+      data.machineTranslated.forEach((path, index) => {
+        if (!isTextField(data, path)) out.error(file, ['machineTranslated', index], 'unknown-field')
+      })
     }
     return { file, name, data }
   })
