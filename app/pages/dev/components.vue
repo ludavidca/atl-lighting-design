@@ -38,7 +38,7 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
     <section v-for="demo in headers" :key="demo.title" class="block">
       <h2 class="kicker">{{ demo.title }}</h2>
       <div class="frame">
-        <img v-if="demo.photo" class="backdrop" :src="demo.photo" alt="" />
+        <img v-if="demo.photo" class="backdrop" :src="demo.photo" alt="" decoding="sync" />
         <SiteHeader
           :path="route.fullPath"
           :items="items"
@@ -72,7 +72,7 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
       <h2 class="kicker">{{ t('dev.column') }}</h2>
       <PageColumn>
         <h3 class="sample-title">{{ t('dev.sample.title') }}</h3>
-        <img class="sample-photo" :src="hall" alt="" />
+        <img class="sample-photo" :src="hall" alt="" decoding="sync" />
         <template #facts>
           <div>
             <dt class="kicker">{{ t('dev.sample.location') }}</dt>
@@ -97,7 +97,7 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
     <section class="block">
       <h2 class="kicker">{{ t('dev.article') }}</h2>
       <PageColumn measure="article">
-        <img class="sample-photo" :src="bridge" alt="" />
+        <img class="sample-photo" :src="bridge" alt="" decoding="sync" />
         <template #body>
           <p>{{ t('dev.sample.lead') }}</p>
           <p>{{ t('dev.sample.text') }}</p>

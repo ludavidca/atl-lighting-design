@@ -112,6 +112,7 @@ describe('timing', () => {
     ['a time within a wider allowance', dissolve(0.3, 0.1, 900), { expectedMs: 600, slackMs: 400 }],
     ['an instant change', instant, { expectedMs: 0 }],
     ['a change too small to time', dissolve(0.2, 0.201, 900), { expectedMs: 0 }],
+    ['any time when timing is off', dissolve(0.3, 0.1, 900), { expectedMs: 320, timed: false }],
   ])('passes %s', (_, frames, rules) => {
     expect(analyseFrames(frames, rules)).toEqual([])
   })

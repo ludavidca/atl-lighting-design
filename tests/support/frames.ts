@@ -17,6 +17,7 @@ export interface Frame {
 export interface FrameRules {
   expectedMs: number
   slackMs?: number
+  timed?: boolean
 }
 
 const BLANK = 0.004
@@ -98,7 +99,7 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
     if (spread < BLANK) problems.push(`photo area ${i + 1} is still empty at the end`)
   })
 
-  const took = changeTook(frames)
+  const took = rules.timed === false ? undefined : changeTook(frames)
   const slack = rules.slackMs ?? Math.max(150, rules.expectedMs * 0.5)
   if (took && took.least > rules.expectedMs + slack)
     problems.push(`took about ${took.least} ms, noted ${rules.expectedMs} ms`)

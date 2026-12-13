@@ -62,6 +62,7 @@ export function useReveal(root: Ref<HTMLElement | null>) {
   const route = useRoute()
   const router = useRouter()
   let animations: Animation[] = []
+  let motion: MediaQueryList | undefined
   const stop = () => {
     animations.forEach((animation) => animation.cancel())
     animations = []
@@ -82,11 +83,13 @@ export function useReveal(root: Ref<HTMLElement | null>) {
         unit.dataset.reveal === 'self' ? [unit] : [...unit.children].map((n) => n as HTMLElement)
       return parts.map((part) => animatePart(part, part === unit, delay))
     })
-    still().addEventListener('change', stop, { once: true })
+    motion = still()
+    motion.addEventListener('change', stop, { once: true })
     window.addEventListener('beforeprint', stop, { once: true })
   })
   onBeforeUnmount(() => {
     stop()
+    motion?.removeEventListener('change', stop)
     window.removeEventListener('beforeprint', stop)
   })
 }

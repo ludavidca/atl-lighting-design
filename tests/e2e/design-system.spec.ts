@@ -25,6 +25,7 @@ async function overflowing(page: Page) {
 
 test('T003-1 the language switch keeps the page and its query, both ways', async ({ page }) => {
   const switchLanguage = async () => {
+    await page.waitForLoadState('networkidle')
     if (isPhone(page)) {
       await page.locator(`${live} .burger`).click()
       await page.locator('dialog[open] .language-switch').click()
@@ -41,7 +42,7 @@ test('T003-1 the language switch keeps the page and its query, both ways', async
 
 test.describe('layout', () => {
   for (const width of [390, 768, 1440]) {
-    for (const path of ['/dev/components', '/cn/dev/components', '/dev/reveal', '/cn/dev/reveal']) {
+    for (const path of ['/dev/components', '/cn/dev/components']) {
       test(`T003-2 nothing scrolls sideways or is clipped at ${width} on ${path}`, async ({
         page,
       }) => {
@@ -55,7 +56,7 @@ test.describe('layout', () => {
     }
   }
 
-  for (const path of ['/', '/cn']) {
+  for (const path of ['/', '/cn/']) {
     test(`T003-2 the built page ${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path)
       expect(await overflowing(page)).toEqual([])

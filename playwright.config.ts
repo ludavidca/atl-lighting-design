@@ -23,8 +23,8 @@ export default defineConfig({
   ],
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], ...desktop } },
-    { name: 'webkit-desktop', retries: 1, use: { ...devices['Desktop Safari'], ...desktop } },
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], ...desktop } },
     { name: 'chromium-phone', use: { ...devices['Pixel 7'], ...phone } },
-    { name: 'webkit-phone', retries: 1, use: { ...devices['iPhone 14'], ...phone } },
+    { name: 'webkit-phone', use: { ...devices['iPhone 14'], ...phone } },
   ],
 })

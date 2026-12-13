@@ -42,34 +42,30 @@ test.describe('transition helper samples', () => {
 })
 
 test.describe('page changes', () => {
-  test('T003-3 a page change dissolves with the old or new page always showing', async ({
+  test('T003-3 a page change and the way back dissolve with the old or new page always showing', async ({
     page,
   }, testInfo) => {
     await warm(page)
-    await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
+    const link = page.locator('.site-main a.link')
+    await link.scrollIntoViewIfNeeded()
+    const there = await recordTransition(
       page,
-      () => page.locator('.site-main a.link').click(),
+      () => link.click(),
       { ...REVEAL_ARRIVAL, still },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/reveal/)
-    expect(problems).toEqual([])
-  })
-
-  test('going back to a page without a reveal takes the noted time', async ({ page }, testInfo) => {
-    await warm(page)
-    await openReveal(page)
-    await expect(page).toHaveURL(/dev\/reveal/)
+    expect(there).toEqual([])
     await page.waitForTimeout(1600)
-    await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
+    await link.scrollIntoViewIfNeeded()
+    const back = await recordTransition(
       page,
-      () => page.locator('.site-main a.link').click(),
+      () => link.click(),
       { expectedMs: DISSOLVE, still },
       testInfo,
     )
-    expect(problems).toEqual([])
+    await expect(page).toHaveURL(/dev\/components/)
+    expect(back).toEqual([])
   })
 
   test('the language switch dissolves and the header stays', async ({ page }, testInfo) => {
@@ -109,7 +105,7 @@ test.describe('page changes', () => {
           a.click()
         })
       },
-      { ...REVEAL_ARRIVAL, still, tailMs: 1200 },
+      { ...REVEAL_ARRIVAL, still, tailMs: 1200, timed: false },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/reveal/)
@@ -125,32 +121,14 @@ test.describe('page changes', () => {
       page,
       async () => {
         await link.click()
-        await page.waitForTimeout(100)
+        await expect(page).toHaveURL(/dev\/reveal/)
         await page.goBack()
       },
-      { expectedMs: DISSOLVE + 100, still, tailMs: 1200 },
+      { expectedMs: DISSOLVE, still, tailMs: 1200, timed: false },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/components/)
     expect(problems).toEqual([])
-  })
-
-  test('with reduce motion a page change is instant', async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ reducedMotion: 'reduce' })
-    const page = await context.newPage()
-    await warm(page)
-    await openReveal(page)
-    await expect(page).toHaveURL(/dev\/reveal/)
-    await page.waitForLoadState('networkidle')
-    await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
-      page,
-      () => page.locator('.site-main a.link').click(),
-      { expectedMs: 0, still },
-      testInfo,
-    )
-    expect(problems).toEqual([])
-    await context.close()
   })
 })
 

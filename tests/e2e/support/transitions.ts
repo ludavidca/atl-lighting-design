@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page, TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import jpeg from 'jpeg-js'
 import { analyseFrames, type Box, type Frame } from '../../support/frames'
 
@@ -10,6 +10,7 @@ export interface TransitionCheck {
   still?: Record<string, string>
   photos?: string[]
   tailMs?: number
+  timed?: boolean
 }
 
 interface Measured {
@@ -77,36 +78,54 @@ function toFrame(shot: Shot): Frame {
   }
 }
 
-async function boxes(page: Page, check: TransitionCheck): Promise<Measured> {
-  const none = {
-    still: Object.fromEntries(Object.keys(check.still ?? {}).map((name) => [name, null])),
-    photos: (check.photos ?? []).map(() => null),
-    dissolving: false,
-  }
-  const late = new Promise<Measured>((resolve) => setTimeout(() => resolve(none), 1000))
-  const measured = page
-    .evaluate(
-      ({ still, photos }) => {
-        const box = (selector: string) => {
-          const el = document.querySelector(selector)
-          if (!el) return null
-          const r = el.getBoundingClientRect()
-          return { x: r.x, y: r.y, width: r.width, height: r.height }
-        }
-        return {
-          still: Object.fromEntries(Object.entries(still).map(([name, s]) => [name, box(s)])),
-          photos: photos.map(box),
-          dissolving: document
+type Counted = Window & { openTransitions?: number }
+
+const countTransitions = (page: Page) =>
+  page.evaluate(() => {
+    const counted = window as Counted
+    if (counted.openTransitions !== undefined) return
+    counted.openTransitions = 0
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      const transition = start(update)
+      counted.openTransitions!++
+      void transition.finished.finally(() => counted.openTransitions!--)
+      return transition
+    }
+  })
+
+const measure = (page: Page, check: TransitionCheck) =>
+  page.evaluate(
+    ({ still, photos }) => {
+      const box = (selector: string) => {
+        const el = document.querySelector(selector)
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { x: r.x, y: r.y, width: r.width, height: r.height }
+      }
+      return {
+        still: Object.fromEntries(Object.entries(still).map(([name, s]) => [name, box(s)])),
+        photos: photos.map(box),
+        dissolving:
+          ((window as Counted).openTransitions ?? 0) > 0 ||
+          document
             .getAnimations()
             .some((a) =>
               (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition'),
             ),
-        }
-      },
-      { still: check.still ?? {}, photos: check.photos ?? [] },
-    )
-    .catch(() => none)
-  return Promise.race([measured, late])
+      }
+    },
+    { still: check.still ?? {}, photos: check.photos ?? [] },
+  )
+
+async function boxes(page: Page, check: TransitionCheck): Promise<Measured> {
+  try {
+    return await measure(page, check)
+  } catch (error) {
+    if (!String(error).includes('Execution context was destroyed')) throw error
+    await page.waitForLoadState('domcontentloaded')
+    return measure(page, check)
+  }
 }
 
 async function shoot(page: Page, t0: number, check: TransitionCheck): Promise<Shot> {
@@ -117,7 +136,7 @@ async function shoot(page: Page, t0: number, check: TransitionCheck): Promise<Sh
       quality: 50,
       scale: 'css',
       animations: 'allow',
-      timeout: 2000,
+      timeout: 5000,
     }),
     boxes(page, check),
   ])
@@ -138,14 +157,12 @@ async function settledShot(page: Page, t0: number, check: TransitionCheck): Prom
 async function screenshotLoop(page: Page, act: () => Promise<unknown>, check: TransitionCheck) {
   const shots: Shot[] = []
   await page.screenshot({ type: 'jpeg', quality: 50, scale: 'css' })
+  await countTransitions(page)
   const t0 = Date.now()
   shots.push(await shoot(page, t0, check))
   const acted = act()
   const until = check.expectedMs + (check.tailMs ?? 500)
-  while (Date.now() - t0 < until) {
-    const shot = await shoot(page, t0, check).catch(() => undefined)
-    if (shot) shots.push(shot)
-  }
+  while (Date.now() - t0 < until) shots.push(await settledShot(page, t0, check))
   await acted
   shots.push(await settledShot(page, t0, check))
   return shots.map((shot, i) => ({
@@ -158,19 +175,27 @@ async function screencast(page: Page, act: () => Promise<unknown>, check: Transi
   const width = page.viewportSize()!.width
   const session = await page.context().newCDPSession(page)
   const presented: { at: number; buf: Buffer; width: number }[] = []
-  session.on('Page.screencastFrame', (frame) => {
+  const onFrame = (frame: {
+    data: string
+    sessionId: number
+    metadata: { timestamp?: number; deviceWidth: number }
+  }) => {
     const buf = Buffer.from(frame.data, 'base64')
     presented.push({ at: frame.metadata.timestamp! * 1000, buf, width: frame.metadata.deviceWidth })
-    session.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => {})
-  })
-  const before = await shoot(page, Date.now(), check)
+    void session.send('Page.screencastFrameAck', { sessionId: frame.sessionId })
+  }
+  session.on('Page.screencastFrame', onFrame)
+  const before = await settledShot(page, Date.now(), check)
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 50, maxWidth: width })
+  await expect.poll(() => presented.length).toBeGreaterThan(0)
+  await page.waitForTimeout(100)
   const measured: (Measured & { at: number })[] = []
   const t0 = Date.now()
   const acted = act()
   const until = check.expectedMs + (check.tailMs ?? 500)
   while (Date.now() - t0 < until) measured.push({ at: Date.now(), ...(await boxes(page, check)) })
   await acted
+  session.off('Page.screencastFrame', onFrame)
   await session.send('Page.stopScreencast')
   await session.detach()
   const after = await settledShot(page, t0, check)
@@ -201,14 +226,15 @@ export async function recordTransition(
   check: TransitionCheck,
   testInfo: TestInfo,
 ) {
-  const shots =
-    page.context().browser()?.browserType().name() === 'chromium'
-      ? await screencast(page, act, check)
-      : await screenshotLoop(page, act, check)
+  const chromium = page.context().browser()?.browserType().name() === 'chromium'
+  const shots = chromium
+    ? await screencast(page, act, check)
+    : await screenshotLoop(page, act, check)
 
   const problems = analyseFrames(shots.map(toFrame), {
     expectedMs: check.expectedMs,
     slackMs: check.slackMs,
+    timed: chromium && check.timed !== false,
   })
   if (problems.length) {
     const dir = testInfo.outputPath('frames')
