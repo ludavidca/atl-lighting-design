@@ -11,6 +11,7 @@ const AVIF_QUALITY = 60
 const webpQuality = (width: number) => (width >= PHOTO_WIDTHS.at(-1)! ? 70 : 85)
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp', 'tiff'])
+const MAX_PIXELS = 100_000_000
 const PLACEHOLDER_WIDTH = 16
 
 export interface Meta {
@@ -33,7 +34,7 @@ sharp.cache(false)
 export async function inspect(original: Buffer): Promise<Inspection> {
   let info: Metadata
   try {
-    info = await sharp(original).metadata()
+    info = await sharp(original, { limitInputPixels: false }).metadata()
   } catch {
     return { kind: 'refused', message: 'photo-type' }
   }
@@ -43,16 +44,17 @@ export async function inspect(original: Buffer): Promise<Inspection> {
   if (!ACCEPTED.has(info.format) || !info.width || !info.height) {
     return { kind: 'refused', message: 'photo-type' }
   }
+  if (info.width * info.height > MAX_PIXELS) return { kind: 'refused', message: 'photo-pixels' }
   const { width, height } = info.autoOrient
   return { kind: 'accepted', width, height }
 }
 
 export async function render(original: Buffer, edit: Edit = {}): Promise<Rendered> {
-  let upright = sharp(original, { limitInputPixels: 20_000 * 20_000 }).autoOrient()
-  if (edit.rotate) upright = sharp(await upright.toBuffer()).rotate(edit.rotate)
+  let upright = sharp(original, { limitInputPixels: MAX_PIXELS }).autoOrient()
+  if (edit.rotate) upright = upright.rotate(edit.rotate)
   if (edit.crop) {
     const { x, y, width, height } = edit.crop
-    upright = sharp(await upright.toBuffer()).extract({ left: x, top: y, width, height })
+    upright = upright.extract({ left: x, top: y, width, height })
   }
   const { data, info } = await upright
     .toColourspace('srgb')

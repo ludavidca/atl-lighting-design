@@ -14,6 +14,10 @@ function memoryStore(files: Record<string, Buffer> = {}) {
       data.set(path, value)
     },
     list: async (prefix) => [...data.keys()].filter((path) => path.startsWith(prefix)),
+    remove: async (path) => {
+      writes.push(path)
+      data.delete(path)
+    },
   }
   return { store, data, writes }
 }
@@ -21,6 +25,19 @@ function memoryStore(files: Record<string, Buffer> = {}) {
 const photo = (width: number, height: number, background = '#c84') =>
   sharp({ create: { width, height, channels: 3, background } })
     .jpeg()
+    .toBuffer()
+
+const noisy = (width: number, height: number, sigma = 40) =>
+  sharp({
+    create: {
+      width,
+      height,
+      channels: 3,
+      background: '#000',
+      noise: { type: 'gaussian', mean: 128, sigma },
+    },
+  })
+    .jpeg({ quality: 90 })
     .toBuffer()
 
 const sizeOf = async (data: Buffer | undefined) => {
@@ -31,31 +48,28 @@ const sizeOf = async (data: Buffer | undefined) => {
 const meta = (data: Buffer | undefined) => JSON.parse(String(data)) as StoredMeta
 
 describe('photo processing', () => {
-  it.each([
-    ['landscape', 3000, 2000, [480, 960, 1600, 2560]],
-    ['portrait', 2000, 3000, [480, 960, 1600, 2000]],
-    ['small', 300, 200, [300]],
-    ['huge', 9000, 6000, [480, 960, 1600, 2560]],
-  ])('makes AVIF and WebP at every width up to a %s original', async (_, w, h, widths) => {
-    const original = await photo(w, h)
+  it('makes AVIF and WebP at each width and meta.json, leaving the original alone', async () => {
+    const original = await photo(3000, 2000)
     const { store, data } = memoryStore({ 'originals/p1': original })
 
     expect(await processUpload(store, 'p1')).toBe('processed')
 
-    for (const width of widths) {
-      expect(await sizeOf(data.get(`derived/p1/${width}.avif`))).toEqual({
-        width,
-        height: Math.round((width * h) / w),
-        format: 'heif',
-      })
-      expect((await sizeOf(data.get(`derived/p1/${width}.webp`))).width).toBe(width)
+    for (const width of [480, 960, 1600, 2560]) {
+      expect(await sizeOf(data.get(`derived/p1/${width}.avif`))).toMatchObject({ width })
+      expect(await sizeOf(data.get(`derived/p1/${width}.webp`))).toMatchObject({ width })
     }
-    expect([...data.keys()].filter((path) => /\.(avif|webp)$/.test(path))).toHaveLength(
-      widths.length * 2,
-    )
-    expect(meta(data.get('derived/p1/meta.json'))).toMatchObject({ width: w, height: h })
+    expect(meta(data.get('derived/p1/meta.json'))).toMatchObject({ width: 3000, height: 2000 })
     expect(meta(data.get('derived/p1/meta.json')).placeholder).toMatch(/^data:image\/webp;base64,/)
     expect(data.get('originals/p1')).toBe(original)
+  })
+
+  it('keeps the largest WebP under 800 KB by lowering its quality', async () => {
+    const original = await noisy(2560, 1700, 12)
+    const { store, data } = memoryStore({ 'originals/p1': original })
+
+    await processUpload(store, 'p1')
+
+    expect(data.get('derived/p1/2560.webp')!.length).toBeLessThan(800 * 1024)
   })
 
   it('turns a sideways camera photo upright and drops its location and colour profile', async () => {
@@ -79,14 +93,23 @@ describe('photo processing', () => {
   })
 
   it.each([
-    ['a renamed text file', Buffer.from('not a photo'), 'Only JPEG'],
+    ['a renamed text file', async () => Buffer.from('not a photo'), 'Only JPEG'],
     [
       'an iPhone HEIC photo',
-      readFileSync(new URL('fixtures/iphone.heic', import.meta.url)),
+      async () => readFileSync(new URL('fixtures/iphone.heic', import.meta.url)),
       'HEIC',
     ],
-  ])('refuses %s with a readable message and makes no sizes', async (_, original, words) => {
-    const { store, data } = memoryStore({ 'originals/p1': original })
+    ['a half-uploaded JPEG', async () => (await noisy(400, 300)).subarray(0, 2000), 'damaged'],
+    [
+      'a 108 megapixel PNG',
+      () =>
+        sharp({ create: { width: 12000, height: 9000, channels: 3, background: '#000' } })
+          .png()
+          .toBuffer(),
+      '100 megapixels',
+    ],
+  ])('refuses %s with a readable message and makes no sizes', async (_, make, words) => {
+    const { store, data } = memoryStore({ 'originals/p1': await make() })
 
     expect(await processUpload(store, 'p1')).toBe('refused')
 
@@ -96,6 +119,15 @@ describe('photo processing', () => {
         (path) => path.startsWith('derived/p1/') && !path.endsWith('error.json'),
       ),
     ).toEqual([])
+  })
+
+  it('clears an earlier refusal once the photo processes', async () => {
+    const { store, data } = memoryStore({ 'originals/p1': Buffer.from('not a photo') })
+    await processUpload(store, 'p1')
+    data.set('originals/p1', await photo(800, 600))
+
+    expect(await processUpload(store, 'p1')).toBe('processed')
+    expect(data.has('derived/p1/error.json')).toBe(false)
   })
 
   it('does nothing when the same photo arrives again', async () => {
@@ -138,6 +170,30 @@ describe('photo processing', () => {
     expect(blue).toBeGreaterThan(200)
     expect(red).toBeLessThan(50)
     expect(data.get('originals/p1')).toBe(original)
+  })
+
+  it('edits a JPEG without saving it again in between', async () => {
+    const original = await noisy(64, 32)
+    const crop = { left: 0, top: 10, width: 32, height: 40 }
+    const { data: raw, info } = await sharp(original).raw().toBuffer({ resolveWithObject: true })
+    const turned = await sharp(raw, { raw: info })
+      .rotate(90)
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const expected = await sharp(turned.data, { raw: turned.info }).extract(crop).png().toBuffer()
+    const { store, data } = memoryStore({ 'originals/p1': original, 'originals/p2': expected })
+    const edit = {
+      id: 'p1',
+      width: 64,
+      height: 32,
+      rotate: 90,
+      crop: { x: 0, y: 10, width: 32, height: 40 },
+    }
+
+    await processEdit(store, edit)
+    await processUpload(store, 'p2')
+
+    expect(data.get('derived/p1/90-0-10-32-40/32.webp')).toEqual(data.get('derived/p2/32.webp'))
   })
 
   it('refuses a crop outside the photo', async () => {

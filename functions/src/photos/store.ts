@@ -5,6 +5,7 @@ export interface PhotoStore {
   read(path: string): Promise<Buffer | undefined>
   write(path: string, data: Buffer, contentType: string): Promise<void>
   list(prefix: string): Promise<string[]>
+  remove(path: string): Promise<void>
 }
 
 export function bucketStore(bucketName?: string): PhotoStore {
@@ -20,6 +21,9 @@ export function bucketStore(bucketName?: string): PhotoStore {
     },
     async write(path, data, contentType) {
       await bucket.file(path).save(data, { contentType, resumable: false })
+    },
+    async remove(path) {
+      await bucket.file(path).delete({ ignoreNotFound: true })
     },
     async list(prefix) {
       const [files] = await bucket.getFiles({ prefix })

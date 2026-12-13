@@ -49,6 +49,7 @@ describe('photo storage', () => {
   it('an editor uploads accepted photos and reads sizes, and nothing else', async () => {
     const storage = env.authenticatedContext('u1', editor).storage()
     await assertSucceeds(upload(storage, 'originals/p2'))
+    await assertFails(upload(storage, 'originals/p2'))
     await assertSucceeds(storage.ref('derived/p1/480.webp').getDownloadURL())
 
     await assertFails(upload(storage, 'originals/p3', 'text/plain'))

@@ -9,7 +9,8 @@ service firebase.storage {
     }
 
     match /originals/{id} {
-      allow create, update: if editor()
+      allow create: if editor()
+        && resource == null
         && id.matches('[A-Za-z0-9_-]{1,100}')
         && request.resource.size <= 30 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|tiff)');

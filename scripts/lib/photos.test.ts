@@ -18,6 +18,7 @@ function fakeStore(ids: string[]) {
       return ids.includes(path.split('/')[1]!) ? Buffer.from('x') : undefined
     },
     write: async () => undefined,
+    remove: async () => undefined,
     list: async () => [],
   }
   return { store, reads }
