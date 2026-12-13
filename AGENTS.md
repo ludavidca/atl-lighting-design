@@ -10,7 +10,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 | Reviewer A and reviewer B | Independent reviews: the ticket, and the code ([`REVIEW.md`](REVIEW.md)) | Edit the code |
 | Comment reviewer | Flags comments that break the rules below | |
 | Design reviewer | Compares screenshots and transitions with the design | Accepts "close enough" without listing the difference |
-| Security reviewer | `/security-review` on risky changes | |
+| Adversarial reviewer | Attacks changes to anything that needs admin rights ([`REVIEW.md`](REVIEW.md)), and runs `/security-review` on them | Touches the live project or sends real email |
 | David | Approves risky pull requests; does the tasks in each ticket's "David" section | |
 
 ## Taking a ticket
@@ -27,7 +27,7 @@ ATL Lighting Design V2: a bilingual website for a lighting design firm in Shangh
 5. Open a pull request: each acceptance criterion and test ID, the check output, the screenshots beside the design, follow-ups.
 
 ## Review
-Follow [`REVIEW.md`](REVIEW.md): two independent reviewers on every pull request, plus a design reviewer when the screen changes, each a new session started by the orchestrator.
+Follow [`REVIEW.md`](REVIEW.md): two independent reviewers on every pull request, plus a design reviewer when the screen changes and an adversarial reviewer when something needing admin rights changes, each a new session started by the orchestrator.
 - Every finding is fixed or answered with a reason. Three rounds at most.
 - A finding that keeps coming back becomes a lint rule, a skill or a line in `REVIEW.md`.
 - Merge only with checks green and every reviewer passing. Risky changes (`functions/`, Firebase rules, deploy workflows) also need David.

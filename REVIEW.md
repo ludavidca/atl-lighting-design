@@ -29,5 +29,14 @@
 3. Transitions: frames and timing against the reference; no black flash, no layout jump; reduce motion works.
 4. Take your own screenshots from the preview; don't rely on the worker's.
 
+## Adversarial reviewer
+Added for any change to something that needs admin rights: `functions/` (sign-in, publishing, uploads, anything that sends email), code that writes JSON under `content/` or checks it, `layers/admin/`, `storage.rules`, `firebase.json` and deploy workflows. It works alongside A and B and assumes the caller is hostile.
+1. Every privileged action refuses a missing, bad, unverified or non-allowed sign-in, checked on the server, not only in the editor.
+2. A signed-in caller cannot do more than the action allows: write outside `content/` and photo storage, delete or overwrite other files, or choose a commit, path or email recipient it shouldn't.
+3. Input is checked against `shared/schema/` on the server: extra fields, wrong types, very large values, `..` paths, script or HTML in text.
+4. Repeating, racing or interrupting a call cannot leave half-written content, lose an edit or send email again and again.
+5. Errors and logs show no secrets, tokens or private addresses.
+6. Each fault is shown with a failing test or command against fakes or the emulators, never the live project or a real inbox. A check that was not run is reported as not run.
+
 ## Report
 Verdict (pass or changes needed), then findings ranked, each with where and why it matters.
