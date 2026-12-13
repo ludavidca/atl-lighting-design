@@ -11,7 +11,7 @@
 1. Each requirement and "Done when" item is met; run it, don't trust the description.
 2. Every listed test case exists, tests behaviour, and fails without the change.
 3. `npm run check` passes when you run it yourself.
-4. Try the edge cases: empty, very long, missing photo, both languages, phone width, keyboard, slow network, JavaScript off.
+4. Try the edge cases that apply to this change: empty, very long, missing photo, both languages, phone width, keyboard, slow network, JavaScript off. Report a missing test only when a real behaviour is untested.
 5. Nothing outside the ticket: no extra features, no files it doesn't own.
 
 ## Reviewer B: is the code sound?
@@ -22,6 +22,7 @@
 5. Errors are handled and readable; no swallowed failures, `any`, or lint suppressions.
 6. No secrets; permissions and paths checked (risky changes also get `/security-review`).
 7. Comments follow `.claude/CLAUDE.md`.
+8. Tests are lean: no overlapping or duplicate tests, no groups named after reviews or fixes, no tests of library behaviour or exact wording, one set of test data, test code not far longer than the code.
 
 ## Design reviewer
 1. Screenshots at 390 and 1440 wide, English and Chinese, beside the reference: layout, alignment, spacing, type, colour.

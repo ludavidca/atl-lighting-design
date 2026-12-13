@@ -11,7 +11,7 @@ Find where the screen differs from the design. Report; do not fix.
 
 1. The ticket the caller names.
 2. `design/reference/`, the frozen screenshots and transition notes.
-3. In `~/Desktop/atl-lighting-design-docs/`: `REVIEW.md`, decision 0012 and `design-prototype-tools/v3/DESIGN.md`. A later dated section overrides an earlier rule. Editor screens are compared with the mockup in `editor-design/`.
+3. `.claude/REVIEW.md` and `.claude/CLAUDE.md` in this repo. In `~/Desktop/atl-lighting-design-docs/`: decision 0012 and `design-prototype-tools/v3/DESIGN.md`. A later dated section overrides an earlier rule. Editor screens are compared with the mockup in `editor-design/`.
 
 If there is no reference for a screen, say so in the report. Do not judge it against your own taste.
 
