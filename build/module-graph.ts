@@ -11,8 +11,8 @@ export interface Graph {
 }
 
 const FIREBASE = /\/node_modules\/(@firebase|firebase|firebaseui|vuefire|nuxt-vuefire)\//
-const NUXT_REGISTRY = /^virtual:nuxt:.*(routes|layouts|middleware)\.mjs$/
-const EDITOR_ROUTE = /\/layers\/admin\/app\/(pages|layouts|middleware)\//
+const ROUTE_TABLE = /^virtual:nuxt:.*routes\.mjs$/
+const EDITOR_PAGE = /\/layers\/admin\/app\/pages\//
 
 const isRestricted = (graph: Graph, id: string) =>
   id.startsWith(`${graph.root}/layers/admin/`) || FIREBASE.test(id)
@@ -41,7 +41,7 @@ function publicModules(graph: Graph) {
     if (!info) continue
     for (const target of info.imports) visit(target, id)
     for (const target of info.dynamicImports) {
-      if (!(NUXT_REGISTRY.test(id) && EDITOR_ROUTE.test(target))) visit(target, id)
+      if (!(ROUTE_TABLE.test(id) && EDITOR_PAGE.test(target))) visit(target, id)
     }
   }
 

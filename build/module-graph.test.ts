@@ -68,6 +68,22 @@ describe('T001-5 editor and Firebase code stay off public pages', () => {
   })
 })
 
+describe('editor layouts and middleware can be used by name', () => {
+  it.each([
+    ['layouts', '/site/layers/admin/app/layouts/editor.vue'],
+    ['middleware', '/site/layers/admin/app/middleware/guard.ts'],
+  ])('fails when the %s registry offers an editor file to every page', (kind, file) => {
+    const registry = `virtual:nuxt:%23build%2F${kind}.mjs`
+    const named = graph({
+      ...clean,
+      [entry]: [[routes, registry]],
+      [registry]: [[], [file]],
+      [file]: [[firebase]],
+    })
+    expect(findViolations(named)).not.toEqual([])
+  })
+})
+
 describe('editor chunks', () => {
   const editor = new Set([admin, firebase])
 

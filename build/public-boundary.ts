@@ -35,7 +35,14 @@ export default defineNuxtModule({
 
           const violations = findViolations(graph)
           if (violations.length) {
-            this.error(`Editor or Firebase code reaches public pages:\n${violations.join('\n')}`)
+            const hint = violations.some((chain) =>
+              /layers\/admin\/app\/(layouts|middleware)\//.test(chain),
+            )
+              ? '\nAny page can use a layout or named middleware by its name, so the editor layer cannot have them. Do the job in a component that editor pages use.'
+              : ''
+            this.error(
+              `Editor or Firebase code reaches public pages:\n${violations.join('\n')}${hint}`,
+            )
           }
 
           const editorOnly = editorOnlyModules(graph)
