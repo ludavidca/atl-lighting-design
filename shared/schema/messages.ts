@@ -1,0 +1,85 @@
+import type { z } from 'zod'
+import type { Text } from './content.ts'
+
+export const MESSAGES = {
+  required: { en: 'Required', cn: '必填' },
+  slug: {
+    en: 'Use lower-case letters and numbers, joined by single hyphens',
+    cn: '只能使用小写字母和数字，以单个连字符连接',
+  },
+  'photo-id': { en: 'Not a valid photo id', cn: '照片编号无效' },
+  'crop-outside': { en: 'The crop goes outside the photo', cn: '裁剪范围超出照片' },
+  'order-key': { en: 'Use a year or "none"', cn: '请使用年份或 "none"' },
+  'unknown-field': { en: 'Unknown field', cn: '未知字段' },
+  'invalid-json': { en: 'This file is not valid JSON', cn: '文件不是有效的 JSON' },
+  'unknown-file': { en: 'This file does not belong here', cn: '此文件不应放在这里' },
+  'missing-file': { en: 'This file is missing', cn: '缺少此文件' },
+  'slug-file': { en: 'The slug must match the file name', cn: '标识必须与文件名一致' },
+  duplicate: { en: 'Already used by another entry', cn: '已被其他条目使用' },
+  'unknown-category': { en: 'No such category', cn: '没有这个分类' },
+  'unknown-body': { en: 'No such award body', cn: '没有这个颁奖机构' },
+  'unknown-project': { en: 'No such project', cn: '没有这个项目' },
+  'hidden-project': { en: 'This project is hidden', cn: '此项目已隐藏' },
+  'unknown-photo': { en: 'This photo has not been uploaded', cn: '此照片尚未上传' },
+  'missing-order': { en: 'Not in the project order', cn: '未列入项目排序' },
+  'wrong-year': {
+    en: "Listed under a year other than the project's",
+    cn: '所在年份与项目年份不符',
+  },
+  'listed-twice': { en: 'Listed more than once', cn: '重复列出' },
+  'no-year': { en: 'No year yet', cn: '尚未填写年份' },
+  'no-description': { en: 'No description yet', cn: '尚未填写简介' },
+} satisfies Record<string, Text>
+
+export type MessageKey = keyof typeof MESSAGES
+
+const isKey = (message: string): message is MessageKey => Object.hasOwn(MESSAGES, message)
+
+const invalid = { en: 'Not a valid value', cn: '无效的值' }
+
+const TYPES: Record<string, string> = {
+  string: '文字',
+  number: '数字',
+  int: '整数',
+  boolean: '是或否',
+  array: '列表',
+  object: '对象',
+}
+
+export function issueMessage(issue: z.core.$ZodIssue): Text {
+  if (isKey(issue.message)) return MESSAGES[issue.message]
+  switch (issue.code) {
+    case 'invalid_type':
+      if (issue.input === undefined) return MESSAGES.required
+      return {
+        en: `Expected ${issue.expected}`,
+        cn: `应为${TYPES[issue.expected] ?? issue.expected}`,
+      }
+    case 'too_small': {
+      const minimum = String(issue.minimum)
+      if (issue.origin === 'array') {
+        return { en: `Add at least ${minimum}`, cn: `至少需要 ${minimum} 项` }
+      }
+      return { en: `Must be at least ${minimum}`, cn: `不能小于 ${minimum}` }
+    }
+    case 'too_big': {
+      const maximum = String(issue.maximum)
+      return { en: `Must be at most ${maximum}`, cn: `不能大于 ${maximum}` }
+    }
+    case 'invalid_format':
+      return { en: `Not a valid ${issue.format}`, cn: `格式无效（${issue.format}）` }
+    case 'invalid_value':
+      return {
+        en: `Choose one of: ${issue.values.join(', ')}`,
+        cn: `请选择：${issue.values.join('、')}`,
+      }
+    case 'invalid_union':
+      return { en: 'Not one of the allowed kinds', cn: '不是允许的类型' }
+    case 'invalid_key':
+      return issue.issues[0] ? issueMessage(issue.issues[0]) : invalid
+    case 'unrecognized_keys':
+      return MESSAGES['unknown-field']
+    default:
+      return invalid
+  }
+}

@@ -1,0 +1,401 @@
+import { describe, expect, it } from 'vitest'
+import { asText, photo, project, validFiles } from './test-content.ts'
+import { validateContent, type Problem } from './validate.ts'
+
+type Files = Record<string, unknown>
+
+function check(change: (files: Files) => void = () => {}, photos?: ReadonlySet<string>) {
+  const files = validFiles()
+  change(files)
+  return validateContent(asText(files), { photos })
+}
+
+const where = (problems: Problem[]) => problems.map((p) => `${p.file} ${p.field}`)
+
+function at(files: Files, path: string): Record<string, unknown> {
+  return files[path] as Record<string, unknown>
+}
+
+function awardList(files: Files): Record<string, unknown>[] {
+  return at(files, 'awards.json').awards as Record<string, unknown>[]
+}
+
+const firstAward = (files: Files) => awardList(files)[0] as Record<string, unknown>
+
+const firstOffice = (files: Files) =>
+  (files['offices.json'] as Record<string, unknown>[])[0] as Record<string, unknown>
+
+describe('T002-1 a valid set', () => {
+  it('passes with only the expected warnings', () => {
+    const report = check()
+    expect(report.errors).toEqual([])
+    expect(where(report.warnings)).toEqual(['projects/zh-8.json year'])
+  })
+
+  it('warns once for a missing description and once for a missing year', () => {
+    const report = check((files) => {
+      files['projects/zh-8.json'] = project('zh-8', {
+        year: undefined,
+        description: undefined,
+        category: 'commercial',
+      })
+    })
+    expect(report.errors).toEqual([])
+    expect(where(report.warnings)).toEqual([
+      'projects/zh-8.json year',
+      'projects/zh-8.json description',
+    ])
+  })
+
+  it('accepts an empty news body, hidden items and a project sharing a slug with news', () => {
+    const report = check((files) => {
+      at(files, 'news/ies-2023.json').body = []
+      at(files, 'projects/zh-8.json').hidden = true
+      files['news/zh-8.json'] = { ...at(files, 'news/ies-2023.json'), slug: 'zh-8' }
+    })
+    expect(report.errors).toEqual([])
+  })
+})
+
+describe('T002-2 both languages', () => {
+  it.each([
+    ['title', { en: 'Hotel' }],
+    ['title', { cn: '酒店' }],
+    ['title', { en: 'Hotel', cn: '   ' }],
+    ['title', { en: 'Hotel', cn: '\u200b' }],
+    ['location', { en: 'Hangzhou, China' }],
+    ['location', undefined],
+    ['description', { en: 'Only English.' }],
+  ])('%s set to %j fails', (field, value) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json')[field] = value
+    })
+    expect(where(report.errors)[0]).toMatch(new RegExp(`^projects/fangxia-hotel.json ${field}`))
+  })
+
+  it('a text in office, page or award fails without Chinese', () => {
+    const report = check((files) => {
+      at(files, 'pages/site.json').footer = { en: '© ATL' }
+    })
+    expect(where(report.errors)).toEqual(['pages/site.json footer.cn'])
+  })
+})
+
+describe('T002-3 categories', () => {
+  it.each([
+    ['unknown', 'museum'],
+    ['missing', undefined],
+    ['two', ['hospitality', 'commercial']],
+  ])('%s category fails', (_, category) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').category = category
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json category'])
+  })
+
+  it('deleting a category in use fails on the project that uses it', () => {
+    const report = check((files) => {
+      files['categories.json'] = [{ id: 'hospitality', name: { en: 'Hospitality', cn: '酒店' } }]
+    })
+    expect(where(report.errors)).toEqual(['projects/zh-8.json category'])
+  })
+
+  it('duplicate ids fail in categories, offices, bodies and awards', () => {
+    const report = check((files) => {
+      const categories = files['categories.json'] as unknown[]
+      categories.push(categories[0])
+      const offices = files['offices.json'] as unknown[]
+      offices.push(offices[0])
+      const awards = at(files, 'awards.json')
+      ;(awards.bodies as unknown[]).push((awards.bodies as unknown[])[0])
+      awardList(files).push(firstAward(files))
+    })
+    expect(where(report.errors)).toEqual([
+      'categories.json 2.id',
+      'offices.json 1.id',
+      'awards.json bodies.1.id',
+      'awards.json awards.1.id',
+    ])
+  })
+})
+
+describe('T002-4 slugs, years, photos and order', () => {
+  it('a duplicate project slug fails', () => {
+    const report = check((files) => {
+      files['projects/copy.json'] = project('fangxia-hotel')
+    })
+    expect(where(report.errors)).toContain('projects/copy.json slug')
+  })
+
+  it('a duplicate news slug fails', () => {
+    const report = check((files) => {
+      files['news/copy.json'] = at(files, 'news/ies-2023.json')
+    })
+    expect(where(report.errors)).toContain('news/copy.json slug')
+  })
+
+  it.each(['fangxia hotel', 'fangxia/hotel', 'Fangxia', '-fangxia', 'fangxia-', 'a--b', ''])(
+    'slug %j fails',
+    (slug) => {
+      const report = check((files) => {
+        at(files, 'projects/fangxia-hotel.json').slug = slug
+      })
+      expect(where(report.errors)).toContain('projects/fangxia-hotel.json slug')
+    },
+  )
+
+  it('a file name that does not match the slug fails', () => {
+    const report = check((files) => {
+      files['projects/other.json'] = files['projects/fangxia-hotel.json']
+      delete files['projects/fangxia-hotel.json']
+    })
+    expect(where(report.errors)).toContain('projects/other.json slug')
+  })
+
+  it.each([1989, 2101, 2020.5, '2020'])('year %j fails', (year) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').year = year
+    })
+    expect(where(report.errors)[0]).toBe('projects/fangxia-hotel.json year')
+  })
+
+  it.each([1990, 2100])('year %j passes', (year) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').year = year
+      files['order.json'] = { [year]: ['fangxia-hotel'], none: ['zh-8'] }
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it.each([
+    ['cover', undefined],
+    ['images', []],
+    ['images', undefined],
+  ])('%s set to %j fails', (field, value) => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json')[field] = value
+    })
+    expect(where(report.errors)).toEqual([`projects/fangxia-hotel.json ${field}`])
+  })
+
+  it('an unknown field fails', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').descripton = { en: 'x', cn: 'x' }
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json descripton'])
+  })
+
+  it.each([
+    ['missing from order', { '2020': [], none: ['zh-8'] }, 'order.json fangxia-hotel'],
+    [
+      'listed twice',
+      { '2020': ['fangxia-hotel', 'fangxia-hotel'], none: ['zh-8'] },
+      'order.json 2020.1',
+    ],
+    ['under the wrong year', { '2021': ['fangxia-hotel'], none: ['zh-8'] }, 'order.json 2021.0'],
+    ['under none with a year', { none: ['zh-8', 'fangxia-hotel'] }, 'order.json none.1'],
+    ['unknown', { '2020': ['fangxia-hotel', 'ghost'], none: ['zh-8'] }, 'order.json 2020.1'],
+    ['bad key', { '2020': ['fangxia-hotel'], none: ['zh-8'], later: [] }, 'order.json later'],
+    [
+      'prototype key',
+      JSON.parse('{"2020":["fangxia-hotel"],"none":["zh-8"],"__proto__":[]}'),
+      'order.json __proto__',
+    ],
+  ])('a project %s fails', (_, order, expected) => {
+    const report = check((files) => {
+      files['order.json'] = order
+    })
+    expect(where(report.errors)).toContain(expected)
+  })
+
+  it('an empty year list passes', () => {
+    const report = check((files) => {
+      files['order.json'] = { '2020': ['fangxia-hotel'], '2019': [], none: ['zh-8'] }
+    })
+    expect(report.errors).toEqual([])
+  })
+})
+
+describe('T002-5 references', () => {
+  it('an award pointing at a missing project or body fails', () => {
+    const report = check((files) => {
+      firstAward(files).projects = ['ghost']
+      firstAward(files).body = 'cies'
+    })
+    expect(where(report.errors)).toEqual([
+      'awards.json awards.0.body',
+      'awards.json awards.0.projects.0',
+    ])
+  })
+
+  it('deleting a body in use fails', () => {
+    const report = check((files) => {
+      at(files, 'awards.json').bodies = []
+    })
+    expect(where(report.errors)).toEqual(['awards.json awards.0.body'])
+  })
+
+  it('a slide pointing at a missing project fails; a slide with no project passes', () => {
+    const report = check((files) => {
+      const home = at(files, 'pages/home.json')
+      home.slides = [{ image: photo(), project: 'ghost' }, { image: photo() }]
+    })
+    expect(where(report.errors)).toEqual(['pages/home.json slides.0.project'])
+  })
+
+  it('no slides fails', () => {
+    const report = check((files) => {
+      at(files, 'pages/home.json').slides = []
+    })
+    expect(where(report.errors)).toEqual(['pages/home.json slides'])
+  })
+
+  it('a slide or award linking a hidden project warns', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').hidden = true
+    })
+    expect(report.errors).toEqual([])
+    expect(where(report.warnings)).toContain('pages/home.json slides.0.project')
+    expect(where(report.warnings)).toContain('awards.json awards.0.projects.0')
+  })
+
+  it('with known photos given, every referenced photo must be known', () => {
+    const report = check(
+      (files) => {
+        at(files, 'projects/fangxia-hotel.json').images = [photo('gone')]
+        at(files, 'news/ies-2023.json').cover = photo('gone')
+        firstAward(files).image = photo('gone')
+        firstOffice(files).photo = photo('gone')
+        const home = at(files, 'pages/home.json')
+        home.slides = [{ image: photo('gone') }]
+        ;(home.designer as Record<string, unknown>).photo = photo('gone')
+        ;(at(files, 'pages/contact.json').careers as Record<string, unknown>).photo = photo('gone')
+      },
+      new Set(['a1b2c3']),
+    )
+    expect(where(report.errors)).toEqual([
+      'offices.json 0.photo',
+      'awards.json awards.0.image',
+      'projects/fangxia-hotel.json images.0',
+      'news/ies-2023.json cover',
+      'pages/home.json slides.0.image',
+      'pages/home.json designer.photo',
+      'pages/contact.json careers.photo',
+    ])
+  })
+
+  it('without known photos, photos are not checked', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').images = [photo('gone')]
+    })
+    expect(report.errors).toEqual([])
+  })
+})
+
+describe('T002-6 images', () => {
+  const withImage = (image: Record<string, unknown>) =>
+    check((files) => {
+      at(files, 'projects/fangxia-hotel.json').cover = { ...photo('a1b2c3', 800, 600), ...image }
+    })
+  const crop = (x: number, y: number, width: number, height: number) => ({
+    crop: { x, y, width, height },
+  })
+
+  it.each([
+    ['past the right edge', crop(100, 0, 701, 600)],
+    ['past the bottom edge', crop(0, 1, 800, 600)],
+    ['negative x', crop(-1, 0, 100, 100)],
+    ['zero width', crop(0, 0, 0, 100)],
+    ['negative height', crop(0, 0, 100, -5)],
+    ['fractional pixels', crop(0.5, 0, 100, 100)],
+    ['rotated 90, fitting only unrotated', { rotate: 90, ...crop(0, 0, 800, 600) }],
+    ['rotated 45', { rotate: 45 }],
+    ['focus above 1', { focus: { x: 1.2, y: 0.5 } }],
+    ['focus below 0', { focus: { x: 0.5, y: -0.1 } }],
+    ['id with a slash', { id: 'a/b' }],
+    ['id with dots', { id: '..' }],
+    ['zero width', { width: 0 }],
+    ['fractional height', { height: 10.5 }],
+  ])('%s fails', (_, image) => {
+    expect(where(withImage(image).errors)[0]).toMatch(/^projects\/fangxia-hotel.json cover/)
+  })
+
+  it.each([
+    ['the whole image', crop(0, 0, 800, 600)],
+    ['rotated 90, fitting the swapped sides', { rotate: 90, ...crop(0, 0, 600, 800) }],
+    ['rotated 180, same sides', { rotate: 180, ...crop(0, 0, 800, 600) }],
+    ['focus at the edges', { focus: { x: 0, y: 1 } }],
+  ])('%s passes', (_, image) => {
+    expect(withImage(image).errors).toEqual([])
+  })
+
+  it('names the full path of a nested error', () => {
+    const report = check((files) => {
+      at(files, 'projects/fangxia-hotel.json').images = [
+        photo(),
+        photo(),
+        { ...photo(), ...crop(0, 0, 9999, 1) },
+      ]
+    })
+    expect(where(report.errors)).toEqual(['projects/fangxia-hotel.json images.2.crop'])
+  })
+})
+
+describe('T002-7 text stays text', () => {
+  it('keeps a script tag as plain text', () => {
+    const script = '<script>alert(1)</script>'
+    const report = check((files) => {
+      at(files, 'news/ies-2023.json').body = [
+        { type: 'paragraph', text: { en: script, cn: script } },
+      ]
+      at(files, 'projects/fangxia-hotel.json').title = { en: script, cn: script }
+    })
+    expect(report.errors).toEqual([])
+  })
+
+  it('an unknown body block type fails', () => {
+    const report = check((files) => {
+      at(files, 'news/ies-2023.json').body = [{ type: 'html', html: '<b>x</b>' }]
+    })
+    expect(where(report.errors)).toEqual(['news/ies-2023.json body.0.type'])
+  })
+})
+
+describe('T002-8 every message in both languages', () => {
+  const broken: [string, (files: Files) => void][] = [
+    ['missing file', (f) => delete f['pages/site.json']],
+    ['unknown file', (f) => (f['projects/notes.txt'] = 'x')],
+    ['nested folder', (f) => (f['projects/a/b.json'] = project('b'))],
+    ['wrong type', (f) => (at(f, 'projects/fangxia-hotel.json').hidden = 'yes')],
+    ['bad date', (f) => (at(f, 'news/ies-2023.json').date = '2023-02-29')],
+    ['bad email', (f) => (firstOffice(f).email = 'info')],
+    ['bad map', (f) => (firstOffice(f).map = 'baidu')],
+    ['bad result', (f) => (firstAward(f).result = 'nominated')],
+    ['too many', (f) => (at(f, 'projects/fangxia-hotel.json').year = 3000)],
+    ['not a list', (f) => (f['categories.json'] = {})],
+  ]
+
+  it.each(broken)('%s gives a bilingual error naming a file', (_, change) => {
+    const report = check(change)
+    expect(report.errors.length).toBeGreaterThan(0)
+    for (const problem of [...report.errors, ...report.warnings]) {
+      expect(problem.file).not.toBe('')
+      expect(problem.message.en.trim()).not.toBe('')
+      expect(problem.message.cn.trim()).not.toBe('')
+      expect(problem.message.cn).toMatch(/[一-鿿]/)
+    }
+  })
+
+  it('invalid JSON names the file', () => {
+    const files = asText(validFiles())
+    files['pages/site.json'] = '{ "tabTitle": '
+    expect(where(validateContent(files).errors)).toEqual(['pages/site.json '])
+  })
+
+  it('a leap day in a leap year passes', () => {
+    const report = check((files) => {
+      at(files, 'news/ies-2023.json').date = '2024-02-29'
+    })
+    expect(report.errors).toEqual([])
+  })
+})

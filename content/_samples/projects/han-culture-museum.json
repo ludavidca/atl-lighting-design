@@ -1,0 +1,9 @@
+{
+  "slug": "han-culture-museum",
+  "category": "arts-and-culture",
+  "title": { "en": "Han Culture Museum", "cn": "汉文化博物馆" },
+  "location": { "en": "Hanzhong, China", "cn": "中国汉中" },
+  "cover": { "id": "e27c5a9f0d3b1864", "width": 2400, "height": 1600 },
+  "images": [{ "id": "e27c5a9f0d3b1864", "width": 2400, "height": 1600 }],
+  "machineTranslated": ["title.en", "location.en"]
+}

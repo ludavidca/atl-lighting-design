@@ -1,0 +1,265 @@
+import type { z } from 'zod'
+import * as schema from './content.ts'
+import type { Image, Project, Text } from './content.ts'
+import { issueMessage, MESSAGES, type MessageKey } from './messages.ts'
+
+export interface Problem {
+  file: string
+  field: string
+  message: Text
+}
+
+export interface Report {
+  errors: Problem[]
+  warnings: Problem[]
+}
+
+const SINGLE_FILES = [
+  'categories.json',
+  'offices.json',
+  'order.json',
+  'awards.json',
+  'pages/home.json',
+  'pages/contact.json',
+  'pages/site.json',
+] as const
+
+const RANK = [...SINGLE_FILES.slice(0, 4), 'projects/', 'news/', ...SINGLE_FILES.slice(4)]
+
+const rank = (file: string) => {
+  const index = RANK.findIndex((prefix) => file.startsWith(prefix))
+  return index === -1 ? RANK.length : index
+}
+
+const FOLDER = /^(projects|news)\/([^/]+)\.json$/
+
+type Path = readonly PropertyKey[]
+
+const field = (path: Path) => path.map(String).join('.')
+
+class Collector {
+  readonly errors: Problem[] = []
+  readonly warnings: Problem[] = []
+
+  error(file: string, path: Path, key: MessageKey) {
+    this.errors.push({ file, field: field(path), message: MESSAGES[key] })
+  }
+
+  warn(file: string, path: Path, key: MessageKey) {
+    this.warnings.push({ file, field: field(path), message: MESSAGES[key] })
+  }
+
+  issues(file: string, issues: readonly z.core.$ZodIssue[]) {
+    for (const issue of issues) {
+      const keys = issue.code === 'unrecognized_keys' ? issue.keys : [undefined]
+      for (const key of keys) {
+        const path = key === undefined ? issue.path : [...issue.path, key]
+        this.errors.push({ file, field: field(path), message: issueMessage(issue) })
+      }
+    }
+  }
+
+  report(): Report {
+    const byFile = (a: Problem, b: Problem) =>
+      rank(a.file) - rank(b.file) || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)
+    return { errors: this.errors.sort(byFile), warnings: this.warnings.sort(byFile) }
+  }
+}
+
+function prototypeKeys(value: unknown, path: Path = []): Path[] {
+  if (typeof value !== 'object' || value === null) return []
+  return Object.entries(value).flatMap(([key, child]) =>
+    key === '__proto__' ? [[...path, key]] : prototypeKeys(child, [...path, key]),
+  )
+}
+
+function read<T>(out: Collector, file: string, text: string, rules: z.ZodType<T>): T | undefined {
+  let json: unknown
+  try {
+    json = JSON.parse(text)
+  } catch {
+    out.error(file, [], 'invalid-json')
+    return undefined
+  }
+  const unsafe = prototypeKeys(json)
+  if (unsafe.length > 0) {
+    for (const path of unsafe) out.error(file, path, 'unknown-field')
+    return undefined
+  }
+  const result = rules.safeParse(json)
+  if (!result.success) {
+    out.issues(file, result.error.issues)
+    return undefined
+  }
+  return result.data
+}
+
+function duplicates(out: Collector, file: string, prefix: Path, items: readonly { id: string }[]) {
+  const seen = new Set<string>()
+  items.forEach(({ id }, index) => {
+    if (seen.has(id)) out.error(file, [...prefix, index, 'id'], 'duplicate')
+    seen.add(id)
+  })
+}
+
+interface Entry<T> {
+  file: string
+  name: string
+  data: T | undefined
+}
+
+function readFolder<T extends { slug: string }>(
+  out: Collector,
+  entries: [string, string, string][],
+  rules: z.ZodType<T>,
+): Entry<T>[] {
+  const seen = new Set<string>()
+  return entries.map(([file, name, text]) => {
+    const data = read(out, file, text, rules)
+    if (data) {
+      if (data.slug !== name) out.error(file, ['slug'], 'slug-file')
+      if (seen.has(data.slug)) out.error(file, ['slug'], 'duplicate')
+      seen.add(data.slug)
+    }
+    return { file, name, data }
+  })
+}
+
+export function validateContent(
+  files: Readonly<Record<string, string>>,
+  options: { photos?: ReadonlySet<string> } = {},
+): Report {
+  const out = new Collector()
+  const texts = new Map<string, string>()
+  const folders = {
+    projects: [] as [string, string, string][],
+    news: [] as [string, string, string][],
+  }
+
+  for (const [file, text] of Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const [, folder, name] = FOLDER.exec(file) ?? []
+    if (name) folders[folder as 'projects' | 'news'].push([file, name, text])
+    else if ((SINGLE_FILES as readonly string[]).includes(file)) texts.set(file, text)
+    else out.error(file, [], 'unknown-file')
+  }
+
+  const single = <T>(file: (typeof SINGLE_FILES)[number], rules: z.ZodType<T>) => {
+    const text = texts.get(file)
+    if (text === undefined) {
+      out.error(file, [], 'missing-file')
+      return undefined
+    }
+    return read(out, file, text, rules)
+  }
+
+  const categories = single('categories.json', schema.categories)
+  const offices = single('offices.json', schema.offices)
+  const order = single('order.json', schema.order)
+  const awards = single('awards.json', schema.awards)
+  const home = single('pages/home.json', schema.home)
+  const contact = single('pages/contact.json', schema.contact)
+  single('pages/site.json', schema.site)
+  const projects = readFolder(out, folders.projects, schema.project)
+  const news = readFolder(out, folders.news, schema.news)
+
+  const projectsByName = new Map(projects.map((entry) => [entry.name, entry.data]))
+
+  const linkProject = (file: string, path: Path, name: string) => {
+    if (!projectsByName.has(name)) out.error(file, path, 'unknown-project')
+    else if (projectsByName.get(name)?.hidden) out.warn(file, path, 'hidden-project')
+  }
+
+  if (categories) duplicates(out, 'categories.json', [], categories)
+  if (offices) duplicates(out, 'offices.json', [], offices)
+
+  if (awards) {
+    duplicates(out, 'awards.json', ['bodies'], awards.bodies)
+    duplicates(out, 'awards.json', ['awards'], awards.awards)
+    const bodies = new Set(awards.bodies.map(({ id }) => id))
+    awards.awards.forEach((award, index) => {
+      if (!bodies.has(award.body))
+        out.error('awards.json', ['awards', index, 'body'], 'unknown-body')
+      award.projects.forEach((name, link) => {
+        linkProject('awards.json', ['awards', index, 'projects', link], name)
+      })
+    })
+  }
+
+  home?.slides.forEach(({ project }, index) => {
+    if (project) linkProject('pages/home.json', ['slides', index, 'project'], project)
+  })
+
+  if (categories) {
+    const ids = new Set(categories.map(({ id }) => id))
+    for (const { file, data } of projects) {
+      if (data && !ids.has(data.category)) out.error(file, ['category'], 'unknown-category')
+    }
+  }
+
+  if (order) checkOrder(out, order, projectsByName)
+
+  for (const { file, data } of projects) {
+    if (!data) continue
+    if (data.year === undefined) out.warn(file, ['year'], 'no-year')
+    if (!data.description) out.warn(file, ['description'], 'no-description')
+  }
+
+  const known = options.photos
+  if (known) {
+    const photo = (file: string, path: Path, image: Image | undefined) => {
+      if (image && !known.has(image.id)) out.error(file, path, 'unknown-photo')
+    }
+    offices?.forEach((office, i) => {
+      photo('offices.json', [i, 'photo'], office.photo)
+    })
+    awards?.awards.forEach((award, i) => {
+      photo('awards.json', ['awards', i, 'image'], award.image)
+    })
+    for (const { file, data } of projects) {
+      if (!data) continue
+      photo(file, ['cover'], data.cover)
+      data.images.forEach((image, i) => {
+        photo(file, ['images', i], image)
+      })
+    }
+    for (const { file, data } of news) {
+      if (!data) continue
+      photo(file, ['cover'], data.cover)
+      data.body.forEach((block, i) => {
+        if (block.type === 'image') photo(file, ['body', i, 'image'], block.image)
+      })
+    }
+    home?.slides.forEach((slide, i) => {
+      photo('pages/home.json', ['slides', i, 'image'], slide.image)
+    })
+    photo('pages/home.json', ['designer', 'photo'], home?.designer.photo)
+    photo('pages/contact.json', ['careers', 'photo'], contact?.careers.photo)
+  }
+
+  return out.report()
+}
+
+function checkOrder(
+  out: Collector,
+  order: schema.Order,
+  projects: ReadonlyMap<string, Project | undefined>,
+) {
+  const listed = new Set<string>()
+  for (const [key, names] of Object.entries(order)) {
+    names.forEach((name, index) => {
+      const path = [key, index]
+      if (!projects.has(name)) out.error('order.json', path, 'unknown-project')
+      else if (listed.has(name)) out.error('order.json', path, 'listed-twice')
+      else {
+        const project = projects.get(name)
+        if (project && String(project.year ?? 'none') !== key) {
+          out.error('order.json', path, 'wrong-year')
+        }
+      }
+      listed.add(name)
+    })
+  }
+  for (const name of projects.keys()) {
+    if (!listed.has(name)) out.error('order.json', [name], 'missing-order')
+  }
+}

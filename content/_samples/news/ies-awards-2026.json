@@ -1,0 +1,27 @@
+{
+  "slug": "ies-awards-2026",
+  "date": "2026-09-08",
+  "title": {
+    "en": "Three projects receive 2026 IES Awards of Merit",
+    "cn": "喜讯！我司3大项目荣获2026年IES照明优秀奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Three ATL projects received Awards of Merit in the 2026 IES Illumination Awards.",
+        "cn": "我司三个项目荣获2026年IES照明大奖优秀奖。"
+      }
+    },
+    { "type": "image", "image": { "id": "7a0b3e5d2c9f1846", "width": 2400, "height": 1600 } },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Huishan Yingyue Li received the award for outdoor lighting design.",
+        "cn": "惠山映月里夜景照明设计荣获户外照明设计类优秀奖。"
+      }
+    }
+  ],
+  "cover": { "id": "7a0b3e5d2c9f1846", "width": 2400, "height": 1600 },
+  "machineTranslated": ["title.en", "body.0.text.en", "body.2.text.en"]
+}
