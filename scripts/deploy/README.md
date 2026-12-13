@@ -1,14 +1,20 @@
 # Deploying
 
-`.github/workflows/deploy.yml` does it all; nobody deploys by hand.
+`.github/workflows/deploy.yml` and `preview.yml` do it all; nobody deploys by hand.
 
-- **Pull request:** builds the site, puts it on a preview channel `pr-<number>` and comments the link. The channel is kept for 7 days after the last push.
+- **Pull request:** the Deploy workflow builds the site with no Google access and keeps it as an artifact. When that succeeds, the Preview workflow (always `main`'s copy, which a pull request cannot change) puts those files on a preview channel `pr-<number>`, comments the link and smoke tests it without credentials. It runs no code from the pull request. The channel is kept for 7 days after the last push.
 - **Merge or publish to `main`:** if every file changed since the last successful deploy is under `content/`, it validates, builds and smoke tests; otherwise it runs `npm run check`. Then it deploys Hosting, Functions and Storage rules to `https://atl-lighting-design-v2.web.app` and smoke tests the live site. A failure before the deploy step leaves the live site as it was.
 - **One at a time:** a newer push cancels an older one that is still being checked. A deploy that has started always finishes; the newest waiting one goes next.
 
 ## One-time setup (David)
 
-GitHub signs in to Google Cloud without a key file. Run once, signed in to `gcloud` as the account that owns the project, after the project is on Blaze:
+GitHub signs in to Google Cloud without a key file, and only from this repository:
+
+- `github-preview` (Firebase Hosting admin) can be used only by `main`'s Preview workflow. Hosting admin could also release to the live site; only that workflow's fixed steps hold it.
+- `github-deploy` (Hosting, Cloud Functions and Rules) can be used only by `main`'s Deploy workflow on a push to `main`. It may act as `functions-runtime` and no other account.
+- `functions-runtime` is what Cloud Functions run as. It starts with no roles; the tickets that add functions give it what they need and set it as the functions' `serviceAccount`.
+
+Before the first deploy from `main`, the project must be on Blaze and have its default Storage bucket (Firebase console → Storage → Get started). Then run this once, signed in to `gcloud` as the account that owns the project:
 
 ```sh
 gcloud auth login

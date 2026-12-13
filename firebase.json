@@ -9,8 +9,12 @@
         "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
       },
       {
-        "regex": "^/_nuxt/[^/]+$|\\.(avif|gif|jpe?g|png|webp|woff2)$",
+        "regex": "^/_nuxt/[^/]+$",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+        "regex": "^/([^_].*)?\\.(avif|gif|jpe?g|png|webp)$",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
       },
       {
         "regex": "^[^.]*$|\\.(html|json)$",

@@ -10,8 +10,10 @@ POOL=github
 PROVIDER=github
 PREVIEW_SA=github-preview@$PROJECT_ID.iam.gserviceaccount.com
 DEPLOY_SA=github-deploy@$PROJECT_ID.iam.gserviceaccount.com
-RUNTIME_SA=$PROJECT_NUMBER-compute@developer.gserviceaccount.com
-SUBJECT=principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/subject/repo:$REPO
+RUNTIME_SA=functions-runtime@$PROJECT_ID.iam.gserviceaccount.com
+JOB=principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.job/$REPO/.github/workflows
+MAPPING="google.subject=assertion.sub,attribute.job=assertion.job_workflow_ref + ':' + assertion.event_name"
+CONDITION="assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID'"
 
 DRY_RUN=${DRY_RUN:-0}
 
@@ -55,19 +57,25 @@ gc services enable \
 say 'Letting GitHub sign in to Google Cloud without a key, for this repository only'
 exists gcloud --project "$PROJECT_ID" iam workload-identity-pools describe "$POOL" --location global ||
   gc iam workload-identity-pools create "$POOL" --location global --display-name 'GitHub Actions'
-exists gcloud --project "$PROJECT_ID" iam workload-identity-pools providers describe "$PROVIDER" \
-  --location global --workload-identity-pool "$POOL" ||
+if exists gcloud --project "$PROJECT_ID" iam workload-identity-pools providers describe "$PROVIDER" \
+  --location global --workload-identity-pool "$POOL"; then
+  gc iam workload-identity-pools providers update-oidc "$PROVIDER" \
+    --location global --workload-identity-pool "$POOL" \
+    --attribute-mapping "$MAPPING" --attribute-condition "$CONDITION"
+else
   gc iam workload-identity-pools providers create-oidc "$PROVIDER" \
     --location global --workload-identity-pool "$POOL" --display-name "$REPO" \
     --issuer-uri https://token.actions.githubusercontent.com \
-    --attribute-mapping google.subject=assertion.sub,attribute.repository_id=assertion.repository_id \
-    --attribute-condition "assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID'"
+    --attribute-mapping "$MAPPING" --attribute-condition "$CONDITION"
+fi
 
-say 'Creating one account for pull request previews and one for deploys from main'
+say 'Creating accounts: previews, deploys from main, and the one Cloud Functions run as'
 exists gcloud --project "$PROJECT_ID" iam service-accounts describe "$PREVIEW_SA" ||
   gc iam service-accounts create github-preview --display-name 'GitHub pull request previews'
 exists gcloud --project "$PROJECT_ID" iam service-accounts describe "$DEPLOY_SA" ||
   gc iam service-accounts create github-deploy --display-name 'GitHub deploys from main'
+exists gcloud --project "$PROJECT_ID" iam service-accounts describe "$RUNTIME_SA" ||
+  gc iam service-accounts create functions-runtime --display-name 'Cloud Functions runtime'
 
 wait_for "$PREVIEW_SA"
 wait_for "$DEPLOY_SA"
@@ -88,11 +96,11 @@ done
 gc iam service-accounts add-iam-policy-binding "$RUNTIME_SA" \
   --member "serviceAccount:$DEPLOY_SA" --role roles/iam.serviceAccountUser --format none
 
-say 'Letting pull requests use the preview account and only main use the deploy account'
+say "Letting only main's Preview workflow use the preview account and only main's Deploy workflow use the deploy account"
 gc iam service-accounts add-iam-policy-binding "$PREVIEW_SA" \
-  --member "$SUBJECT:pull_request" --role roles/iam.workloadIdentityUser --format none
+  --member "$JOB/preview.yml@refs/heads/main:workflow_run" --role roles/iam.workloadIdentityUser --format none
 gc iam service-accounts add-iam-policy-binding "$DEPLOY_SA" \
-  --member "$SUBJECT:ref:refs/heads/main" --role roles/iam.workloadIdentityUser --format none
+  --member "$JOB/deploy.yml@refs/heads/main:push" --role roles/iam.workloadIdentityUser --format none
 
 say 'Keeping the last 10 releases of the live site'
 if [ "$DRY_RUN" = 1 ]; then
@@ -106,4 +114,4 @@ elif ! curl -fsS -X PATCH \
   printf '  Could not set it here. In the Firebase console: Hosting > Release history > three dots > Release storage settings > 10.\n'
 fi
 
-say 'Done. Open a pull request: the Deploy workflow should comment a preview link.'
+say 'Done. Open a pull request: the Preview workflow should comment a preview link.'
