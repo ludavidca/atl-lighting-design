@@ -5,11 +5,12 @@
 - Reviewers are new sessions started by the orchestrator, never by the worker. They get the ticket, the diff, this file and the running preview; not the worker's reasoning or chat.
 - Two reviewers on every change, working separately: **A** and **B**. Changes on screen add the **design reviewer**.
 - Each answers every line: pass, fail (with file and line, or screenshot) or not applicable. "Looks good" alone is not a review.
+- Block only on problems that affect a visitor, an editor or the site. Minor ones go in a non-blocking "Optional" list.
 - After fixes, the same checks run again on the new diff. Three rounds at most, then rethink.
 
 ## Reviewer A: does it do what the ticket says?
 1. Each requirement and "Done when" item is met; run it, don't trust the description.
-2. Every listed test case exists, tests behaviour, and fails without the change.
+2. Every behaviour the ticket lists is tested, the tests check behaviour, and they fail without the change. A listed case does not need its own test.
 3. `npm run check` passes when you run it yourself.
 4. Try the edge cases that apply to this change: empty, very long, missing photo, both languages, phone width, keyboard, slow network, JavaScript off. Report a missing test only when a real behaviour is untested.
 5. Nothing outside the ticket: no extra features, no files it doesn't own.
