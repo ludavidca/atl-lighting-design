@@ -89,7 +89,7 @@ for role in roles/firebasehosting.admin roles/serviceusage.apiKeysViewer; do
   grant "$PREVIEW_SA" "$role"
 done
 for role in roles/firebasehosting.admin roles/serviceusage.apiKeysViewer \
-  roles/serviceusage.serviceUsageViewer roles/cloudfunctions.admin \
+  roles/serviceusage.serviceUsageConsumer roles/run.viewer roles/cloudfunctions.admin \
   roles/firebaserules.admin roles/firebaseextensions.viewer; do
   grant "$DEPLOY_SA" "$role"
 done

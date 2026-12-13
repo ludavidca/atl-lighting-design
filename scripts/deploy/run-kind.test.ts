@@ -24,7 +24,18 @@ describe('choose-run', () => {
     mkdirSync(join(cwd, file, '..'), { recursive: true })
     writeFileSync(join(cwd, file), file)
     git(cwd, 'add', '.')
-    git(cwd, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', file)
+    git(
+      cwd,
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@t',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-qm',
+      file,
+    )
     return git(cwd, 'rev-parse', 'HEAD')
   }
   const choose = (cwd: string, base?: string) =>

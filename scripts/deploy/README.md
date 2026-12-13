@@ -21,7 +21,7 @@ gcloud auth login
 scripts/deploy/setup-github-deploy.sh
 ```
 
-`DRY_RUN=1 scripts/deploy/setup-github-deploy.sh` prints the commands without running them. Running it again is safe.
+`DRY_RUN=1 scripts/deploy/setup-github-deploy.sh` prints the commands without running them. Running it again is safe: if the first deploy fails with a missing permission, add the role to the script and run it again.
 
 ## Rolling back
 

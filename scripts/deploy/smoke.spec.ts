@@ -19,10 +19,13 @@ test('T004-2 pages revalidate, hashed files cache for a year, nothing is indexed
   const hashed = (await page.text()).match(/\/_nuxt\/[\w-]+\.js/)?.[0]
   expect(hashed).toBeDefined()
   const asset = await request.get(hashed ?? '')
+  const payload = await request.get('/cn/_payload.json')
 
-  expect(page.headers()['cache-control']).toBe('public, max-age=0, must-revalidate')
+  for (const response of [page, payload]) {
+    expect(response.headers()['cache-control']).toBe('public, max-age=0, must-revalidate')
+  }
   expect(asset.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
-  for (const response of [page, asset]) {
+  for (const response of [page, payload, asset]) {
     expect(response.headers()['x-robots-tag']).toBe('noindex')
   }
 })
