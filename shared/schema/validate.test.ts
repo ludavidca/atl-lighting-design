@@ -277,6 +277,31 @@ describe('T002-7 and T002-8 text', () => {
       '请选择：google、amap',
     ],
     [
+      'an award result other than won or shortlisted',
+      (f: Files) => (award(f).result = 'winner'),
+      'Choose one of: won, shortlisted',
+      '请选择：won、shortlisted',
+    ],
+    [
+      'a bad email',
+      (f: Files) => (office(f).email = 'info'),
+      'Not a valid email',
+      '格式无效（email）',
+    ],
+    [
+      'an award body without international',
+      (f: Files) => delete ((at(f, 'awards.json').bodies as Json[])[0] as Json).international,
+      'Required',
+      '必填',
+    ],
+    [
+      'an extra key on a news image block',
+      (f: Files) =>
+        (((at(f, 'news/ies-awards-2026.json').body as Json[])[1] as Json).caption = 'x'),
+      'Unknown field',
+      '未知字段',
+    ],
+    [
       'a translated field that does not exist',
       (f: Files) => (hotel(f).machineTranslated = ['titel.en']),
       'Not a text field',
