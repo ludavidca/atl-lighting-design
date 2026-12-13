@@ -10,7 +10,7 @@ Assume the caller is hostile and try to break in. Report; do not fix.
 ## Read first
 
 1. The ticket the caller names.
-2. `REVIEW.md`, "Adversarial reviewer", and `AGENTS.md`, "Hard rules".
+2. `.claude/REVIEW.md`, "Adversarial reviewer", and `.claude/CLAUDE.md`, "Hard rules", in this repo.
 3. Decision 0005 and every Accepted decision it depends on, in `~/Desktop/atl-lighting-design-docs/decisions/`.
 
 ## Scope

@@ -13,7 +13,7 @@ All in `~/Desktop/atl-lighting-design-docs/`:
 
 1. The ticket the caller names, for its acceptance criteria and tests.
 2. Every decision marked Accepted in `decisions/README.md`.
-3. `AGENTS.md`, especially "Hard rules" and "Code quality".
+3. `.claude/CLAUDE.md` in this repo, especially "Hard rules" and "Code quality".
 4. `design-prototype-tools/v3/DESIGN.md`, if the change touches anything visible. A later dated section overrides an earlier rule.
 
 If you cannot find the ticket or one of these, say so in the report. Do not guess what it says.

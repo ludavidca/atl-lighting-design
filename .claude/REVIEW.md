@@ -21,7 +21,7 @@
 4. No hard-coded text, no Google at runtime on public pages, no Firebase outside `/admin`.
 5. Errors are handled and readable; no swallowed failures, `any`, or lint suppressions.
 6. No secrets; permissions and paths checked (risky changes also get `/security-review`).
-7. Comments follow `AGENTS.md`.
+7. Comments follow `.claude/CLAUDE.md`.
 
 ## Design reviewer
 1. Screenshots at 390 and 1440 wide, English and Chinese, beside the reference: layout, alignment, spacing, type, colour.
