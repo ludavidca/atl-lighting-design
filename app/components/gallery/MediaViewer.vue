@@ -451,6 +451,10 @@ async function closeFull() {
   animation-duration: var(--travel);
 }
 
+:root[data-carry] .site > .site-header {
+  view-transition-name: none;
+}
+
 ::view-transition-old(viewer-photo),
 ::view-transition-new(viewer-photo) {
   height: 100%;
