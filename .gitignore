@@ -36,3 +36,4 @@ playwright-report/
 .impeccable/
 
 setup-github-deploy.sh
+public/photos/

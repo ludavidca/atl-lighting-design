@@ -4,19 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt generate && npm --prefix functions run build",
+    "build": "node scripts/fetch-photos.ts && nuxt generate && npm --prefix functions run build",
     "preview": "sirv .output/public --port 4173",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "nuxt typecheck && tsc -p tsconfig.tools.json && npm --prefix functions run typecheck",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project nuxt",
     "test:e2e": "playwright install chromium webkit && playwright test",
     "smoke": "firebase emulators:exec --only hosting --project demo-atl-lighting-design \"playwright test -c scripts/deploy/smoke.config.ts\"",
     "check:output": "node scripts/check-output.ts",
     "validate": "node scripts/validate-content.ts",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run validate -- tests/fixtures/content && npm run build && npm run check:output && npm run test:e2e && npm run smoke",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run test:emulator && npm run validate -- tests/fixtures/content && npm run build && npm run check:output && npm run test:e2e && npm run smoke",
     "screenshots": "node scripts/screenshots.ts",
-    "postinstall": "nuxt prepare && npm ci --prefix functions"
+    "postinstall": "nuxt prepare && npm ci --prefix functions",
+    "test:emulator": "firebase emulators:exec --only storage --project demo-atl-lighting-design \"vitest run --project emulator\""
   },
   "dependencies": {
     "@nuxtjs/i18n": "^10.8.0",
@@ -29,6 +30,7 @@
     "node": "^24.15.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.5.0",
     "@playwright/test": "^1.66.0",
@@ -37,6 +39,7 @@
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "firebase": "^13.5.0",
     "firebase-tools": "15.24.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.10.2",

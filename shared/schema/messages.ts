@@ -34,6 +34,25 @@ export const MESSAGES = {
   'unknown-project': { en: 'No such project', cn: '没有这个项目' },
   'hidden-project': { en: 'This project is hidden', cn: '此项目已隐藏' },
   'unknown-photo': { en: 'This photo has not been uploaded', cn: '此照片尚未上传' },
+  'photo-type': {
+    en: 'Only JPEG, PNG, WebP or TIFF photos can be uploaded',
+    cn: '只能上传 JPEG、PNG、WebP 或 TIFF 格式的照片',
+  },
+  'photo-heic': {
+    en: 'HEIC photos are not accepted. Export the photo as JPEG first, or on iPhone set Camera › Formats to Most Compatible',
+    cn: '不支持 HEIC 照片。请先导出为 JPEG，或在 iPhone 的“设置 › 相机 › 格式”中选择“兼容性最佳”',
+  },
+  'photo-too-large': { en: 'Photos can be at most 30 MB', cn: '照片不能超过 30 MB' },
+  'photo-pixels': {
+    en: 'This photo has more than 100 megapixels. Make it smaller and upload it again',
+    cn: '照片超过 1 亿像素，请缩小后重新上传',
+  },
+  'photo-damaged': {
+    en: 'This photo file is damaged or incomplete. Upload it again',
+    cn: '照片文件已损坏或不完整，请重新上传',
+  },
+  'photo-edit': { en: 'This crop or rotation does not fit the photo', cn: '裁剪或旋转与照片不符' },
+  'editors-only': { en: 'Only editors can do this', cn: '只有编辑者可以执行此操作' },
   'missing-order': { en: 'Not in the project order', cn: '未列入项目排序' },
   'wrong-year': {
     en: "Listed under a year other than the project's",

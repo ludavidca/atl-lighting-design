@@ -1,31 +1,23 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
 import { validateContent, type Problem } from '../shared/schema/validate.ts'
+import { readContent } from './lib/content-files.ts'
+import { photoStore } from './lib/photo-source.ts'
+import { uploadedIds } from './lib/photos.ts'
 
 const root = process.argv[2] ?? 'content'
-const FINDER = '.DS_Store'
+const content = readContent(root)
 
-const entries = readdirSync(root, { recursive: true, withFileTypes: true }).map((entry) => ({
-  entry,
-  path: relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'),
-}))
-
-const links = entries.filter(({ entry }) => entry.isSymbolicLink())
-
-if (links.length > 0) {
-  for (const { path } of links) {
+if (content.kind === 'links') {
+  for (const path of content.paths) {
     console.error(`error  ${path}  Content must not be a symbolic link / 内容不能是符号链接`)
   }
   process.exit(1)
 }
 
-const files = Object.fromEntries(
-  entries
-    .filter(({ entry }) => entry.isFile() && entry.name !== FINDER)
-    .map(({ path }) => [path, readFileSync(join(root, path), 'utf8')]),
-)
+const store = photoStore()
+if (!store) console.warn('Photos not checked: no Storage credentials / 未检查照片：没有存储凭据')
+const photos = store ? await uploadedIds(store) : 'skip'
 
-const { errors, warnings } = validateContent(files, { photos: 'skip' })
+const { errors, warnings } = validateContent(content.files, { photos })
 const line = (kind: string, { file, field, message }: Problem) =>
   `${kind}  ${file}${field ? `  ${field}` : ''}  ${message.en} / ${message.cn}`
 
