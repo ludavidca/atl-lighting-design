@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { readProject, startDraft } from '../../logic/draft'
-import { canPublish, changeLines, type ChangeLine } from '../../logic/publishing'
+import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
-import { words, type WordKey } from '../../words'
+import { fill, words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
@@ -69,15 +69,18 @@ const KIND: Record<ChangeLine['kind'], WordKey> = {
 }
 
 const blockers = computed(() =>
-  editor.found.value.map((problem) => {
-    const slug = /^projects\/([^/]+)\.json$/.exec(problem.file)?.[1]
+  missingByFile(editor.found.value).map(({ file, fields }) => {
+    const slug = /^projects\/([^/]+)\.json$/.exec(file)?.[1]
+    const name = slug ? projectName(slug) : lineTitle({ path: file, kind: 'edited' })
     return {
-      key: `${problem.file}:${problem.field}`,
-      title: slug ? projectName(slug) : lineTitle({ path: problem.file, kind: 'edited' }),
-      text: `${fieldName(problem.field)}${w('colon')}${problem.message[editor.lang.value]}`,
+      key: file,
+      text: fill(w('stillNeeds'), {
+        name,
+        fields: [...new Set(fields.map(fieldName))].join(w('listSeparator')),
+      }),
       to: slug
         ? `/admin/projects/${slug}`
-        : problem.file === 'categories.json'
+        : file === 'categories.json'
           ? '/admin/categories'
           : undefined,
     }
@@ -177,16 +180,14 @@ const inProgress = computed(() =>
             <NuxtLink v-if="item.to" class="row" :to="item.to">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
               {{ w('fix') }}<EditorIcon name="right" />
             </NuxtLink>
             <div v-else class="row">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
             </div>
           </template>

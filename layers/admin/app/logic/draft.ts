@@ -93,10 +93,15 @@ export function keepLaterEdits(sent: Draft, current: Draft, fresh: ContentSnapsh
     ([path, value]) =>
       !Object.hasOwn(sent.edits, path) || serialise(value) !== serialise(sent.edits[path]),
   )
-  const unsent = later.map(([path]) => path).filter((path) => !Object.hasOwn(sent.edits, path))
+  const known = (path: string) => {
+    if (Object.hasOwn(sent.edits, path)) return sent.edits[path]
+    const file = current.base.files[path]
+    return file ? (JSON.parse(file.text) as unknown) : null
+  }
+  const stale = later.map(([path]) => path).filter((path) => !same(known(path), fresh.files[path]))
   const files = Object.fromEntries([
-    ...Object.entries(fresh.files).filter(([path]) => !unsent.includes(path)),
-    ...unsent.flatMap((path) => {
+    ...Object.entries(fresh.files).filter(([path]) => !stale.includes(path)),
+    ...stale.flatMap((path) => {
       const file = current.base.files[path]
       return file ? [[path, file] as const] : []
     }),

@@ -24,8 +24,13 @@ function later<T>() {
 }
 
 const uploaded = new Set<string>()
+let signInAgain: () => void = () => undefined
 const fake = (overrides: Partial<Services>): Services => ({
   watchAccount: (listener) => {
+    signInAgain = () => {
+      listener({ kind: 'signed-out' })
+      listener({ kind: 'editor', email: 'editor@example.com' })
+    }
     listener({ kind: 'editor', email: 'editor@example.com' })
     return () => undefined
   },
@@ -84,11 +89,19 @@ const BODU = 'projects/bodu-east-lane.json'
 const versionOf = (editor: Editor, path: string) =>
   changes(draftOf(editor)).find((change) => change.path === path)?.version
 
+const LAKE = 'projects/lakeside-office.json'
+const commitOf = (editor: Editor) => draftOf(editor).base.commit
+const queue = (...answers: Promise<ContentSnapshot>[]) => {
+  const calls = vi.fn(() => answers.shift() ?? Promise.resolve(snapshot('a'.repeat(40))))
+  return calls
+}
+
 function bumped(commit: string, path: string): ContentSnapshot {
   const base = snapshot(commit)
   const file = base.files[path]
   if (!file) throw new Error(`no ${path}`)
-  return { commit, files: { ...base.files, [path]: { ...file, version: 'v-other-editor' } } }
+  const text = file.text.replace('"en": "', '"en": "Changed elsewhere ')
+  return { commit, files: { ...base.files, [path]: { version: 'v-other-editor', text } } }
 }
 
 beforeEach(() => {
@@ -212,5 +225,71 @@ describe('the editor', () => {
     renameLake(editor, 'Lake')
     await editor.publish()
     expect(['saved', 'building']).toContain(editor.publishing.value.kind)
+  })
+
+  it('keeps the old version for a sent file edited again if someone else changed it after', async () => {
+    const result = later<PublishResult>()
+    let loads = 0
+    const editor = await editorWith({
+      publish: () => result.promise,
+      loadContent: () =>
+        Promise.resolve(loads++ === 0 ? snapshot('a'.repeat(40)) : bumped('c'.repeat(40), LAKE)),
+    })
+    renameLake(editor, 'Lake')
+    const sending = editor.publish()
+    renameLake(editor, 'Lake again')
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+    expect(versionOf(editor, LAKE)).toBe(`v-${LAKE}`)
+  })
+
+  it('does not load while a publish is sending', async () => {
+    const result = later<PublishResult>()
+    const loadContent = vi.fn(() => Promise.resolve(snapshot('a'.repeat(40))))
+    const editor = await editorWith({ publish: () => result.promise, loadContent })
+    renameLake(editor, 'Lake')
+    const sending = editor.publish()
+    signInAgain()
+    expect(loadContent).toHaveBeenCalledTimes(1)
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+  })
+
+  it('drops a load that was already running when a publish started', async () => {
+    const result = later<PublishResult>()
+    const slow = later<ContentSnapshot>()
+    const editor = await editorWith({
+      publish: () => result.promise,
+      loadContent: queue(Promise.resolve(snapshot('a'.repeat(40))), slow.promise),
+    })
+    signInAgain()
+    renameLake(editor, 'Lake')
+    const sending = editor.publish()
+    slow.release(snapshot('e'.repeat(40)))
+    await vi.waitFor(() => {
+      expect(editor.loading.value).toBe('ready')
+    })
+    expect(commitOf(editor)).toBe('a'.repeat(40))
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+  })
+
+  it('keeps the newer of two overlapping loads', async () => {
+    const slow = later<ContentSnapshot>()
+    const editor = await editorWith({
+      loadContent: queue(
+        Promise.resolve(snapshot('a'.repeat(40))),
+        slow.promise,
+        Promise.resolve(snapshot('n'.repeat(40))),
+      ),
+    })
+    signInAgain()
+    signInAgain()
+    await vi.waitFor(() => {
+      expect(commitOf(editor)).toBe('n'.repeat(40))
+    })
+    slow.release(snapshot('o'.repeat(40)))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(commitOf(editor)).toBe('n'.repeat(40))
   })
 })

@@ -24,16 +24,9 @@ const photo = computed(() => props.photos[props.index])
 </script>
 
 <template>
-  <div class="scrim" @click.self="emit('close')">
-    <div
-      v-if="photo"
-      class="dialog big"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="w('photos')"
-      @keydown.esc="emit('close')"
-    >
-      <h2>{{ fill(w('photoOf'), { n: index + 1, total: photos.length }) }}</h2>
+  <EditorDialog :close="w('close')" big labelledby="sheet-title" @close="emit('close')">
+    <template v-if="photo">
+      <h2 id="sheet-title">{{ fill(w('photoOf'), { n: index + 1, total: photos.length }) }}</h2>
       <div class="sheet-photo">
         <img v-if="url" :src="url" alt="" />
       </div>
@@ -87,11 +80,10 @@ const photo = computed(() => props.photos[props.index])
         <button class="btn del" type="button" @click="emit('remove')">
           <EditorIcon name="trash" />{{ w('delete') }}
         </button>
-        <button class="btn primary" type="button" @click="emit('close')">{{ w('done') }}</button>
+        <button class="btn primary" type="button" autofocus @click="emit('close')">
+          {{ w('done') }}
+        </button>
       </div>
-      <button class="iconbtn x" type="button" :aria-label="w('close')" @click="emit('close')">
-        <EditorIcon name="close" />
-      </button>
-    </div>
-  </div>
+    </template>
+  </EditorDialog>
 </template>

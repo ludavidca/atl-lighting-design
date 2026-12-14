@@ -132,3 +132,16 @@ test('T013-5 a change made elsewhere stops the publish and keeps the draft', asy
   await expect(page.getByText('有人在别处改过同一项内容')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
 })
+
+test('the preview shows the draft in Chinese with the website labels', async ({ page }) => {
+  await editor('preview@example.com')
+  await signIn(page, 'preview@example.com')
+  await page.getByRole('button', { name: '预览' }).click()
+  const site = page.frameLocator('iframe[title="预览"]')
+  await expect(site.getByRole('heading', { name: '案例' })).toBeVisible()
+  await page.getByRole('button', { name: '返回编辑' }).click()
+
+  await page.getByRole('link', { name: '亳都东巷老街' }).click()
+  await page.getByRole('button', { name: '预览' }).click()
+  await expect(site.getByText('地点', { exact: true })).toBeVisible()
+})

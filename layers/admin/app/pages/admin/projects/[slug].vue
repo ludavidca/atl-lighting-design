@@ -123,10 +123,8 @@ function moveInSheet(from: number, to: number) {
 }
 function removeInSheet() {
   const photo = sheetPhoto.value
-  if (!photo) return
-  change((item) => removePhoto(item, photo.id))
-  const left = project.value?.images.length ?? 0
-  sheet.value = left === 0 ? undefined : Math.min(sheet.value ?? 0, left - 1)
+  sheet.value = undefined
+  if (photo) change((item) => removePhoto(item, photo.id))
 }
 
 const asking = ref(false)
@@ -185,17 +183,6 @@ function hideInstead() {
             >{{ w('photos') }}{{ w('colon') }}{{ w('addOnePhoto') }}</span
           >
         </p>
-        <div v-if="refused.length" class="note bad" role="alert">
-          <EditorIcon name="alert" />
-          <div>
-            <span>{{ w('notAdded') }}</span>
-            <ul class="refused">
-              <li v-for="item in refused" :key="item.name">
-                {{ item.name }}{{ w('colon') }}{{ refusalText(item) }}
-              </li>
-            </ul>
-          </div>
-        </div>
       </section>
 
       <section class="sec">
@@ -340,6 +327,27 @@ function hideInstead() {
       @cancel="asking = false"
       @alternative="hideInstead"
     />
+    <EditorDialog
+      v-if="refused.length"
+      :close="w('close')"
+      labelledby="refused-title"
+      @close="refused = []"
+    >
+      <h2 id="refused-title">{{ w('notAdded') }}</h2>
+      <div class="body">
+        <div v-for="item in refused" :key="item.name" class="row">
+          <span class="warn"><EditorIcon name="warn" /></span>
+          <div class="txt">
+            <b>{{ item.name }}</b><span>{{ refusalText(item) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <button class="btn primary" type="button" autofocus @click="refused = []">
+          {{ w('gotIt') }}
+        </button>
+      </div>
+    </EditorDialog>
     <PhotoSheet
       v-if="sheet !== undefined && sheetPhoto && cropping.kind === 'closed'"
       :photos="project?.images ?? []"

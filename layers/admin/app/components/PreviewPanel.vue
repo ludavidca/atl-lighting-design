@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Device, PreviewView } from '../screens'
+import { useModal } from '../services/modal'
 import { words, type Lang, type WordKey } from '../words'
 
 const props = defineProps<{ lang: Lang; view: PreviewView }>()
 const emit = defineEmits<{ language: [lang: Lang]; device: [device: Device]; close: [] }>()
 
+useModal(useTemplateRef<HTMLDialogElement>('root'))
 const w = (key: WordKey) => words[key][props.lang]
 const LANGS: { id: Lang; label: WordKey }[] = [
   { id: 'cn', label: 'chinese' },
@@ -17,7 +19,7 @@ const DEVICES: { id: Device; label: WordKey }[] = [
 </script>
 
 <template>
-  <div class="preview" role="dialog" aria-modal="true" :aria-label="w('preview')">
+  <dialog ref="root" class="preview" :aria-label="w('preview')" @cancel.prevent="emit('close')">
     <div class="bar">
       <span class="small muted">{{ w('previewNotPublished') }}</span>
       <div class="seg" role="group" :aria-label="w('previewLanguage')">
@@ -49,5 +51,5 @@ const DEVICES: { id: Device; label: WordKey }[] = [
     <div class="canvas" :class="view.device">
       <iframe src="/admin/preview" :title="w('preview')" />
     </div>
-  </div>
+  </dialog>
 </template>

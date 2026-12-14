@@ -127,7 +127,8 @@ export const words = {
     cn: '拖动换顺序。封面是案例列表里显示的那张。',
   },
   addOnePhoto: { en: 'Add at least one photo', cn: '至少放一张照片' },
-  notAdded: { en: 'These files were not added:', cn: '这些文件没有加进来：' },
+  notAdded: { en: 'Some files were not added', cn: '有些文件没有加上' },
+  gotIt: { en: 'Got it', cn: '知道了' },
   details: { en: 'Details', cn: '基本信息' },
   fieldName: { en: 'Name', cn: '名称' },
   fieldPlace: { en: 'Place', cn: '地点' },
@@ -279,6 +280,8 @@ export const words = {
   changeDeleted: { en: 'Deleted', cn: '删除' },
   neededFirst: { en: 'Needed before publishing', cn: '发布前要补上' },
   fix: { en: 'Fix', cn: '去填' },
+  stillNeeds: { en: '{name} still needs: {fields}', cn: '「{name}」还缺：{fields}' },
+  listSeparator: { en: ', ', cn: '、' },
   waitForUploads: {
     en: 'Photos are still uploading. Publishing waits for them.',
     cn: '还有照片在上传，等传完才能发布。',

@@ -46,6 +46,7 @@ import {
   canPublish,
   changeLines,
   fieldProblems,
+  missingByFile,
   isWaiting,
   problemFor,
   problems,
@@ -170,6 +171,7 @@ describe('projects by year', () => {
     expect(years(moved)[1]).toEqual([2025, ['huishan-ancient-town']])
     expect(years(moved)[2]).toEqual([2024, ['jiangning-citizen-center', 'bodu-east-lane']])
     expect(valid(moved)).toEqual([])
+    expect(changeLines(moved).map((line) => line.path)).toContain('order.json')
 
     const undated = moveProject(moved, 'bodu-east-lane', null, 1)
     expect(findProject(undated, 'bodu-east-lane')?.year).toBeUndefined()
@@ -214,11 +216,11 @@ describe('adding, renaming, hiding and deleting projects', () => {
     })
     expect(JSON.stringify(readFile(deleted, 'awards.json'))).not.toContain('fangxia-hotel')
     expect(valid(deleted)).toEqual([])
-    expect(changeLines(deleted)).toContainEqual({
-      path: 'projects/fangxia-hotel.json',
-      kind: 'deleted',
-      project: 'fangxia-hotel',
-    })
+    expect(changeLines(deleted)).toEqual([
+      { path: 'projects/fangxia-hotel.json', kind: 'deleted', project: 'fangxia-hotel' },
+      { path: 'awards.json', kind: 'edited' },
+      { path: 'pages/home.json', kind: 'edited' },
+    ])
   })
 })
 
@@ -272,6 +274,24 @@ describe('text and machine translation', () => {
     )
     const found = fieldProblems(problems(half), 'projects/bodu-east-lane.json')
     expect(problemFor(found, 'description')).toEqual({ en: 'Required', cn: '必填' })
+
+    const noPlace = updateProject(cleared, 'bodu-east-lane', (project) =>
+      setText(setText(project, 'location', 'en', ''), 'location', 'cn', ''),
+    )
+    expect(missingByFile(problems(noPlace))).toEqual([
+      {
+        file: 'projects/bodu-east-lane.json',
+        fields: ['location.cn', 'location.en'],
+      },
+    ])
+    expect(
+      missingByFile([
+        { file: 'a.json', field: 'title.en', message: { en: '', cn: '' } },
+        { file: 'a.json', field: 'images', message: { en: '', cn: '' } },
+        { file: 'a.json', field: 'title.cn', message: { en: '', cn: '' } },
+        { file: 'a.json', field: 'title.en', message: { en: '', cn: '' } },
+      ]),
+    ).toEqual([{ file: 'a.json', fields: ['title.cn', 'title.en', 'images'] }])
   })
 })
 

@@ -150,88 +150,83 @@ const tilePosition = computed(() => {
 </script>
 
 <template>
-  <div class="scrim" @click.self="emit('close')">
-    <div class="dialog big" role="dialog" aria-modal="true" aria-labelledby="crop-title">
-      <h2 id="crop-title">{{ w('cropTitle') }}</h2>
-      <button class="iconbtn x" type="button" :aria-label="w('close')" @click="emit('close')">
-        <EditorIcon name="close" />
+  <EditorDialog :close="w('close')" big labelledby="crop-title" @close="emit('close')">
+    <h2 id="crop-title">{{ w('cropTitle') }}</h2>
+    <div class="seg crop-modes">
+      <button type="button" :aria-pressed="mode === 'crop'" @click="mode = 'crop'">
+        <EditorIcon name="crop" />{{ w('cropAndTurn') }}
       </button>
-      <div class="seg crop-modes">
-        <button type="button" :aria-pressed="mode === 'crop'" @click="mode = 'crop'">
-          <EditorIcon name="crop" />{{ w('cropAndTurn') }}
-        </button>
-        <button type="button" :aria-pressed="mode === 'focus'" @click="leaveCrop">
-          <EditorIcon name="target" />{{ w('focusPoint') }}
-        </button>
-      </div>
-      <template v-if="mode === 'crop'">
-        <div class="cropbox">
-          <img v-if="original" ref="picture" :src="original" alt="" @load="start" />
-        </div>
-        <div class="croptools">
-          <div class="seg">
-            <button
-              v-for="item in RATIOS"
-              :key="item.label"
-              type="button"
-              :aria-pressed="ratio === item.value"
-              @click="chooseRatio(item.value)"
-            >
-              {{ w(item.label) }}
-            </button>
-          </div>
-          <span>
-            <button class="btn" type="button" @click="turn(-90)">
-              <EditorIcon name="turnLeft" />{{ w('turnLeft') }}
-            </button>
-            <button class="btn" type="button" @click="turn(90)">
-              <EditorIcon name="turnRight" />{{ w('turnRight') }}
-            </button>
-          </span>
-        </div>
-      </template>
-      <template v-else-if="cropChanged">
-        <p class="note warn">
-          <EditorIcon name="warn" /><span>{{ w('focusAfterCrop') }}</span>
-        </p>
-      </template>
-      <template v-else>
-        <p class="small muted">{{ w('focusHelp') }}</p>
-        <div class="focuswrap">
-          <div
-            class="focusbox"
-            tabindex="0"
-            role="button"
-            :aria-label="w('setFocus')"
-            @click="setFocus"
-            @keydown="moveFocus"
-          >
-            <img v-if="edited" :src="edited" alt="" /><i :style="focusStyle" />
-          </div>
-          <div class="tileprev">
-            <span class="small muted">{{ w('inLists') }}</span>
-            <div class="tile-32">
-              <img v-if="edited" :src="edited" alt="" :style="tilePosition" />
-            </div>
-            <span class="small muted">{{ w('onPhones') }}</span>
-            <div class="tile-45">
-              <img v-if="edited" :src="edited" alt="" :style="tilePosition" />
-            </div>
-          </div>
-        </div>
-      </template>
-      <p v-if="problem" class="note bad" role="alert">
-        <EditorIcon name="alert" /><span>{{ problem }}</span>
-      </p>
-      <div class="foot">
-        <button class="btn quiet left" type="button" @click="backToOriginal">
-          <EditorIcon name="undo" />{{ w('backToOriginal') }}
-        </button>
-        <button class="btn" type="button" @click="emit('close')">{{ w('cancel') }}</button>
-        <button class="btn primary" type="button" :disabled="saving" @click="save">
-          {{ saving ? w('makingSizes') : w('done') }}
-        </button>
-      </div>
+      <button type="button" :aria-pressed="mode === 'focus'" @click="leaveCrop">
+        <EditorIcon name="target" />{{ w('focusPoint') }}
+      </button>
     </div>
-  </div>
+    <template v-if="mode === 'crop'">
+      <div class="cropbox">
+        <img v-if="original" ref="picture" :src="original" alt="" @load="start" />
+      </div>
+      <div class="croptools">
+        <div class="seg">
+          <button
+            v-for="item in RATIOS"
+            :key="item.label"
+            type="button"
+            :aria-pressed="ratio === item.value"
+            @click="chooseRatio(item.value)"
+          >
+            {{ w(item.label) }}
+          </button>
+        </div>
+        <span>
+          <button class="btn" type="button" @click="turn(-90)">
+            <EditorIcon name="turnLeft" />{{ w('turnLeft') }}
+          </button>
+          <button class="btn" type="button" @click="turn(90)">
+            <EditorIcon name="turnRight" />{{ w('turnRight') }}
+          </button>
+        </span>
+      </div>
+    </template>
+    <template v-else-if="cropChanged">
+      <p class="note warn">
+        <EditorIcon name="warn" /><span>{{ w('focusAfterCrop') }}</span>
+      </p>
+    </template>
+    <template v-else>
+      <p class="small muted">{{ w('focusHelp') }}</p>
+      <div class="focuswrap">
+        <div
+          class="focusbox"
+          tabindex="0"
+          role="button"
+          :aria-label="w('setFocus')"
+          @click="setFocus"
+          @keydown="moveFocus"
+        >
+          <img v-if="edited" :src="edited" alt="" /><i :style="focusStyle" />
+        </div>
+        <div class="tileprev">
+          <span class="small muted">{{ w('inLists') }}</span>
+          <div class="tile-32">
+            <img v-if="edited" :src="edited" alt="" :style="tilePosition" />
+          </div>
+          <span class="small muted">{{ w('onPhones') }}</span>
+          <div class="tile-45">
+            <img v-if="edited" :src="edited" alt="" :style="tilePosition" />
+          </div>
+        </div>
+      </div>
+    </template>
+    <p v-if="problem" class="note bad" role="alert">
+      <EditorIcon name="alert" /><span>{{ problem }}</span>
+    </p>
+    <div class="foot">
+      <button class="btn quiet left" type="button" @click="backToOriginal">
+        <EditorIcon name="undo" />{{ w('backToOriginal') }}
+      </button>
+      <button class="btn" type="button" @click="emit('close')">{{ w('cancel') }}</button>
+      <button class="btn primary" type="button" :disabled="saving" @click="save">
+        {{ saving ? w('makingSizes') : w('done') }}
+      </button>
+    </div>
+  </EditorDialog>
 </template>

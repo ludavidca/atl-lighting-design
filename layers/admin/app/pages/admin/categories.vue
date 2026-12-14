@@ -117,7 +117,7 @@ const SIDES = [
             class="input"
             :lang="lang"
             :value="item.name[side]"
-            :placeholder="w(label)"
+            :placeholder="side === 'en' ? words.englishName.en : w(label)"
             :aria-label="w(label)"
             :aria-invalid="problem(index, side) ? 'true' : undefined"
             @input="
