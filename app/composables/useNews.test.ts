@@ -37,13 +37,31 @@ describe('news', () => {
     expect(newsStory(list, 'missing')).toBeNull()
   })
 
-  it('splits the list into one lead, three cards and rows', () => {
-    const list = ['a', 'b', 'c', 'd', 'e', 'f'].map((slug, n) => story(slug, `202${9 - n}-01-01`))
+  it('features the newest four stories with a picture; the rest stay in the list, newest first', () => {
+    const item = (slug: string, image: boolean) => ({
+      slug,
+      image: image ? photo(slug) : undefined,
+    })
+    const list = [
+      item('a', false),
+      item('b', true),
+      item('c', false),
+      item('d', true),
+      item('e', true),
+      item('f', true),
+      item('g', true),
+    ]
     const { lead, cards, rows } = newsLayout(list)
-    expect(lead?.slug).toBe('a')
-    expect(cards.map((item) => item.slug)).toEqual(['b', 'c', 'd'])
-    expect(rows.map((item) => item.slug)).toEqual(['e', 'f'])
-    expect(newsLayout([])).toEqual({ lead: undefined, cards: [], rows: [] })
+    expect(lead?.slug).toBe('b')
+    expect(cards.map(({ slug }) => slug)).toEqual(['d', 'e', 'f'])
+    expect(rows.map(({ slug }) => slug)).toEqual(['a', 'c', 'g'])
+    const few = newsLayout([item('a', false), item('b', true)])
+    expect([few.lead?.slug, few.cards, few.rows.map(({ slug }) => slug)]).toEqual(['b', [], ['a']])
+    expect(newsLayout([item('a', false)])).toEqual({
+      lead: undefined,
+      cards: [],
+      rows: [item('a', false)],
+    })
   })
 
   it('T009-3 shows the cover first, then each photo in the text once, or none', () => {
