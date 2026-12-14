@@ -32,9 +32,16 @@ const box = useTemplateRef<HTMLElement>('box')
 const near = useNearby(box)
 const placeholder = usePlaceholder(() => shown.value)
 const photo = useTemplateRef<HTMLImageElement>('photo')
-onMounted(() => {
+function arrived() {
   const img = photo.value
-  if (img?.complete) status.value = img.naturalWidth > 0 ? 'loaded' : 'failed'
+  if (!img) return
+  const done = () => {
+    status.value = img.naturalWidth > 0 ? 'loaded' : 'failed'
+  }
+  img.decode().then(done, done)
+}
+onMounted(() => {
+  if (photo.value?.complete) arrived()
 })
 
 const sources = computed(() => photoSources(shown.value))
@@ -115,7 +122,7 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
         :fetchpriority="priority ? 'high' : 'auto'"
         :decoding="priority ? 'sync' : 'async'"
         draggable="false"
-        @load="status = 'loaded'"
+        @load="arrived"
         @error="status = 'failed'"
       />
     </picture>
@@ -145,13 +152,18 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
   background: none;
 }
 
-.app-image.contain::before {
+.app-image.contain::before,
+.app-image.contain img {
   --w: min(100cqw, 100cqh * var(--ratio));
   position: absolute;
   top: calc((100cqh - var(--w) / var(--ratio)) / 2);
   left: calc((100cqw - var(--w)) * var(--contain-x, 0.5));
   width: var(--w);
+  height: auto;
   aspect-ratio: var(--ratio);
+}
+
+.app-image.contain::before {
   content: '';
   background-image: var(--placeholder, none);
   background-size: 100% 100%;

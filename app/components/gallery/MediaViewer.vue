@@ -83,6 +83,7 @@ function carry(from: HTMLElement | null, change: () => void, to: () => HTMLEleme
     return
   }
   from.style.viewTransitionName = 'viewer-photo'
+  document.documentElement.dataset.carry = ''
   const transition = document.startViewTransition(async () => {
     from.style.viewTransitionName = ''
     change()
@@ -91,6 +92,7 @@ function carry(from: HTMLElement | null, change: () => void, to: () => HTMLEleme
     if (target) target.style.viewTransitionName = 'viewer-photo'
   })
   const clear = () => {
+    delete document.documentElement.dataset.carry
     const target = to()
     if (target) target.style.viewTransitionName = ''
   }
@@ -443,6 +445,10 @@ async function closeFull() {
 ::view-transition-group(viewer-photo) {
   animation-duration: var(--travel);
   animation-timing-function: var(--out);
+}
+
+:root[data-carry]::view-transition-new(root) {
+  animation-duration: var(--travel);
 }
 
 ::view-transition-old(viewer-photo),
