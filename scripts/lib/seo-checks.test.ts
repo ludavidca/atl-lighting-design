@@ -42,4 +42,11 @@ describe('T011-4 every built page can be found and shared', () => {
       'sitemap.xml lists /gone, which was not built',
     ])
   })
+
+  it('names a page without a title and a build without a sitemap', () => {
+    expect(findSeoProblems([page('index.html', head('').replace('<title></title>', ''))])).toEqual([
+      'index.html is missing its title',
+      'sitemap.xml leaves out /',
+    ])
+  })
 })
