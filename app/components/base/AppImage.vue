@@ -128,10 +128,6 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
   display: block;
   overflow: hidden;
   background-color: var(--surface);
-  background-image: var(--placeholder, none);
-  background-position: var(--at);
-  background-repeat: no-repeat;
-  background-size: var(--fit);
 }
 
 .app-image.fill {
@@ -141,10 +137,28 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
 
 .app-image.contain {
   container-type: size;
-  background: none;
+  background-color: transparent;
 }
 
-.app-image.contain::before,
+img,
+.failed::before {
+  background-image: var(--placeholder, none);
+  background-position: var(--at);
+  background-repeat: no-repeat;
+  background-size: var(--fit);
+}
+
+.failed::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.app-image.contain.failed::before {
+  inset: auto;
+}
+
+.app-image.contain.failed::before,
 .app-image.contain img {
   --w: min(100cqw, 100cqh * var(--ratio));
   position: absolute;
@@ -153,11 +167,6 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
   width: var(--w);
   height: auto;
   aspect-ratio: var(--ratio);
-}
-
-.app-image.contain::before {
-  content: '';
-  background-image: var(--placeholder, none);
   background-size: 100% 100%;
 }
 
