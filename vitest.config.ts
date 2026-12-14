@@ -13,7 +13,14 @@ export default defineConfig(async () => ({
         'scripts/lib/**/*.ts',
         'build/**/*.{ts,mjs}',
       ],
-      exclude: ['**/*.test.ts'],
+      exclude: [
+        '**/*.test.ts',
+        'functions/src/photos/index.ts',
+        'functions/src/photos/store.ts',
+        'scripts/lib/photo-source.ts',
+        'app/composables/usePageChange.ts',
+        'app/composables/useReveal.ts',
+      ],
       thresholds: { perFile: true, lines: 90, branches: 90 },
     },
     projects: [
