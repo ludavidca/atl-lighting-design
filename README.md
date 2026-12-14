@@ -26,10 +26,10 @@ npm run dev
 | `npm run build` | Static site into `.output/public`, then the functions bundle |
 | `npm run preview` | Serves the built site on port 4173 |
 | `npm run check` | Everything CI runs: lint, types, tests, build, output checks, browser tests |
-| `npm run lint` | ESLint and Prettier |
+| `npm run lint` | ESLint (type-aware), Prettier, and knip for unused files, exports and dependencies |
 | `npm run format` | Rewrites files with Prettier |
 | `npm run typecheck` | Type checks the site, the tools and the functions |
-| `npm run test` | Unit and component tests |
+| `npm run test` | Unit and component tests; fails below 90% line and branch coverage on any logic file |
 | `npm run test:e2e` | Browser tests in Chromium and WebKit; build first |
 | `npm run check:output` | Blocked domains, broken links and image sizes in the built site |
 | `npm run screenshots` | Screenshots of a running preview; `--path /page`, `--to /page` for a transition |

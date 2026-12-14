@@ -22,13 +22,13 @@ const dissolve = (from: number, to: number, ms: number, step = 35) => {
 }
 
 const withFrame = (frames: Frame[], i: number, replace: (t: number) => Frame) => {
-  frames[i] = replace(frames[i]!.t)
+  frames[i] = replace(frames[i].t)
   return frames
 }
 
 const oneCell = (level: number, cell: number) => (t: number) => {
   const f = frame(t, 0.3)
-  f.cells[5] = cell === -1 ? level : BACKGROUND + cell * (f.cells[5]! - BACKGROUND)
+  f.cells[5] = cell === -1 ? level : BACKGROUND + cell * (f.cells[5] - BACKGROUND)
   return f
 }
 
@@ -84,7 +84,7 @@ describe('flashes and empty frames', () => {
 
   it('fails a photo area still empty at the end', () => {
     const frames = dissolve(0.3, 0.2, 320)
-    frames[frames.length - 1] = { ...frames[frames.length - 1]!, photos: [0.1, 0] }
+    frames[frames.length - 1] = { ...frames[frames.length - 1], photos: [0.1, 0] }
     expect(analyseFrames(frames, { expectedMs: 320 })).toEqual([
       'photo area 2 is still empty at the end',
     ])

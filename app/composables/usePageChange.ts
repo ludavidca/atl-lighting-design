@@ -24,8 +24,12 @@ export function usePageChange() {
     history = true
     dissolve?.skipTransition()
   }
-  onMounted(() => window.addEventListener('popstate', onPopState))
-  onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
+  onMounted(() => {
+    window.addEventListener('popstate', onPopState)
+  })
+  onBeforeUnmount(() => {
+    window.removeEventListener('popstate', onPopState)
+  })
 
   const stopGuard = router.beforeEach((to, from) => {
     const plan = scrollPlan({ from: from.path, to: to.path, hash: to.hash, history })

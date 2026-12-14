@@ -34,8 +34,7 @@ function publicModules(graph: Graph) {
   const sources = [...graph.modules.keys()].filter((id) => isPublicSource(graph, id))
   for (const id of [...graph.entries, ...sources]) visit(id)
 
-  while (queue.length) {
-    const id = queue.pop()!
+  for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
     if (isRestricted(graph, id) && !isPageMeta(id)) continue
     const info = graph.modules.get(id)
     if (!info) continue

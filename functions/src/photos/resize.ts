@@ -3,12 +3,12 @@ import type { MessageKey } from '../../../shared/schema/messages.ts'
 import {
   photoWidths,
   PHOTO_FORMATS,
-  PHOTO_WIDTHS,
+  LARGEST_PHOTO_WIDTH,
   type Edit,
 } from '../../../shared/schema/photos.ts'
 
 const AVIF_QUALITY = 60
-const webpQuality = (width: number) => (width >= PHOTO_WIDTHS.at(-1)! ? 70 : 85)
+const webpQuality = (width: number) => (width >= LARGEST_PHOTO_WIDTH ? 70 : 85)
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp', 'tiff'])
 const MAX_PIXELS = 100_000_000

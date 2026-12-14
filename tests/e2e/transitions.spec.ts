@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { viewportWidth } from './support/layout'
 import { recordTransition } from './support/transitions'
 import { DEV } from './support/servers'
 
@@ -30,7 +31,10 @@ test.describe('transition helper samples', () => {
         </style>`)
       const problems = await recordTransition(
         page,
-        () => page.evaluate(() => document.body.classList.add('go')),
+        () =>
+          page.evaluate(() => {
+            document.body.classList.add('go')
+          }),
         { expectedMs: 300 },
         testInfo,
       )
@@ -70,7 +74,7 @@ test.describe('page changes', () => {
 
   test('the language switch dissolves and the header stays', async ({ page }, testInfo) => {
     await warm(page)
-    const phone = page.viewportSize()!.width < 761
+    const phone = viewportWidth(page) < 761
     if (phone) {
       await page.locator('.site > .site-header .burger').click()
       await page.waitForTimeout(600)
@@ -185,7 +189,7 @@ test.describe('loading', () => {
 
 test.describe('menu', () => {
   test('the phone menu opens and closes without a flash', async ({ page }, testInfo) => {
-    test.skip(page.viewportSize()!.width > 760, 'phone only')
+    test.skip(viewportWidth(page) > 760, 'phone only')
     await page.goto(`${DEV}/dev/components`)
     await page.waitForLoadState('networkidle')
     const burger = page.locator('.frame').first().locator('.burger')

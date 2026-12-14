@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { box, viewportWidth } from './support/layout'
 import { DEV, PREVIEW } from './support/servers'
 
 const live = '.site > .site-header'
-const isPhone = (page: Page) => page.viewportSize()!.width < 761
+const isPhone = (page: Page) => viewportWidth(page) < 761
 
 async function overflowing(page: Page) {
   return page.evaluate(() => {
@@ -17,7 +18,7 @@ async function overflowing(page: Page) {
       const clipped =
         el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible'
       if (r.width > 1 && (r.right > width + 1 || r.left < -1 || clipped))
-        found.push(`${el.tagName.toLowerCase()}.${el.className}: ${el.textContent?.slice(0, 30)}`)
+        found.push(`${el.tagName.toLowerCase()}.${el.className}: ${el.textContent.slice(0, 30)}`)
     }
     return found
   })
@@ -51,7 +52,7 @@ test.describe('layout', () => {
         expect(await overflowing(page)).toEqual([])
         const words = page.locator('.frame .nav a')
         for (const link of await words.all())
-          if (await link.isVisible()) expect((await link.boundingBox())!.height).toBeLessThan(50)
+          if (await link.isVisible()) expect((await box(link)).height).toBeLessThan(50)
       })
     }
   }
@@ -66,13 +67,13 @@ test.describe('layout', () => {
   test('the page column keeps one left edge, with the facts beside the text', async ({ page }) => {
     await page.goto(`${DEV}/dev/components`)
     const column = page.locator('.page-column.project')
-    const left = async (selector: string) => (await column.locator(selector).boundingBox())!.x
+    const left = async (selector: string) => (await box(column.locator(selector))).x
     const edge = await left('.sample-title')
     expect(await left('.sample-photo')).toBeCloseTo(edge, 0)
     expect(await left('.info')).toBeCloseTo(edge, 0)
     expect(await left('.facts')).toBeCloseTo(edge, 0)
-    const facts = (await column.locator('.facts').boundingBox())!
-    const body = (await column.locator('.body').boundingBox())!
+    const facts = await box(column.locator('.facts'))
+    const body = await box(column.locator('.body'))
     if (isPhone(page)) {
       expect(await left('.body')).toBeCloseTo(edge, 0)
       expect(body.y).toBeGreaterThanOrEqual(facts.y + facts.height)
@@ -99,7 +100,7 @@ test.describe('header', () => {
   test('on phones the logo shows only ATL and the words move to a menu', async ({ page }) => {
     test.skip(!isPhone(page), 'phone only')
     await page.goto(`${DEV}/dev/components`)
-    expect((await page.locator(`${live} .logo img`).boundingBox())!.width).toBe(55)
+    expect((await box(page.locator(`${live} .logo img`))).width).toBe(55)
     await expect(page.locator(`${live} .nav`)).toBeHidden()
     await expect(page.locator(`${live} .bar .language-switch`)).toBeHidden()
     await expect(page.locator(`${live} .burger`)).toBeVisible()
@@ -129,7 +130,10 @@ test.describe('header', () => {
   test('the header leaves on the way down and comes back on the way up', async ({ page }) => {
     await page.goto(`${DEV}/dev/components`)
     const header = page.locator(live)
-    const scrollBy = (y: number) => page.evaluate((by) => window.scrollBy(0, by), y)
+    const scrollBy = (y: number) =>
+      page.evaluate((by) => {
+        window.scrollBy(0, by)
+      }, y)
     await scrollBy(900)
     await expect(header).toHaveClass(/gone/)
     await expect(header).toHaveClass(/over/)
@@ -141,9 +145,9 @@ test.describe('header', () => {
     test.skip(isPhone(page), 'the language switch sits in the menu on phones')
     await page.goto(`${DEV}/dev/components`)
     const frame = page.locator('.frame').first()
-    const slot = (await frame.locator('.slot-mark').boundingBox())!
-    const language = (await frame.locator('.bar .language-switch').boundingBox())!
-    const header = (await frame.locator('.site-header').boundingBox())!
+    const slot = await box(frame.locator('.slot-mark'))
+    const language = await box(frame.locator('.bar .language-switch'))
+    const header = await box(frame.locator('.site-header'))
     expect(slot.x + slot.width).toBeLessThan(language.x)
     expect(slot.y).toBeGreaterThanOrEqual(header.y)
   })

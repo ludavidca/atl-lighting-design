@@ -23,7 +23,8 @@ export default defineNuxtModule({
           const modules = new Map<string, ModuleInfo>()
           const entries: string[] = []
           for (const id of this.getModuleIds()) {
-            const info = this.getModuleInfo(id)!
+            const info = this.getModuleInfo(id)
+            if (!info) continue
             modules.set(id, {
               id,
               imports: [...info.importedIds],

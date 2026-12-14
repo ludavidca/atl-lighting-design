@@ -45,9 +45,9 @@ const sameBox = (a: Box | null, b: Box | null) =>
 function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
   const side = Math.round(Math.sqrt(frame.cells.length))
   for (let i = 0; i < frame.cells.length; i++) {
-    const value = frame.cells[i]!
-    const low = Math.min(before.cells[i]!, after.cells[i]!)
-    const high = Math.max(before.cells[i]!, after.cells[i]!)
+    const value = frame.cells[i]
+    const low = Math.min(before.cells[i], after.cells[i])
+    const high = Math.max(before.cells[i], after.cells[i])
     const lit = value - SITE_BACKGROUND
     const kind =
       value > high + BRIGHTER_BY
@@ -57,7 +57,7 @@ function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
           : undefined
     if (kind) {
       const where = `row ${Math.floor(i / side) + 1}, column ${(i % side) + 1}`
-      const levels = [value, before.cells[i]!, after.cells[i]!].map((v) => v.toFixed(2))
+      const levels = [value, before.cells[i], after.cells[i]].map((v) => v.toFixed(2))
       return `${kind} flash at ${frame.t} ms (${where}: ${levels[0]}, ends ${levels[1]} and ${levels[2]})`
     }
   }
@@ -65,33 +65,33 @@ function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
 }
 
 function changeTook(frames: Frame[]) {
-  const first = frames[0]!
-  const last = frames[frames.length - 1]!
+  const first = frames[0]
+  const last = frames[frames.length - 1]
   const change = meanDiff(first.cells, last.cells)
   if (change < TOO_SMALL_TO_TIME) return undefined
   let settled = frames.length - 1
   while (
     settled > 0 &&
-    meanDiff(frames[settled - 1]!.cells, last.cells) < Math.max(change * SETTLED, NOISE)
+    meanDiff(frames[settled - 1].cells, last.cells) < Math.max(change * SETTLED, NOISE)
   )
     settled--
   let began = 1
   while (
     began < settled &&
-    meanDiff(frames[began]!.cells, first.cells) < Math.max(change * SETTLED, NOISE)
+    meanDiff(frames[began].cells, first.cells) < Math.max(change * SETTLED, NOISE)
   )
     began++
   return {
-    least: Math.max(0, frames[settled - 1]!.t - frames[began]!.t),
-    most: frames[settled]!.t - frames[began - 1]!.t,
+    least: Math.max(0, frames[settled - 1].t - frames[began].t),
+    most: frames[settled].t - frames[began - 1].t,
   }
 }
 
 export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   if (frames.length < 2) return ['too few frames to judge the transition']
   const seen = frames.filter((frame, i) => !frame.unseen || i === 0 || i === frames.length - 1)
-  const before = seen[0]!
-  const after = seen[seen.length - 1]!
+  const before = seen[0]
+  const after = seen[seen.length - 1]
   const problems: string[] = []
 
   for (const frame of seen.slice(1, -1)) {

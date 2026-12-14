@@ -5,9 +5,8 @@ import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES } from './shared/schema/locales'
 const devPages = process.env.ATL_DEV_PAGES === '1'
 
 const dropDevPages = (pages: NuxtPage[]) => {
-  for (let i = pages.length - 1; i >= 0; i--) {
-    if (pages[i]!.path.startsWith('/dev/') || pages[i]!.path === '/dev') pages.splice(i, 1)
-  }
+  const kept = pages.filter((page) => page.path !== '/dev' && !page.path.startsWith('/dev/'))
+  pages.splice(0, pages.length, ...kept)
 }
 
 export default defineNuxtConfig({

@@ -3,23 +3,24 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
-import { fetchPhotos, photoFiles, referencedImages } from './photos.ts'
+import { fetchPhotos, photoFiles, referencedImages, uploadedIds } from './photos.ts'
 
 const used = { id: 'used', width: 1200, height: 800 }
 const content = {
   'projects/a.json': JSON.stringify({ slug: 'a', cover: used, images: [{ ...used, rotate: 90 }] }),
+  'notes.txt': 'not content',
 }
 
 function fakeStore(ids: string[]) {
   const reads: string[] = []
   const store: PhotoStore = {
-    read: async (path) => {
+    read: (path) => {
       reads.push(path)
-      return ids.includes(path.split('/')[1]!) ? Buffer.from('x') : undefined
+      return Promise.resolve(ids.includes(path.split('/')[1]) ? Buffer.from('x') : undefined)
     },
-    write: async () => undefined,
-    remove: async () => undefined,
-    list: async () => [],
+    write: () => Promise.resolve(),
+    remove: () => Promise.resolve(),
+    list: () => Promise.resolve([]),
   }
   return { store, reads }
 }
@@ -74,5 +75,11 @@ describe('build photo fetch', () => {
     await fetchPhotos(referencedImages(content), { kind: 'samples' }, cache, out)
 
     for (const name of photoFiles(used)) expect(existsSync(join(out, 'used', name))).toBe(true)
+  })
+
+  it('counts a photo as uploaded once its sizes are made', async () => {
+    const listed = ['derived/a/meta.json', 'derived/a/480.webp', 'derived/b/error.json']
+    const store = { ...fakeStore([]).store, list: () => Promise.resolve(listed) }
+    expect(await uploadedIds(store)).toEqual(new Set(['a']))
   })
 })
