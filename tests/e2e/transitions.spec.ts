@@ -150,25 +150,31 @@ test.describe('loading', () => {
     expect(problems).toEqual([])
   })
 
-  test('before any script runs the first load paints in low light, and lifts by itself if scripts never come', async ({
-    page,
-  }, testInfo) => {
-    await page.route('**/_nuxt/*.js', (route) => route.abort())
-    await page.setContent('<body style="margin:0;background:#0b0b0d">')
-    const problems = await recordTransition(
+  for (const path of ['/dev/reveal', '/news'])
+    test(`before any script runs ${path} paints in low light, and lifts by itself if scripts never come`, async ({
       page,
-      () => page.goto(`${DEV}/dev/reveal`),
-      {
-        expectedMs: SCRIPTS_NEVER_COME,
-        photos: firstPhoto,
-        tailMs: 1000,
-        timed: false,
-        startsInLowLight: true,
-      },
-      testInfo,
-    )
-    expect(problems).toEqual([])
-  })
+    }, testInfo) => {
+      await page.route('**/_nuxt/*.js', (route) => route.abort())
+      await page.goto(`${DEV}${path}`)
+      await page.waitForFunction(
+        (selector) => document.querySelector<HTMLImageElement>(selector)?.complete,
+        firstPhoto[0],
+      )
+      await page.setContent('<body style="margin:0;background:#0b0b0d">')
+      const problems = await recordTransition(
+        page,
+        () => page.goto(`${DEV}${path}`),
+        {
+          expectedMs: SCRIPTS_NEVER_COME,
+          photos: firstPhoto,
+          tailMs: 1000,
+          timed: false,
+          startsInLowLight: true,
+        },
+        testInfo,
+      )
+      expect(problems).toEqual([])
+    })
 
   test('slow photos wait in low light over their placeholders, then arrive', async ({
     page,
