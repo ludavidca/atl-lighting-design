@@ -6,6 +6,7 @@ defineProps<{
   cancel: string
   alternative?: string
   danger?: boolean
+  close: string
 }>()
 const emit = defineEmits<{ ok: []; cancel: []; alternative: [] }>()
 </script>
@@ -37,9 +38,12 @@ const emit = defineEmits<{ ok: []; cancel: []; alternative: [] }>()
           type="button"
           @click="emit('ok')"
         >
-          {{ ok }}
+          <EditorIcon v-if="danger" name="trash" />{{ ok }}
         </button>
       </div>
+      <button class="iconbtn x" type="button" :aria-label="close" @click="emit('cancel')">
+        <EditorIcon name="close" />
+      </button>
     </div>
   </div>
 </template>

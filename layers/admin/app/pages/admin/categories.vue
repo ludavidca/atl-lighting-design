@@ -61,6 +61,16 @@ function remove(id: string) {
 }
 
 const problem = (index: number, side: 'en' | 'cn') => found.value[`${String(index)}.name.${side}`]
+const ICONS = ['culture', 'landscape', 'office', 'hospitality'] as const
+const icon = (index: number) => ICONS[Math.min(index, ICONS.length - 1)] ?? 'culture'
+const countLabel = (id: string) => {
+  const n = count(id)
+  return n === 1 ? w('oneProject') : `${String(n)} ${w('projectsCount')}`
+}
+const SIDES = [
+  { side: 'cn', lang: 'zh-CN', label: 'chineseName' },
+  { side: 'en', lang: 'en', label: 'englishName' },
+] as const
 </script>
 
 <template>
@@ -100,50 +110,30 @@ const problem = (index: number, side: 'en' | 'cn') => found.value[`${String(inde
           >
             <EditorIcon name="drag" />
           </button>
-          <div class="field">
-            <input
-              class="input"
-              lang="zh-CN"
-              :value="item.name.cn"
-              :placeholder="w('chineseName')"
-              :aria-label="w('chineseName')"
-              :aria-invalid="problem(index, 'cn') ? 'true' : undefined"
-              @input="
-                editor.edit((draft) =>
-                  renameCategory(draft, item.id, 'cn', ($event.target as HTMLInputElement).value),
-                )
-              "
-            />
-            <p v-if="problem(index, 'cn')" class="note bad">
-              <EditorIcon name="alert" /><span
-                >{{ w('chineseName') }}{{ w('colon')
-                }}{{ problem(index, 'cn')?.[frame.lang] }}</span
-              >
-            </p>
-          </div>
-          <div class="field">
-            <input
-              class="input"
-              lang="en"
-              :value="item.name.en"
-              :placeholder="w('englishName')"
-              :aria-label="w('englishName')"
-              :aria-invalid="problem(index, 'en') ? 'true' : undefined"
-              @input="
-                editor.edit((draft) =>
-                  renameCategory(draft, item.id, 'en', ($event.target as HTMLInputElement).value),
-                )
-              "
-              @change="editor.edit((draft) => settleCategoryId(draft, item.id))"
-            />
-            <p v-if="problem(index, 'en')" class="note bad">
-              <EditorIcon name="alert" /><span
-                >{{ w('englishName') }}{{ w('colon')
-                }}{{ problem(index, 'en')?.[frame.lang] }}</span
-              >
-            </p>
-          </div>
-          <span class="small muted">{{ count(item.id) }} {{ w('projectsCount') }}</span>
+          <span class="caticon" aria-hidden="true"><EditorIcon :name="icon(index)" /></span>
+          <input
+            v-for="{ side, lang, label } in SIDES"
+            :key="side"
+            class="input"
+            :lang="lang"
+            :value="item.name[side]"
+            :placeholder="w(label)"
+            :aria-label="w(label)"
+            :aria-invalid="problem(index, side) ? 'true' : undefined"
+            @input="
+              editor.edit((draft) =>
+                renameCategory(draft, item.id, side, ($event.target as HTMLInputElement).value),
+              )
+            "
+            @change="side === 'en' && editor.edit((draft) => settleCategoryId(draft, item.id))"
+          />
+          <NuxtLink
+            v-if="count(item.id)"
+            class="number"
+            :to="{ path: '/admin', query: { category: item.id } }"
+            >{{ countLabel(item.id) }} {{ w('chevron') }}</NuxtLink
+          >
+          <span v-else class="number muted">{{ countLabel(item.id) }}</span>
           <button
             class="iconbtn del"
             type="button"
@@ -152,6 +142,13 @@ const problem = (index: number, side: 'en' | 'cn') => found.value[`${String(inde
           >
             <EditorIcon name="trash" />
           </button>
+          <template v-for="{ side, label } in SIDES" :key="side">
+            <p v-if="problem(index, side)" class="note bad catnote">
+              <EditorIcon name="alert" /><span
+                >{{ w(label) }}{{ w('colon') }}{{ problem(index, side)?.[frame.lang] }}</span
+              >
+            </p>
+          </template>
         </div>
       </div>
       <p v-if="refused" class="note bad" role="alert">

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
-import { rotatedSize, type Image } from '~~/shared/schema/content'
+import type { Image } from '~~/shared/schema/content'
+import type { Edit } from '~~/shared/schema/photos'
+import { focusAt, fromCropper, toCropper } from '../logic/photo-edit'
 import { words, type Lang, type WordKey } from '../words'
 
 type Mode = 'crop' | 'focus'
-type Turn = 0 | 90 | 180 | 270
 
 const props = defineProps<{
   photo: Image
@@ -35,15 +36,13 @@ const KEYS: Record<string, [number, number]> = {
 const mode = ref<Mode>('crop')
 const ratio = ref(0)
 const focus = ref(props.photo.focus)
-const box = ref<Pick<Image, 'rotate' | 'crop'>>({
+const box = ref<Edit>({
   rotate: props.photo.rotate,
   crop: props.photo.crop,
 })
 const cropChanged = ref(false)
 const picture = useTemplateRef<HTMLImageElement>('picture')
 let cropper: Cropper | undefined
-
-const clamp = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000
 
 function start() {
   const img = picture.value
@@ -62,15 +61,7 @@ function start() {
     ready() {
       if (!cropper) return
       if (rotate) cropper.rotateTo(rotate)
-      if (crop) {
-        const scale = img.naturalWidth / props.photo.width
-        cropper.setData({
-          x: crop.x * scale,
-          y: crop.y * scale,
-          width: crop.width * scale,
-          height: crop.height * scale,
-        })
-      }
+      if (crop) cropper.setData(toCropper(crop, props.photo, img.naturalWidth))
     },
     cropend() {
       cropChanged.value = true
@@ -95,23 +86,10 @@ function chooseRatio(value: number) {
   cropChanged.value = true
 }
 
-function cropped(): Pick<Image, 'rotate' | 'crop'> {
+function cropped(): Edit {
   const img = picture.value
   if (!cropper || !img) return box.value
-  const data = cropper.getData(true)
-  const rotate = (((data.rotate % 360) + 360) % 360 || undefined) as Exclude<Turn, 0> | undefined
-  const bounds = rotatedSize({ ...props.photo, rotate })
-  const scale = props.photo.width / img.naturalWidth
-  const x = Math.max(0, Math.round(data.x * scale))
-  const y = Math.max(0, Math.round(data.y * scale))
-  const area = {
-    x,
-    y,
-    width: Math.min(bounds.width - x, Math.round(data.width * scale)),
-    height: Math.min(bounds.height - y, Math.round(data.height * scale)),
-  }
-  const whole = area.width >= bounds.width * 0.995 && area.height >= bounds.height * 0.995
-  return { ...(rotate && { rotate }), ...(!whole && { crop: area }) }
+  return fromCropper(cropper.getData(true), props.photo, img.naturalWidth)
 }
 
 function save() {
@@ -139,10 +117,10 @@ function backToOriginal() {
 function setFocus(event: MouseEvent) {
   const box = (event.currentTarget as HTMLElement).querySelector('img')?.getBoundingClientRect()
   if (!box) return
-  focus.value = {
-    x: clamp((event.clientX - box.left) / box.width),
-    y: clamp((event.clientY - box.top) / box.height),
-  }
+  focus.value = focusAt(
+    (event.clientX - box.left) / box.width,
+    (event.clientY - box.top) / box.height,
+  )
 }
 
 function moveFocus(event: KeyboardEvent) {
@@ -150,7 +128,7 @@ function moveFocus(event: KeyboardEvent) {
   if (!step) return
   event.preventDefault()
   const at = focus.value ?? { x: 0.5, y: 0.5 }
-  focus.value = { x: clamp(at.x + step[0]), y: clamp(at.y + step[1]) }
+  focus.value = focusAt(at.x + step[0], at.y + step[1])
 }
 
 watch(mode, async (next) => {

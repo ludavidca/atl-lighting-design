@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import { validateContent } from '../../../../shared/schema/validate'
-import { changes, draftTexts, readFile, rebase, startDraft, writeFile, type Draft } from './draft'
+import {
+  changes,
+  draftSnapshot,
+  draftTexts,
+  keepLaterEdits,
+  readFile,
+  rebase,
+  serialise,
+  startDraft,
+  writeFile,
+  type Draft,
+} from './draft'
 import {
   addCategory,
   deleteCategory,
@@ -83,13 +94,64 @@ describe('draft', () => {
     expect(change?.text).toContain('"New"')
   })
 
-  it('keeps a draft with changes when content is loaded again, and takes fresh content otherwise', () => {
-    const edited = updateProject(start(), 'lakeside-office', (project) =>
-      setText(project, 'title', 'en', 'Lake'),
+  it('loading again keeps unpublished edits on their old versions, takes new versions for the rest, and drops edits already live', () => {
+    const lake = 'projects/lakeside-office.json'
+    const edited = updateProject(
+      updateProject(start(), 'lakeside-office', (item) => setText(item, 'title', 'en', 'Lake')),
+      'bodu-east-lane',
+      (item) => setText(item, 'title', 'en', 'Bodu'),
     )
-    const fresh = { commit: 'd'.repeat(40), files: {} }
-    expect(rebase(edited, fresh)).toBe(edited)
-    expect(rebase(start(), fresh).base).toBe(fresh)
+    const later = (path: string) => ({ version: `w-${path}`, text: fixture.files[path] ?? '' })
+    const bodu = 'projects/bodu-east-lane.json'
+    const fresh = {
+      commit: 'd'.repeat(40),
+      files: {
+        ...Object.fromEntries(Object.keys(fixture.files).map((path) => [path, later(path)])),
+        [bodu]: { version: 'w-bodu', text: serialise(readFile(edited, bodu)) },
+      },
+    }
+    const next = rebase(edited, fresh)
+    expect(changes(next).map((change) => [change.path, change.version])).toEqual([
+      [lake, `v-${lake}`],
+    ])
+    expect(next.base.files['order.json']?.version).toBe('w-order.json')
+    expect(rebase(undefined, fresh).base).toBe(fresh)
+  })
+
+  it('loading again keeps a new file and a deletion until they are live', () => {
+    const news = 'news/ies-awards-2026.json'
+    const added = addProject(start(), 'commercial')
+    const edited = writeFile(writeFile(added.draft, news, null), 'nothing.json', null)
+    expect(
+      changes(edited)
+        .map((change) => change.path)
+        .sort(),
+    ).toEqual([news, 'order.json', 'projects/new-project.json'].sort())
+    const { [news]: _gone, ...rest } = start().base.files
+    const next = rebase(edited, { commit: 'd'.repeat(40), files: rest })
+    expect(changes(next).map((change) => change.path)).not.toContain(news)
+    expect(changes(next).map((change) => change.path)).toContain('projects/new-project.json')
+  })
+
+  it('after a publish, keeps only the edits made while it was sending', () => {
+    const sent = updateProject(start(), 'lakeside-office', (item) =>
+      setText(item, 'title', 'en', 'Lake'),
+    )
+    const current = updateProject(sent, 'bodu-east-lane', (item) =>
+      setText(item, 'title', 'en', 'Bodu'),
+    )
+    const fresh = { commit: 'd'.repeat(40), files: start().base.files }
+    const shown = draftSnapshot(current)
+    expect(JSON.parse(shown.files['projects/bodu-east-lane.json']?.text ?? '{}')).toMatchObject({
+      title: { en: 'Bodu' },
+    })
+    expect(
+      draftSnapshot(addProject(start(), 'commercial').draft).files['projects/new-project.json']
+        ?.version,
+    ).toBe('')
+    const next = keepLaterEdits(sent, current, fresh)
+    expect(changes(next).map((change) => change.path)).toEqual(['projects/bodu-east-lane.json'])
+    expect(next.base).toBe(fresh)
   })
 })
 
@@ -267,6 +329,13 @@ describe('photos', () => {
 })
 
 describe('categories', () => {
+  it('works from content with no categories yet', () => {
+    const empty = startDraft({ commit: 'c'.repeat(40), files: {} })
+    expect(listCategories(empty)).toEqual([])
+    const added = addCategory(empty)
+    expect(listCategories(settleCategoryId(added.draft, added.id))).toHaveLength(1)
+  })
+
   it('refuses to delete a category in use, deletes an empty one, and reorders', () => {
     const draft = start()
     expect(deleteCategory(draft, 'hospitality')).toBe('in-use')

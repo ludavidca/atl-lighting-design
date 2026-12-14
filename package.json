@@ -11,14 +11,14 @@
     "typecheck": "nuxt typecheck && tsc -p tsconfig.tools.json && npm --prefix functions run typecheck",
     "test": "vitest run --project unit --project nuxt --coverage",
     "test:e2e": "playwright install chromium webkit && playwright test",
-    "smoke": "firebase emulators:exec --only hosting --project demo-atl-lighting-design \"playwright test -c scripts/deploy/smoke.config.ts\"",
+    "smoke": "firebase emulators:exec --config ${ATL_FIREBASE_CONFIG:-firebase.json} --only hosting --project demo-atl-lighting-design \"playwright test -c scripts/deploy/smoke.config.ts\"",
     "check:output": "node scripts/check-output.ts",
     "validate": "node scripts/validate-content.ts",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run test:emulator && npm run validate -- tests/fixtures/content && npm run build && npm run check:output && npm run test:editor && npm run test:e2e && npm run smoke",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run test:emulator && npm run validate -- tests/fixtures/content && npm run test:editor && npm run build && npm run check:output && npm run test:e2e && npm run smoke",
     "screenshots": "node scripts/screenshots.ts",
     "postinstall": "nuxt prepare && npm ci --prefix functions",
-    "test:emulator": "npm --prefix functions run build && FAKE_GITHUB_PORT=9290 GITHUB_API_URL=http://127.0.0.1:9290 GITHUB_REPOSITORY=example/site firebase emulators:exec --only auth,functions,storage --project demo-atl-lighting-design \"vitest run --project emulator\"",
-    "test:editor": "npm --prefix functions run build && FAKE_GITHUB_PORT=9290 GITHUB_API_URL=http://127.0.0.1:9290 GITHUB_REPOSITORY=example/site firebase emulators:exec --only auth,functions,storage,hosting --project demo-atl-lighting-design \"playwright test -c tests/editor/playwright.config.ts\""
+    "test:emulator": "npm --prefix functions run build && FAKE_GITHUB_PORT=${FAKE_GITHUB_PORT:-9290} GITHUB_API_URL=http://127.0.0.1:${FAKE_GITHUB_PORT:-9290} GITHUB_REPOSITORY=example/site firebase emulators:exec --config ${ATL_FIREBASE_CONFIG:-firebase.json} --only auth,functions,storage --project demo-atl-lighting-design \"vitest run --project emulator\"",
+    "test:editor": "ATL_EMULATOR_PROJECT=demo-atl-lighting-design npm run build && FAKE_GITHUB_PORT=${FAKE_GITHUB_PORT:-9290} GITHUB_API_URL=http://127.0.0.1:${FAKE_GITHUB_PORT:-9290} GITHUB_REPOSITORY=example/site firebase emulators:exec --config ${ATL_FIREBASE_CONFIG:-firebase.json} --only auth,functions,storage,hosting --project demo-atl-lighting-design \"playwright test -c tests/editor/playwright.config.ts\""
   },
   "dependencies": {
     "@nuxtjs/i18n": "^10.8.0",

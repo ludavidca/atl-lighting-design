@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { readFile } from '../../logic/draft'
-import type { ProjectFile } from '../../logic/editing'
+import { readProject, startDraft } from '../../logic/draft'
 import { canPublish, changeLines, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
@@ -29,9 +28,7 @@ function projectName(slug: string): string {
   const draft = editor.draft.value
   if (!draft) return slug
   const path = `projects/${slug}.json`
-  const current = readFile(draft, path) as ProjectFile | null
-  const old = draft.base.files[path]
-  const project = current ?? (old ? (JSON.parse(old.text) as ProjectFile) : undefined)
+  const project = readProject(draft, path) ?? readProject(startDraft(draft.base), path)
   return project?.title[editor.lang.value] || project?.title.en || w('untitledProject')
 }
 
@@ -51,6 +48,12 @@ function fieldName(field: string): string {
   if (!key) return field
   const side = parts.includes('en') ? w('inEnglish') : parts.includes('cn') ? w('inChinese') : ''
   return `${w(FIELDS[key] ?? 'fieldName')}${side}`
+}
+
+const discarding = ref(false)
+async function discard() {
+  discarding.value = false
+  await editor.discardAndReload()
 }
 
 function lineTitle(line: ChangeLine): string {
@@ -137,6 +140,9 @@ const inProgress = computed(() =>
       </div>
       <div v-else-if="state.kind === 'conflict'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ w('conflict') }}</span>
+        <button class="btn" type="button" @click="discarding = true">
+          {{ w('discardMine') }}
+        </button>
       </div>
       <div v-else-if="state.kind === 'unreachable'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ state.message[frame.lang] }}</span>
@@ -199,5 +205,16 @@ const inProgress = computed(() =>
         <p>{{ w('changesListedHere') }}</p>
       </div>
     </main>
+    <ConfirmDialog
+      v-if="discarding"
+      :title="w('discardTitle')"
+      :body="w('discardBody')"
+      :ok="w('discard')"
+      :cancel="w('cancel')"
+      :close="w('close')"
+      danger
+      @ok="discard"
+      @cancel="discarding = false"
+    />
   </EditorFrame>
 </template>

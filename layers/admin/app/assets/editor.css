@@ -1409,7 +1409,29 @@
   color: var(--ink-2);
 }
 .editor .catrow {
-  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 110px 34px;
+  min-height: 64px;
+}
+.editor .catrow .catnote {
+  grid-column: 3 / 5;
+  margin: 0;
+}
+.editor .catrow .number {
+  display: inline-flex;
+  align-items: center;
+}
+.editor .caticon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 42px;
+  border-radius: var(--r);
+  background: var(--fill);
+}
+.editor .caticon .ic {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.4;
 }
 .editor h1,
 .editor h2,
@@ -1434,4 +1456,62 @@
 }
 .editor .blockers .row {
   color: var(--ink-2);
+}
+
+.editor .preview {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.editor .preview > .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: 12px var(--s4);
+}
+.editor .preview > .bar .btn.primary {
+  margin-left: auto;
+}
+.editor .preview .canvas {
+  flex: 1;
+  margin: 0 16px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: #0b0b0d;
+}
+.editor .preview .canvas.phone {
+  width: 390px;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  border: 8px solid #2c2c30;
+  border-radius: 40px;
+}
+.editor .preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.editor .sheet-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  background: var(--bg);
+}
+.editor .sheet-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.editor .sheet-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
 }

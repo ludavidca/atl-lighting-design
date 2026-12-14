@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const PROJECT_ID = 'demo-atl-lighting-design'
-const AUTH = 'http://127.0.0.1:9099'
+const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}`
 const FAKE_GITHUB = `http://127.0.0.1:${process.env.FAKE_GITHUB_PORT ?? '9290'}`
 const PHOTOS = ['bridge', 'hall'].map((name) => ({
   name: `${name}.jpg`,
