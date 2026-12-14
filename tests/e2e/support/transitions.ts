@@ -155,14 +155,22 @@ async function shoot(page: Page, t0: number, check: TransitionCheck): Promise<Sh
   return { t, buf, scale: 1, unseen: measured.dissolving, ...measured }
 }
 
-const photosLoaded = (page: Page, check: TransitionCheck) =>
-  page.waitForFunction(
-    (selectors) =>
-      selectors.every((selector) =>
+const photosLoaded = async (page: Page, check: TransitionCheck) => {
+  const selectors = check.photos ?? []
+  await page.waitForFunction(
+    (list) =>
+      list.every((selector) =>
         [...document.querySelectorAll<HTMLImageElement>(selector)].every((image) => image.complete),
       ),
-    check.photos ?? [],
+    selectors,
   )
+  await page.evaluate((list) => {
+    const images = list.flatMap((selector) => [
+      ...document.querySelectorAll<HTMLImageElement>(selector),
+    ])
+    return Promise.all(images.map((image) => image.decode().catch(() => undefined)))
+  }, selectors)
+}
 
 async function settledShot(page: Page, t0: number, check: TransitionCheck): Promise<Shot> {
   for (let attempt = 1; ; attempt++) {

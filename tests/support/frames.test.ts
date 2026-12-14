@@ -104,6 +104,13 @@ describe('flashes and empty frames', () => {
     },
   )
 
+  it('leaves alone a photo area still dark at the end', () => {
+    const frames = dissolve(0.3, 0.3, 320).map((f, i) => ({ ...f, photos: [i === 0 ? 0 : 0.01] }))
+    expect(
+      analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
+    ).toEqual([])
+  })
+
   it('cannot judge the start of a photo that shows only at the end', () => {
     const frames = dissolve(0.3, 0.3, 320).map((f) => ({ ...f, photos: [0] }))
     frames[frames.length - 1] = { ...frames[frames.length - 1], photos: [0.12] }

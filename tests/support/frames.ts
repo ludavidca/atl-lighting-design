@@ -32,6 +32,7 @@ const DARKER_BY = 0.03
 const BRIGHTER_BY = 0.25
 const MOVED_PX = 1
 const LOW_LIGHT_START = 0.5
+const LIT = 0.03
 
 const meanDiff = (a: number[], b: number[]) =>
   a.reduce((sum, value, i) => sum + Math.abs(value - (b[i] ?? 0)), 0) / a.length
@@ -114,6 +115,7 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
 
   if (rules.startsInLowLight)
     after.photos?.forEach((end, i) => {
+      if (end < LIT) return
       const first = frames.slice(1, -1).find((frame) => (frame.photos?.[i] ?? 0) >= BLANK)
       const start = first?.photos?.[i] ?? 0
       if (!first)
