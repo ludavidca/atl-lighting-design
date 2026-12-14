@@ -13,7 +13,7 @@ const keys = (messages: Messages, prefix = ''): string[] =>
   )
 
 const text = (messages: Messages, key: string) =>
-  key.split('.').reduce<string | Messages>((node, part) => (node as Messages)[part]!, messages)
+  key.split('.').reduce<string | Messages>((node, part) => (node as Messages)[part], messages)
 
 describe('visible text', () => {
   it('every language has the same keys', () => {

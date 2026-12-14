@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page, type TestInfo } from '@playwright/test'
 import jpeg from 'jpeg-js'
+import { viewportWidth } from './layout'
 import { analyseFrames, type Box, type Frame } from '../../support/frames'
 
 export interface TransitionCheck {
@@ -30,7 +31,7 @@ interface Shot extends Measured {
 const GRID = 4
 
 function luminance(data: Uint8Array, i: number) {
-  return (0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!) / 255
+  return (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255
 }
 
 function regionStats(image: { width: number; height: number; data: Uint8Array }, box: Box) {
@@ -89,8 +90,10 @@ const countTransitions = (page: Page) =>
     const start = document.startViewTransition.bind(document)
     document.startViewTransition = (update) => {
       const transition = start(update)
-      counted.openTransitions!++
-      void transition.finished.finally(() => counted.openTransitions!--)
+      counted.openTransitions = (counted.openTransitions ?? 0) + 1
+      void transition.finished.finally(() => {
+        counted.openTransitions = (counted.openTransitions ?? 1) - 1
+      })
       return transition
     }
   })
@@ -173,12 +176,12 @@ async function screenshotLoop(page: Page, act: () => Promise<unknown>, check: Tr
   shots.push(await settledShot(page, t0, check))
   return shots.map((shot, i) => ({
     ...shot,
-    unseen: [shots[i - 1], shot, shots[i + 1]].some((near) => near?.dissolving),
+    unseen: shots.slice(Math.max(0, i - 1), i + 2).some((near) => near.dissolving),
   }))
 }
 
 async function screencast(page: Page, act: () => Promise<unknown>, check: TransitionCheck) {
-  const width = page.viewportSize()!.width
+  const width = viewportWidth(page)
   const session = await page.context().newCDPSession(page)
   const presented: { at: number; buf: Buffer; width: number }[] = []
   const onFrame = (frame: {
@@ -187,7 +190,11 @@ async function screencast(page: Page, act: () => Promise<unknown>, check: Transi
     metadata: { timestamp?: number; deviceWidth: number }
   }) => {
     const buf = Buffer.from(frame.data, 'base64')
-    presented.push({ at: frame.metadata.timestamp! * 1000, buf, width: frame.metadata.deviceWidth })
+    presented.push({
+      at: (frame.metadata.timestamp ?? 0) * 1000,
+      buf,
+      width: frame.metadata.deviceWidth,
+    })
     void session.send('Page.screencastFrameAck', { sessionId: frame.sessionId })
   }
   session.on('Page.screencastFrame', onFrame)
@@ -247,9 +254,9 @@ export async function recordTransition(
   if (problems.length) {
     const dir = testInfo.outputPath('frames')
     mkdirSync(dir, { recursive: true })
-    shots.forEach((shot) =>
-      writeFileSync(join(dir, `${String(shot.t).padStart(5, '0')}ms.jpg`), shot.buf),
-    )
+    shots.forEach((shot) => {
+      writeFileSync(join(dir, `${String(shot.t).padStart(5, '0')}ms.jpg`), shot.buf)
+    })
     writeFileSync(join(dir, 'problems.txt'), problems.join('\n'))
   }
   return problems

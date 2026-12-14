@@ -16,7 +16,10 @@ const state = ref<'closed' | 'open' | 'closing'>('closed')
 
 function close() {
   if (state.value !== 'open') return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish()
+    return
+  }
   state.value = 'closing'
 }
 

@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import { isLanguageSwitch } from './useSiteNav'
 
-export const REVEAL = {
+const REVEAL = {
   text: { from: 0.2, duration: 640, delay: 80 },
   photo: { from: 0.22, duration: 960 },
 } as const
@@ -64,21 +64,29 @@ export function useReveal(root: Ref<HTMLElement | null>) {
   let animations: Animation[] = []
   let motion: MediaQueryList | undefined
   const stop = () => {
-    animations.forEach((animation) => animation.cancel())
+    animations.forEach((animation) => {
+      animation.cancel()
+    })
     animations = []
   }
   const still = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
   onMounted(() => {
     const from = router.options.history.state.back
-    if (!root.value || still().matches || isLanguageSwitch(String(from ?? ''), route.path)) return
+    if (
+      !root.value ||
+      still().matches ||
+      isLanguageSwitch(typeof from === 'string' ? from : '', route.path)
+    )
+      return
     const units = [...root.value.querySelectorAll<HTMLElement>('[data-reveal]')]
     const plan = revealPlan(
       units.map((unit) => unit.getBoundingClientRect()),
       window.innerHeight,
     )
     animations = plan.flatMap(({ index, delay }) => {
-      const unit = units[index]!
+      const unit = units[index]
+      if (!unit) return []
       const parts =
         unit.dataset.reveal === 'self' ? [unit] : [...unit.children].map((n) => n as HTMLElement)
       return parts.map((part) => animatePart(part, part === unit, delay))

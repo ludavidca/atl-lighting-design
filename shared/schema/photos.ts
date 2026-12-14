@@ -1,17 +1,18 @@
 import { rotatedSize, type Image } from './content.ts'
 import type { MessageKey } from './messages.ts'
 
-export const PHOTO_WIDTHS = [480, 960, 1600, 2560] as const
+const PHOTO_WIDTHS = [480, 960, 1600, 2560] as const
+export const LARGEST_PHOTO_WIDTH = Math.max(...PHOTO_WIDTHS)
 export const PHOTO_FORMATS = ['avif', 'webp'] as const
 export type PhotoFormat = (typeof PHOTO_FORMATS)[number]
 
-export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff'] as const
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff'] as const
 export const MAX_PHOTO_BYTES = 30 * 1024 * 1024
 
 export type Edit = Pick<Image, 'rotate' | 'crop'>
 type Shape = Pick<Image, 'width' | 'height' | 'rotate' | 'crop'>
 
-export function editedSize(image: Shape): { width: number; height: number } {
+function editedSize(image: Shape): { width: number; height: number } {
   const { width, height } = image.crop ?? rotatedSize(image)
   return { width, height }
 }
@@ -26,7 +27,7 @@ export function photoFolder(image: Image): string {
 export function photoWidths(image: Shape): number[] {
   const { width } = editedSize(image)
   const below = PHOTO_WIDTHS.filter((size) => size < width)
-  return width <= PHOTO_WIDTHS.at(-1)! ? [...below, width] : below
+  return width <= LARGEST_PHOTO_WIDTH ? [...below, width] : below
 }
 
 export function photoPath(image: Image, width: number, format: PhotoFormat): string {

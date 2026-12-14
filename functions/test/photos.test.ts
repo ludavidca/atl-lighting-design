@@ -3,20 +3,23 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { processEdit, processUpload, type StoredMeta } from '../src/photos/process.ts'
 import type { PhotoStore } from '../src/photos/store.ts'
+import { MAX_PHOTO_BYTES } from '../../shared/schema/photos.ts'
 
 function memoryStore(files: Record<string, Buffer> = {}) {
   const data = new Map(Object.entries(files))
   const writes: string[] = []
   const store: PhotoStore = {
-    read: async (path) => data.get(path),
-    write: async (path, value) => {
+    read: (path) => Promise.resolve(data.get(path)),
+    write: (path, value) => {
       writes.push(path)
       data.set(path, value)
+      return Promise.resolve()
     },
-    list: async (prefix) => [...data.keys()].filter((path) => path.startsWith(prefix)),
-    remove: async (path) => {
+    list: (prefix) => Promise.resolve([...data.keys()].filter((path) => path.startsWith(prefix))),
+    remove: (path) => {
       writes.push(path)
       data.delete(path)
+      return Promise.resolve()
     },
   }
   return { store, data, writes }
@@ -69,7 +72,7 @@ describe('photo processing', () => {
 
     await processUpload(store, 'p1')
 
-    expect(data.get('derived/p1/2560.webp')!.length).toBeLessThan(800 * 1024)
+    expect(data.get('derived/p1/2560.webp')?.length).toBeLessThan(800 * 1024)
   })
 
   it('turns a sideways camera photo upright and drops its location and colour profile', async () => {
@@ -93,10 +96,10 @@ describe('photo processing', () => {
   })
 
   it.each([
-    ['a renamed text file', async () => Buffer.from('not a photo'), 'Only JPEG'],
+    ['a renamed text file', () => Promise.resolve(Buffer.from('not a photo')), 'Only JPEG'],
     [
       'an iPhone HEIC photo',
-      async () => readFileSync(new URL('fixtures/iphone.heic', import.meta.url)),
+      () => Promise.resolve(readFileSync(new URL('fixtures/iphone.heic', import.meta.url))),
       'HEIC',
     ],
     ['a half-uploaded JPEG', async () => (await noisy(400, 300)).subarray(0, 2000), 'damaged'],
@@ -113,7 +116,9 @@ describe('photo processing', () => {
 
     expect(await processUpload(store, 'p1')).toBe('refused')
 
-    expect(JSON.parse(String(data.get('derived/p1/error.json'))).en).toContain(words)
+    expect((JSON.parse(String(data.get('derived/p1/error.json'))) as { en: string }).en).toContain(
+      words,
+    )
     expect(
       [...data.keys()].filter(
         (path) => path.startsWith('derived/p1/') && !path.endsWith('error.json'),
@@ -202,5 +207,30 @@ describe('photo processing', () => {
 
     expect(await processEdit(store, edit)).toBe('refused')
     expect(writes).toEqual([])
+  })
+
+  it.each([
+    ['a missing original', () => processUpload(memoryStore().store, 'p1'), 'missing'],
+    [
+      'an original over 30 MB',
+      () =>
+        processUpload(
+          memoryStore({ 'originals/p1': Buffer.alloc(MAX_PHOTO_BYTES + 1) }).store,
+          'p1',
+        ),
+      'refused',
+    ],
+    [
+      'an edit for a photo of another size',
+      async () =>
+        processEdit(memoryStore({ 'originals/p1': await photo(40, 20) }).store, {
+          id: 'p1',
+          width: 80,
+          height: 20,
+        }),
+      'refused',
+    ],
+  ])('answers %s with %s', async (_, act, outcome) => {
+    expect(await act()).toBe(outcome)
   })
 })

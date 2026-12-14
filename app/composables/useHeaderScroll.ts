@@ -29,6 +29,8 @@ export function useHeaderScroll() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
   })
-  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll)
+  })
   return state
 }
