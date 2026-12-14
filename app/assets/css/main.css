@@ -181,6 +181,12 @@ button {
   animation: none;
 }
 
+@keyframes lift {
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -198,6 +204,7 @@ button {
     & [data-reveal='self'],
     & [data-reveal]:not([data-reveal='self']) > * {
       opacity: 0.2;
+      animation: lift 0s 3s forwards;
     }
 
     & [data-reveal]:not([data-reveal='self']) > :is(img, [data-reveal-photo]) {

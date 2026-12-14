@@ -90,33 +90,33 @@ describe('flashes and empty frames', () => {
     ])
   })
 
+  const fading = (start: number, end: number) =>
+    dissolve(0.3, 0.3, 320).map((f, i, all) => ({
+      ...f,
+      photoLevels: [BACKGROUND + (i === 0 ? 0 : i === all.length - 1 ? end : start)],
+    }))
+  const lowLight = { expectedMs: 320, timed: false, startsInLowLight: true }
+
   it.each([
-    ['passes', 0.03, []],
-    ['fails', 0.1, ['photo area 1 first shows at 35 ms in full light (0.10, ends 0.12)']],
+    ['passes', 0.06, []],
+    ['fails', 0.25, ['photo area 1 first shows at 35 ms in full light (0.25, ends 0.30)']],
   ])(
-    '%s when a photo should start in low light and first shows at %s contrast',
+    '%s when a photo should start in low light and first shows at %s above the background',
     (_, start, expected) => {
-      const frames = dissolve(0.3, 0.3, 320).map((f, i) => ({ ...f, photos: [i === 0 ? 0 : 0.12] }))
-      frames[1] = { ...frames[1], photos: [start] }
-      expect(
-        analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
-      ).toEqual(expected)
+      expect(analyseFrames(fading(start, 0.3), lowLight)).toEqual(expected)
     },
   )
 
-  it('leaves alone a photo area still dark at the end', () => {
-    const frames = dissolve(0.3, 0.3, 320).map((f, i) => ({ ...f, photos: [i === 0 ? 0 : 0.01] }))
-    expect(
-      analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
-    ).toEqual([])
+  it('fails a photo area too dark at the end to judge', () => {
+    expect(analyseFrames(fading(0.005, 0.02), lowLight)).toEqual([
+      'photo area 1 ends too dark (0.02) to judge its start',
+    ])
   })
 
   it('cannot judge the start of a photo that shows only at the end', () => {
-    const frames = dissolve(0.3, 0.3, 320).map((f) => ({ ...f, photos: [0] }))
-    frames[frames.length - 1] = { ...frames[frames.length - 1], photos: [0.12] }
-    expect(
-      analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
-    ).toEqual(['photo area 1 never showed before the end, so its start is unjudged'])
+    expect(analyseFrames(fading(0, 0.3), lowLight)).toEqual([
+      'photo area 1 never showed before the end, so its start is unjudged',
+    ])
   })
 })
 

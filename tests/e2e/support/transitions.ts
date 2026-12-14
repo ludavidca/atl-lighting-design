@@ -59,6 +59,14 @@ function regionStats(image: { width: number; height: number; data: Uint8Array },
 const scaled = (box: Box | null, k: number) =>
   box && { x: box.x * k, y: box.y * k, width: box.width * k, height: box.height * k }
 
+function photoStats(image: { width: number; height: number; data: Uint8Array }, shot: Shot) {
+  const stats = shot.photos.map((box) => {
+    const area = scaled(box, shot.scale)
+    return area ? regionStats(image, area) : { mean: 0, spread: 0 }
+  })
+  return { photos: stats.map((s) => s.spread), photoLevels: stats.map((s) => s.mean) }
+}
+
 function toFrame(shot: Shot): Frame {
   const image = jpeg.decode(shot.buf, { useTArray: true })
   const cells: number[] = []
@@ -74,10 +82,7 @@ function toFrame(shot: Shot): Frame {
     spread: whole.spread,
     still: shot.still,
     unseen: shot.unseen,
-    photos: shot.photos.map((box) => {
-      const area = scaled(box, shot.scale)
-      return area ? regionStats(image, area).spread : 0
-    }),
+    ...photoStats(image, shot),
   }
 }
 

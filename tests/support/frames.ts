@@ -11,6 +11,7 @@ export interface Frame {
   spread: number
   still: Record<string, Box | null>
   photos?: number[]
+  photoLevels?: number[]
   unseen?: boolean
 }
 
@@ -33,6 +34,7 @@ const BRIGHTER_BY = 0.25
 const MOVED_PX = 1
 const LOW_LIGHT_START = 0.5
 const LIT = 0.03
+const SHOWS = 0.01
 
 const meanDiff = (a: number[], b: number[]) =>
   a.reduce((sum, value, i) => sum + Math.abs(value - (b[i] ?? 0)), 0) / a.length
@@ -114,15 +116,17 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   })
 
   if (rules.startsInLowLight)
-    after.photos?.forEach((end, i) => {
-      if (end < LIT) return
-      const first = frames.slice(1, -1).find((frame) => (frame.photos?.[i] ?? 0) >= BLANK)
-      const start = first?.photos?.[i] ?? 0
-      if (!first)
-        problems.push(`photo area ${i + 1} never showed before the end, so its start is unjudged`)
-      else if (start > end * LOW_LIGHT_START)
+    after.photoLevels?.forEach((level, i) => {
+      const name = `photo area ${i + 1}`
+      const lit = (f: Frame) => (f.photoLevels?.[i] ?? 0) - SITE_BACKGROUND
+      const end = level - SITE_BACKGROUND
+      const first = frames.slice(1, -1).find((f) => lit(f) >= SHOWS)
+      if (end < LIT) problems.push(`${name} ends too dark (${end.toFixed(2)}) to judge its start`)
+      else if (!first)
+        problems.push(`${name} never showed before the end, so its start is unjudged`)
+      else if (lit(first) > end * LOW_LIGHT_START)
         problems.push(
-          `photo area ${i + 1} first shows at ${first.t} ms in full light (${start.toFixed(2)}, ends ${end.toFixed(2)})`,
+          `${name} first shows at ${first.t} ms in full light (${lit(first).toFixed(2)}, ends ${end.toFixed(2)})`,
         )
     })
 
