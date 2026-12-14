@@ -160,7 +160,7 @@ test.describe('loading', () => {
     const problems = await recordTransition(
       page,
       () => page.goto(`${DEV}/dev/reveal`),
-      { expectedMs: 1200, photos, tailMs: 1500, timed: false, startsInLowLight: true },
+      { expectedMs: 1200, photos, tailMs: 3000, timed: false, startsInLowLight: true },
       testInfo,
     )
     expect(problems).toEqual([])

@@ -103,6 +103,14 @@ describe('flashes and empty frames', () => {
       ).toEqual(expected)
     },
   )
+
+  it('cannot judge the start of a photo that shows only at the end', () => {
+    const frames = dissolve(0.3, 0.3, 320).map((f) => ({ ...f, photos: [0] }))
+    frames[frames.length - 1] = { ...frames[frames.length - 1], photos: [0.12] }
+    expect(
+      analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
+    ).toEqual(['photo area 1 never showed before the end, so its start is unjudged'])
+  })
 })
 
 describe('parts that should stay still', () => {

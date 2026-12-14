@@ -114,9 +114,11 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
 
   if (rules.startsInLowLight)
     after.photos?.forEach((end, i) => {
-      const first = frames.slice(1).find((frame) => (frame.photos?.[i] ?? 0) >= BLANK)
+      const first = frames.slice(1, -1).find((frame) => (frame.photos?.[i] ?? 0) >= BLANK)
       const start = first?.photos?.[i] ?? 0
-      if (first && start > end * LOW_LIGHT_START)
+      if (!first)
+        problems.push(`photo area ${i + 1} never showed before the end, so its start is unjudged`)
+      else if (start > end * LOW_LIGHT_START)
         problems.push(
           `photo area ${i + 1} first shows at ${first.t} ms in full light (${start.toFixed(2)}, ends ${end.toFixed(2)})`,
         )
