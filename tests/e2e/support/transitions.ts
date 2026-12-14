@@ -227,6 +227,9 @@ export async function recordTransition(
   testInfo: TestInfo,
 ) {
   const chromium = page.context().browser()?.browserType().name() === 'chromium'
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
   const shots = chromium
     ? await screencast(page, act, check)
     : await screenshotLoop(page, act, check)

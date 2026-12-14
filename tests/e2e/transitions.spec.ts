@@ -56,11 +56,7 @@ test.describe('page changes', () => {
     )
     await expect(page).toHaveURL(/dev\/reveal/)
     expect(there).toEqual([])
-    await page.waitForFunction(
-      () =>
-        document.getAnimations().length === 0 &&
-        [...document.images].every((image) => image.complete),
-    )
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete))
     await link.scrollIntoViewIfNeeded()
     const back = await recordTransition(
       page,
