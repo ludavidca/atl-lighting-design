@@ -95,6 +95,10 @@ header .date {
   padding-bottom: var(--s4);
 }
 
+.story :deep(.viewer) {
+  margin-top: var(--s5);
+}
+
 .body {
   max-width: 34em;
   padding-top: var(--s5);
@@ -149,6 +153,10 @@ header .date {
 @media (max-width: 760px) {
   .story {
     padding-top: 64px;
+  }
+
+  .story :deep(.viewer) {
+    margin-top: var(--s3);
   }
 
   .body {
