@@ -18,6 +18,8 @@ const localePath = useLocalePath()
 const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
+const carried = useCarriedPhoto()
+if (carried.value.top !== 0) carried.value = { slug: null, top: 0 }
 
 useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
 
@@ -51,6 +53,10 @@ const filters = computed<FilterItem[]>(() => [
   })),
 ])
 
+function open(slug: string) {
+  carried.value = { slug, top: Math.round(window.scrollY) }
+}
+
 async function choose(id: string | null) {
   memory.value = id
   const change = () => router.replace({ query: id ? { ...route.query, category: id } : {} })
@@ -83,7 +89,7 @@ async function choose(id: string | null) {
         <CategoryFilter :items="filters" :label="t('projects.categories')" @choose="choose" />
       </template>
     </PageTitle>
-    <ProjectGrid :tiles="tiles" />
+    <ProjectGrid :tiles="tiles" :carried="carried.slug" @open="open" />
   </div>
 </template>
 
@@ -99,7 +105,7 @@ async function choose(id: string | null) {
   .head {
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--s1);
+    gap: 0;
   }
 }
 </style>

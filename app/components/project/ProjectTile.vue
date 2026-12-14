@@ -10,16 +10,13 @@ defineProps<{
   size: TileSize
   sizes: string
   priority: boolean
+  carried: boolean
 }>()
-
-function carry(event: MouseEvent) {
-  const photo = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.app-image')
-  if (photo) photo.style.viewTransitionName = 'project-photo'
-}
+defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <NuxtLink :to="to" class="tile" :class="size" @click="carry">
+  <NuxtLink :to="to" class="tile" :class="[size, { carried }]" @click="$emit('open')">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
     <span class="label">
       <span class="name">{{ title }}</span>
@@ -55,6 +52,10 @@ function carry(event: MouseEvent) {
 .full {
   grid-row: span 2;
   grid-column: 1 / -1;
+}
+
+.carried :deep(.app-image) {
+  view-transition-name: project-photo;
 }
 
 .label {
