@@ -7,9 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  PROJECT_ID: atl-lighting-design-v2
-
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -90,8 +87,11 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
-      - run: npx firebase deploy --only hosting,functions,storage --project "$PROJECT_ID" --non-interactive --message "$GITHUB_SHA"
+      - id: project
+        run: echo "id=$(jq -r .projects.default .firebaserc)" >> "$GITHUB_OUTPUT"
+      - run: npx firebase deploy --only hosting --non-interactive --message "$GITHUB_SHA"
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c scripts/deploy/smoke.config.ts
         env:
-          SMOKE_URL: https://${{ env.PROJECT_ID }}.web.app
+          SMOKE_URL: https://${{ steps.project.outputs.id }}.web.app
+      - run: npx firebase deploy --only functions,storage --non-interactive
