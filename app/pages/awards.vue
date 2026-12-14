@@ -44,7 +44,7 @@ const shown = computed(() =>
 </script>
 
 <template>
-  <div ref="root" class="awards-page">
+  <div ref="root" class="awards-page" data-reveal-root>
     <PageTitle>{{ t('nav.awards') }}</PageTitle>
     <div class="list">
       <AwardYear v-for="group in shown" :key="group.year" :year="group.year" :items="group.items" />

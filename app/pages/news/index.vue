@@ -24,7 +24,7 @@ const card = (item: NewsSummary) => ({
 </script>
 
 <template>
-  <div ref="root" class="news-page">
+  <div ref="root" class="news-page" data-reveal-root>
     <PageTitle>{{ t('nav.news') }}</PageTitle>
     <div class="list">
       <NewsCard v-if="layout.lead" v-bind="card(layout.lead)" variant="lead" priority />
