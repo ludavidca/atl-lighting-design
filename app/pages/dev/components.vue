@@ -138,6 +138,13 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
       <h2 class="kicker">{{ t('dev.reveal') }}</h2>
       <NuxtLink class="link" :to="localePath('/dev/reveal')">{{ t('dev.revealLink') }}</NuxtLink>
     </section>
+
+    <section class="block inset">
+      <h2 class="kicker">{{ t('dev.gallery') }}</h2>
+      <NuxtLink class="gallery-link" :to="localePath('/dev/gallery')">{{
+        t('dev.galleryLink')
+      }}</NuxtLink>
+    </section>
   </div>
 </template>
 
@@ -233,7 +240,8 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
   margin-top: var(--s3);
 }
 
-.link {
+.link,
+.gallery-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

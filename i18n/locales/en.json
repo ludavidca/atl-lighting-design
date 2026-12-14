@@ -19,6 +19,19 @@
     "other": "中",
     "switchTo": "中 · 切换到中文"
   },
+  "gallery": {
+    "previous": "Previous",
+    "next": "Next",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "count": "{n} / {total}",
+    "photo": "{title}, photo {n} of {total}",
+    "thumbnails": "Thumbnails",
+    "fullScreen": "Full screen",
+    "close": "Close",
+    "viewSideways": "View sideways",
+    "viewUpright": "View upright"
+  },
   "admin": {
     "title": "ATL Admin"
   },
@@ -38,6 +51,12 @@
     "reveal": "Reveal",
     "revealLink": "Open the reveal page",
     "back": "Back to the components",
+    "gallery": "Gallery",
+    "galleryLink": "Open the gallery page",
+    "gallerySingle": "A single photo",
+    "galleryNews": "News viewer, no full screen",
+    "galleryTiles": "Long page of tiles",
+    "galleryTile": "Project {n}",
     "sample": {
       "title": "Nishan Confucian Palace",
       "location": "Location",
