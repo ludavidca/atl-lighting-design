@@ -32,16 +32,9 @@ const box = useTemplateRef<HTMLElement>('box')
 const near = useNearby(box)
 const placeholder = usePlaceholder(() => shown.value)
 const photo = useTemplateRef<HTMLImageElement>('photo')
-function arrived() {
-  const img = photo.value
-  if (!img) return
-  const done = () => {
-    status.value = img.naturalWidth > 0 ? 'loaded' : 'failed'
-  }
-  img.decode().then(done, done)
-}
 onMounted(() => {
-  if (photo.value?.complete) arrived()
+  const img = photo.value
+  if (img?.complete) status.value = img.naturalWidth > 0 ? 'loaded' : 'failed'
 })
 
 const sources = computed(() => photoSources(shown.value))
@@ -56,8 +49,7 @@ const style = computed(() => ({
   aspectRatio: props.fill
     ? undefined
     : `${String(size.value.width)} / ${String(size.value.height)}`,
-  '--placeholder':
-    placeholder.value && status.value !== 'loaded' ? `url("${placeholder.value}")` : undefined,
+  '--placeholder': placeholder.value ? `url("${placeholder.value}")` : undefined,
 }))
 
 let swap = 0
@@ -122,7 +114,7 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
         :fetchpriority="priority ? 'high' : 'auto'"
         :decoding="priority ? 'sync' : 'async'"
         draggable="false"
-        @load="arrived"
+        @load="status = 'loaded'"
         @error="status = 'failed'"
       />
     </picture>
