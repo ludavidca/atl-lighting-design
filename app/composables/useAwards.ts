@@ -5,7 +5,7 @@ type Award = Awards['awards'][number]
 
 export type AwardProject = Pick<Project, 'slug' | 'title' | 'cover'>
 
-export interface AwardLine {
+export interface AwardPrize {
   id: string
   name: Text
   result: Award['result']
@@ -15,7 +15,7 @@ export interface AwardEntry {
   key: string
   title: Text
   project: { slug: string; image: Image } | undefined
-  lines: AwardLine[]
+  lines: AwardPrize[]
   bodies: Text[]
 }
 
@@ -34,7 +34,7 @@ export interface AwardYear {
   entries: AwardEntry[]
 }
 
-const line = ({ id, name, result }: Award): AwardLine => ({ id, name, result })
+const line = ({ id, name, result }: Award): AwardPrize => ({ id, name, result })
 
 export function awardYears(content: Awards, projects: AwardProject[], locale: Locale): AwardYear[] {
   const bodies = new Map(content.bodies.map((body) => [body.id, body]))

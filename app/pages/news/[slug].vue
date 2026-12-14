@@ -5,7 +5,7 @@ const localePath = useLocalePath()
 const lang = computed(() => locale.value)
 const slug = String(route.params.slug)
 const { data } = await useAsyncData(`news:${slug}`, async () =>
-  newsStory(newestFirst(await contentFolder('news')), slug),
+  newsStory(newestFirst(await siteContent.news()), slug),
 )
 if (!data.value) throw createError({ status: 404, fatal: true })
 const found = data.value

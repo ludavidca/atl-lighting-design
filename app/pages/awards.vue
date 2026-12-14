@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AwardEntry, AwardItem, AwardLine } from '~/composables/useAwards'
+import type { AwardEntry, AwardItem, AwardPrize } from '~/composables/useAwards'
 
 const FIRST_SCREEN = 2
 
@@ -10,8 +10,8 @@ const { data: years } = await useAsyncData(
   () => `awards:${lang.value}`,
   async () => {
     const [content, projects] = await Promise.all([
-      contentFile('awards'),
-      contentFolder('projects'),
+      siteContent.file('awards'),
+      siteContent.projects(),
     ])
     return content ? awardYears(content, projects, lang.value) : []
   },
@@ -21,7 +21,7 @@ const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
 useHead({ title: () => `${t('nav.awards')} · ${t('site.name')}` })
 
-const prize = (line: AwardLine) => {
+const prize = (line: AwardPrize) => {
   const name = line.name[lang.value]
   return line.result === 'shortlisted' ? t('awards.shortlisted', { name }) : name
 }

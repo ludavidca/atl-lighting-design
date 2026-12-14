@@ -6,7 +6,7 @@ const localePath = useLocalePath()
 const lang = computed(() => locale.value)
 const { data: news } = await useAsyncData(
   'news',
-  async () => newestFirst(await contentFolder('news')).map(newsSummary),
+  async () => newestFirst(await siteContent.news()).map(newsSummary),
   { default: () => [] },
 )
 const layout = computed(() => newsLayout(news.value))
