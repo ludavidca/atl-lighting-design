@@ -42,9 +42,6 @@
     "viewSideways": "横屏查看",
     "viewUpright": "竖屏查看"
   },
-  "admin": {
-    "title": "ATL 内容管理"
-  },
   "dev": {
     "title": "组件",
     "header": "页眉",

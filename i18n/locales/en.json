@@ -42,9 +42,6 @@
     "viewSideways": "View sideways",
     "viewUpright": "View upright"
   },
-  "admin": {
-    "title": "ATL Admin"
-  },
   "dev": {
     "title": "Components",
     "header": "Header",
