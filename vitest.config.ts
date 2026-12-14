@@ -22,6 +22,7 @@ export default defineConfig(async () => ({
         'functions/src/editor/github.ts',
         'functions/src/photos/index.ts',
         'functions/src/photos/store.ts',
+        'functions/src/redirects/index.ts',
         'scripts/lib/photo-source.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',

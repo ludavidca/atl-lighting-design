@@ -39,6 +39,8 @@ jobs:
           REQUIRE_PHOTOS: '1'
           GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.photos.outputs.credentials_file_path }}
           PHOTO_BUCKET: ${{ vars.PHOTO_BUCKET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
       - run: npx playwright install --with-deps chromium && npm run smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -72,10 +74,11 @@ jobs:
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
       - id: project
         run: echo "id=$(jq -r .projects.default .firebaserc)" >> "$GITHUB_OUTPUT"
+      - run: printf 'GITHUB_REPOSITORY=%s\n' "$GITHUB_REPOSITORY" > functions/.env
+      - run: npx firebase deploy --only functions:oldAddress --non-interactive --force
       - run: npx firebase deploy --only hosting --non-interactive --message "$GITHUB_SHA"
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c scripts/deploy/smoke.config.ts
         env:
           SMOKE_URL: https://${{ steps.project.outputs.id }}.web.app
-      - run: printf 'GITHUB_REPOSITORY=%s\n' "$GITHUB_REPOSITORY" > functions/.env
       - run: npx firebase deploy --only functions,storage --non-interactive --force

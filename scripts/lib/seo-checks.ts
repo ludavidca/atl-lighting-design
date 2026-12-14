@@ -12,7 +12,7 @@ const NEEDED: [string, RegExp][] = [
   ['share image', /<meta property="og:image" content="https:\/\/[^"]+"/],
 ]
 
-function pageRoute(path: string): string | undefined {
+export function pageRoute(path: string): string | undefined {
   if (!path.endsWith('.html') || FALLBACK_PAGES.has(path) || NOT_PAGES.test(path)) {
     return undefined
   }

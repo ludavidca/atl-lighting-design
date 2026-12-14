@@ -14,6 +14,7 @@
     "test:e2e": "playwright install chromium webkit && playwright test",
     "smoke": "firebase emulators:exec --config ${ATL_FIREBASE_CONFIG:-firebase.json} --only hosting --project demo-atl-lighting-design \"playwright test -c scripts/deploy/smoke.config.ts\"",
     "check:output": "node scripts/check-output.ts",
+    "redirects": "node scripts/redirects.ts",
     "validate": "node scripts/validate-content.ts",
     "check": "npm run lint && npm run typecheck && npm run test && npm run test:emulator && npm run validate && npm run validate -- tests/fixtures/content && npm run test:editor && npm run build && npm run check:output && npm run test:e2e && npm run smoke",
     "migrate": "node scripts/migrate/run.ts",

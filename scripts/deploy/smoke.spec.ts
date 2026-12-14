@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { LANGUAGE_TAGS } from '../../shared/schema/locales.ts'
 
@@ -42,4 +43,21 @@ test('T004-2 pages revalidate, hashed files cache for a year, nothing is indexed
   for (const response of [page, payload, asset]) {
     expect(response.headers()['x-robots-tag']).toBe('noindex')
   }
+})
+
+test('T011-5 old addresses move permanently to working pages; unknown ones are not found', async ({
+  request,
+}) => {
+  const { hosting } = JSON.parse(readFileSync('firebase.json', 'utf8')) as {
+    hosting: { redirects?: { source: string; destination: string }[] }
+  }
+  for (const { source, destination } of hosting.redirects ?? []) {
+    const old = await request.get(source.replace('{,/}', ''), { maxRedirects: 0 })
+    expect(old.status()).toBe(301)
+    expect(new URL(old.headers().location, 'https://site').pathname).toBe(
+      new URL(destination, 'https://site').pathname,
+    )
+    expect((await request.get(destination)).status()).toBe(200)
+  }
+  expect((await request.get('/no-such-old-page.php')).status()).toBe(404)
 })
