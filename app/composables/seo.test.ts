@@ -6,7 +6,13 @@ const site = 'https://example.test'
 describe('T011-4 search-engine files', () => {
   it('lists the built pages, without the editor, files or fallback pages', () => {
     const built = ['/cn', '/', '/projects/a', '/404.html', '/200.html', '/search/en.json']
-    const others = ['/admin', '/dev/reveal', '/cn/dev/reveal', '/projects?category=x', '/sitemap.xml']
+    const others = [
+      '/admin',
+      '/dev/reveal',
+      '/cn/dev/reveal',
+      '/projects?category=x',
+      '/sitemap.xml',
+    ]
     expect(sitemapPaths([...built, ...others])).toEqual(['/', '/cn', '/projects/a'])
   })
 

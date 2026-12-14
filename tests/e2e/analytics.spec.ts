@@ -42,7 +42,9 @@ test('T011-6 each event is sent once', async ({ page }, info) => {
     .locator('a[href^="mailto:"]')
     .first()
     .evaluate((link) => {
-      link.addEventListener('click', (event) => event.preventDefault())
+      link.addEventListener('click', (event) => {
+        event.preventDefault()
+      })
     })
   await page.locator('a[href^="mailto:"]').first().click()
   await expect.poll(events).toEqual(['filter', 'project-open', 'language-switch', 'email'])
