@@ -149,6 +149,15 @@ async function shoot(page: Page, t0: number, check: TransitionCheck): Promise<Sh
   return { t, buf, scale: 1, unseen: measured.dissolving, ...measured }
 }
 
+const photosLoaded = (page: Page, check: TransitionCheck) =>
+  page.waitForFunction(
+    (selectors) =>
+      selectors.every((selector) =>
+        [...document.querySelectorAll<HTMLImageElement>(selector)].every((image) => image.complete),
+      ),
+    check.photos ?? [],
+  )
+
 async function settledShot(page: Page, t0: number, check: TransitionCheck): Promise<Shot> {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -170,6 +179,7 @@ async function screenshotLoop(page: Page, act: () => Promise<unknown>, check: Tr
   const until = check.expectedMs + (check.tailMs ?? 500)
   while (Date.now() - t0 < until) shots.push(await settledShot(page, t0, check))
   await acted
+  await photosLoaded(page, check)
   shots.push(await settledShot(page, t0, check))
   return shots.map((shot, i) => ({
     ...shot,
@@ -204,6 +214,7 @@ async function screencast(page: Page, act: () => Promise<unknown>, check: Transi
   session.off('Page.screencastFrame', onFrame)
   await session.send('Page.stopScreencast')
   await session.detach()
+  await photosLoaded(page, check)
   const after = await settledShot(page, t0, check)
 
   const during = presented
