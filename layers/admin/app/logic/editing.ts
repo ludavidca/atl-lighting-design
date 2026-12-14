@@ -20,7 +20,7 @@ const NO_YEAR = 'none'
 const PROJECTS = /^projects\/([^/]+)\.json$/
 const NEW_PROJECT = 'new-project'
 
-export const projectPath = (slug: string) => `projects/${slug}.json`
+const projectPath = (slug: string) => `projects/${slug}.json`
 const yearKey = (year: number | null) => (year === null ? NO_YEAR : String(year))
 
 export function listProjects(draft: Draft): ProjectFile[] {

@@ -6,7 +6,7 @@ export const words = {
   brand: { en: 'ATL', cn: 'ATL' },
   editorName: { en: 'Website editor', cn: '网站编辑' },
   heart: { en: '♥', cn: '♥' },
-  love: { en: 'Made with love by David', cn: 'David 用爱制作' },
+  love: { en: 'Made with love by David', cn: 'David 用心制作' },
   loading: { en: 'Loading…', cn: '正在加载…' },
   mainMenu: { en: 'Main', cn: '主菜单' },
   comingSoon: { en: 'Coming in the next update', cn: '下一次更新提供' },
@@ -34,6 +34,9 @@ export const words = {
   tryAgain: { en: 'Try again', cn: '再试一次' },
 
   openOnComputer: { en: 'Please open on a computer', cn: '请用电脑打开' },
+  copyAddress: { en: 'Copy the address', cn: '复制网址' },
+  addressCopied: { en: 'Address copied', cn: '网址已复制' },
+  copyFailed: { en: 'Could not copy. Note the address by hand.', cn: '复制不了，请手动记下网址' },
   openOnComputerBody: {
     en: 'Editing the website needs a laptop or desktop. Open this same address there, and open the sign-in email on that computer.',
     cn: '编辑网站需要笔记本或台式电脑。请在电脑上打开同一个网址，登录邮件也请在电脑上打开。',

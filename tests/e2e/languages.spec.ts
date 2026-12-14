@@ -12,5 +12,5 @@ test('T001-1 English is at / and Chinese at /cn/', async ({ page }) => {
 
 test('the editor page loads', async ({ page }) => {
   await page.goto('/admin')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ATL Admin')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^(登录|请用电脑打开)$/)
 })

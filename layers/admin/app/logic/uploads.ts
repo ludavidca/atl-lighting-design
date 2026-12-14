@@ -2,7 +2,7 @@ import type { Text } from '../../../../shared/schema/content'
 import type { MessageKey } from '../../../../shared/schema/messages'
 import { uploadProblem } from '../../../../shared/schema/photos'
 
-export type Stage = 'uploading' | 'processing' | 'failed' | 'interrupted'
+type Stage = 'uploading' | 'processing' | 'failed' | 'interrupted'
 
 export interface Job {
   key: string

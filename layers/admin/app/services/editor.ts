@@ -256,7 +256,10 @@ export function useEditor() {
       const api = services.value
       if (!urls.has(folder) && api) {
         urls.set(folder, '')
-        void api.photoUrl(image, size).then((url) => urls.set(folder, url), () => undefined)
+        void api.photoUrl(image, size).then(
+          (url) => urls.set(folder, url),
+          () => undefined,
+        )
       }
       return urls.get(folder) || undefined
     },

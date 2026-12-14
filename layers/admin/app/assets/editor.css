@@ -1307,7 +1307,8 @@
   width: 56px;
   height: 56px;
   stroke-width: 1.2;
-  margin-bottom: var(--s3);
+  display: block;
+  margin: 0 auto var(--s3);
 }
 
 @media (max-width: 1100px) {

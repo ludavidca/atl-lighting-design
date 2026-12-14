@@ -23,7 +23,7 @@ export function writeFile(draft: Draft, path: string, value: unknown): Draft {
   return { ...draft, edits: { ...draft.edits, [path]: value } }
 }
 
-export function filePaths(draft: Draft): string[] {
+function filePaths(draft: Draft): string[] {
   const paths = new Set([...Object.keys(draft.base.files), ...Object.keys(draft.edits)])
   return [...paths].filter((path) => readFile(draft, path) !== null).sort()
 }

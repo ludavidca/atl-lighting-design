@@ -7,6 +7,16 @@ const emit = defineEmits<{ send: [email: string]; confirm: [email: string]; agai
 
 const w = (key: WordKey) => words[key][props.lang]
 const email = ref('')
+const copy = ref<'idle' | 'copied' | 'failed'>('idle')
+
+async function copyAddress() {
+  try {
+    await navigator.clipboard.writeText(`${location.origin}/admin`)
+    copy.value = 'copied'
+  } catch {
+    copy.value = 'failed'
+  }
+}
 
 function submit() {
   if (props.step.kind === 'need-email') emit('confirm', email.value.trim())
@@ -19,6 +29,12 @@ function submit() {
     <EditorIcon name="laptop" />
     <h1>{{ w('openOnComputer') }}</h1>
     <p class="soft">{{ w('openOnComputerBody') }}</p>
+    <p class="frame-gap">
+      <button class="btn primary wide" type="button" @click="copyAddress">
+        {{ w(copy === 'copied' ? 'addressCopied' : 'copyAddress') }}
+      </button>
+    </p>
+    <p v-if="copy === 'failed'" class="small muted" role="alert">{{ w('copyFailed') }}</p>
   </template>
   <template v-else-if="step.kind === 'denied'">
     <h1>{{ w('deniedTitle') }}</h1>

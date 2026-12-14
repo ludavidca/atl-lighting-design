@@ -57,6 +57,7 @@ export function fakeGithub(start: Record<string, string>) {
         'build-failed': () => {
           runs.unshift({ commit: head, state: 'failed' })
         },
+        file: (path: string) => files.get(path),
         'edit-elsewhere': (path: string) => {
           files.set(path, `${files.get(path) ?? ''}\n`)
           head = blob(`elsewhere ${String(commits.length)} ${path}`)
@@ -73,7 +74,7 @@ interface GraphqlCommit {
 
 const strip = (path: string) => path.replace(/^content\//, '')
 
-type Controls = Record<string, (path: string) => void>
+type Controls = Partial<Record<string, (path: string) => unknown>>
 
 const GITHUB_STATE: Record<Run['state'], { status: string; conclusion: string | null }> = {
   running: { status: 'in_progress', conclusion: null },
@@ -91,15 +92,18 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
     async function answer() {
       const reply = (value: unknown) => response.end(JSON.stringify(value))
       try {
-        const control = /^\/fake\/([a-z-]+)(?:\?path=(.*))?$/.exec(request.url ?? '')
+        const control = /^\/fake\/([a-z-]+)\?path=(.*)$/.exec(request.url ?? '')
         if (control) {
-          controls[control[1] ?? '']?.(decodeURIComponent(control[2] ?? ''))
-          return reply({})
+          const [, name = '', path = ''] = control
+          return reply(controls[name]?.(decodeURIComponent(path)) ?? {})
         }
         if (request.url?.includes('/actions/')) {
           const runs = await repo.runs()
           return reply({
-            workflow_runs: runs.map((run) => ({ head_sha: run.commit, ...GITHUB_STATE[run.state] })),
+            workflow_runs: runs.map((run) => ({
+              head_sha: run.commit,
+              ...GITHUB_STATE[run.state],
+            })),
           })
         }
         const { query, variables } = JSON.parse(body) as {
