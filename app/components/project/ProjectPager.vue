@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import type { Image } from '~~/shared/schema/content'
-
-export interface PagerLink {
-  to: string
-  title: string
-  cover: Image
-  label: string
-}
+import type { PagerLink } from '~/composables/useProjects'
 
 defineProps<{ label: string; previous: PagerLink; next: PagerLink }>()
 

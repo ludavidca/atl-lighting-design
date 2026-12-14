@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { FilterItem } from '~/components/project/CategoryFilter.vue'
-import type { Tile } from '~/components/project/ProjectGrid.vue'
+import type { FilterItem, Tile } from '~/composables/useProjects'
 
 definePageMeta({
   middleware: (to) => {
@@ -60,14 +59,17 @@ function open(slug: string) {
 async function choose(id: string | null) {
   memory.value = id
   const change = () => router.replace({ query: id ? { ...route.query, category: id } : {} })
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    !('startViewTransition' in document) ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     await change()
     return
   }
   const next = inCategory(list.value.projects, id).slice(0, FIRST_SCREEN)
   const sizes = tileSizes(next.length)
   await readyWithin(
-    next.map((project, i) => preparePhoto(project.cover, TILE_SIZES[sizes[i]!])),
+    next.map((project, i) => preparePhoto(project.cover, TILE_SIZES[sizes[i] ?? 'small'])),
     READY_CAP,
   )
   const root = document.documentElement

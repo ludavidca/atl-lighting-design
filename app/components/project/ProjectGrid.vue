@@ -1,15 +1,6 @@
 <script setup lang="ts">
 import './project-transitions.css'
-import type { Image } from '~~/shared/schema/content'
-import { FIRST_SCREEN, TILE_SIZES, tileSizes } from '~/composables/useProjects'
-
-export interface Tile {
-  slug: string
-  to: string
-  title: string
-  place: string
-  cover: Image
-}
+import { FIRST_SCREEN, TILE_SIZES, tileSizes, type Tile } from '~/composables/useProjects'
 
 const props = defineProps<{ tiles: Tile[]; carried: string | null }>()
 defineEmits<{ open: [slug: string] }>()

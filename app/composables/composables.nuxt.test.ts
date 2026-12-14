@@ -40,6 +40,6 @@ describe('useSiteNav', () => {
         },
       }),
     )
-    expect(items?.value).toEqual([])
+    expect(items?.value.map((item) => item.section)).toEqual(['projects'])
   })
 })
