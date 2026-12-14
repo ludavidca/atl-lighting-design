@@ -2,26 +2,36 @@ import { describe, expect, it } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import { validateContent } from '../../../../shared/schema/validate'
 import {
-  awardYears,
   addAward,
+  addBody,
+  awardYears,
   deleteAward,
+  findAward,
   moveAward,
   readAwards,
   setInternational,
+  toggleProject,
+  updateAward,
 } from './awards'
 import { changes, draftTexts, startDraft, type Draft } from './draft'
 import { findProject } from './editing'
 import {
   addNews,
+  addNewsPhoto,
+  addParagraph,
+  confirmNewsTranslation,
   deleteNews,
   findNews,
   listNews,
   moveBlock,
+  removeBlock,
+  renameNews,
   setParagraph,
   setTitle,
   updateNews,
 } from './news'
 import { addOffice, attachPhoto, editPhotoEverywhere, readPage, updatePage } from './pages'
+import { moveItem } from './lists'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -79,6 +89,47 @@ describe('news', () => {
       'body.0.text.en',
     ])
   })
+
+  it('a new article takes its address from the English title; a published one keeps its address', () => {
+    const { draft, slug } = addNews(start(), '2026-12-14')
+    const renamed = renameNews(draft, slug, 'Shanghai Studio')
+    expect(renamed.slug).toBe('shanghai-studio')
+    expect(listNews(renamed.draft).map((item) => item.slug)).toEqual([
+      'shanghai-studio',
+      'ies-awards-2026',
+    ])
+    expect(renameNews(start(), 'ies-awards-2026', 'Other').slug).toBe('ies-awards-2026')
+    expect(renameNews(draft, slug, '').draft).toEqual(draft)
+    const blank = findNews(draft, slug)
+    if (!blank) throw new Error('new article missing')
+    expect(removeBlock(addNewsPhoto(blank, photo), 0).body).toEqual([
+      { type: 'image', image: photo },
+    ])
+  })
+
+  it('removing the cover photo drops the cover, and a photo already in the article is not added twice', () => {
+    const article = findNews(start(), 'ies-awards-2026')
+    if (!article) throw new Error('fixture article missing')
+    const cover = article.cover
+    if (!cover) throw new Error('fixture cover missing')
+    expect(addNewsPhoto(article, cover).body).toHaveLength(3)
+
+    const withSecond = addNewsPhoto(addParagraph(article), photo)
+    expect(removeBlock(withSecond, 1).cover).toEqual(photo)
+    expect(removeBlock(article, 1).cover).toBeUndefined()
+    expect(removeBlock(article, 2).machineTranslated).toEqual(['title.en', 'body.0.text.en'])
+    expect(confirmNewsTranslation(article, 'title.en').machineTranslated).toEqual([
+      'body.0.text.en',
+      'body.2.text.en',
+    ])
+    expect(moveItem([1, 2], 0, 5)).toEqual([1, 2])
+    expect(setParagraph(article, 1, 'en', 'x')).toEqual(article)
+    expect(setTitle(article, 'en', 'x').machineTranslated).toEqual([
+      'body.0.text.en',
+      'body.2.text.en',
+    ])
+    expect(updateNews(start(), 'missing', (item) => item)).toEqual(start())
+  })
 })
 
 describe('awards', () => {
@@ -100,6 +151,38 @@ describe('awards', () => {
   it('marking a body international changes only that body', () => {
     const bodies = readAwards(setInternational(start(), 'cies', true)).bodies
     expect(bodies.map((body) => body.international)).toEqual([true, true, true])
+  })
+
+  it('an award moved to a year with no awards sits in year order; past the end of a year it goes last', () => {
+    expect(years(moveAward(start(), 'cies-2014-guishui', 2024, 0))[0]).toEqual([
+      2024,
+      ['cies-2014-guishui'],
+    ])
+    expect(years(moveAward(start(), 'ies-2023-fangxia', 2010, 0)).at(-1)).toEqual([
+      2010,
+      ['ies-2023-fangxia'],
+    ])
+    expect(years(moveAward(start(), 'cies-2014-guishui', 2022, 5))[1]).toEqual([
+      2022,
+      ['darc-2022-fangxia', 'cies-2014-guishui'],
+    ])
+    expect(moveAward(start(), 'missing', 2022, 0)).toEqual(start())
+    expect(updateAward(start(), 'missing', (award) => award)).toEqual(start())
+  })
+
+  it('projects link and unlink, and a new prize body starts not international', () => {
+    let draft = updateAward(start(), 'cies-2014-guishui', (award) =>
+      toggleProject(award, 'guishui-river'),
+    )
+    expect(findAward(draft, 'cies-2014-guishui')?.projects).toEqual(['guishui-river'])
+    draft = updateAward(draft, 'cies-2014-guishui', (award) =>
+      toggleProject(award, 'guishui-river'),
+    )
+    expect(findAward(draft, 'cies-2014-guishui')?.projects).toEqual([])
+
+    const added = addBody(draft, { en: 'Lit Awards', cn: 'Lit 奖' })
+    expect(added.id).toBe('lit-awards')
+    expect(readAwards(added.draft).bodies.at(-1)).toMatchObject({ international: false })
   })
 })
 
@@ -140,6 +223,17 @@ describe('photos', () => {
     expect(readPage(draft, 'offices.json')?.at(-1)?.photo).toEqual(photo)
     draft = attachPhoto(draft, 'slide:', photo)
     expect(readPage(draft, 'pages/home.json')?.slides.at(-1)).toEqual({ image: photo })
+    draft = attachPhoto(draft, 'award:cies-2014-guishui', photo)
+    expect(findAward(draft, 'cies-2014-guishui')?.image).toEqual(photo)
+    draft = attachPhoto(draft, 'home-photo:', photo)
+    draft = attachPhoto(draft, 'designer:', photo)
+    expect(readPage(draft, 'pages/home.json')).toMatchObject({
+      photo,
+      designer: { photo },
+    })
+    draft = attachPhoto(draft, 'careers:', photo)
+    expect(readPage(draft, 'pages/contact.json')?.careers.photo).toEqual(photo)
+    expect(attachPhoto(draft, 'unknown:x', photo)).toEqual(draft)
   })
 
   it('a crop shows everywhere the photo is used', () => {
