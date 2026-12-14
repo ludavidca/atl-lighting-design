@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ i18n: false })
+definePageMeta({ i18n: false, layout: false })
 </script>
 
 <template>
