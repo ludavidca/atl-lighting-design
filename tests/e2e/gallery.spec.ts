@@ -192,9 +192,13 @@ test.describe('loading', () => {
     })
     await page.goto(GALLERY)
     await page.waitForLoadState('load')
-    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+    const { top, bottom, stride } = await page.evaluate(() => ({
+      top: document.querySelector('.tiles')!.getBoundingClientRect().top + scrollY - innerHeight,
+      bottom: document.documentElement.scrollHeight - innerHeight,
+      stride: Math.round(innerHeight / 2),
+    }))
     const unloaded: string[] = []
-    for (let y = 0; y <= bottom; y += 250) {
+    for (let y = Math.max(0, top); y <= bottom; y += stride) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
       await page.waitForTimeout(250)
       unloaded.push(
