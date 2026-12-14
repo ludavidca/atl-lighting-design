@@ -12,18 +12,9 @@ const start = content.files
 
 const PROJECT = 'projects/fangxia-hotel.json'
 const project = JSON.parse(start[PROJECT]) as Record<string, unknown>
+const order = JSON.parse(start['order.json']) as Record<string, string[] | undefined>
 const edited = (changes: Record<string, unknown>) =>
   JSON.stringify({ ...project, ...changes }, null, 2)
-
-const order = JSON.parse(start['order.json']) as Record<string, string[]>
-const fangxiaIn2024 = Object.fromEntries(
-  Object.entries({ ...order, '2024': ['fangxia-hotel', ...(order['2024'] ?? [])] }).map(
-    ([year, slugs]) => [
-      year,
-      year === '2024' ? slugs : slugs.filter((slug) => slug !== 'fangxia-hotel'),
-    ],
-  ),
-)
 
 const allPhotosReady: PhotoReady = () => Promise.resolve(true)
 
@@ -45,7 +36,14 @@ describe('publish', () => {
 
     const result = await run([
       change(PROJECT, edited({ year: 2024, title: { en: 'Fangxia', cn: '放下' } })),
-      change('order.json', JSON.stringify(fangxiaIn2024)),
+      change(
+        'order.json',
+        JSON.stringify({
+          ...order,
+          '2023': order['2023']?.filter((slug) => slug !== 'fangxia-hotel'),
+          '2024': [...(order['2024'] ?? []), 'fangxia-hotel'],
+        }),
+      ),
       change('news/ies-awards-2026.json', null),
     ])
 
