@@ -56,7 +56,7 @@ const mapLabel = computed(() => t('contact.map', { name: name.value }))
 }
 
 h2 {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
   font-size: var(--fs-name);
   line-height: 1.3;
 }
@@ -89,7 +89,7 @@ svg {
 }
 
 .reach {
-  margin-top: var(--s2);
+  margin-top: var(--s3);
 }
 
 @media (max-width: 760px) {

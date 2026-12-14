@@ -225,5 +225,9 @@ figcaption {
   .figures dd {
     font-size: 36px;
   }
+
+  .figures dt {
+    font-size: 11px;
+  }
 }
 </style>

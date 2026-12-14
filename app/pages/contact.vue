@@ -98,7 +98,21 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
   margin-top: var(--s3);
 }
 
+@media (min-width: 761px) {
+  .contact .title {
+    padding-top: 88px;
+  }
+}
+
 @media (max-width: 760px) {
+  .careers h2 {
+    font-size: 24px;
+  }
+
+  :lang(zh-Hans) .careers h2 {
+    font-size: 22px;
+  }
+
   .title {
     padding-bottom: var(--s2);
   }
