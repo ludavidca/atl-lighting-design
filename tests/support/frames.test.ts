@@ -89,6 +89,35 @@ describe('flashes and empty frames', () => {
       'photo area 2 is still empty at the end',
     ])
   })
+
+  const fading = (start: number, end: number) =>
+    dissolve(0.3, 0.3, 320).map((f, i, all) => ({
+      ...f,
+      photoLevels: [BACKGROUND + (i === 0 ? 0 : i === all.length - 1 ? end : start)],
+    }))
+  const lowLight = { expectedMs: 320, timed: false, startsInLowLight: true }
+
+  it.each([
+    ['passes', 0.06, []],
+    ['fails', 0.25, ['photo area 1 first shows at 35 ms in full light (0.25, ends 0.30)']],
+  ])(
+    '%s when a photo should start in low light and first shows at %s above the background',
+    (_, start, expected) => {
+      expect(analyseFrames(fading(start, 0.3), lowLight)).toEqual(expected)
+    },
+  )
+
+  it('fails a photo area too dark at the end to judge', () => {
+    expect(analyseFrames(fading(0.005, 0.02), lowLight)).toEqual([
+      'photo area 1 ends too dark (0.02) to judge its start',
+    ])
+  })
+
+  it('cannot judge the start of a photo that shows only at the end', () => {
+    expect(analyseFrames(fading(0, 0.3), lowLight)).toEqual([
+      'photo area 1 never showed before the end, so its start is unjudged',
+    ])
+  })
 })
 
 describe('parts that should stay still', () => {

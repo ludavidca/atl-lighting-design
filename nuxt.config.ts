@@ -24,6 +24,7 @@ export default defineNuxtConfig({
       ],
       meta: [{ name: 'color-scheme', content: 'dark' }],
       style: [{ innerHTML: 'html{background:#0b0b0d}' }],
+      script: [{ innerHTML: "document.documentElement.classList.add('js')" }],
     },
   },
   experimental: { viewTransition: true },
