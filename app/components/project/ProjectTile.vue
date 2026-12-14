@@ -3,6 +3,7 @@ import type { Image } from '~~/shared/schema/content'
 import type { TileSize } from '~/composables/useProjects'
 
 defineProps<{
+  slug: string
   to: string
   title: string
   place: string
@@ -18,7 +19,7 @@ defineEmits<{ open: [] }>()
 <template>
   <NuxtLink :to="to" class="tile" :class="[size, { carried }]" @click="$emit('open')">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
-    <span class="label">
+    <span class="label" :style="{ '--name': `name-${slug}` }">
       <span class="name">{{ title }}</span>
       <span v-if="place" class="place kicker">{{ place }}</span>
     </span>
@@ -69,10 +70,18 @@ defineEmits<{ open: [] }>()
   background: linear-gradient(rgb(8 8 10 / 0), rgb(8 8 10 / 0.78));
 }
 
+html[data-names='out'] .label {
+  view-transition-name: var(--name);
+}
+
+html[data-names='in'] .label {
+  animation: fade-in var(--names-in) var(--out) var(--names-in) both;
+}
+
 .big .label,
 .big-right .label,
 .full .label {
-  padding: 110px var(--s5) var(--s5) var(--pad);
+  padding: 110px var(--s5) var(--s4) var(--pad);
 }
 
 .name {

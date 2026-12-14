@@ -16,6 +16,7 @@ const firstScreen = computed(
     <ProjectTile
       v-for="(tile, i) in tiles"
       :key="tile.slug"
+      :slug="tile.slug"
       :to="tile.to"
       :title="tile.title"
       :place="tile.place"

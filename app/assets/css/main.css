@@ -61,7 +61,11 @@
     --fs-lead: 18px;
     --fs-name: 20px;
     --fs-head: 28px;
-    --fs-page: 36px;
+    --fs-page: 30px;
+  }
+
+  :root:lang(zh-Hans) {
+    --fs-page: 28px;
   }
 }
 
