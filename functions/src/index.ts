@@ -1,6 +1,4 @@
-import { setGlobalOptions } from 'firebase-functions'
-
-setGlobalOptions({ serviceAccount: 'functions-runtime@' })
+import './options.ts'
 
 export * from './photos'
 export * from './editor'
