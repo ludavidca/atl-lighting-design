@@ -35,7 +35,7 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
   <div class="dev">
     <PageTitle>{{ t('dev.title') }}</PageTitle>
 
-    <section v-for="demo in headers" :key="demo.title" class="block">
+    <section v-for="(demo, index) in headers" :key="index" class="block">
       <h2 class="kicker">{{ demo.title }}</h2>
       <div class="frame">
         <img v-if="demo.photo" class="backdrop" :src="demo.photo" alt="" decoding="sync" />
