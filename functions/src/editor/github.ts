@@ -12,7 +12,7 @@ export interface Commit {
   remove: string[]
 }
 
-export type CommitResult = { kind: 'committed'; commit: string } | { kind: 'moved' }
+type CommitResult = { kind: 'committed'; commit: string } | { kind: 'moved' }
 
 export interface Repo {
   read(): Promise<ContentSnapshot>
@@ -22,7 +22,7 @@ export interface Repo {
 
 export class GithubError extends Error {}
 
-export const BRANCH = 'main'
+const BRANCH = 'main'
 const FOLDER = 'content'
 const WORKFLOW = 'deploy.yml'
 

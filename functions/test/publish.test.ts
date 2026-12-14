@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { publishRequest } from '../../shared/schema/publish.ts'
 import { readContent } from '../../scripts/lib/content-files.ts'
-import { rateLimit } from '../src/editor/access.ts'
+import { rateLimit, requireEditor } from '../src/editor/access.ts'
 import { github, type Run } from '../src/editor/github.ts'
 import { deployStatus, publish, type PhotoReady } from '../src/editor/publish.ts'
 import { fakeGithub } from './fake-github.ts'
@@ -11,11 +11,11 @@ if (content.kind !== 'read') throw new Error('fixture content has links')
 const start = content.files
 
 const PROJECT = 'projects/fangxia-hotel.json'
-const project = JSON.parse(start[PROJECT]!) as Record<string, unknown>
+const project = JSON.parse(start[PROJECT]) as Record<string, unknown>
 const edited = (changes: Record<string, unknown>) =>
   JSON.stringify({ ...project, ...changes }, null, 2)
 
-const allPhotosReady: PhotoReady = async () => true
+const allPhotosReady: PhotoReady = () => Promise.resolve(true)
 
 function setup() {
   const fake = fakeGithub(start)
@@ -44,9 +44,9 @@ describe('publish', () => {
 
     expect(result).toMatchObject({ outcome: 'published' })
     expect(fake.commits).toHaveLength(1)
-    expect(Object.keys(fake.commits[0]!.write).sort()).toEqual([PROJECT, 'order.json'].sort())
-    expect(fake.commits[0]!.remove).toEqual(['news/ies-awards-2026.json'])
-    expect(fake.commits[0]!.message).toContain('editor@example.com')
+    expect(Object.keys(fake.commits[0].write).sort()).toEqual([PROJECT, 'order.json'].sort())
+    expect(fake.commits[0].remove).toEqual(['news/ies-awards-2026.json'])
+    expect(fake.commits[0].message).toContain('editor@example.com')
   })
 
   it('refuses invalid content with field errors and commits nothing', async () => {
@@ -65,9 +65,8 @@ describe('publish', () => {
     const { fake, change, run } = setup()
     const photo = { id: 'new-photo', width: 1200, height: 800 }
 
-    const result = await run(
-      [change(PROJECT, edited({ cover: photo }))],
-      async (folder) => folder !== 'new-photo',
+    const result = await run([change(PROJECT, edited({ cover: photo }))], (folder) =>
+      Promise.resolve(folder !== 'new-photo'),
     )
 
     expect(result).toMatchObject({
@@ -103,11 +102,11 @@ describe('publish', () => {
 
   it('retries when main moves between reading and committing', async () => {
     const { fake, change, run } = setup()
-    const read = fake.repo.read
+    const read = fake.repo.read.bind(fake.repo)
     fake.repo.read = async () => {
       const snapshot = await read()
       fake.repo.read = read
-      fake.editElsewhere('pages/site.json', start['pages/site.json']!)
+      fake.editElsewhere('pages/site.json', start['pages/site.json'])
       return snapshot
     }
 
@@ -141,8 +140,8 @@ describe('publish request', () => {
 describe('GitHub module', () => {
   it('keeps the token out of errors even when GitHub echoes it back', async () => {
     const token = 'github_pat_SECRET'
-    const echo = vi.fn(async (_: unknown, init?: RequestInit) =>
-      Response.json({ message: JSON.stringify(init?.headers) }, { status: 401 }),
+    const echo = vi.fn((_: unknown, init?: RequestInit) =>
+      Promise.resolve(Response.json({ message: JSON.stringify(init?.headers) }, { status: 401 })),
     )
     const repo = github({ token, repository: 'owner/site', fetch: echo })
 
@@ -164,6 +163,29 @@ describe('publish status', () => {
     ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], 'failed'],
   ] as const)('is %s', (_, runs, status) => {
     expect(deployStatus('a', runs)).toBe(status)
+  })
+})
+
+describe('editor check', () => {
+  const as = (token?: Record<string, unknown>) =>
+    ({ auth: token && { uid: 'u1', token: { email: 'e@example.com', ...token } } }) as Parameters<
+      typeof requireEditor
+    >[0]
+
+  it.each([
+    ['signed out', undefined],
+    ['an unverified editor', { email_verified: false, editor: true }],
+    ['a verified non-editor', { email_verified: true }],
+    ['an editor without an email', { email: undefined, email_verified: true, editor: true }],
+  ])('refuses %s', (_, token) => {
+    expect(() => requireEditor(as(token))).toThrow('Only editors')
+  })
+
+  it('accepts a verified editor', () => {
+    expect(requireEditor(as({ email_verified: true, editor: true }))).toEqual({
+      uid: 'u1',
+      email: 'e@example.com',
+    })
   })
 })
 

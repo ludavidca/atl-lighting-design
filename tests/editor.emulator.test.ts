@@ -106,7 +106,7 @@ describe('editor functions in the emulator', () => {
       result: { files: Record<string, { version: string; text: string }> }
     }
     const path = 'pages/site.json'
-    const site = loaded.result.files[path]!
+    const site = loaded.result.files[path]
     const text = site.text.replace(/\s+$/, '') + '\n\n'
 
     const draft = { changes: [{ path, version: site.version, text }] }

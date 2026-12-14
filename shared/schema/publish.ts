@@ -2,12 +2,12 @@ import { z } from 'zod'
 import { slug } from './content.ts'
 import { byteLength, LIMITS, SINGLE_FILES, type Problem } from './validate.ts'
 
-export const MAX_CHANGES = 200
-export const MAX_PUBLISH_BYTES = 4_000_000
+const MAX_CHANGES = 200
+const MAX_PUBLISH_BYTES = 4_000_000
 
 const FOLDER_FILE = /^(projects|news)\/(.+)\.json$/
 
-export function isContentFile(path: string): boolean {
+function isContentFile(path: string): boolean {
   if ((SINGLE_FILES as readonly string[]).includes(path)) return true
   const name = FOLDER_FILE.exec(path)?.[2]
   return name !== undefined && slug.safeParse(name).success

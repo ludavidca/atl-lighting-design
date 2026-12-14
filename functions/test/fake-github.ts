@@ -15,32 +15,33 @@ export function fakeGithub(start: Record<string, string>) {
   let failures = 0
 
   const repo: Repo = {
-    read: async () => ({
-      commit: head,
-      files: Object.fromEntries(
-        [...files].map(([path, text]) => [path, { version: blob(text), text }]),
-      ),
-    }),
-    commit: async (change) => {
+    read: () =>
+      Promise.resolve({
+        commit: head,
+        files: Object.fromEntries(
+          [...files].map(([path, text]) => [path, { version: blob(text), text }]),
+        ),
+      }),
+    commit: (change) => {
       if (failures > 0) {
         failures--
-        throw new Error('GitHub is down')
+        return Promise.reject(new Error('GitHub is down'))
       }
-      if (change.parent !== head) return { kind: 'moved' }
+      if (change.parent !== head) return Promise.resolve({ kind: 'moved' })
       for (const [path, text] of Object.entries(change.write)) files.set(path, text)
       for (const path of change.remove) files.delete(path)
       commits.push(change)
       head = blob(String(commits.length))
-      return { kind: 'committed', commit: head }
+      return Promise.resolve({ kind: 'committed', commit: head })
     },
-    runs: async () => runs,
+    runs: () => Promise.resolve(runs),
   }
 
   return {
     repo,
     files,
     commits,
-    version: (path: string) => blob(files.get(path)!),
+    version: (path: string) => blob(files.get(path) ?? ''),
     failNextCommit: () => {
       failures++
     },
@@ -63,8 +64,11 @@ const strip = (path: string) => path.replace(/^content\//, '')
 function serve(repo: Repo, port: number): Promise<Server> {
   const server = createServer((request, response) => {
     let body = ''
-    request.on('data', (chunk: Buffer) => (body += chunk.toString()))
-    request.on('end', async () => {
+    request.on('data', (chunk: Buffer) => {
+      body += chunk.toString()
+    })
+    request.on('end', () => void answer())
+    async function answer() {
       const reply = (value: unknown) => response.end(JSON.stringify(value))
       try {
         if (request.url?.includes('/actions/')) return reply({ workflow_runs: [] })
@@ -100,7 +104,11 @@ function serve(repo: Repo, port: number): Promise<Server> {
         response.statusCode = 500
         response.end()
       }
-    })
+    }
   })
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)))
+  return new Promise((resolve) =>
+    server.listen(port, '127.0.0.1', () => {
+      resolve(server)
+    }),
+  )
 }
