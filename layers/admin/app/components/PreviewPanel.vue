@@ -44,12 +44,12 @@ const DEVICES: { id: Device; label: WordKey }[] = [
           <EditorIcon :name="item.id === 'phone' ? 'phone' : 'laptop'" />{{ w(item.label) }}
         </button>
       </div>
-      <button class="btn primary" type="button" @click="emit('close')">
+      <button class="btn primary" type="button" autofocus @click="emit('close')">
         {{ w('backToEditing') }}
       </button>
     </div>
     <div class="canvas" :class="view.device">
-      <iframe src="/admin/preview" :title="w('preview')" />
+      <iframe src="/admin/preview" :title="w('preview')" tabindex="-1" />
     </div>
   </dialog>
 </template>
