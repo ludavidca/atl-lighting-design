@@ -1,3 +1,5 @@
 package-lock.json linguist-generated=true -diff
 functions/package-lock.json linguist-generated=true -diff
 design/reference/** linguist-generated=true
+app/assets/fonts/** linguist-vendored=true
+functions/test/fixtures/** linguist-generated=true
