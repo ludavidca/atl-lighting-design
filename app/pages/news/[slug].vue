@@ -26,27 +26,29 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
 </script>
 
 <template>
-  <PageColumn class="story">
-    <header>
-      <NuxtLink :to="localePath('/news')" class="back"><i />{{ t('nav.news') }}</NuxtLink>
-      <h1>{{ title }}</h1>
-      <p class="date">{{ newsDate(found.story.date, lang) }}</p>
-    </header>
-    <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority />
-    <div class="body">
-      <template v-for="(block, n) in found.story.body" :key="n">
-        <p v-if="block.type === 'paragraph'">{{ block.text[lang] }}</p>
-      </template>
-    </div>
-    <nav v-if="found.newer || found.older" class="more" :aria-label="t('news.more')">
-      <div v-for="(link, n) in links" :key="n">
-        <NuxtLink v-if="link" :to="link.to">
-          <h2>{{ link.title }}</h2>
-          <span class="date">{{ link.date }}</span>
-        </NuxtLink>
+  <article class="story">
+    <PageColumn>
+      <header>
+        <NuxtLink :to="localePath('/news')" class="back"><i />{{ t('nav.news') }}</NuxtLink>
+        <h1>{{ title }}</h1>
+        <p class="date">{{ newsDate(found.story.date, lang) }}</p>
+      </header>
+      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority />
+      <div class="body">
+        <template v-for="(block, n) in found.story.body" :key="n">
+          <p v-if="block.type === 'paragraph'">{{ block.text[lang] }}</p>
+        </template>
       </div>
-    </nav>
-  </PageColumn>
+      <nav v-if="found.newer || found.older" class="more" :aria-label="t('news.more')">
+        <div v-for="(link, n) in links" :key="n">
+          <NuxtLink v-if="link" :to="link.to">
+            <h2>{{ link.title }}</h2>
+            <span class="date">{{ link.date }}</span>
+          </NuxtLink>
+        </div>
+      </nav>
+    </PageColumn>
+  </article>
 </template>
 
 <style scoped>
@@ -91,7 +93,7 @@ h1 {
 }
 
 header .date {
-  margin-top: 12px;
+  margin-top: 16px;
   padding-bottom: var(--s4);
 }
 

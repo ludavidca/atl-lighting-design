@@ -30,7 +30,7 @@ const item = (entry: AwardEntry, index: number): AwardItem => ({
   key: entry.key,
   title: entry.title[lang.value],
   lines: entry.lines.map(prize),
-  bodies: entry.bodies.map((body) => body[lang.value]).join(' · '),
+  bodies: lang.value === 'en' ? entry.bodies.map((body) => body.en).join(' · ') : '',
   to: entry.project && localePath(`/projects/${entry.project.slug}`),
   image: entry.project?.image,
   priority: index < FIRST_SCREEN,

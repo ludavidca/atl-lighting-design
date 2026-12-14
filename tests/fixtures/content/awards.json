@@ -3,7 +3,7 @@
     {
       "id": "ies",
       "name": {
-        "en": "IES Illumination Awards",
+        "en": "IES",
         "cn": "IES 照明大奖"
       },
       "international": true
@@ -11,7 +11,7 @@
     {
       "id": "darc",
       "name": {
-        "en": "[d]arc awards",
+        "en": "[d]arc",
         "cn": "[d]arc 照明设计大奖"
       },
       "international": true
@@ -19,7 +19,7 @@
     {
       "id": "cies",
       "name": {
-        "en": "CIES Lighting Awards",
+        "en": "CIES",
         "cn": "中照照明奖"
       },
       "international": false

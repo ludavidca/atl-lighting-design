@@ -194,11 +194,6 @@ a.entry:is(:hover, :focus-visible) .name {
     gap: 6px;
   }
 
-  .name,
-  :lang(zh-Hans) .name {
-    font-size: 23px;
-  }
-
   .prize {
     font-size: 15px;
     line-height: 1.55;

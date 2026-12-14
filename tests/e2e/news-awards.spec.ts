@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { overflowing } from './support/layout'
+import { box, overflowing } from './support/layout'
 import { DEV } from './support/servers'
 
 const folder = 'tests/fixtures/content/news'
@@ -98,6 +98,19 @@ test.describe('layout', () => {
         for (const prefix of ['', '/cn']) {
           await open(page, prefix + path)
           expect(await overflowing(page), prefix + path).toEqual([])
+        }
+      }
+    })
+
+    test(`the article's back link and title start below the header at ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const prefix of ['', '/cn']) {
+        await open(page, `${prefix}/news/hills-of-light`)
+        const header = await box(page.locator('.site-header'))
+        for (const part of [page.locator('.story .back i'), page.locator('.story h1')]) {
+          expect((await box(part)).y, prefix).toBeGreaterThanOrEqual(header.y + header.height)
         }
       }
     })
