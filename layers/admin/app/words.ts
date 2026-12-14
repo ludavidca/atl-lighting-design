@@ -399,6 +399,50 @@ export const words = {
   removeItem: { en: 'Remove', cn: '删除' },
   earlierVersions: { en: 'Earlier versions', cn: '以前的版本' },
   listJoin: { en: ', ', cn: '、' },
+  earlierHelp: {
+    en: 'Every publish keeps a version. Restoring puts the text and photos back to how they were after that publish, as a new publish. Later versions stay here, so you can restore them again.',
+    cn: '每次发布都会留一个版本。恢复会把文字和照片放回那次发布后的样子，作为一次新的发布；之后的版本都还在，可以再恢复回来。',
+  },
+  onWebsiteNow: { en: 'On the website now', cn: '网站现在的版本' },
+  restoreThis: { en: 'Restore this version', cn: '恢复到这个版本' },
+  showEarlier: { en: 'Show earlier versions', cn: '显示以前的版本' },
+  versionsFailed: {
+    en: 'Could not load earlier versions. Check the VPN and try again.',
+    cn: '没能读取以前的版本。请检查 VPN 后再试。',
+  },
+  otherUpdate: { en: 'Website update', cn: '网站更新' },
+  restoreTitle: { en: 'Put the website back to this version?', cn: '把网站恢复到这个版本？' },
+  restoreCompare: {
+    en: 'Compared with the website now, this changes:',
+    cn: '和网站现在比，会有这些变化：',
+  },
+  comesBack: { en: 'Comes back', cn: '会加回来' },
+  goesBack: { en: 'Goes back to how it was', cn: '会改回那时的样子' },
+  takenOff: { en: 'Taken off (it did not exist then)', cn: '会拿掉（那时还没有）' },
+  restoreNote: {
+    en: 'This is a new publish. Today’s version stays in the list, so you can restore it again.',
+    cn: '这会作为一次新的发布。现在的版本会留在列表里，随时可以恢复回来。',
+  },
+  restoreAndPublish: { en: 'Restore and publish', cn: '恢复并发布' },
+  restoreSame: {
+    en: 'The website already looks like this version.',
+    cn: '网站现在已经是这个版本的样子。',
+  },
+  unpublishedTitle: {
+    en: 'Changes on this computer are not published yet',
+    cn: '这台电脑上还有没发布的修改',
+  },
+  unpublishedBody: {
+    en: 'Restoring an earlier version throws these changes away. You can publish them first, then restore.',
+    cn: '恢复以前的版本会丢掉这些修改。可以先发布它们，再来恢复。',
+  },
+  publishFirst: { en: 'Publish them first', cn: '先去发布' },
+  discardAndRestore: { en: 'Discard them and restore', cn: '丢掉修改，继续恢复' },
+  newerTitle: { en: 'The website was just published from elsewhere', cn: '网站刚刚在别处发布过' },
+  newerBody: {
+    en: 'Someone published new changes after you opened the editor. Nothing was restored. Look at the latest list, then decide.',
+    cn: '你打开编辑器之后，有人发布了新的修改。没有恢复任何东西。请看一下最新的列表再决定。',
+  },
 } satisfies Record<string, Text>
 
 export type WordKey = keyof typeof words

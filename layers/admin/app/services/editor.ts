@@ -6,6 +6,7 @@ import { changes, rebase, startDraft, type Draft } from '../logic/draft'
 import { editPhoto, updateProject } from '../logic/editing'
 import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import { restoreDraft } from '../logic/restore'
 import {
   isPending,
   photoId,
@@ -147,6 +148,24 @@ async function pollStatus() {
   }
 }
 
+async function publishDraft() {
+  const api = services.value
+  const current = draft.value
+  if (!api || !current) return
+  publishing.value = { kind: 'sending' }
+  try {
+    const result = await api.publish({ changes: changes(current) })
+    publishing.value = afterPublish(result)
+    if (result.outcome === 'published' || result.outcome === 'unchanged') {
+      draft.value = startDraft(await api.loadContent())
+      void pollStatus()
+    }
+  } catch (error) {
+    const text = (error as { text?: Text }).text
+    publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
+  }
+}
+
 export async function startEditor() {
   if (started) return
   started = true
@@ -275,22 +294,24 @@ export function useEditor() {
       return urls.get(folder) || undefined
     },
 
-    async publish() {
+    publish: publishDraft,
+    async listVersions() {
+      return (await services.value?.listVersions()) ?? []
+    },
+    async prepareRestore(commit: string): Promise<Draft | undefined> {
       const api = services.value
-      const current = draft.value
-      if (!api || !current) return
-      publishing.value = { kind: 'sending' }
-      try {
-        const result = await api.publish({ changes: changes(current) })
-        publishing.value = afterPublish(result)
-        if (result.outcome === 'published' || result.outcome === 'unchanged') {
-          draft.value = startDraft(await api.loadContent())
-          void pollStatus()
-        }
-      } catch (error) {
-        const text = (error as { text?: Text }).text
-        publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
-      }
+      if (!api) return undefined
+      const [now, then] = await Promise.all([api.loadContent(), api.loadContent(commit)])
+      return restoreDraft(now, then)
+    },
+    async restore(prepared: Draft): Promise<'restoring' | 'newer'> {
+      draft.value = prepared
+      await publishDraft()
+      if (publishing.value.kind !== 'conflict') return 'restoring'
+      publishing.value = { kind: 'idle' }
+      draft.value = startDraft(prepared.base)
+      await load()
+      return 'newer'
     },
     closePublishing() {
       if (!isWaiting(publishing.value)) publishing.value = { kind: 'idle' }

@@ -21,6 +21,7 @@ import {
   setTitle,
   updateNews,
 } from './news'
+import { publishedBy, restoreDraft, summarise } from './restore'
 import { addOffice, attachPhoto, editPhotoEverywhere, readPage, updatePage } from './pages'
 
 const fixture = readContent('tests/fixtures/content')
@@ -152,5 +153,43 @@ describe('photos', () => {
     const article = findNews(editPhotoEverywhere(start(), cropped), 'ies-awards-2026')
     expect(article?.cover).toEqual(cropped)
     expect(article?.body[1]).toEqual({ type: 'image', image: cropped })
+  })
+})
+
+describe('restore', () => {
+  const snapshot = (commit: string, files: Record<string, string>) => ({
+    commit,
+    files: Object.fromEntries(
+      Object.entries(files).map(([path, text]) => [path, { version: `${commit}-${path}`, text }]),
+    ),
+  })
+  const then = snapshot('a', {
+    'pages/site.json': '{"v":1}\n',
+    'news/old.json': '{"v":1}\n',
+    'offices.json': '[]\n',
+  })
+  const now = snapshot('b', {
+    'pages/site.json': '{"v":2}\n',
+    'news/new.json': '{"v":1}\n',
+    'offices.json': '[]\n',
+  })
+
+  it('T014-4 restoring puts back the old files as changes on top of the current versions', () => {
+    const draft = restoreDraft(now, then)
+    expect(changes(draft)).toEqual([
+      { path: 'pages/site.json', version: 'b-pages/site.json', text: '{\n  "v": 1\n}\n' },
+      { path: 'news/old.json', version: null, text: '{\n  "v": 1\n}\n' },
+      { path: 'news/new.json', version: 'b-news/new.json', text: null },
+    ])
+    expect(summarise(draft)).toEqual({
+      back: ['news/old.json'],
+      revert: ['pages/site.json'],
+      gone: ['news/new.json'],
+    })
+  })
+
+  it('reads who published from the commit message', () => {
+    expect(publishedBy('Publish by dad@example.com: news/a.json')).toBe('dad@example.com')
+    expect(publishedBy('Ticket 8: projects grid')).toBeUndefined()
   })
 })

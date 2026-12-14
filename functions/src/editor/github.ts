@@ -1,4 +1,4 @@
-import type { ContentFile, ContentSnapshot } from '../../../shared/schema/publish.ts'
+import type { ContentFile, ContentSnapshot, Version } from '../../../shared/schema/publish.ts'
 
 export interface Run {
   commit: string
@@ -15,7 +15,8 @@ export interface Commit {
 type CommitResult = { kind: 'committed'; commit: string } | { kind: 'moved' }
 
 export interface Repo {
-  read(): Promise<ContentSnapshot>
+  read(commit?: string): Promise<ContentSnapshot>
+  history(): Promise<Version[]>
   commit(change: Commit): Promise<CommitResult>
   runs(): Promise<Run[]>
 }
@@ -40,16 +41,14 @@ interface Entry {
 }
 
 const BLOB = '... on Blob { oid text isTruncated }'
-const READ = `query($owner: String!, $name: String!, $ref: String!, $path: String!) {
+const READ = `query($owner: String!, $name: String!, $expression: String!, $path: String!) {
   repository(owner: $owner, name: $name) {
-    ref(qualifiedName: $ref) {
-      target {
-        oid
-        ... on Commit {
-          file(path: $path) {
-            object { ... on Tree { entries { path type object { ${BLOB}
-              ... on Tree { entries { path type object { ${BLOB} } } } } } } }
-          }
+    object(expression: $expression) {
+      oid
+      ... on Commit {
+        file(path: $path) {
+          object { ... on Tree { entries { path type object { ${BLOB}
+            ... on Tree { entries { path type object { ${BLOB} } } } } } } }
         }
       }
     }
@@ -62,11 +61,17 @@ const COMMIT = `mutation($input: CreateCommitOnBranchInput!) {
   createCommitOnBranch(input: $input) { commit { oid } }
 }`
 
+interface HeadData {
+  repository: { ref: { target: { oid: string } } | null } | null
+}
+
 interface ReadData {
   repository: {
-    ref: { target: { oid: string; file?: { object: { entries?: Entry[] } | null } | null } } | null
+    object: { oid: string; file?: { object: { entries?: Entry[] } | null } | null } | null
   } | null
 }
+
+const HISTORY_LENGTH = 30
 
 export function github({
   token,
@@ -107,17 +112,18 @@ export function github({
   }
 
   async function head(): Promise<string> {
-    const data = await graphql<ReadData>(HEAD, { owner, name, ref })
+    const data = await graphql<HeadData>(HEAD, { owner, name, ref })
     const oid = data.repository?.ref?.target.oid
     if (!oid) throw new GithubError(`Branch ${BRANCH} not found`)
     return oid
   }
 
   return {
-    async read() {
-      const data = await graphql<ReadData>(READ, { owner, name, ref, path: FOLDER })
-      const target = data.repository?.ref?.target
-      if (!target) throw new GithubError(`Branch ${BRANCH} not found`)
+    async read(commit) {
+      const expression = commit ?? ref
+      const data = await graphql<ReadData>(READ, { owner, name, expression, path: FOLDER })
+      const target = data.repository?.object
+      if (!target) throw new GithubError(`${commit ? 'Commit' : `Branch ${BRANCH}`} not found`)
       const files: Record<string, ContentFile> = {}
       const visit = (entries: Entry[] = []) => {
         for (const entry of entries) {
@@ -156,6 +162,22 @@ export function github({
         if ((await head()) !== parent) return { kind: 'moved' }
         throw error
       }
+    },
+
+    async history() {
+      const query = new URLSearchParams({
+        sha: BRANCH,
+        path: FOLDER,
+        per_page: String(HISTORY_LENGTH),
+      })
+      const body = await call<
+        { sha: string; commit: { message: string; committer: { date: string } } }[]
+      >(`/repos/${repository}/commits?${query.toString()}`)
+      return body.map(({ sha, commit }) => ({
+        commit: sha,
+        at: commit.committer.date,
+        message: commit.message.split('\n')[0] ?? '',
+      }))
     },
 
     async runs() {

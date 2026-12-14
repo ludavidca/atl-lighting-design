@@ -24,6 +24,7 @@ import type {
   PublishRequest,
   PublishResult,
   PublishStatus,
+  Version,
 } from '../../../../shared/schema/publish'
 
 export type Account =
@@ -143,7 +144,9 @@ export async function connect() {
 
     signOut: () => firebaseSignOut(auth),
 
-    loadContent: () => call<ContentSnapshot>('loadContent', null),
+    loadContent: (commit?: string) =>
+      call<ContentSnapshot>('loadContent', commit === undefined ? null : { commit }),
+    listVersions: () => call<Version[]>('listVersions', null),
     publish: (request: PublishRequest) => call<PublishResult>('publish', request),
     publishStatus: async (commit: string) =>
       (await call<{ status: PublishStatus }>('publishStatus', { commit })).status,
