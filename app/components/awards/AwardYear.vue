@@ -9,7 +9,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 <template>
   <section :id="`y${year}`" class="award-year">
-    <h2 class="year">{{ year }}</h2>
+    <h2 class="year" data-reveal="self">{{ year }}</h2>
     <div class="entries">
       <component
         :is="item.to ? NuxtLink : 'div'"

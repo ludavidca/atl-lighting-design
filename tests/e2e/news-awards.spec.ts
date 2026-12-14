@@ -31,8 +31,8 @@ for (const prefix of ['', '/cn']) {
       await expect(page.locator('h1')).toHaveText(titles[index] ?? '')
     }
     for (const slug of hidden) {
-      const response = await open(page, `${prefix}/news/${slug}`)
-      expect(response?.status()).toBe(404)
+      const response = await page.request.get(`${DEV}${prefix}/news/${slug}`)
+      expect(response.status()).toBe(404)
     }
   })
 }
