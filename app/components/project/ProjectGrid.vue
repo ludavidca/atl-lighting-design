@@ -6,7 +6,9 @@ const props = defineProps<{ tiles: Tile[]; carried: string | null }>()
 defineEmits<{ open: [slug: string] }>()
 
 const sizes = computed(() => tileSizes(props.tiles.length))
-const firstScreen = new Set(props.tiles.slice(0, FIRST_SCREEN).map((tile) => tile.slug))
+const firstScreen = computed(
+  () => new Set(props.tiles.slice(0, FIRST_SCREEN).map((tile) => tile.slug)),
+)
 </script>
 
 <template>
