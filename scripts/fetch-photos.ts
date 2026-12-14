@@ -3,13 +3,17 @@ import { readContent } from './lib/content-files.ts'
 import { photoStore } from './lib/photo-source.ts'
 import { fetchPhotos, type Source } from './lib/photos.ts'
 
-const root = process.argv[2] ?? 'content'
-const content = readContent(root)
-if (content.kind === 'links') {
-  for (const path of content.paths) {
-    console.error(`error  ${path}  Content must not be a symbolic link / 内容不能是符号链接`)
+const roots = process.argv.length > 2 ? process.argv.slice(2) : ['content']
+const contents = roots.map((root) => readContent(root))
+const files: Record<string, string> = {}
+for (const [i, content] of contents.entries()) {
+  if (content.kind === 'links') {
+    for (const path of content.paths) {
+      console.error(`error  ${path}  Content must not be a symbolic link / 内容不能是符号链接`)
+    }
+    process.exit(1)
   }
-  process.exit(1)
+  for (const [path, text] of Object.entries(content.files)) files[`${roots[i]!}/${path}`] = text
 }
 
 const store = photoStore()
@@ -21,7 +25,7 @@ if (!store && process.env.REQUIRE_PHOTOS === '1') {
 }
 const source: Source = store ? { kind: 'store', store } : { kind: 'samples' }
 const cache = `node_modules/.cache/${store ? 'photos' : 'photo-samples'}`
-const references = referencedImages(content.files)
+const references = referencedImages(files)
 const { downloaded, missing } = await fetchPhotos(references, source, cache, 'public/photos')
 
 for (const { file, image } of missing) {

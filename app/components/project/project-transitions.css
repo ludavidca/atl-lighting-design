@@ -1,0 +1,22 @@
+::view-transition-group(project-photo) {
+  z-index: 2;
+  animation-duration: var(--travel);
+  animation-timing-function: var(--out);
+}
+
+::view-transition-old(project-photo),
+::view-transition-new(project-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: var(--travel);
+  animation-timing-function: var(--out);
+}
+
+html[data-change='category']::view-transition-old(root) {
+  z-index: 1;
+  animation: fade-out var(--change) var(--soft) both;
+}
+
+html[data-change='category']::view-transition-new(root) {
+  animation: none;
+}

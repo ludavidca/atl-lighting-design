@@ -15,6 +15,17 @@
     "closeMenu": "关闭菜单",
     "skip": "跳到正文"
   },
+  "projects": {
+    "all": "全部",
+    "categories": "项目类别",
+    "category": "类别",
+    "location": "地点",
+    "year": "年份",
+    "awards": "奖项",
+    "previous": "上一个项目",
+    "next": "下一个项目",
+    "back": "项目"
+  },
   "language": {
     "other": "EN",
     "switchTo": "EN · Switch to English"

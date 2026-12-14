@@ -1,0 +1,34 @@
+{
+  "slug": "jiangning-citizen-center",
+  "category": "city-and-landscape",
+  "year": 2024,
+  "title": {
+    "en": "Jiangning Citizen Center",
+    "cn": "江宁市民中心"
+  },
+  "location": {
+    "en": "Nanjing, China",
+    "cn": "中国南京"
+  },
+  "description": {
+    "en": "A civic square and its buildings, lit as one.",
+    "cn": "市民广场与建筑的整体照明。"
+  },
+  "cover": {
+    "id": "e27c5a9f0d3b1864",
+    "width": 2400,
+    "height": 1600
+  },
+  "images": [
+    {
+      "id": "e27c5a9f0d3b1864",
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "id": "b81e6d2c9a4f7035",
+      "width": 2000,
+      "height": 3000
+    }
+  ]
+}
