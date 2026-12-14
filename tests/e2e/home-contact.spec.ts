@@ -74,6 +74,16 @@ test('About scrolls to where the photo ends, and the footer shows this year', as
   await expect(page.locator('.site-footer')).toContainText(String(new Date().getFullYear()))
 })
 
+test('each slide with a project links to it, in both languages', async ({ page }) => {
+  for (const [path, href] of [
+    ['/', '/projects/fangxia-hotel'],
+    ['/cn', '/cn/projects/fangxia-hotel'],
+  ] as const) {
+    await page.goto(`${DEV}${path}`)
+    await expect(page.locator('.slideshow .caption')).toHaveAttribute('href', href)
+  }
+})
+
 test('only the first slide and the first office photo load first', async ({ page }) => {
   await page.goto(`${DEV}/`)
   await expect(page.locator('.home img[fetchpriority="high"]')).toHaveCount(1)
