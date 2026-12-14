@@ -1,7 +1,7 @@
-import { photoFolder } from '../shared/schema/photos.ts'
+import { photoFolder, referencedImages } from '../shared/schema/photos.ts'
 import { readContent } from './lib/content-files.ts'
 import { photoStore } from './lib/photo-source.ts'
-import { fetchPhotos, referencedImages, type Source } from './lib/photos.ts'
+import { fetchPhotos, type Source } from './lib/photos.ts'
 
 const roots = process.argv.length > 2 ? process.argv.slice(2) : ['content']
 const files: Record<string, string> = {}

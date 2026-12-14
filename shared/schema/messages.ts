@@ -53,6 +53,19 @@ export const MESSAGES = {
   },
   'photo-edit': { en: 'This crop or rotation does not fit the photo', cn: '裁剪或旋转与照片不符' },
   'editors-only': { en: 'Only editors can do this', cn: '只有编辑者可以执行此操作' },
+  'changed-elsewhere': {
+    en: 'Someone else changed this since you started. Your draft is kept',
+    cn: '在您编辑期间已有他人修改此内容，您的草稿已保留',
+  },
+  'publish-failed': {
+    en: 'Could not reach GitHub, so nothing was published. Try again',
+    cn: '无法连接 GitHub，未发布任何内容，请重试',
+  },
+  'too-many-requests': {
+    en: 'Too many requests. Wait a minute and try again',
+    cn: '请求过多，请稍候一分钟再试',
+  },
+  'invalid-request': { en: 'This request is not valid', cn: '请求无效' },
   'missing-order': { en: 'Not in the project order', cn: '未列入项目排序' },
   'wrong-year': {
     en: "Listed under a year other than the project's",

@@ -1,4 +1,4 @@
-import { rotatedSize, type Image } from './content.ts'
+import { image as imageRules, rotatedSize, type Image } from './content.ts'
 import type { MessageKey } from './messages.ts'
 
 const PHOTO_WIDTHS = [480, 960, 1600, 2560] as const
@@ -39,4 +39,23 @@ export function uploadProblem(file: { type: string; size: number }): MessageKey 
   if (!(PHOTO_TYPES as readonly string[]).includes(file.type)) return 'photo-type'
   if (file.size > MAX_PHOTO_BYTES) return 'photo-too-large'
   return undefined
+}
+
+export interface Reference {
+  file: string
+  image: Image
+}
+
+export function referencedImages(files: Readonly<Record<string, string>>): Reference[] {
+  const found: Reference[] = []
+  const visit = (file: string, value: unknown) => {
+    if (typeof value !== 'object' || value === null) return
+    const image = imageRules.safeParse(value)
+    if (image.success) found.push({ file, image: image.data })
+    else for (const child of Object.values(value)) visit(file, child)
+  }
+  for (const [file, text] of Object.entries(files)) {
+    if (file.endsWith('.json')) visit(file, JSON.parse(text))
+  }
+  return found
 }

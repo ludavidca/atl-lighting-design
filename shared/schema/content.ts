@@ -21,7 +21,7 @@ const text = bilingual(words(300))
 const address = bilingual(words(500, true))
 const prose = bilingual(words(20_000, true))
 
-const slug = z
+export const slug = z
   .string()
   .max(100)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { error: 'slug' })
