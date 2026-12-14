@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import bridge from '~/assets/images/dev/bridge.jpg'
-import hall from '~/assets/images/dev/hall.jpg'
+import fixture from '~~/tests/fixtures/gallery/photos.json'
+import { image as imageRules } from '~~/shared/schema/content'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
 const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
 
-const entries = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, photo: n % 2 ? hall : bridge }))
+const entries = fixture.tiles
+  .slice(0, 8)
+  .map((item, n) => ({ n: n + 1, photo: imageRules.parse(item) }))
 </script>
 
 <template>
@@ -15,7 +17,13 @@ const entries = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, photo: n % 2 ? hall : 
     <PageTitle>{{ t('dev.reveal') }}</PageTitle>
     <ul class="entries">
       <li v-for="entry in entries" :key="entry.n" class="entry" data-reveal>
-        <img :src="entry.photo" alt="" data-photo />
+        <AppImage
+          :image="entry.photo"
+          alt=""
+          sizes="(max-width: 760px) 100vw, 33vw"
+          data-reveal-photo
+          data-photo
+        />
         <div>
           <h2>{{ t('dev.sample.entry', { n: entry.n }) }}</h2>
           <p class="kicker">{{ t('dev.sample.entryNote') }}</p>
@@ -34,13 +42,6 @@ const entries = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, photo: n % 2 ? hall : 
   margin: var(--s4) 0 0;
   padding: 0 var(--pad);
   list-style: none;
-}
-
-.entry img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
 }
 
 .entry h2 {

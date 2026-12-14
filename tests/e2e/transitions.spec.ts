@@ -148,11 +148,11 @@ test.describe('loading', () => {
     expect(problems).toEqual([])
   })
 
-  test('slow photos wait in low light, then arrive; empty slots stay dark until AppImage placeholders (ticket 5)', async ({
+  test('slow photos wait in low light over their placeholders, then arrive', async ({
     page,
   }, testInfo) => {
     await warm(page)
-    await page.route('**/*.jpg', async (route) => {
+    await page.route('**/photos/**', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, SLOW_PHOTO))
       await route.continue()
     })
@@ -169,12 +169,12 @@ test.describe('loading', () => {
       },
       testInfo,
     )
-    expect(problems.filter((p) => !p.startsWith('black flash'))).toEqual([])
+    expect(problems).toEqual([])
   })
 
   test('a failed photo leaves the page whole', async ({ page }, testInfo) => {
     await warm(page)
-    await page.route('**/*.jpg', (route) => route.abort())
+    await page.route('**/photos/**', (route) => route.abort())
     await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
     const problems = await recordTransition(
       page,

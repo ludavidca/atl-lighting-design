@@ -19,6 +19,19 @@
     "other": "EN",
     "switchTo": "EN · Switch to English"
   },
+  "gallery": {
+    "previous": "上一张",
+    "next": "下一张",
+    "previousPhoto": "上一张照片",
+    "nextPhoto": "下一张照片",
+    "count": "{n} / {total}",
+    "photo": "{title}，第 {n} 张，共 {total} 张",
+    "thumbnails": "缩略图",
+    "fullScreen": "全屏",
+    "close": "关闭",
+    "viewSideways": "横屏查看",
+    "viewUpright": "竖屏查看"
+  },
   "admin": {
     "title": "ATL 内容管理"
   },
@@ -38,6 +51,12 @@
     "reveal": "渐显",
     "revealLink": "打开渐显页面",
     "back": "返回组件页",
+    "gallery": "图库",
+    "galleryLink": "打开图库页面",
+    "gallerySingle": "单张照片",
+    "galleryNews": "新闻查看器（无全屏）",
+    "galleryTiles": "长页面图块",
+    "galleryTile": "项目 {n}",
     "sample": {
       "title": "尼山圣境大学堂",
       "location": "地点",

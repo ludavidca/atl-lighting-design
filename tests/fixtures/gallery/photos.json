@@ -1,0 +1,282 @@
+{
+  "project": [
+    {
+      "id": "gallery-hall",
+      "width": 3000,
+      "height": 2000,
+      "focus": {
+        "x": 0.5,
+        "y": 0.6
+      }
+    },
+    {
+      "id": "gallery-tower",
+      "width": 2000,
+      "height": 3000
+    },
+    {
+      "id": "gallery-river",
+      "width": 4800,
+      "height": 1200
+    },
+    {
+      "id": "gallery-detail",
+      "width": 300,
+      "height": 200
+    },
+    {
+      "id": "gallery-court",
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "id": "gallery-square",
+      "width": 1600,
+      "height": 1600
+    }
+  ],
+  "single": [
+    {
+      "id": "gallery-bridge",
+      "width": 2400,
+      "height": 1600
+    }
+  ],
+  "news": [
+    {
+      "id": "gallery-lobby",
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "id": "gallery-facade",
+      "width": 1600,
+      "height": 2400
+    }
+  ],
+  "tiles": [
+    {
+      "id": "gallery-tile-01",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-02",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-03",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-04",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-05",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-06",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-07",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-08",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-09",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-10",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-11",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-12",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-13",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-14",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-15",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-16",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-17",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-18",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-19",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-20",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-21",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-22",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-23",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "gallery-tile-24",
+      "width": 1800,
+      "height": 1200,
+      "focus": {
+        "x": 0.3,
+        "y": 0.5
+      }
+    }
+  ],
+  "destination": [
+    {
+      "id": "gallery-destination",
+      "width": 3000,
+      "height": 2000
+    }
+  ]
+}
