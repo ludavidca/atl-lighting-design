@@ -98,6 +98,8 @@ const countTransitions = (page: Page) =>
     }
   })
 
+const UNPAINTED = 5 / 255
+
 const idle = (page: Page) =>
   page.waitForFunction(() =>
     document.getAnimations().every((animation) => animation.playState !== 'running'),
@@ -180,9 +182,17 @@ async function screenshotLoop(page: Page, act: () => Promise<unknown>, check: Tr
   shots.push(await shoot(page, t0, check))
   const acted = act()
   const until = check.expectedMs + (check.tailMs ?? 500)
-  while (Date.now() - t0 < until) shots.push(await settledShot(page, t0, check))
+  const unpainted = (shot: Shot) => Math.min(...toFrame(shot).cells) < UNPAINTED
+  const confirmed = async () => {
+    const shot = await settledShot(page, t0, check)
+    if (!unpainted(shot)) return [shot]
+    const again = await settledShot(page, t0, check)
+    return unpainted(again) ? [shot, again] : [again]
+  }
+  while (Date.now() - t0 < until) shots.push(...(await confirmed()))
   await acted
   await photosLoaded(page, check)
+  await idle(page)
   shots.push(await settledShot(page, t0, check))
   return shots.map((shot, i) => ({
     ...shot,
@@ -222,6 +232,7 @@ async function screencast(page: Page, act: () => Promise<unknown>, check: Transi
   await session.send('Page.stopScreencast')
   await session.detach()
   await photosLoaded(page, check)
+  await idle(page)
   const after = await settledShot(page, t0, check)
 
   const during = presented
