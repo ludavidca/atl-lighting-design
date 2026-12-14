@@ -70,7 +70,7 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
       - run: npm run build
-      - run: npx playwright test --project="$BROWSER-*" --shard="$SHARD" --fully-parallel --workers=1
+      - run: npx playwright test --project="$BROWSER-*" --shard="$SHARD" --workers=1
         env:
           BROWSER: ${{ matrix.browser }}
           SHARD: ${{ matrix.shard }}
