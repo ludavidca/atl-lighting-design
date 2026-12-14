@@ -6,7 +6,7 @@ import { words, type WordKey } from '../../words'
 definePageMeta({ i18n: false, layout: false })
 useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 
-const { editor, frame, onFrame } = useEditorPage('help')
+const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('help')
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const address = computed(() => `${location.origin}/admin`)
@@ -21,7 +21,14 @@ function print() {
 </script>
 
 <template>
-  <EditorFrame v-if="frame.screen === 'editor'" v-bind="frame" v-on="onFrame">
+  <EditorFrame
+    v-if="frame.screen === 'editor' || frame.screen === 'phone'"
+    v-bind="frame"
+    v-on="onFrame"
+  >
+    <template #outside>
+      <SignInPanel :step="signInStep" :lang="frame.lang" v-on="onSignIn" />
+    </template>
     <main class="narrow">
       <div class="head">
         <div>

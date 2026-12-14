@@ -44,7 +44,9 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot name="outside" />
         <p class="frame-foot">
-          <NuxtLink class="btn quiet" to="/admin/help">{{ w('troubleSigningIn') }}</NuxtLink>
+          <NuxtLink v-if="screen !== 'phone'" class="btn quiet" to="/admin/help">{{
+            w('troubleSigningIn')
+          }}</NuxtLink>
           <button class="btn quiet" type="button" @click="emit('language')">
             {{ w('otherLanguage') }}
           </button>
