@@ -151,7 +151,7 @@ describe('draft', () => {
     ).toBe('')
     const next = keepLaterEdits(sent, current, fresh)
     expect(changes(next).map((change) => change.path)).toEqual(['projects/bodu-east-lane.json'])
-    expect(next.base).toBe(fresh)
+    expect(next.base.commit).toBe(fresh.commit)
   })
 })
 

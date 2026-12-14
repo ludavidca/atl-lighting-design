@@ -46,6 +46,14 @@ const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
 const SAVE_DELAY_MS = 300
 
+function forget(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    return
+  }
+}
+
 function stored<T>(key: string, fallback: T): T {
   try {
     const text = localStorage.getItem(key)
@@ -89,12 +97,20 @@ function setJob(key: string, change: Partial<Job>) {
   jobs.value = jobs.value.map((job) => (job.key === key ? { ...job, ...change } : job))
 }
 
+let latestLoad = 0
+async function freshContent(api: Services) {
+  const run = ++latestLoad
+  const fresh = await api.loadContent()
+  return run === latestLoad ? fresh : undefined
+}
+
 async function load() {
   const api = services.value
-  if (!api) return
+  if (!api || publishing.value.kind === 'sending') return
   loading.value = 'loading'
   try {
-    draft.value = rebase(draft.value, await api.loadContent())
+    const fresh = await freshContent(api)
+    if (fresh) draft.value = rebase(draft.value, fresh)
     loading.value = 'ready'
   } catch {
     loading.value = draft.value ? 'ready' : 'failed'
@@ -212,7 +228,7 @@ export async function startEditor(connect: Connect = firebase) {
   if (started) return
   started = true
   lang.value = stored<Lang>(KEYS.lang, 'cn')
-  const saved = stored<SavedDraft | null>(KEYS.draft, null)
+  let saved = stored<SavedDraft | null>(KEYS.draft, null)
   jobs.value = restoreJobs(stored<Job[]>(KEYS.jobs, []))
   const before = stored<Publishing>(KEYS.publishing, { kind: 'idle' })
   publishing.value = before.kind === 'sending' ? { kind: 'idle' } : before
@@ -257,7 +273,9 @@ export async function startEditor(connect: Connect = firebase) {
     const was = account.value.kind
     account.value = next
     if (next.kind === 'editor' && was !== 'editor') {
-      draft.value = saved?.owner === next.email ? saved.draft : draft.value
+      if (saved?.owner === next.email) draft.value = saved.draft
+      else forget(KEYS.draft)
+      saved = null
       void load()
       void pollStatus()
     }
@@ -282,13 +300,8 @@ export function useEditor() {
     finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
       (await services.value?.finishLink(href, email)) ?? 'not-a-link',
     async signOut() {
-      for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) {
-        try {
-          localStorage.removeItem(key)
-        } catch {
-          continue
-        }
-      }
+      preview.value = null
+      for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
       draft.value = undefined
       jobs.value = []
       publishing.value = { kind: 'idle' }
@@ -354,6 +367,7 @@ export function useEditor() {
       const sent = draft.value
       if (!api || !sent || publishing.value.kind === 'sending') return
       publishing.value = { kind: 'sending' }
+      latestLoad++
       let result: PublishResult
       try {
         result = await api.publish({ changes: changes(sent) })
@@ -366,10 +380,10 @@ export function useEditor() {
       if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
       void pollStatus()
       try {
-        const fresh = await api.loadContent()
-        if (draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
+        const fresh = await freshContent(api)
+        if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
       } catch {
-        return
+        setTimeout(() => void load(), POLL_MS)
       }
     },
     async discardAndReload() {
@@ -377,11 +391,12 @@ export function useEditor() {
       if (!api) return
       loading.value = 'loading'
       try {
-        draft.value = startDraft(await api.loadContent())
+        const fresh = await freshContent(api)
+        if (fresh) draft.value = startDraft(fresh)
         publishing.value = { kind: 'idle' }
         loading.value = 'ready'
       } catch {
-        loading.value = 'ready'
+        loading.value = 'failed'
       }
     },
     closePublishing() {

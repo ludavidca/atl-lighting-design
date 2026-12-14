@@ -93,5 +93,13 @@ export function keepLaterEdits(sent: Draft, current: Draft, fresh: ContentSnapsh
     ([path, value]) =>
       !Object.hasOwn(sent.edits, path) || serialise(value) !== serialise(sent.edits[path]),
   )
-  return { base: fresh, edits: Object.fromEntries(later) }
+  const unsent = later.map(([path]) => path).filter((path) => !Object.hasOwn(sent.edits, path))
+  const files = Object.fromEntries([
+    ...Object.entries(fresh.files).filter(([path]) => !unsent.includes(path)),
+    ...unsent.flatMap((path) => {
+      const file = current.base.files[path]
+      return file ? [[path, file] as const] : []
+    }),
+  ])
+  return { base: { commit: fresh.commit, files }, edits: Object.fromEntries(later) }
 }

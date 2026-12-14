@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
-import { changes } from '../logic/draft'
+import { changes, startDraft } from '../logic/draft'
 import { addProject, findProject, setText, updateProject } from '../logic/editing'
 import type { Services } from './firebase'
 
@@ -55,15 +55,40 @@ function draftOf(editor: Editor) {
   return draft
 }
 
-async function editorWith(overrides: Partial<Services> = {}) {
+async function startWith(overrides: Partial<Services> = {}) {
   vi.resetModules()
   const module = await import('./editor')
   await module.startEditor(() => Promise.resolve(fake(overrides)))
-  const editor = module.useEditor()
+  return module.useEditor()
+}
+
+async function editorWith(overrides: Partial<Services> = {}) {
+  const editor = await startWith(overrides)
   await vi.waitFor(() => {
     expect(editor.loading.value).toBe('ready')
   })
   return editor
+}
+
+const renameLake = (editor: Editor, title: string) => {
+  editor.edit((current) =>
+    updateProject(current, 'lakeside-office', (item) => setText(item, 'title', 'en', title)),
+  )
+}
+const renameBodu = (editor: Editor, title: string) => {
+  editor.edit((current) =>
+    updateProject(current, 'bodu-east-lane', (item) => setText(item, 'title', 'en', title)),
+  )
+}
+const BODU = 'projects/bodu-east-lane.json'
+const versionOf = (editor: Editor, path: string) =>
+  changes(draftOf(editor)).find((change) => change.path === path)?.version
+
+function bumped(commit: string, path: string): ContentSnapshot {
+  const base = snapshot(commit)
+  const file = base.files[path]
+  if (!file) throw new Error(`no ${path}`)
+  return { commit, files: { ...base.files, [path]: { ...file, version: 'v-other-editor' } } }
 }
 
 beforeEach(() => {
@@ -103,19 +128,89 @@ describe('the editor', () => {
     const result = later<PublishResult>()
     const publish = vi.fn(() => result.promise)
     const editor = await editorWith({ publish })
-    editor.edit((current) =>
-      updateProject(current, 'lakeside-office', (item) => setText(item, 'title', 'en', 'Lake')),
-    )
+    renameLake(editor, 'Lake')
     const sending = editor.publish()
     void editor.publish()
-    editor.edit((current) =>
-      updateProject(current, 'bodu-east-lane', (item) => setText(item, 'title', 'en', 'Bodu')),
-    )
+    renameBodu(editor, 'Bodu')
     result.release({ outcome: 'published', commit: 'b'.repeat(40) })
     await sending
     expect(publish).toHaveBeenCalledTimes(1)
     expect(changes(draftOf(editor)).map((change) => change.path)).toEqual([
       'projects/bodu-east-lane.json',
     ])
+  })
+
+  it('keeps the old version for a file edited during a publish that someone else changed', async () => {
+    const result = later<PublishResult>()
+    let loads = 0
+    const editor = await editorWith({
+      publish: () => result.promise,
+      loadContent: () =>
+        Promise.resolve(loads++ === 0 ? snapshot('a'.repeat(40)) : bumped('b'.repeat(40), BODU)),
+    })
+    renameLake(editor, 'Lake')
+    const sending = editor.publish()
+    renameBodu(editor, 'Bodu')
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+    expect(versionOf(editor, BODU)).toBe(`v-${BODU}`)
+  })
+
+  it('keeps edits typed while the content is loading', async () => {
+    localStorage.setItem(
+      'atl-editor-draft',
+      JSON.stringify({ owner: 'editor@example.com', draft: startDraft(snapshot('a'.repeat(40))) }),
+    )
+    const content = later<ContentSnapshot>()
+    const editor = await startWith({ loadContent: () => content.promise })
+    renameBodu(editor, 'Bodu')
+    content.release(snapshot('a'.repeat(40)))
+    await vi.waitFor(() => {
+      expect(editor.loading.value).toBe('ready')
+    })
+    expect(versionOf(editor, BODU)).toBe(`v-${BODU}`)
+  })
+
+  it('after a conflict, discarding loads the latest and the next publish sends its versions', async () => {
+    let loads = 0
+    const publish = vi.fn(() =>
+      Promise.resolve<PublishResult>(
+        publish.mock.calls.length === 1
+          ? { outcome: 'changed-elsewhere', files: [BODU] }
+          : { outcome: 'published', commit: 'c'.repeat(40) },
+      ),
+    )
+    const editor = await editorWith({
+      publish,
+      loadContent: () =>
+        Promise.resolve(loads++ === 0 ? snapshot('a'.repeat(40)) : bumped('b'.repeat(40), BODU)),
+    })
+    renameBodu(editor, 'Bodu')
+    await editor.publish()
+    expect(editor.publishing.value.kind).toBe('conflict')
+    await editor.discardAndReload()
+    expect(changes(draftOf(editor))).toEqual([])
+    renameBodu(editor, 'Bodu again')
+    expect(versionOf(editor, BODU)).toBe('v-other-editor')
+  })
+
+  it('comes back idle after a reload in the middle of sending', async () => {
+    localStorage.setItem('atl-editor-publishing', JSON.stringify({ kind: 'sending' }))
+    const editor = await editorWith()
+    expect(editor.publishing.value.kind).toBe('idle')
+  })
+
+  it('still shows the publish as saved when loading afterwards fails', async () => {
+    let loads = 0
+    const editor = await editorWith({
+      publishStatus: () => Promise.resolve('building'),
+      loadContent: () =>
+        loads++ === 0
+          ? Promise.resolve(snapshot('a'.repeat(40)))
+          : Promise.reject(new Error('down')),
+    })
+    renameLake(editor, 'Lake')
+    await editor.publish()
+    expect(['saved', 'building']).toContain(editor.publishing.value.kind)
   })
 })
