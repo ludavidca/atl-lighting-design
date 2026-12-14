@@ -171,3 +171,5 @@ export type Text = z.infer<typeof text>
 export type Image = z.infer<typeof image>
 export type Project = z.infer<typeof project>
 export type Order = z.infer<typeof order>
+export type Awards = z.infer<typeof awards>
+export type Categories = z.infer<typeof categories>

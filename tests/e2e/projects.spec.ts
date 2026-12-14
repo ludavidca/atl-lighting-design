@@ -17,7 +17,7 @@ const VISIBLE = [
 ]
 const tiles = (page: Page) => page.locator('.grid > a')
 const filter = (page: Page) => page.locator('.category-filter')
-const isPhone = (page: Page) => page.viewportSize()!.width <= 760
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) <= 760
 
 async function chooseCategory(page: Page, name: string) {
   if (await filter(page).locator('.toggle').isVisible()) {
@@ -29,9 +29,9 @@ async function chooseCategory(page: Page, name: string) {
 }
 
 const slugsOnGrid = async (page: Page) =>
-  (await tiles(page).evaluateAll((links) => links.map((link) => link.getAttribute('href')!))).map(
-    (href) => href.split('/').pop(),
-  )
+  (
+    await tiles(page).evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  ).map((href) => href.split('/').pop())
 
 test.describe('projects', () => {
   test('T008-1 every visible project opens from the grid, in both languages', async ({ page }) => {
@@ -87,13 +87,15 @@ test.describe('projects', () => {
   })
 
   test('T008-4 Back from a project returns to the same category and place', async ({ page }) => {
-    await page.setViewportSize({ width: page.viewportSize()!.width, height: 420 })
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 1440, height: 420 })
     await page.goto(`${DEV}/projects`)
     await page.waitForLoadState('networkidle')
     await chooseCategory(page, 'City & Landscape')
     await expect(page).toHaveURL(/category=city-and-landscape/)
     const place = 150
-    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), place)
+    await page.evaluate((top) => {
+      window.scrollTo({ top, behavior: 'instant' })
+    }, place)
     await tiles(page).last().dispatchEvent('click')
     await expect(page).toHaveURL(/\/projects\/yuan-jia-village$/)
     await page.goBack()

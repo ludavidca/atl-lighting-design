@@ -21,7 +21,7 @@ const FILES = {
 }
 
 type FileName = keyof typeof FILES
-type Loader = () => Promise<unknown>
+export type Loader = () => Promise<unknown>
 
 export function publicRecord<T>(value: T): Public<T> {
   if (Array.isArray(value)) return value.map(publicRecord) as Public<T>
@@ -38,38 +38,29 @@ export function publicFolder<S extends z.ZodType<{ hidden: boolean }>>(
   rule: S,
 ): Public<z.infer<S>>[] {
   return values
-    .map((value) => rule.parse(value) as z.infer<S>)
+    .map((value) => rule.parse(value))
     .filter((record) => !record.hidden)
     .map(publicRecord)
 }
 
-const files: Record<string, Loader> = import.meta.server
-  ? import.meta.glob('#content/**/*.json', { import: 'default' })
-  : {}
-
 const pathOf = (name: string) => new RegExp(`(^|/)${name}\\.json$`)
 
-export async function contentFile<K extends FileName>(
-  name: K,
-): Promise<Public<z.infer<(typeof FILES)[K]>> | undefined> {
-  const load = Object.entries(files).find(([path]) => pathOf(name).test(path))?.[1]
-  if (!load) return undefined
-  return publicRecord(FILES[name].parse(await load()) as z.infer<(typeof FILES)[K]>)
-}
-
-async function folder(name: string) {
-  const inFolder = pathOf(`${name}/[^/]+`)
-  return Promise.all(
-    Object.entries(files)
-      .filter(([path]) => inFolder.test(path))
-      .map(([, load]) => load()),
-  )
-}
-
-export async function contentProjects() {
-  return publicFolder(await folder('projects'), rules.project)
-}
-
-export async function contentNews() {
-  return publicFolder(await folder('news'), rules.news)
+export function publicContent(files: Record<string, Loader>) {
+  const folder = (name: string) =>
+    Promise.all(
+      Object.entries(files)
+        .filter(([path]) => pathOf(`${name}/[^/]+`).test(path))
+        .map(([, load]) => load()),
+    )
+  return {
+    async file<K extends FileName>(
+      name: K,
+    ): Promise<Public<z.infer<(typeof FILES)[K]>> | undefined> {
+      const load = Object.entries(files).find(([path]) => pathOf(name).test(path))?.[1]
+      if (!load) return undefined
+      return publicRecord(FILES[name].parse(await load()) as z.infer<(typeof FILES)[K]>)
+    },
+    projects: async () => publicFolder(await folder('projects'), rules.project),
+    news: async () => publicFolder(await folder('news'), rules.news),
+  }
 }
