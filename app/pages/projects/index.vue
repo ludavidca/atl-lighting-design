@@ -20,7 +20,10 @@ const list = await useProjectList()
 const carried = useCarriedPhoto()
 if (carried.value.top !== 0) carried.value = { slug: null, top: 0 }
 
-useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${t('nav.projects')} · ${t('site.name')}`,
+  description: t('seo.projects'),
+}))
 
 const hydrated = ref(!nuxtApp.isHydrating)
 onMounted(() => (hydrated.value = true))

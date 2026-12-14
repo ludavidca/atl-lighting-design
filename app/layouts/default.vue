@@ -9,6 +9,7 @@ const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
 const year = useState('build-year', () => new Date().getFullYear())
+const { open: searching, query, status, groups, note, browse } = useSearch()
 usePageChange()
 
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
@@ -29,7 +30,20 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
       :tone="tone"
       :visibility="header.visibility"
       :shade="header.shade"
-    />
+    >
+      <template #search>
+        <SearchLayer
+          v-model:query="query"
+          :open="searching"
+          :status="status"
+          :groups="groups"
+          :note="note"
+          :browse="browse"
+          @open="searching = true"
+          @close="searching = false"
+        />
+      </template>
+    </SiteHeader>
     <main id="main" class="site-main" tabindex="-1">
       <slot />
     </main>

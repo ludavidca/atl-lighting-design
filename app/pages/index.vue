@@ -30,6 +30,9 @@ const { data } = await useAsyncData('home', async () => {
   }
 })
 
+const { t } = useI18n()
+await usePageSeo(() => ({ title: t('site.name'), description: t('seo.home') }))
+
 const slides = computed<Slide[]>(() =>
   (data.value?.slides ?? []).map(({ image, project }) => ({
     image,

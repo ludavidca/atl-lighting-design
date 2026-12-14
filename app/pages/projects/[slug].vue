@@ -13,7 +13,13 @@ if (!page) throw createError({ status: 404, fatal: true })
 const project = page.project
 const title = computed(() => project.title[locale.value])
 
-useHead({ title: () => `${title.value} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${title.value} · ${t('site.name')}`,
+  description:
+    project.description?.[locale.value] ??
+    t('seo.project', { title: title.value, place: project.location[locale.value] }),
+  image: project.cover,
+}))
 
 const awards = computed(() => page.awards[locale.value])
 

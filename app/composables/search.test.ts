@@ -1,0 +1,235 @@
+import { describe, expect, it } from 'vitest'
+import { buildIndex, rowTarget, search, searchView, type Piece, type SearchIndex } from './search'
+
+const both = (en: string, cn = en) => ({ en, cn })
+const cover = { id: 'p', width: 3, height: 2 }
+
+function project(slug: string, title: string, more: Record<string, unknown> = {}) {
+  return {
+    slug,
+    category: 'hospitality',
+    year: 2020,
+    title: both(title, `${title}中文`),
+    location: both('Wuxi, China', '中国无锡'),
+    cover,
+    images: [cover],
+    hidden: false,
+    ...more,
+  }
+}
+
+const projects = [
+  project('silk-road', 'Silk Road Street', {
+    category: 'arts',
+    year: 2014,
+    title: both('Silk Road Street', '丝路街'),
+    location: both("Xi'an, China", '中国西安'),
+  }),
+  project('kongdong', 'Kongdong Xianju Hotel', { year: 2025 }),
+  project('lingshan', 'Lingshan Brahma Palace', {
+    category: 'arts',
+    year: undefined,
+    title: both('Lingshan Brahma Palace', '灵山梵宫'),
+    description: both(
+      'A palace of carved light, where pilgrims walk from the gate through lotus halls toward a great dome painted with the story of the Buddha.',
+      '雕刻光影与莲花大厅。',
+    ),
+  }),
+  project('hall', 'Lotus Hall', { year: 2018 }),
+  project('palace-lotus', 'Palace by the Lotus Lake', { year: 2019 }),
+]
+
+const awards = {
+  bodies: [
+    { id: 'iald', name: both('IALD Awards'), international: true },
+    { id: 'cies', name: both('CIES Awards', '中照奖'), international: false },
+  ],
+  awards: [
+    {
+      id: 'iald-2016',
+      year: 2016,
+      name: both('Award of Merit'),
+      body: 'iald',
+      result: 'won' as const,
+      projects: ['lingshan'],
+    },
+    {
+      id: 'cies-2012',
+      year: 2012,
+      name: both('Golden Lamp', '金灯奖'),
+      body: 'cies',
+      result: 'won' as const,
+      projects: [],
+    },
+  ],
+}
+
+const news = [
+  {
+    slug: 'outing',
+    date: '2019-09-09',
+    title: both('2019 Company Outing'),
+    body: [{ type: 'paragraph' as const, text: both('A day trip to the lake near Xian.') }],
+  },
+  {
+    slug: 'fair',
+    date: '2024-03-01',
+    title: both('Frankfurt Lighting Fair'),
+    body: [
+      { type: 'image' as const, image: cover },
+      { type: 'paragraph' as const, text: both('Lotus lamps on show.') },
+    ],
+  },
+]
+
+const categories = [
+  { id: 'arts', name: both('Arts & Culture', '文化艺术') },
+  { id: 'hospitality', name: both('Hospitality', '酒店餐饮') },
+]
+
+const index = (locale: 'en' | 'cn'): SearchIndex =>
+  buildIndex({ projects, order: {}, categories, awards, news, locale })
+
+const text = (pieces: Piece[]) => pieces.map((piece) => piece.text).join('')
+const marked = (pieces: Piece[]) => pieces.filter((piece) => piece.hit).map((piece) => piece.text)
+const groups = (query: string, locale: 'en' | 'cn' = 'en') =>
+  search(index(locale), query).groups.map((group) => ({
+    kind: group.kind,
+    names: group.rows.map((row) => text(row.name)),
+  }))
+const projectNames = (query: string, locale: 'en' | 'cn' = 'en') =>
+  groups(query, locale).find((group) => group.kind === 'projects')?.names ?? []
+
+describe('T011-1 what search finds', () => {
+  it('finds a project by its English name, Chinese name, city and a word from its text', () => {
+    expect(projectNames('silk road')).toEqual(['Silk Road Street'])
+    expect(projectNames('丝路')).toEqual(['Silk Road Street'])
+    expect(projectNames('丝路', 'cn')).toEqual(['丝路街'])
+    expect(projectNames('Xi’an, China')).toEqual(['Silk Road Street'])
+    expect(projectNames('carved')).toEqual(['Lingshan Brahma Palace'])
+    expect(projectNames('雕刻', 'cn')).toEqual(['灵山梵宫'])
+  })
+
+  it('shows the words around a match found in the text', () => {
+    const found = search(index('en'), 'lotus halls').groups[0]?.rows[0]
+    expect(text(found?.meta ?? [])).toBe(
+      '…walk from the gate through lotus halls toward a great dome painted with the story of the…',
+    )
+  })
+
+  it('finds a project by an award it won, and says which award', () => {
+    const found = search(index('en'), 'iald').groups.find((group) => group.kind === 'projects')
+    expect(found?.rows.map((row) => text(row.meta))).toEqual([
+      'Award of Merit · IALD Awards · 2016',
+    ])
+  })
+
+  it('finds news by its text, and awards with no project only where the Awards page shows them', () => {
+    expect(groups('lake')).toEqual([
+      { kind: 'projects', names: ['Palace by the Lotus Lake'] },
+      { kind: 'news', names: ['2019 Company Outing'] },
+    ])
+    expect(groups('金灯', 'cn')).toEqual([{ kind: 'awards', names: ['中照奖'] }])
+    expect(groups('golden')).toEqual([])
+  })
+})
+
+describe('T011-2 result order', () => {
+  it('lists a matching category first, then projects by how well they match, then news newest first', () => {
+    expect(groups('lotus')).toEqual([
+      {
+        kind: 'projects',
+        names: ['Lotus Hall', 'Palace by the Lotus Lake', 'Lingshan Brahma Palace'],
+      },
+      { kind: 'news', names: ['Frankfurt Lighting Fair'] },
+    ])
+    expect(groups('hosp')[0]).toEqual({ kind: 'category', names: ['Hospitality'] })
+    expect(groups('2025')).toEqual([{ kind: 'projects', names: ['Kongdong Xianju Hotel'] }])
+  })
+
+  it('keeps the projects page order among equal matches: newest year first, no year last', () => {
+    expect(projectNames('wuxi')).toEqual([
+      'Kongdong Xianju Hotel',
+      'Palace by the Lotus Lake',
+      'Lotus Hall',
+      'Lingshan Brahma Palace',
+    ])
+  })
+
+  it('offers close English matches only when nothing matches exactly', () => {
+    const found = search(index('en'), 'Lingsan')
+    expect(found.close).toBe(true)
+    expect(found.groups.map((group) => group.rows.map((row) => text(row.name)))).toEqual([
+      ['Lingshan Brahma Palace'],
+    ])
+    expect(search(index('en'), 'Lingshan').close).toBe(false)
+    expect(projectNames('Lotos')).toEqual(['Palace by the Lotus Lake', 'Lotus Hall'])
+    expect(search(index('en'), 'Lotsu').groups).toEqual([])
+    expect(search(index('cn'), '灵三').groups).toEqual([])
+  })
+})
+
+describe('T011-3 awkward searches', () => {
+  it('treats an empty or punctuation-only search as no search', () => {
+    expect(search(index('en'), '   ')).toEqual({ query: false, close: false, groups: [] })
+    expect(search(index('en'), "'.,").query).toBe(false)
+  })
+
+  it('ignores punctuation and case, and marks what matched in the original words', () => {
+    const rows = search(index('en'), 'XIAN').groups.flatMap((group) => group.rows)
+    expect(rows.map((row) => text(row.name))).toEqual([
+      'Kongdong Xianju Hotel',
+      'Silk Road Street',
+      '2019 Company Outing',
+    ])
+    expect(marked(rows[0]?.name ?? [])).toEqual(['Xian'])
+    expect(marked(rows[1]?.meta ?? [])).toEqual(["Xi'an"])
+  })
+
+  it('finds nothing for a word that is nowhere', () => {
+    expect(search(index('en'), 'aquarium')).toEqual({ query: true, close: false, groups: [] })
+  })
+})
+
+describe('where a result leads', () => {
+  it('opens the filtered projects page, the project, the story, or the Awards page at the year', () => {
+    const rows = ['hosp', 'iald', 'outing'].flatMap((query) =>
+      search(index('en'), query).groups.map((group) => group.rows[0]),
+    )
+    const award = search(index('cn'), '金灯').groups[0]?.rows[0]
+    expect([...rows, award].map((row) => row && rowTarget(row))).toEqual([
+      { path: '/projects', query: { category: 'hospitality' } },
+      { path: '/projects/kongdong' },
+      { path: '/projects/lingshan' },
+      { path: '/news/outing' },
+      { path: '/awards', hash: '#y2012' },
+    ])
+  })
+})
+
+describe('what the search layer shows', () => {
+  const words = {
+    say: (key: string, values: Record<string, string | number>) =>
+      `${key}${Object.values(values).length ? ` ${Object.values(values).join(' ')}` : ''}`,
+    link: (target: { path: string }) => `/cn${target.path}`,
+  }
+  const view = (query: string) => searchView(index('en'), query, words)
+
+  it('offers the categories until there is something to show', () => {
+    expect(view('').browse.map((item) => item.name)).toEqual(['Arts & Culture', 'Hospitality'])
+    expect(view('aquarium')).toMatchObject({ note: 'search.none aquarium', groups: [] })
+    expect(view('hosp').browse).toEqual([])
+  })
+
+  it('titles each group with its count, and links every row in the page language', () => {
+    expect(view(' hosp ').groups.map((group) => [group.title, group.rows[0]?.to])).toEqual([
+      ['search.category', '/cn/projects'],
+      ['search.projects 3', '/cn/projects/kongdong'],
+    ])
+    expect(view('hosp').groups[0]?.rows[0]?.meta).toEqual([{ text: 'search.seeAll 3', hit: false }])
+    expect(view('Lingsan')).toMatchObject({ note: 'search.close Lingsan', browse: [] })
+    expect(
+      new Set(view('a').groups.flatMap((group) => group.rows.map((row) => row.key))).size,
+    ).toBe(view('a').groups.flatMap((group) => group.rows).length)
+  })
+})

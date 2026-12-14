@@ -12,7 +12,10 @@ const { data: news } = await useAsyncData(
 const layout = computed(() => newsLayout(news.value))
 const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
-useHead({ title: () => `${t('nav.news')} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${t('nav.news')} · ${t('site.name')}`,
+  description: t('seo.news'),
+}))
 
 const card = (item: NewsSummary) => ({
   to: localePath(`/news/${item.slug}`),

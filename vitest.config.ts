@@ -26,6 +26,7 @@ export default defineConfig(async () => ({
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
         'app/composables/useSiteContent.ts',
+        'app/composables/usePageSeo.ts',
       ],
       thresholds: { perFile: true, lines: 90, branches: 90 },
     },

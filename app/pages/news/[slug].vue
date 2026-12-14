@@ -22,7 +22,11 @@ const links = computed(() =>
       },
   ),
 )
-useHead({ title: () => `${title.value} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${title.value} · ${t('site.name')}`,
+  description: newsSummary(found.story).excerpt?.[lang.value] ?? title.value,
+  image: photos[0],
+}))
 </script>
 
 <template>

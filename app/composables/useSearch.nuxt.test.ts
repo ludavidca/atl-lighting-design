@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from 'vitest'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { defineComponent, h, nextTick } from 'vue'
+import { useSearch } from './useSearch'
+import type { SearchIndex } from './search'
+
+const index: SearchIndex = {
+  locale: 'en',
+  categories: [{ id: 'hospitality', name: 'Hospitality', count: 1 }],
+  projects: [
+    {
+      slug: 'fangxia-hotel',
+      title: 'Fangxia Hotel',
+      other: '放下酒店',
+      place: 'Wuxi, China',
+      line: 'Wuxi, China · 2023 · Hospitality',
+      awards: [],
+      text: '',
+      cover: { id: 'p', width: 3, height: 2 },
+    },
+  ],
+  news: [],
+  awards: [],
+}
+
+async function mounted() {
+  let state: ReturnType<typeof useSearch> | undefined
+  await mountSuspended(
+    defineComponent({
+      setup() {
+        state = useSearch()
+        return () => h('div')
+      },
+    }),
+  )
+  if (!state) throw new Error('not set up')
+  return state
+}
+
+const settle = () =>
+  vi.waitFor(async () => {
+    await nextTick()
+  })
+
+describe('T011-3 the search index', () => {
+  it('says so when the index cannot be downloaded', async () => {
+    registerEndpoint('/search/en.json', () => {
+      throw new Error('offline')
+    })
+    const search = await mounted()
+    search.open.value = true
+    await vi.waitFor(() => {
+      expect(search.status.value).toBe('failed')
+    })
+    expect(search.groups.value).toEqual([])
+  })
+
+  it('is fetched only once search opens, then answers locally with links in the page language', async () => {
+    const served = vi.fn(() => index)
+    registerEndpoint('/search/en.json', served)
+    const search = await mounted()
+    expect(served).not.toHaveBeenCalled()
+
+    search.open.value = true
+    await vi.waitFor(() => {
+      expect(search.status.value).toBe('ready')
+    })
+    expect(search.browse.value.map((item) => item.to)).toEqual(['/projects?category=hospitality'])
+
+    search.query.value = 'aquarium'
+    await settle()
+    expect(search.note.value).toBe('Nothing found for “aquarium”.')
+
+    search.open.value = false
+    await settle()
+    search.open.value = true
+    await settle()
+    expect(search.query.value).toBe('')
+    expect(served).toHaveBeenCalledOnce()
+
+    await navigateTo('/projects?category=hospitality')
+    await vi.waitFor(() => {
+      expect(search.open.value).toBe(false)
+    })
+  })
+})
