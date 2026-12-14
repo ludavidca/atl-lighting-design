@@ -1,0 +1,61 @@
+{
+  "slug": "hills-of-light",
+  "date": "2023-05-15",
+  "title": {
+    "en": "Our First Light Art Work: Hills of Light",
+    "cn": "我司首件光艺术作品：光之山丘"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "On May 15, 2023, the opening ceremony of the 2023 Light Encounter (Suzhou) Art Micro-Exhibition was held at the headquarters building of Zhongheng Design.",
+        "cn": "2023年5月15日，2023光遇（苏州）艺术微展开幕式在中衡设计总部大楼举行。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "5c9f3a7b1d2e0468",
+        "width": 2400,
+        "height": 1600
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The work rises and falls like a range of hills.",
+        "cn": "作品如山丘般起伏。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "6d0a4b8c2e3f1579",
+        "width": 1600,
+        "height": 2400
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "7e1b5c9d3f4a2680",
+        "width": 2400,
+        "height": 1600
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "8f2c6d0e4a5b3791",
+        "width": 2400,
+        "height": 1600
+      }
+    }
+  ],
+  "cover": {
+    "id": "5c9f3a7b1d2e0468",
+    "width": 2400,
+    "height": 1600
+  }
+}

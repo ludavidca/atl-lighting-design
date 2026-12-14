@@ -1,0 +1,22 @@
+{
+  "slug": "shanghai-new-office",
+  "date": "2020-06-28",
+  "title": {
+    "en": "ATL Shanghai New Office",
+    "cn": "艾特上海新办公室"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "ATL Shanghai moved into an iconic building located in the Urban Best Practice Area on June 28, 2020.",
+        "cn": "2020年6月28日，艾特上海迁入城市最佳实践区的标志性建筑。"
+      }
+    }
+  ],
+  "cover": {
+    "id": "9a3d7e1f5b6c4802",
+    "width": 2400,
+    "height": 1600
+  }
+}

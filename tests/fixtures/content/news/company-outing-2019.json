@@ -1,0 +1,17 @@
+{
+  "slug": "company-outing-2019",
+  "date": "2019-09-09",
+  "title": {
+    "en": "2019 Company Outing",
+    "cn": "2019年公司团建"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Company outing is a tradition to get every designer together and unwind in a scenic spot for a few days.",
+        "cn": "公司团建是让每位设计师相聚并在风景名胜放松几天的传统。"
+      }
+    }
+  ]
+}
