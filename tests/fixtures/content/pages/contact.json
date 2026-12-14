@@ -1,9 +1,12 @@
 {
-  "heading": { "en": "Contact", "cn": "联系我们" },
+  "heading": { "en": "Our Offices", "cn": "联系我们" },
   "careers": {
     "body": {
       "en": "We are hiring lighting designers and assistants. Send your CV to hr@atl-design.com.",
       "cn": "招聘照明设计师及助理。简历请投递至 hr@atl-design.com。"
-    }
+    },
+    "email": "hr@atl-design.com",
+    "phone": "+86 21 5213 7649",
+    "photo": { "id": "2d8f4b6a0e1c9573", "width": 3000, "height": 1500 }
   }
 }
