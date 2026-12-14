@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path'
 import {
   findBlockedDomains,
   findBrokenLinks,
+  findEditorFields,
   findOversizedImages,
   type OutputFile,
 } from './lib/output-checks.ts'
@@ -35,6 +36,7 @@ const editorFiles = new Set<string>(
 const problems = [
   ...findBlockedDomains(files, editorFiles),
   ...findBrokenLinks(files),
+  ...findEditorFields(files, editorFiles),
   ...findOversizedImages(files),
 ]
 
@@ -42,4 +44,6 @@ if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-console.log(`Checked ${files.length} built files: domains, links and image sizes are fine.`)
+console.log(
+  `Checked ${files.length} built files: domains, links, image sizes and editor-only fields are fine.`,
+)

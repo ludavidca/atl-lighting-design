@@ -1,4 +1,25 @@
 {
-  "2023": ["fangxia-hotel"],
-  "none": ["han-culture-museum"]
+  "2025": [
+    "bodu-east-lane",
+    "huishan-ancient-town"
+  ],
+  "2024": [
+    "jiangning-citizen-center"
+  ],
+  "2023": [
+    "fangxia-hotel",
+    "taibai-valley"
+  ],
+  "2021": [
+    "lakeside-office"
+  ],
+  "2019": [
+    "yuan-jia-village"
+  ],
+  "2016": [
+    "usnisa-palace-zen-scenery"
+  ],
+  "none": [
+    "han-culture-museum"
+  ]
 }
