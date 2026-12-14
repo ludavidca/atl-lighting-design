@@ -1,5 +1,5 @@
 import type { Image } from '../../shared/schema/content'
-import { shareImageUrl, summary } from './seo'
+import { shareImageUrl, shortDescription } from './seo'
 import { siteContent } from './useSiteContent'
 
 interface PageSeo {
@@ -18,8 +18,8 @@ export async function usePageSeo(page: () => PageSeo) {
   useSeoMeta({
     title: () => page().title,
     ogTitle: () => page().title,
-    description: () => summary(page().description),
-    ogDescription: () => summary(page().description),
+    description: () => shortDescription(page().description),
+    ogDescription: () => shortDescription(page().description),
     ogImage: () => share.value,
     ogType: 'website',
   })

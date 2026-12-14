@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { robotsTxt, shareImageUrl, sitemapPaths, sitemapXml, summary } from './seo'
+import { robotsTxt, shareImageUrl, sitemapPaths, sitemapXml, shortDescription } from './seo'
 
 const site = 'https://example.test'
 
@@ -26,9 +26,9 @@ describe('T011-4 search-engine files', () => {
   })
 
   it('shortens a description at a word, or anywhere in Chinese', () => {
-    expect(summary('Light  for\na town.')).toBe('Light for a town.')
-    expect(summary('one two three four five', 16)).toBe('one two three…')
-    expect(summary('灯光设计，'.repeat(10), 12)).toBe('灯光设计，灯光设计，灯…')
+    expect(shortDescription('Light  for\na town.')).toBe('Light for a town.')
+    expect(shortDescription('one two three four five', 16)).toBe('one two three…')
+    expect(shortDescription('灯光设计，'.repeat(10), 12)).toBe('灯光设计，灯光设计，灯…')
   })
 
   it('shares the full address of a photo no wider than 1200 pixels, or the site mark', () => {

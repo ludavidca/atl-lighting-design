@@ -38,7 +38,7 @@ export function robotsTxt(site: string): string {
   ].join('\n')
 }
 
-export function summary(text: string, length = DESCRIPTION_LENGTH): string {
+export function shortDescription(text: string, length = DESCRIPTION_LENGTH): string {
   const plain = text.replace(/\s+/g, ' ').trim()
   if (plain.length <= length) return plain
   const cut = plain.slice(0, length - 1)
