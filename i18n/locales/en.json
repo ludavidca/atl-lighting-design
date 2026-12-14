@@ -1,4 +1,61 @@
 {
-  "site": { "name": "ATL Lighting Design" },
-  "admin": { "title": "ATL Admin" }
+  "site": {
+    "name": "ATL Lighting Design",
+    "owner": "© ATL Lighting Design",
+    "places": "Shanghai · Xi’an · Calgary"
+  },
+  "nav": {
+    "label": "Main",
+    "projects": "Projects",
+    "news": "News",
+    "awards": "Awards",
+    "contact": "Contact",
+    "home": "ATL Lighting Design, home",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content"
+  },
+  "language": {
+    "other": "中",
+    "switchTo": "中 · 切换到中文"
+  },
+  "admin": {
+    "title": "ATL Admin"
+  },
+  "dev": {
+    "title": "Components",
+    "header": "Header",
+    "headerPhoto": "Header over a photograph",
+    "headerOver": "Header after scrolling down",
+    "searchSlot": "Search",
+    "footer": "Footer",
+    "language": "Language switch",
+    "column": "Page column with facts",
+    "article": "Article column",
+    "colours": "Colours",
+    "type": "Type",
+    "favicon": "Favicon",
+    "reveal": "Reveal",
+    "revealLink": "Open the reveal page",
+    "back": "Back to the components",
+    "sample": {
+      "title": "Nishan Confucian Palace",
+      "location": "Location",
+      "locationValue": "Qufu, Shandong",
+      "year": "Year",
+      "category": "Category",
+      "categoryValue": "Culture and tourism",
+      "lead": "Light follows the hall’s timber frame from the floor to the roof, so the building reads at night as it does by day.",
+      "text": "Warm light picks out the carved beams; the floor stays dark so the eye travels up. Every fitting sits out of sight behind the structure.",
+      "entry": "Entry {n}",
+      "entryNote": "Comes up from low light"
+    },
+    "typeSamples": {
+      "page": "Page title",
+      "head": "Section heading",
+      "name": "Project name",
+      "body": "Body text sits at seventeen pixels with generous line height.",
+      "label": "Small label"
+    }
+  }
 }

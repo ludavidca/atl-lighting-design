@@ -1,4 +1,61 @@
 {
-  "site": { "name": "上海艾特照明设计" },
-  "admin": { "title": "ATL 内容管理" }
+  "site": {
+    "name": "上海艾特照明设计",
+    "owner": "© 上海艾特照明设计有限公司",
+    "places": "上海 · 西安 · 卡尔加里"
+  },
+  "nav": {
+    "label": "主菜单",
+    "projects": "案例",
+    "news": "新闻",
+    "awards": "荣誉",
+    "contact": "联系",
+    "home": "上海艾特照明设计，首页",
+    "menu": "菜单",
+    "closeMenu": "关闭菜单",
+    "skip": "跳到正文"
+  },
+  "language": {
+    "other": "EN",
+    "switchTo": "EN · Switch to English"
+  },
+  "admin": {
+    "title": "ATL 内容管理"
+  },
+  "dev": {
+    "title": "组件",
+    "header": "页眉",
+    "headerPhoto": "照片上的页眉",
+    "headerOver": "向下滚动后的页眉",
+    "searchSlot": "搜索",
+    "footer": "页脚",
+    "language": "语言切换",
+    "column": "带信息栏的页面栏",
+    "article": "文章栏",
+    "colours": "颜色",
+    "type": "字体",
+    "favicon": "网站图标",
+    "reveal": "渐显",
+    "revealLink": "打开渐显页面",
+    "back": "返回组件页",
+    "sample": {
+      "title": "尼山圣境大学堂",
+      "location": "地点",
+      "locationValue": "山东曲阜",
+      "year": "年份",
+      "category": "类别",
+      "categoryValue": "文旅",
+      "lead": "灯光沿着大殿的木构架从地面延伸到屋顶，让建筑在夜晚与白天一样清晰。",
+      "text": "暖光勾勒出雕梁，地面保持暗色，引导视线向上。所有灯具都隐藏在结构之后。",
+      "entry": "条目 {n}",
+      "entryNote": "从暗处渐渐亮起"
+    },
+    "typeSamples": {
+      "page": "页面标题",
+      "head": "章节标题",
+      "name": "项目名称",
+      "body": "正文使用十七像素字号和舒展的行距。",
+      "label": "小标签"
+    }
+  }
 }
