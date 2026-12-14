@@ -12,7 +12,7 @@ const w = (key: WordKey) => words[key][props.lang]
   <div class="help">
     <h1 class="print-only">{{ w('helpSheetTitle') }}</h1>
     <div class="vpn">
-      <EditorIcon name="offline" /><b>{{ HELP_FIRST[lang] }}</b>
+      <EditorIcon name="lock" /><b>{{ HELP_FIRST[lang] }}</b>
     </div>
     <dl class="where">
       <div>
