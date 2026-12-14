@@ -102,6 +102,10 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
   .contact .title {
     padding-top: 88px;
   }
+
+  .offices {
+    margin-top: var(--s3);
+  }
 }
 
 @media (max-width: 760px) {
@@ -113,12 +117,21 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
     font-size: 22px;
   }
 
-  .title {
+  .contact .title {
     padding-bottom: var(--s2);
   }
 
   .contact .title :deep(h1) {
     font-size: 30px;
+  }
+
+  :lang(zh-Hans) .contact .title {
+    padding-top: 60px;
+    padding-bottom: 12px;
+  }
+
+  :lang(zh-Hans) .contact .title :deep(h1) {
+    font-size: 27px;
   }
 
   .offices {
