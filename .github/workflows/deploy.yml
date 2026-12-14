@@ -86,8 +86,9 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
-      - run: npx firebase deploy --only hosting,functions,storage --project "$PROJECT_ID" --non-interactive --message "$GITHUB_SHA"
+      - run: npx firebase deploy --only hosting --project "$PROJECT_ID" --non-interactive --message "$GITHUB_SHA"
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c scripts/deploy/smoke.config.ts
         env:
           SMOKE_URL: https://${{ env.PROJECT_ID }}.web.app
+      - run: npx firebase deploy --only functions,storage --project "$PROJECT_ID" --non-interactive
