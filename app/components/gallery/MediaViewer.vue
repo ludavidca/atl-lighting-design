@@ -351,6 +351,7 @@ function closeFull() {
 }
 
 .go-full {
+  justify-content: flex-end;
   margin-left: auto;
 }
 
