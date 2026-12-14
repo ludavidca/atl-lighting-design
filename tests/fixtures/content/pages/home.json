@@ -1,7 +1,8 @@
 {
   "slides": [
     { "image": { "id": "3f9a1c0e7b2d4a61", "width": 3000, "height": 2000 }, "project": "fangxia-hotel" },
-    { "image": { "id": "d4c8f1a2b6e09375", "width": 3000, "height": 2000 } }
+    { "image": { "id": "d4c8f1a2b6e09375", "width": 3000, "height": 2000 } },
+    { "image": { "id": "6a0f3e9b2c7d1485", "width": 3000, "height": 2000 }, "project": "han-culture-museum" }
   ],
   "about": [
     {
@@ -9,14 +10,22 @@
       "cn": "上海艾特照明设计有限公司最初为2006年成立的艾特照明设计工作室，由几位照明界资深人士创建。"
     }
   ],
+  "photo": { "id": "c3a7e1d9f5b20864", "width": 3000, "height": 1600 },
   "values": [
     { "title": { "en": "People first", "cn": "以人为本" }, "body": { "en": "People are the first consideration in every design.", "cn": "人是设计中考虑的最主要元素。" } },
-    { "title": { "en": "Function first", "cn": "功用为先" }, "body": { "en": "Lighting first serves the purpose of the project.", "cn": "照明首先满足项目的功用。" } }
+    { "title": { "en": "Function first", "cn": "功用为先" }, "body": { "en": "Lighting first serves the purpose of the project.", "cn": "照明首先满足项目的功用。" } },
+    { "title": { "en": "Sustainability", "cn": "持续发展" }, "body": { "en": "Efficient, lasting technology in every project.", "cn": "在每个项目中采用高效、耐久的技术。" } }
   ],
-  "figures": [{ "value": "2006", "label": { "en": "Founded", "cn": "成立" } }],
+  "figures": [
+    { "value": "20+", "label": { "en": "People", "cn": "团队成员" } },
+    { "value": "50+", "label": { "en": "Awards", "cn": "设计奖项" } },
+    { "value": "300+", "label": { "en": "Projects", "cn": "完成项目" } }
+  ],
   "designer": {
     "name": { "en": "Richard Wang", "cn": "汪建平" },
+    "role": { "en": "Founder and chief designer", "cn": "创始人兼总设计师" },
     "bio": { "en": "Founder and design director.", "cn": "创始人兼总设计师。" },
-    "photo": { "id": "0f6e2a8c4b1d7953", "width": 1600, "height": 2000, "focus": { "x": 0.5, "y": 0.3 } }
+    "photo": { "id": "0f6e2a8c4b1d7953", "width": 2500, "height": 1000, "focus": { "x": 0.5, "y": 0.3 } },
+    "caption": { "en": "Richard Wang (centre) with our principal designers", "cn": "汪建平（中）与主创设计师" }
   }
 }

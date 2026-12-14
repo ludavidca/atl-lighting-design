@@ -12,6 +12,18 @@
     "photo": { "id": "5e1f0c2a9b7d4e38", "width": 2400, "height": 1600 }
   },
   {
+    "id": "xian",
+    "name": { "en": "Xi’an Branch", "cn": "西安分公司" },
+    "address": {
+      "en": "2203, Unit 1, Building 7\nShuangwei Yingbin Square, Weiyang Road\nXi’an, China 710018",
+      "cn": "西安市未央路双威迎宾广场7号楼1单元2203室"
+    },
+    "map": "amap",
+    "phone": "+86 173 1663 0212",
+    "email": "info@atl-design.com",
+    "photo": { "id": "8b2e6d1f0a9c4e57", "width": 2400, "height": 1600 }
+  },
+  {
     "id": "calgary",
     "name": { "en": "ATL International Lighting Design Inc.", "cn": "加拿大分公司" },
     "address": {
