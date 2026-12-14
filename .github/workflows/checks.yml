@@ -43,18 +43,18 @@ jobs:
       - run: npm run check:output
 
   e2e:
-    name: e2e ${{ matrix.browser }} ${{ matrix.shard }}
+    name: e2e ${{ matrix.project }} ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       matrix:
         include:
-          - { browser: chromium, shard: 1/2 }
-          - { browser: chromium, shard: 2/2 }
-          - { browser: webkit, shard: 1/4 }
-          - { browser: webkit, shard: 2/4 }
-          - { browser: webkit, shard: 3/4 }
-          - { browser: webkit, shard: 4/4 }
+          - { browser: chromium, project: chromium-*, shard: 1/2 }
+          - { browser: chromium, project: chromium-*, shard: 2/2 }
+          - { browser: webkit, project: webkit-desktop, shard: 1/2 }
+          - { browser: webkit, project: webkit-desktop, shard: 2/2 }
+          - { browser: webkit, project: webkit-phone, shard: 1/2 }
+          - { browser: webkit, project: webkit-phone, shard: 2/2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,16 +70,16 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
       - run: npm run build
-      - run: npx playwright test --project="$BROWSER-*" --shard="$SHARD" --workers=1
+      - run: npx playwright test --project="$PROJECT" --shard="$SHARD" --workers=1
         env:
-          BROWSER: ${{ matrix.browser }}
+          PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
       - if: matrix.browser == 'chromium' && matrix.shard == '1/2'
         run: npm run smoke
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-results-${{ matrix.browser }}-${{ strategy.job-index }}
+          name: e2e-results-${{ strategy.job-index }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
