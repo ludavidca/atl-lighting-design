@@ -109,14 +109,6 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
 }
 
 @media (max-width: 760px) {
-  .careers h2 {
-    font-size: 24px;
-  }
-
-  :lang(zh-Hans) .careers h2 {
-    font-size: 22px;
-  }
-
   .contact .title {
     padding-bottom: var(--s2);
   }

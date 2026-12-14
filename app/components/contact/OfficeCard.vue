@@ -100,9 +100,5 @@ svg {
   .blank {
     display: none;
   }
-
-  h2 {
-    font-size: 19px;
-  }
 }
 </style>
