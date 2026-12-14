@@ -31,8 +31,8 @@ for (const prefix of ['', '/cn']) {
       await expect(page.locator('h1')).toHaveText(titles[index] ?? '')
     }
     for (const slug of hidden) {
-      const response = await open(page, `${prefix}/news/${slug}`)
-      expect(response?.status()).toBe(404)
+      const response = await page.request.get(`${DEV}${prefix}/news/${slug}`)
+      expect(response.status()).toBe(404)
     }
   })
 }
@@ -88,6 +88,21 @@ test.describe('without JavaScript', () => {
       expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     }
   })
+})
+
+test('before scripts run, the Awards title, each year and its entries start in low light', async ({
+  page,
+}) => {
+  await page.route('**/_nuxt/*.js', (route) => route.abort())
+  for (const prefix of ['', '/cn']) {
+    await page.goto(`${DEV}${prefix}/awards`)
+    const opacities = await page.evaluate(() =>
+      ['h1', '.award-year .year', '.award-year .entry > .words'].map((selector) =>
+        Number(getComputedStyle(document.querySelector(selector) ?? document.body).opacity),
+      ),
+    )
+    for (const opacity of opacities) expect(opacity, prefix).toBeLessThan(0.5)
+  }
 })
 
 test.describe('layout', () => {

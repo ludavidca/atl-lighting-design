@@ -17,8 +17,15 @@ export function newestFirst<T extends Story>(list: T[]): T[] {
   return list.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
 }
 
-export function newsLayout<T>(list: T[]): { lead: T | undefined; cards: T[]; rows: T[] } {
-  return { lead: list[0], cards: list.slice(1, 1 + CARDS), rows: list.slice(1 + CARDS) }
+export function newsLayout<T extends { image?: unknown }>(
+  list: T[],
+): { lead: T | undefined; cards: T[]; rows: T[] } {
+  const featured = list.filter((item) => item.image).slice(0, 1 + CARDS)
+  return {
+    lead: featured[0],
+    cards: featured.slice(1),
+    rows: list.filter((item) => !featured.includes(item)),
+  }
 }
 
 export function newsPhotos(item: Story): Image[] {
