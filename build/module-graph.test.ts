@@ -95,3 +95,18 @@ describe('editor chunks', () => {
     expect(isEditorChunk(ids, editor)).toBe(false)
   })
 })
+
+it('counts a library only the editor imports, but not one public pages share', () => {
+  const schema = '/site/shared/schema/locales.ts'
+  const editorLibrary = '/site/node_modules/editor-library/index.js'
+  const undescribed = '/site/node_modules/@firebase/util.js'
+  const shared = graph({
+    ...clean,
+    [home]: [[schema]],
+    [admin]: [[firebase, schema, editorLibrary]],
+    [firebase]: [[undescribed]],
+    [editorLibrary]: [[]],
+  })
+  expect(findViolations(shared)).toEqual([])
+  expect(editorOnlyModules(shared)).toEqual(new Set([admin, firebase, editorLibrary, undescribed]))
+})

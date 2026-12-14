@@ -1,4 +1,4 @@
-export const BLOCKED_DOMAINS = [
+const BLOCKED_DOMAINS = [
   'googleapis.com',
   'gstatic.com',
   'google-analytics.com',
@@ -8,7 +8,7 @@ export const BLOCKED_DOMAINS = [
   'firebaseio.com',
 ]
 
-export const MAX_IMAGE_BYTES = 800 * 1024
+const MAX_IMAGE_BYTES = 800 * 1024
 
 export interface OutputFile {
   path: string
@@ -48,9 +48,9 @@ export function findOversizedImages(files: OutputFile[]) {
     .map((file) => `${file.path} is ${Math.round(file.size / 1024)} KB`)
 }
 
-export function findLinks(path: string, text: string): string[] {
+function findLinks(path: string, text: string): string[] {
   if (path.endsWith('.css')) {
-    return [...text.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((match) => match[1]!)
+    return [...text.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((match) => match[1])
   }
   const markup = text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1')
   const tags = markup.matchAll(
@@ -58,7 +58,7 @@ export function findLinks(path: string, text: string): string[] {
   )
   return [...tags].flatMap(([tag]) =>
     [...tag.matchAll(/\s(href|src|srcset|poster|data)="([^"]*)"/g)].flatMap(([, name, value]) =>
-      name === 'srcset' ? value!.split(',').map((part) => part.trim().split(/\s+/)[0]!) : [value!],
+      name === 'srcset' ? value.split(',').map((part) => part.trim().split(/\s+/)[0]) : [value],
     ),
   )
 }
@@ -73,9 +73,12 @@ export function findBrokenLinks(files: OutputFile[]) {
   }
 
   return files
-    .filter((file) => /\.(html|css)$/.test(file.path) && file.text !== undefined)
+    .filter(
+      (file): file is Required<OutputFile> =>
+        /\.(html|css)$/.test(file.path) && file.text !== undefined,
+    )
     .flatMap((file) =>
-      findLinks(file.path, file.text!)
+      findLinks(file.path, file.text)
         .filter(
           (link) => link && !link.startsWith('#') && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(link),
         )

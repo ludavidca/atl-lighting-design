@@ -3,6 +3,19 @@ import { defineVitestProject } from '@nuxt/test-utils/config'
 
 export default defineConfig(async () => ({
   test: {
+    coverage: {
+      provider: 'istanbul' as const,
+      include: [
+        'shared/**/*.ts',
+        'functions/src/**/*.ts',
+        'app/composables/**/*.ts',
+        'layers/admin/app/composables/**/*.ts',
+        'scripts/lib/**/*.ts',
+        'build/**/*.{ts,mjs}',
+      ],
+      exclude: ['**/*.test.ts'],
+      thresholds: { perFile: true, lines: 90, branches: 90 },
+    },
     projects: [
       {
         test: {
