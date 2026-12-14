@@ -68,9 +68,10 @@ jobs:
         include:
           - { browser: chromium, shard: 1/2 }
           - { browser: chromium, shard: 2/2 }
-          - { browser: webkit, shard: 1/3 }
-          - { browser: webkit, shard: 2/3 }
-          - { browser: webkit, shard: 3/3 }
+          - { browser: webkit, shard: 1/4 }
+          - { browser: webkit, shard: 2/4 }
+          - { browser: webkit, shard: 3/4 }
+          - { browser: webkit, shard: 4/4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +90,7 @@ jobs:
         with:
           name: checked-site
           path: .output/public
-      - run: npx playwright test --project="$BROWSER-*" --shard="$SHARD" --fully-parallel --workers=2
+      - run: npx playwright test --project="$BROWSER-*" --shard="$SHARD" --fully-parallel --workers=1
         env:
           BROWSER: ${{ matrix.browser }}
           SHARD: ${{ matrix.shard }}
