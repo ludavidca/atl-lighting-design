@@ -56,6 +56,8 @@ function open(slug: string) {
   carried.value = { slug, top: Math.round(window.scrollY) }
 }
 
+let latest: ViewTransition | undefined
+
 async function choose(id: string | null) {
   memory.value = id
   const change = () => router.replace({ query: id ? { ...route.query, category: id } : {} })
@@ -80,7 +82,9 @@ async function choose(id: string | null) {
     await change()
     await nextTick()
   })
+  latest = transition
   const done = () => {
+    if (latest !== transition) return
     delete root.dataset.change
     delete root.dataset.names
   }
