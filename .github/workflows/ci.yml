@@ -13,13 +13,3 @@ permissions:
 jobs:
   checks:
     uses: ./.github/workflows/checks.yml
-
-  check:
-    if: always()
-    needs: checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - run: test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.checks.result }}
