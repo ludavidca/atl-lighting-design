@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import '~/components/project/project-transitions.css'
-import type { PagerLink } from '~/components/project/ProjectPager.vue'
-import type { ProjectSummary } from '~/composables/useProjects'
+import type { PagerLink, ProjectSummary } from '~/composables/useProjects'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -10,21 +9,21 @@ const data = await useProject(String(route.params.slug))
 const carried = useCarriedPhoto()
 if (carried.value.slug !== route.params.slug) carried.value = { slug: null, top: 0 }
 
-if (!data.value) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
-const page = computed(() => data.value!)
-const project = computed(() => page.value.project)
-const title = computed(() => project.value.title[locale.value])
+const page = data.value
+if (!page) throw createError({ status: 404, statusText: 'Not found', fatal: true })
+const project = page.project
+const title = computed(() => project.title[locale.value])
 
 useHead({ title: () => `${title.value} · ${t('site.name')}` })
 
 const paragraphs = computed(
   () =>
-    project.value.description?.[locale.value]
+    project.description?.[locale.value]
       .split(/\n\s*\n/)
       .map((text) => text.trim())
       .filter(Boolean) ?? [],
 )
-const awards = computed(() => projectAwards(page.value.awards, project.value.slug, locale.value))
+const awards = computed(() => projectAwards(page.awards, project.slug, locale.value))
 
 const link = (item: ProjectSummary | undefined, label: string): PagerLink | undefined =>
   item && {
@@ -33,8 +32,8 @@ const link = (item: ProjectSummary | undefined, label: string): PagerLink | unde
     cover: item.cover,
     label,
   }
-const previous = computed(() => link(page.value.previous, t('projects.previous')))
-const next = computed(() => link(page.value.next, t('projects.next')))
+const previous = computed(() => link(page.previous, t('projects.previous')))
+const next = computed(() => link(page.next, t('projects.next')))
 </script>
 
 <template>

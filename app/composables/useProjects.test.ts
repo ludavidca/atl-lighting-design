@@ -30,8 +30,13 @@ describe('project order', () => {
   })
 
   it('puts a project missing from the hand order at the front of its year', () => {
-    const list = [project('a', 2023), project('new', 2023)]
-    expect(slugs(orderProjects(list, { '2023': ['a'] }))).toEqual(['new', 'a'])
+    const list = [
+      project('a', 2023),
+      project('new', 2023),
+      project('also-new', 2023),
+      project('x', 2020),
+    ]
+    expect(slugs(orderProjects(list, { '2023': ['a'] }))).toEqual(['also-new', 'new', 'a', 'x'])
   })
 })
 
@@ -61,9 +66,10 @@ describe('category filter', () => {
 describe('previous and next', () => {
   it('follow list order and wrap at the ends', () => {
     const list = [project('a'), project('b'), project('c')]
-    expect(slugs(Object.values(neighbours(list, 'a')!))).toEqual(['c', 'b'])
-    expect(slugs(Object.values(neighbours(list, 'b')!))).toEqual(['a', 'c'])
+    expect(neighbours(list, 'a')).toEqual({ previous: project('c'), next: project('b') })
+    expect(neighbours(list, 'b')).toEqual({ previous: project('a'), next: project('c') })
     expect(neighbours([project('a')], 'a')).toBeUndefined()
+    expect(neighbours(list, 'missing')).toBeUndefined()
   })
 })
 

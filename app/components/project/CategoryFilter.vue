@@ -1,10 +1,5 @@
 <script setup lang="ts">
-export interface FilterItem {
-  id: string | null
-  name: string
-  to: string
-  current: boolean
-}
+import type { FilterItem } from '~/composables/useProjects'
 
 const props = defineProps<{ items: FilterItem[]; label: string }>()
 const emit = defineEmits<{ choose: [id: string | null] }>()

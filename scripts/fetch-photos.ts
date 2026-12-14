@@ -4,16 +4,16 @@ import { photoStore } from './lib/photo-source.ts'
 import { fetchPhotos, type Source } from './lib/photos.ts'
 
 const roots = process.argv.length > 2 ? process.argv.slice(2) : ['content']
-const contents = roots.map((root) => readContent(root))
 const files: Record<string, string> = {}
-for (const [i, content] of contents.entries()) {
+for (const root of roots) {
+  const content = readContent(root)
   if (content.kind === 'links') {
     for (const path of content.paths) {
       console.error(`error  ${path}  Content must not be a symbolic link / 内容不能是符号链接`)
     }
     process.exit(1)
   }
-  for (const [path, text] of Object.entries(content.files)) files[`${roots[i]!}/${path}`] = text
+  for (const [path, text] of Object.entries(content.files)) files[`${root}/${path}`] = text
 }
 
 const store = photoStore()

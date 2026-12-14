@@ -1,6 +1,5 @@
-import type { Awards, Categories, Order, Project } from '../../shared/schema/content'
+import type { Awards, Categories, Image, Order, Project } from '../../shared/schema/content'
 import type { Locale } from '../../shared/schema/locales'
-import { contentFile, contentProjects } from './usePublicContent'
 
 export type ProjectSummary = Pick<
   Project,
@@ -12,6 +11,28 @@ export type TileSize = 'big' | 'big-right' | 'small' | 'wide' | 'full'
 export interface Neighbours<T> {
   previous: T
   next: T
+}
+
+export interface Tile {
+  slug: string
+  to: string
+  title: string
+  place: string
+  cover: Image
+}
+
+export interface FilterItem {
+  id: string | null
+  name: string
+  to: string
+  current: boolean
+}
+
+export interface PagerLink {
+  to: string
+  title: string
+  cover: Image
+  label: string
 }
 
 export interface AwardLine {
@@ -76,20 +97,18 @@ export function neighbours<T extends { slug: string }>(
   slug: string,
 ): Neighbours<T> | undefined {
   const at = list.findIndex((item) => item.slug === slug)
-  if (at === -1 || list.length < 2) return undefined
-  return {
-    previous: list[(at - 1 + list.length) % list.length]!,
-    next: list[(at + 1) % list.length]!,
-  }
+  const previous = list.at(at - 1)
+  const next = list.at((at + 1) % list.length)
+  return at === -1 || list.length < 2 || !previous || !next ? undefined : { previous, next }
 }
 
 export function tileSizes(count: number): TileSize[] {
   const whole = count - (count % GROUP)
-  return Array.from({ length: count }, (_, i) => {
-    if (i >= whole) return TAILS[count % GROUP]![i - whole]!
+  const groups = Array.from({ length: whole }, (_, i): TileSize => {
     if (i % GROUP) return 'small'
     return i % (GROUP * 2) ? 'big-right' : 'big'
   })
+  return [...groups, ...(TAILS[count % GROUP] ?? [])]
 }
 
 export function projectAwards(awards: Awards, slug: string, locale: Locale): AwardLine[] {
@@ -106,67 +125,4 @@ export function projectAwards(awards: Awards, slug: string, locale: Locale): Awa
         note: body && !name.includes(body) ? `${body} · ${year}` : year,
       }
     })
-}
-
-const summary = ({ slug, category, year, title, location, cover }: ProjectSummary) => ({
-  slug,
-  category,
-  year,
-  title,
-  location,
-  cover,
-})
-
-async function projectList() {
-  const [projects, categories, order] = await Promise.all([
-    contentProjects(),
-    contentFile('categories'),
-    contentFile('order'),
-  ])
-  const ordered = orderProjects(projects, order ?? {})
-  return { ordered, categories: shownCategories(categories ?? [], ordered) }
-}
-
-export async function useProjectList() {
-  const { data } = await useAsyncData('projects', async () => {
-    const { ordered, categories } = await projectList()
-    return { projects: ordered.map(summary), categories }
-  })
-  return computed(() => data.value ?? { projects: [], categories: [] })
-}
-
-export async function useProject(slug: string) {
-  const { data } = await useAsyncData(`project:${slug}`, async () => {
-    const [{ ordered, categories }, awards] = await Promise.all([
-      projectList(),
-      contentFile('awards'),
-    ])
-    const project = ordered.find((item) => item.slug === slug)
-    if (!project) return null
-    const near = neighbours(ordered.map(summary), slug)
-    return {
-      project,
-      previous: near?.previous,
-      next: near?.next,
-      category: categories.find((item) => item.id === project.category)?.name,
-      awards: {
-        bodies: awards?.bodies ?? [],
-        awards: awards?.awards.filter((award) => award.projects.includes(slug)) ?? [],
-      },
-    }
-  })
-  return data
-}
-
-export function useCategoryMemory() {
-  return useState<string | null>('projects:category', () => null)
-}
-
-export interface Carried {
-  slug: string | null
-  top: number
-}
-
-export function useCarriedPhoto() {
-  return useState<Carried>('projects:carried', () => ({ slug: null, top: 0 }))
 }

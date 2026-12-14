@@ -1,4 +1,3 @@
-import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 
@@ -24,12 +23,13 @@ export default defineConfig(async () => ({
         'scripts/lib/photo-source.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
+        'app/composables/useSiteContent.ts',
+        'app/composables/useProjectData.ts',
       ],
       thresholds: { perFile: true, lines: 90, branches: 90 },
     },
     projects: [
       {
-        resolve: { alias: { '#content': resolve('tests/fixtures/content') } },
         test: {
           name: 'unit',
           environment: 'node',
