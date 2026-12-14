@@ -124,7 +124,7 @@ test.describe('page changes', () => {
         await expect(page).toHaveURL(/dev\/reveal/)
         await page.goBack()
       },
-      { expectedMs: DISSOLVE, still, tailMs: 1200, timed: false },
+      { expectedMs: DISSOLVE, still, tailMs: 1200, timed: false, throughAnotherPage: true },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/components/)

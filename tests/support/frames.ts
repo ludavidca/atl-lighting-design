@@ -18,6 +18,7 @@ export interface FrameRules {
   expectedMs: number
   slackMs?: number
   timed?: boolean
+  throughAnotherPage?: boolean
 }
 
 const BLANK = 0.004
@@ -94,7 +95,7 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   const problems: string[] = []
 
   for (const frame of seen.slice(1, -1)) {
-    const found = flash(frame, before, after)
+    const found = rules.throughAnotherPage ? undefined : flash(frame, before, after)
     if (found) problems.push(found)
     if (frame.spread < BLANK && before.spread >= BLANK && after.spread >= BLANK)
       problems.push(`blank frame at ${frame.t} ms`)

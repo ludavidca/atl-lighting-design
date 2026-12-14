@@ -11,6 +11,7 @@ export interface TransitionCheck {
   photos?: string[]
   tailMs?: number
   timed?: boolean
+  throughAnotherPage?: boolean
 }
 
 interface Measured {
@@ -93,6 +94,11 @@ const countTransitions = (page: Page) =>
       return transition
     }
   })
+
+const idle = (page: Page) =>
+  page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
 
 const measure = (page: Page, check: TransitionCheck) =>
   page.evaluate(
@@ -185,10 +191,10 @@ async function screencast(page: Page, act: () => Promise<unknown>, check: Transi
     void session.send('Page.screencastFrameAck', { sessionId: frame.sessionId })
   }
   session.on('Page.screencastFrame', onFrame)
-  const before = await settledShot(page, Date.now(), check)
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 50, maxWidth: width })
   await expect.poll(() => presented.length).toBeGreaterThan(0)
-  await page.waitForTimeout(100)
+  await idle(page)
+  const before = await settledShot(page, Date.now(), check)
   const measured: (Measured & { at: number })[] = []
   const t0 = Date.now()
   const acted = act()
@@ -227,9 +233,7 @@ export async function recordTransition(
   testInfo: TestInfo,
 ) {
   const chromium = page.context().browser()?.browserType().name() === 'chromium'
-  await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== 'running'),
-  )
+  await idle(page)
   const shots = chromium
     ? await screencast(page, act, check)
     : await screenshotLoop(page, act, check)
@@ -238,6 +242,7 @@ export async function recordTransition(
     expectedMs: check.expectedMs,
     slackMs: check.slackMs,
     timed: chromium && check.timed !== false,
+    throughAnotherPage: check.throughAnotherPage,
   })
   if (problems.length) {
     const dir = testInfo.outputPath('frames')

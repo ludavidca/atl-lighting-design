@@ -61,15 +61,25 @@ describe('flashes and empty frames', () => {
   })
 
   it.each([
-    ['entries coming up from low light', withFrame(dissolve(0.3, 0.32, 320), 3, oneCell(0, 0.2))],
+    [
+      'entries coming up from low light',
+      withFrame(dissolve(0.3, 0.32, 320), 3, oneCell(0, 0.2)),
+      {},
+    ],
+    [
+      'another page shown on the way, when the move passes through one',
+      withFrame(dissolve(0.3, 0.3, 320), 3, (t) => frame(t, 0.02)),
+      { throughAnotherPage: true },
+    ],
     [
       'frames the capture could not see',
       withFrame(dissolve(0.3, 0.25, 320), 5, (t) => frame(t, 0.02, { spread: 0, unseen: true })),
+      {},
     ],
-  ])('does not count %s', (_, frames) => {
-    expect(analyseFrames(frames, { expectedMs: 320 }).filter((p) => /flash|blank/.test(p))).toEqual(
-      [],
-    )
+  ])('does not count %s', (_, frames, rules) => {
+    expect(
+      analyseFrames(frames, { expectedMs: 320, ...rules }).filter((p) => /flash|blank/.test(p)),
+    ).toEqual([])
   })
 
   it('fails a photo area still empty at the end', () => {
