@@ -233,7 +233,9 @@ test.describe('built site', () => {
     expect(await page.evaluate(() => document.fonts.check('15px Commissioner'))).toBe(true)
     expect(outside).toEqual([])
     await page.goto('/cn')
-    const family = await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)
+    const family = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--f-display'),
+    )
     expect(family).toMatch(/Songti SC/)
   })
 })

@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "ATL Lighting Design",
-    "owner": "© ATL Lighting Design",
+    "owner": "© {year} ATL Lighting Design",
     "places": "Shanghai · Xi’an · Calgary"
   },
   "nav": {
@@ -41,6 +41,24 @@
     "close": "Close",
     "viewSideways": "View sideways",
     "viewUpright": "View upright"
+  },
+  "home": {
+    "carousel": "carousel",
+    "slideshow": "Selected projects",
+    "previous": "Previous",
+    "next": "Next",
+    "pause": "Pause",
+    "play": "Play",
+    "about": "About",
+    "company": "Our Company",
+    "values": "Our Values",
+    "designers": "Our Principal Designers",
+    "valuesArt": "Art, Technology, Lighting: the letters A, T and L",
+    "ledBy": "Led by"
+  },
+  "contact": {
+    "map": "Open {name} in a map app",
+    "careers": "Join Us"
   },
   "admin": {
     "title": "ATL Admin"

@@ -1,0 +1,233 @@
+<script setup lang="ts">
+import type { Home } from '~~/shared/schema/content'
+
+defineProps<{ home: Omit<Home, 'slides'> }>()
+
+const { t, locale } = useI18n()
+const say = useLocalText()
+</script>
+
+<template>
+  <div class="about">
+    <section class="company">
+      <h1>{{ t('home.company') }}</h1>
+      <div class="intro">
+        <p v-for="(paragraph, n) in home.about" :key="n">{{ say(paragraph) }}</p>
+      </div>
+    </section>
+
+    <AppImage
+      v-if="home.photo"
+      class="band"
+      :image="home.photo"
+      :alt="t('home.company')"
+      sizes="100vw"
+    />
+
+    <section v-if="home.values.length" class="values">
+      <h2>{{ t('home.values') }}</h2>
+      <div class="split">
+        <ValuesArt />
+        <ul>
+          <li v-for="(value, n) in home.values" :key="n">
+            <h3>{{ say(value.title) }}</h3>
+            <p>{{ say(value.body) }}</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="designers">
+      <h2>{{ t('home.designers') }}</h2>
+      <div class="split" :class="{ alone: !home.designer.photo }">
+        <figure v-if="home.designer.photo">
+          <AppImage
+            :image="home.designer.photo"
+            :alt="home.designer.caption ? say(home.designer.caption) : say(home.designer.name)"
+            sizes="(max-width: 760px) 100vw, 66vw"
+          />
+          <figcaption v-if="home.designer.caption">{{ say(home.designer.caption) }}</figcaption>
+        </figure>
+        <div class="lead">
+          <p v-if="locale === 'en'" class="kicker">{{ t('home.ledBy') }}</p>
+          <h3>{{ say(home.designer.name) }}</h3>
+          <p v-if="home.designer.role" class="kicker role">{{ say(home.designer.role) }}</p>
+          <p class="bio">{{ say(home.designer.bio) }}</p>
+        </div>
+      </div>
+    </section>
+
+    <dl v-if="home.figures.length" class="figures">
+      <div v-for="(figure, n) in home.figures" :key="n">
+        <dt class="kicker">{{ say(figure.label) }}</dt>
+        <dd>{{ figure.value }}</dd>
+      </div>
+    </dl>
+  </div>
+</template>
+
+<style scoped>
+.about {
+  padding-top: var(--s8);
+}
+
+.company,
+.values,
+.designers,
+.figures {
+  width: min(1344px, 100% - 2 * var(--pad));
+  margin-inline: auto;
+}
+
+h1 {
+  font-size: var(--fs-page);
+}
+
+h2 {
+  margin-bottom: var(--s6);
+  font-size: var(--fs-head);
+}
+
+.company {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s5);
+  align-items: start;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+
+.band {
+  margin-top: var(--s7);
+}
+
+.values,
+.designers {
+  padding-top: var(--s8);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: center;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: var(--s5) 0;
+  border-top: 1px solid var(--line);
+}
+
+li h3 {
+  margin-bottom: var(--s2);
+  font-size: var(--fs-name);
+}
+
+li p,
+.bio {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.designers .split {
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.designers .split.alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-top: var(--s3);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.lead h3 {
+  margin-top: var(--s2);
+  font-size: var(--fs-head);
+}
+
+.role {
+  margin: var(--s2) 0 var(--s4);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--s3);
+  margin-block: var(--s8) 0;
+  padding-top: var(--s6);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.figures dd {
+  margin: 0;
+  color: var(--red);
+  font-family: var(--f-display);
+  font-size: var(--fs-figure);
+  line-height: 1.1;
+}
+
+.figures dt {
+  margin-top: var(--s2);
+}
+
+@media (max-width: 760px) {
+  .about {
+    padding-top: var(--s7);
+  }
+
+  .company,
+  .split,
+  .designers .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+
+  .band {
+    margin: var(--s6) var(--pad) 0;
+  }
+
+  .values,
+  .designers {
+    padding-top: var(--s7);
+  }
+
+  h2 {
+    margin-bottom: var(--s5);
+  }
+
+  .figures dd {
+    font-size: 36px;
+  }
+
+  .figures dt {
+    font-size: 11px;
+  }
+}
+</style>
