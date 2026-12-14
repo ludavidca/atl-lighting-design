@@ -1,5 +1,6 @@
 import type { Awards, Categories, Image, Order, Project } from '../../shared/schema/content'
-import type { Locale } from '../../shared/schema/locales'
+import { LOCALES, type Locale } from '../../shared/schema/locales'
+import type { Public } from './usePublicContent'
 
 export type ProjectSummary = Pick<
   Project,
@@ -39,6 +40,14 @@ export interface AwardLine {
   id: string
   name: string
   note: string
+}
+
+export interface ProjectPage<P> {
+  project: P
+  previous: ProjectSummary | undefined
+  next: ProjectSummary | undefined
+  category: Categories[number]['name'] | undefined
+  awards: Record<Locale, AwardLine[]>
 }
 
 export const FIRST_SCREEN = 5
@@ -111,7 +120,7 @@ export function tileSizes(count: number): TileSize[] {
   return [...groups, ...(TAILS[count % GROUP] ?? [])]
 }
 
-export function projectAwards(awards: Awards, slug: string, locale: Locale): AwardLine[] {
+export function projectAwards(awards: Public<Awards>, slug: string, locale: Locale): AwardLine[] {
   return awards.awards
     .filter((award) => award.projects.includes(slug))
     .sort((a, b) => b.year - a.year)
@@ -125,4 +134,37 @@ export function projectAwards(awards: Awards, slug: string, locale: Locale): Awa
         note: body && !name.includes(body) ? `${body} · ${year}` : year,
       }
     })
+}
+
+export function projectIndex<P extends Pick<Project, 'slug' | 'year' | 'category'>>(
+  projects: P[],
+  categories: Categories | undefined,
+  order: Order | undefined,
+) {
+  const ordered = orderProjects(projects, order ?? {})
+  return { ordered, categories: shownCategories(categories ?? [], ordered) }
+}
+
+export function summary({ slug, category, year, title, location, cover }: ProjectSummary) {
+  return { slug, category, year, title, location, cover }
+}
+
+export function projectPage<P extends ProjectSummary>(
+  ordered: P[],
+  categories: Categories,
+  awards: Public<Awards> | undefined,
+  slug: string,
+): ProjectPage<P> | null {
+  const project = ordered.find((item) => item.slug === slug)
+  if (!project) return null
+  const near = neighbours(ordered.map(summary), slug)
+  return {
+    project,
+    previous: near?.previous,
+    next: near?.next,
+    category: categories.find((item) => item.id === project.category)?.name,
+    awards: Object.fromEntries(
+      LOCALES.map((locale) => [locale, awards ? projectAwards(awards, slug, locale) : []]),
+    ) as Record<Locale, AwardLine[]>,
+  }
 }

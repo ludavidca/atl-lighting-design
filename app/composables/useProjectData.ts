@@ -1,14 +1,5 @@
-import { neighbours, orderProjects, shownCategories, type ProjectSummary } from './useProjects'
+import { projectIndex, projectPage, summary } from './useProjects'
 import { siteContent } from './useSiteContent'
-
-const summary = ({ slug, category, year, title, location, cover }: ProjectSummary) => ({
-  slug,
-  category,
-  year,
-  title,
-  location,
-  cover,
-})
 
 async function projectList() {
   const [projects, categories, order] = await Promise.all([
@@ -16,16 +7,19 @@ async function projectList() {
     siteContent.file('categories'),
     siteContent.file('order'),
   ])
-  const ordered = orderProjects(projects, order ?? {})
-  return { ordered, categories: shownCategories(categories ?? [], ordered) }
+  return projectIndex(projects, categories, order)
 }
 
 export async function useProjectList() {
-  const { data } = await useAsyncData('projects', async () => {
-    const { ordered, categories } = await projectList()
-    return { projects: ordered.map(summary), categories }
-  })
-  return computed(() => data.value ?? { projects: [], categories: [] })
+  const { data } = await useAsyncData(
+    'projects',
+    async () => {
+      const { ordered, categories } = await projectList()
+      return { projects: ordered.map(summary), categories }
+    },
+    { default: () => ({ projects: [], categories: [] }) },
+  )
+  return data
 }
 
 export async function useProject(slug: string) {
@@ -34,19 +28,7 @@ export async function useProject(slug: string) {
       projectList(),
       siteContent.file('awards'),
     ])
-    const project = ordered.find((item) => item.slug === slug)
-    if (!project) return null
-    const near = neighbours(ordered.map(summary), slug)
-    return {
-      project,
-      previous: near?.previous,
-      next: near?.next,
-      category: categories.find((item) => item.id === project.category)?.name,
-      awards: {
-        bodies: awards?.bodies ?? [],
-        awards: awards?.awards.filter((award) => award.projects.includes(slug)) ?? [],
-      },
-    }
+    return projectPage(ordered, categories, awards, slug)
   })
   return data
 }
