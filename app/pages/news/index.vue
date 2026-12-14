@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import type { Locale } from '~~/shared/schema/locales'
 import type { NewsSummary } from '~/composables/useNews'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const lang = computed(() => locale.value as Locale)
-const { data: news } = await useNewsList()
+const lang = computed(() => locale.value)
+const { data: news } = await useAsyncData(
+  'news',
+  async () => newestFirst(await contentFolder('news')).map(newsSummary),
+  { default: () => [] },
+)
 const layout = computed(() => newsLayout(news.value))
 const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
@@ -14,7 +17,7 @@ useHead({ title: () => `${t('nav.news')} · ${t('site.name')}` })
 const card = (item: NewsSummary) => ({
   to: localePath(`/news/${item.slug}`),
   title: item.title[lang.value],
-  excerpt: item.excerpt[lang.value],
+  excerpt: item.excerpt?.[lang.value],
   date: newsDate(item.date, lang.value),
   image: item.image,
 })

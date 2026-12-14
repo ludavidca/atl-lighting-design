@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import type { Locale } from '~~/shared/schema/locales'
-import type { AwardItem } from '~/components/awards/AwardYear.vue'
-import type { AwardEntry, AwardLine } from '~/composables/useAwards'
+import type { AwardEntry, AwardItem, AwardLine } from '~/composables/useAwards'
 
 const FIRST_SCREEN = 2
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const lang = computed(() => locale.value as Locale)
-const { data: years } = await useAwardYears(() => lang.value)
+const lang = computed(() => locale.value)
+const { data: years } = await useAsyncData(
+  () => `awards:${lang.value}`,
+  async () => {
+    const [content, projects] = await Promise.all([
+      contentFile('awards'),
+      contentFolder('projects'),
+    ])
+    return content ? awardYears(content, projects, lang.value) : []
+  },
+  { default: () => [] },
+)
 const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
 useHead({ title: () => `${t('nav.awards')} · ${t('site.name')}` })

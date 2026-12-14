@@ -17,12 +17,12 @@ for (const prefix of ['', '/cn']) {
   }) => {
     await page.goto(`${DEV}${prefix}/news`)
     const links = page.locator('.news-card')
-    const hrefs = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))
+    const hrefs = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''))
     expect(hrefs.toSorted()).toEqual(shown.map((slug) => `${prefix}/news/${slug}`).toSorted())
     for (const href of hrefs) {
-      const title = await page.locator(`.news-card[href="${href}"] h2`).textContent()
+      const title = await page.locator(`.news-card[href="${href}"] h2`).innerText()
       await page.goto(DEV + href)
-      await expect(page.locator('h1')).toHaveText(title!)
+      await expect(page.locator('h1')).toHaveText(title)
       await page.goBack()
     }
     for (const slug of hidden) {

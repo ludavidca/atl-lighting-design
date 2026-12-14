@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-import type { Image } from '~~/shared/schema/content'
-
-export interface AwardItem {
-  key: string
-  title: string
-  lines: string[]
-  bodies: string
-  to: string | undefined
-  image: Image | undefined
-  priority: boolean
-}
+import type { AwardItem } from '~/composables/useAwards'
 
 defineProps<{ year: number; items: AwardItem[] }>()
 

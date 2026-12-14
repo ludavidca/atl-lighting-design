@@ -7,13 +7,13 @@ const props = withDefaults(
   defineProps<{
     to: string
     title: string
-    excerpt: string
+    excerpt?: string
     date: string
     image?: Image
     variant: Variant
     priority?: boolean
   }>(),
-  { image: undefined, priority: false },
+  { excerpt: undefined, image: undefined, priority: false },
 )
 
 const SIZES: Record<Variant, string> = {
@@ -39,7 +39,7 @@ const SIZES: Record<Variant, string> = {
     </span>
     <span class="words">
       <h2>{{ title }}</h2>
-      <span class="excerpt">{{ excerpt }}</span>
+      <span v-if="excerpt" class="excerpt">{{ excerpt }}</span>
       <span v-if="variant !== 'row'" class="date">{{ date }}</span>
     </span>
   </NuxtLink>

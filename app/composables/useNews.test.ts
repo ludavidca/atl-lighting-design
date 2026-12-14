@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { News } from '../../shared/schema/content'
-import { newsDate, newsLayout, newsNeighbours, newsPhotos, newestFirst } from './useNews'
+import type { News } from '~~/shared/schema/content'
+import { newestFirst, newsDate, newsLayout, newsPhotos, newsStory, newsSummary } from './useNews'
 
 const photo = (id: string) => ({ id, width: 2400, height: 1600 })
 const story = (slug: string, date: string, extra: Partial<News> = {}): News => ({
@@ -17,14 +17,24 @@ describe('news', () => {
   it('T009-1 lists newest first, so changing a date re-sorts the list', () => {
     const list = [story('a', '2024-03-01'), story('b', '2025-01-09'), story('c', '2019-06-21')]
     expect(newestFirst(list).map((item) => item.slug)).toEqual(['b', 'a', 'c'])
-    list[2]!.date = '2026-01-01'
-    expect(newestFirst(list).map((item) => item.slug)).toEqual(['c', 'b', 'a'])
+    const changed = list.map((item) => (item.slug === 'c' ? { ...item, date: '2026-01-01' } : item))
+    expect(newestFirst(changed).map((item) => item.slug)).toEqual(['c', 'b', 'a'])
   })
 
   it('links each story to the next newer and older one', () => {
-    const list = [story('new', '2025-01-01'), story('old', '2023-01-01')]
-    expect(newsNeighbours(list, 'new')).toEqual({ newer: undefined, older: list[1] })
-    expect(newsNeighbours(list, 'old')).toEqual({ newer: list[0], older: undefined })
+    const list = [
+      story('new', '2025-01-01'),
+      story('mid', '2024-01-01'),
+      story('old', '2023-01-01'),
+    ]
+    expect(newsStory(list, 'mid')).toMatchObject({
+      story: { slug: 'mid' },
+      newer: { slug: 'new', excerpt: { en: 'new text' } },
+      older: { slug: 'old' },
+    })
+    expect(newsStory(list, 'new')?.newer).toBeUndefined()
+    expect(newsStory(list, 'old')?.older).toBeUndefined()
+    expect(newsStory(list, 'missing')).toBeNull()
   })
 
   it('splits the list into one lead, three cards and rows', () => {
@@ -50,7 +60,7 @@ describe('news', () => {
     const inText = story('in-text', '2024-01-01', {
       body: [{ type: 'image', image: photo('only') }],
     })
-    expect(newsPhotos(inText).map((image) => image.id)).toEqual(['only'])
+    expect(newsSummary(inText)).toMatchObject({ excerpt: undefined, image: { id: 'only' } })
     expect(newsPhotos(story('none', '2024-01-01'))).toEqual([])
   })
 

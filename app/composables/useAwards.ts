@@ -1,5 +1,5 @@
-import type { Awards, Image, Project, Text } from '../../shared/schema/content'
-import type { Locale } from '../../shared/schema/locales'
+import type { Awards, Image, Project, Text } from '~~/shared/schema/content'
+import type { Locale } from '~~/shared/schema/locales'
 
 type Award = Awards['awards'][number]
 
@@ -17,6 +17,16 @@ export interface AwardEntry {
   project: { slug: string; image: Image } | undefined
   lines: AwardLine[]
   bodies: Text[]
+}
+
+export interface AwardItem {
+  key: string
+  title: string
+  lines: string[]
+  bodies: string
+  to: string | undefined
+  image: Image | undefined
+  priority: boolean
 }
 
 export interface AwardYear {
@@ -69,15 +79,4 @@ export function awardYears(content: Awards, projects: AwardProject[], locale: Lo
   return [...years]
     .toSorted(([a], [b]) => b - a)
     .map(([year, entries]) => ({ year, entries: [...entries.values()] }))
-}
-
-export function useAwardYears(locale: () => Locale) {
-  return useAsyncData(
-    () => `awards:${locale()}`,
-    async () => {
-      const content = await contentFile('awards')
-      return content ? awardYears(content, await contentFolder('projects'), locale()) : []
-    },
-    { default: () => [] },
-  )
 }
