@@ -3,7 +3,8 @@ import type { Image, Text } from '../../../../shared/schema/content'
 import { MESSAGES } from '../../../../shared/schema/messages'
 import { photoFolder } from '../../../../shared/schema/photos'
 import { changes, rebase, startDraft, type Draft } from '../logic/draft'
-import { addPhotos, editPhoto, updateProject } from '../logic/editing'
+import { editPhoto, updateProject } from '../logic/editing'
+import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
 import {
   isPending,
@@ -119,9 +120,7 @@ async function runJob(key: string) {
     if (state.kind !== 'ready') throw new Error('photo not ready')
     const project = jobs.value.find((item) => item.key === key)?.project ?? job.project
     edit((current) =>
-      updateProject(current, project, (item) =>
-        addPhotos(item, [{ id, width: state.width, height: state.height }]),
-      ),
+      attachPhoto(current, project, { id, width: state.width, height: state.height }),
     )
     jobs.value = jobs.value.filter((item) => item.key !== key)
     files.delete(key)
@@ -248,6 +247,18 @@ export function useEditor() {
         return MESSAGES['photo-edit']
       }
       edit((current) => updateProject(current, project, (item) => editPhoto(item, image)))
+      return undefined
+    },
+
+    async editSharedPhoto(image: Image): Promise<Text | undefined> {
+      const api = services.value
+      if (!api) return MESSAGES['publish-failed']
+      try {
+        if (image.rotate || image.crop) await api.photoEdited(image)
+      } catch {
+        return MESSAGES['photo-edit']
+      }
+      edit((current) => editPhotoEverywhere(current, image))
       return undefined
     },
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '../assets/editor.css'
+import '../assets/content.css'
 import type { Screen, Section, SiteStatus } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 import type { IconName } from './EditorIcon.vue'
@@ -28,10 +29,10 @@ const STATUS = {
 
 const NAV: { id: Section; icon: IconName; to?: string }[] = [
   { id: 'projects', icon: 'projects', to: '/admin' },
-  { id: 'news', icon: 'news' },
-  { id: 'awards', icon: 'awards' },
-  { id: 'home', icon: 'home' },
-  { id: 'contact', icon: 'contact' },
+  { id: 'news', icon: 'news', to: '/admin/news' },
+  { id: 'awards', icon: 'awards', to: '/admin/awards' },
+  { id: 'home', icon: 'home', to: '/admin/home' },
+  { id: 'contact', icon: 'contact', to: '/admin/contact' },
 ]
 </script>
 

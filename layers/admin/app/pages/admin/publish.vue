@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { readFile } from '../../logic/draft'
 import type { ProjectFile } from '../../logic/editing'
+import type { NewsFile } from '../../logic/news'
 import { canPublish, changeLines, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
@@ -15,6 +16,32 @@ const FILE_NAMES: Record<string, WordKey> = {
   'order.json': 'projectOrder',
   'awards.json': 'awards',
   'pages/home.json': 'home',
+  'offices.json': 'offices',
+  'pages/contact.json': 'contact',
+  'pages/site.json': 'siteText',
+}
+
+const FILE_PAGES: Record<string, string> = {
+  'categories.json': '/admin/categories',
+  'awards.json': '/admin/awards',
+  'pages/home.json': '/admin/home',
+  'offices.json': '/admin/contact',
+  'pages/contact.json': '/admin/contact',
+  'pages/site.json': '/admin/contact',
+}
+const NEWS_FILE = /^news\/([^/]+)\.json$/
+
+function newsTitle(path: string): string | undefined {
+  const draft = editor.draft.value
+  if (!draft || !NEWS_FILE.test(path)) return undefined
+  const old = draft.base.files[path]
+  const article = (readFile(draft, path) ?? (old && JSON.parse(old.text))) as NewsFile | undefined
+  return article?.title[editor.lang.value] || article?.title.en || w('untitledArticle')
+}
+
+const pageFor = (path: string) => {
+  const news = NEWS_FILE.exec(path)?.[1]
+  return news ? `/admin/news/${news}` : FILE_PAGES[path]
 }
 
 const lines = computed(() => (editor.draft.value ? changeLines(editor.draft.value) : []))
@@ -43,6 +70,19 @@ const FIELDS: Record<string, WordKey> = {
   cover: 'cover',
   category: 'categoryPickOne',
   name: 'fieldName',
+  text: 'paragraph',
+  heading: 'pageHeading',
+  tabTitle: 'tabTitle',
+  footer: 'footer',
+  address: 'address',
+  email: 'email',
+  phone: 'telephone',
+  label: 'figureLabel',
+  value: 'figure',
+  bio: 'biography',
+  role: 'role',
+  caption: 'caption',
+  about: 'aboutParagraph',
 }
 
 function fieldName(field: string): string {
@@ -55,6 +95,8 @@ function fieldName(field: string): string {
 
 function lineTitle(line: ChangeLine): string {
   if (line.project) return projectName(line.project)
+  const news = newsTitle(line.path)
+  if (news) return news
   const key = FILE_NAMES[line.path]
   return key ? w(key) : line.path
 }
@@ -72,11 +114,7 @@ const blockers = computed(() =>
       key: `${problem.file}:${problem.field}`,
       title: slug ? projectName(slug) : lineTitle({ path: problem.file, kind: 'edited' }),
       text: `${fieldName(problem.field)}${w('colon')}${problem.message[editor.lang.value]}`,
-      to: slug
-        ? `/admin/projects/${slug}`
-        : problem.file === 'categories.json'
-          ? '/admin/categories'
-          : undefined,
+      to: slug ? `/admin/projects/${slug}` : pageFor(problem.file),
     }
   }),
 )
@@ -152,9 +190,9 @@ const inProgress = computed(() =>
                 :name="line.kind === 'deleted' ? 'trash' : line.kind === 'added' ? 'plus' : 'edit'"
             /></span>
             <NuxtLink
-              v-if="line.project && line.kind !== 'deleted'"
+              v-if="line.kind !== 'deleted' && (line.project || pageFor(line.path))"
               class="txt"
-              :to="`/admin/projects/${line.project}`"
+              :to="line.project ? `/admin/projects/${line.project}` : (pageFor(line.path) ?? '')"
             >
               <b>{{ lineTitle(line) }}</b><span>{{ w(KIND[line.kind]) }}</span>
             </NuxtLink>

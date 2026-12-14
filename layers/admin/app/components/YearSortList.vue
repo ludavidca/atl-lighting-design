@@ -5,6 +5,7 @@ const props = defineProps<{
   groups: { year: number | null; items: T[] }[]
   lang: Lang
   sortable: boolean
+  unit?: 'projects' | 'awards'
 }>()
 
 const emit = defineEmits<{ move: [slug: string, year: number | null, index: number] }>()
@@ -29,10 +30,16 @@ function drop() {
   emit('move', slug, to.year, index)
 }
 
+const UNITS = {
+  projects: { one: 'projectOne', many: 'projectsCount' },
+  awards: { one: 'awardOne', many: 'awardsCount' },
+} as const satisfies Record<string, { one: WordKey; many: WordKey }>
+
 function count(n: number) {
+  const unit = UNITS[props.unit ?? 'projects']
   return props.lang === 'cn'
-    ? `${String(n)} ${w('projectsCount')}`
-    : `${String(n)} ${n === 1 ? w('projectOne') : w('projectsCount')}`
+    ? `${String(n)} ${w(unit.many)}`
+    : `${String(n)} ${n === 1 ? w(unit.one) : w(unit.many)}`
 }
 </script>
 
@@ -45,8 +52,7 @@ function count(n: number) {
         <p v-if="group.year === null" class="warn">{{ w('fillYear') }}</p>
       </header>
       <div
-        class="cards"
-        :class="{ over: target?.year === group.year }"
+        :class="[unit === 'awards' ? 'award-list' : 'cards', { over: target?.year === group.year }]"
         @dragover.prevent="target?.year === group.year || over(group.year, group.items.length)"
         @drop.prevent="drop"
       >

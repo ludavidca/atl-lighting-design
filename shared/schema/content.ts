@@ -187,3 +187,6 @@ export type Awards = z.infer<typeof awards>
 export type Categories = z.infer<typeof categories>
 export type Offices = z.infer<typeof offices>
 export type Home = z.infer<typeof home>
+export type News = z.infer<typeof news>
+export type Contact = z.infer<typeof contact>
+export type Site = z.infer<typeof site>
