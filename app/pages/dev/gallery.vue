@@ -38,13 +38,13 @@ const tileSizes = '(max-width: 760px) 100vw, 33vw'
     <section class="block">
       <h2 class="kicker inset">{{ t('dev.galleryTiles') }}</h2>
       <ul class="tiles">
-        <li
-          v-for="(photo, n) in tiles"
-          :key="photo.id"
-          class="tile"
-          @pointerenter="preparePhoto(destination!, '100vw').catch(() => undefined)"
-        >
-          <AppImage :image="photo" :alt="t('dev.galleryTile', { n: n + 1 })" :sizes="tileSizes" />
+        <li v-for="(photo, n) in tiles" :key="photo.id" class="tile">
+          <AppImage
+            :image="photo"
+            :alt="t('dev.galleryTile', { n: n + 1 })"
+            :sizes="tileSizes"
+            :prefetch="destination"
+          />
           <p>{{ t('dev.galleryTile', { n: n + 1 }) }}</p>
         </li>
       </ul>

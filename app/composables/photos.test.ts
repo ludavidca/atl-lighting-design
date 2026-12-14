@@ -4,9 +4,13 @@ import {
   nearBottom,
   photoSources,
   readyWithin,
+  sidewaysAfterResize,
+  sidewaysAfterToggle,
+  sidewaysView,
   stepIndex,
   swipeStep,
-} from './usePhotos'
+  withNeighbours,
+} from './photos'
 
 const wide = { id: 'w1', width: 3000, height: 2000 }
 
@@ -52,6 +56,13 @@ describe('stepping through photos', () => {
   })
 })
 
+describe('photos kept loaded', () => {
+  it('the photo shown and its neighbours on both sides join those already seen', () => {
+    expect(withNeighbours([3], 0, 6)).toEqual([0, 1, 3, 5])
+    expect(withNeighbours([], 0, 1)).toEqual([0])
+  })
+})
+
 describe('thumbnails near the bottom', () => {
   const frame = { left: 0, right: 900, top: 0, bottom: 600, height: 600 }
 
@@ -63,6 +74,11 @@ describe('thumbnails near the bottom', () => {
 
   it('keep a usable band on a short photo', () => {
     expect(nearBottom({ x: 10, y: 200 }, { ...frame, bottom: 300, height: 300 })).toBe(true)
+  })
+
+  it('use a fixed band in full screen', () => {
+    expect(nearBottom({ x: 10, y: 470 }, frame, 120)).toBe(false)
+    expect(nearBottom({ x: 10, y: 490 }, frame, 120)).toBe(true)
   })
 })
 
@@ -77,6 +93,39 @@ describe('swipes', () => {
   it('follow the picture when the stage is turned sideways', () => {
     expect(swipeStep({ x: 0, y: -80 }, true)).toBe(1)
     expect(swipeStep({ x: -80, y: 0 }, true)).toBe(0)
+  })
+})
+
+describe('viewing sideways on a phone', () => {
+  const phone = { portrait: true, short: false, touch: true }
+  const tall = { id: 't1', width: 2000, height: 3000 }
+
+  it('is offered for a wide photo on an upright touch screen only', () => {
+    expect(sidewaysView('upright', phone, wide).offerTurn).toBe(true)
+    expect(sidewaysView('upright', phone, tall).offerTurn).toBe(false)
+    expect(sidewaysView('upright', { ...phone, touch: false }, wide).offerTurn).toBe(false)
+  })
+
+  it('once turned, offers the way back and gives the photo the whole stage', () => {
+    expect(sidewaysView('turned', phone, tall)).toEqual({
+      offerTurn: true,
+      wide: true,
+      turnLabel: 'gallery.viewUpright',
+    })
+  })
+
+  it('a phone held sideways gets the whole stage without turning', () => {
+    expect(sidewaysView('upright', { portrait: false, short: true, touch: true }, wide).wide).toBe(
+      true,
+    )
+  })
+
+  it('uses a real lock where there is one, and never turns twice', () => {
+    expect(sidewaysAfterToggle('upright', true)).toBe('locked')
+    expect(sidewaysAfterToggle('upright', false)).toBe('turned')
+    expect(sidewaysAfterToggle('locked', false)).toBe('upright')
+    expect(sidewaysAfterResize('turned', { ...phone, portrait: false })).toBe('upright')
+    expect(sidewaysAfterResize('turned', phone)).toBe('turned')
   })
 })
 

@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import type { Image } from '~~/shared/schema/content'
-import { editedSize } from '~~/shared/schema/photos'
-
-type Sideways = 'upright' | 'turned' | 'locked'
 
 const props = defineProps<{
   photos: Image[]
-  shots: number[]
+  shots: { n: number; photo: Image }[]
   label: (n: number) => string
+  closing?: boolean
 }>()
 const index = defineModel<number>('index', { required: true })
 const emit = defineEmits<{ close: [] }>()
@@ -20,31 +18,28 @@ const total = computed(() => props.photos.length)
 const many = computed(() => total.value > 1)
 const step = (by: number) => (index.value = stepIndex(index.value, by, total.value))
 
-const screenShape = reactive({ portrait: false, short: false, coarse: false })
+const shape = ref<ScreenShape>({ portrait: false, short: false, touch: false })
 const sideways = ref<Sideways>('upright')
-const near = ref(false)
-const thumbsWanted = ref(false)
-
-const landscapePhoto = computed(() => {
+const view = computed(() => {
   const photo = props.photos[index.value]
-  if (!photo) return false
-  const { width, height } = editedSize(photo)
-  return width > height
+  return photo
+    ? sidewaysView(sideways.value, shape.value, photo)
+    : { offerTurn: false, wide: false, turnLabel: 'gallery.viewSideways' as const }
 })
-const offerTurn = computed(
-  () =>
-    sideways.value !== 'upright' ||
-    (screenShape.coarse && screenShape.portrait && landscapePhoto.value),
+
+const thumbs = useThumbnails(
+  () => (many.value ? dialog.value?.getBoundingClientRect() : undefined),
+  FULL_SCREEN_BAND,
 )
-const wide = computed(
-  () => sideways.value === 'turned' || (!screenShape.portrait && screenShape.short),
-)
+const swipe = useSwipe(step, () => sideways.value === 'turned')
 
 function measure() {
-  screenShape.portrait = window.innerHeight > window.innerWidth
-  screenShape.short = window.innerHeight <= 500
-  screenShape.coarse = window.matchMedia('(pointer: coarse)').matches
-  if (!screenShape.portrait && sideways.value === 'turned') sideways.value = 'upright'
+  shape.value = {
+    portrait: window.innerHeight > window.innerWidth,
+    short: window.innerHeight <= 500,
+    touch: window.matchMedia('(pointer: coarse)').matches,
+  }
+  sideways.value = sidewaysAfterResize(sideways.value, shape.value)
 }
 
 function unlock() {
@@ -61,7 +56,7 @@ async function lockSideways(): Promise<boolean> {
   const orientation = screen.orientation as ScreenOrientation & {
     lock?: (to: 'landscape') => Promise<void>
   }
-  if (!document.documentElement.requestFullscreen || !orientation.lock) return false
+  if (!('requestFullscreen' in document.documentElement) || !('lock' in orientation)) return false
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
     await Promise.race([
@@ -69,10 +64,8 @@ async function lockSideways(): Promise<boolean> {
       new Promise((_, refuse) => setTimeout(refuse, 800)),
     ])
     await new Promise((resolve) => setTimeout(resolve, 400))
-    if (window.innerHeight > window.innerWidth) throw new Error('not turned')
-    return true
+    return window.innerHeight < window.innerWidth
   } catch {
-    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
     return false
   }
 }
@@ -81,12 +74,13 @@ let busy = false
 async function toggleSideways() {
   if (busy) return
   busy = true
-  if (sideways.value === 'upright') {
-    sideways.value = (await lockSideways()) ? 'locked' : 'turned'
-  } else {
+  const turning = sideways.value === 'upright'
+  const locked = turning && (await lockSideways())
+  if (!turning || !locked) {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
     unlock()
-    sideways.value = 'upright'
   }
+  sideways.value = sidewaysAfterToggle(sideways.value, locked)
   busy = false
 }
 
@@ -95,39 +89,6 @@ function onKey(event: KeyboardEvent) {
   else if (event.key === 'ArrowRight') step(1)
   else return
   event.preventDefault()
-}
-
-const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.02
-let touch: { x: number; y: number } | undefined
-function onTouchStart(event: TouchEvent) {
-  const point = event.touches[0]
-  touch = event.touches.length === 1 && point ? { x: point.clientX, y: point.clientY } : undefined
-}
-function onTouchMove(event: TouchEvent) {
-  if (event.touches.length > 1) touch = undefined
-  else if (event.cancelable && !zoomed()) event.preventDefault()
-}
-function onTouchEnd(event: TouchEvent) {
-  const point = event.changedTouches[0]
-  const start = touch
-  touch = undefined
-  if (!start || !point || zoomed()) return
-  const moved = { x: point.clientX - start.x, y: point.clientY - start.y }
-  const by = swipeStep(moved, sideways.value === 'turned')
-  if (by) step(by)
-}
-
-let leaving: ReturnType<typeof setTimeout> | undefined
-function onPointer(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || !many.value) return
-  const inRow = event.target instanceof Element && !!event.target.closest('.thumbs')
-  clearTimeout(leaving)
-  if (inRow || event.clientY >= window.innerHeight - 120) {
-    near.value = true
-    thumbsWanted.value = true
-  } else if (near.value) {
-    leaving = setTimeout(() => (near.value = false), 300)
-  }
 }
 
 onMounted(() => {
@@ -139,7 +100,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   unlock()
-  clearTimeout(leaving)
   window.removeEventListener('resize', measure)
   document.removeEventListener('fullscreenchange', leftFullscreen)
 })
@@ -151,22 +111,24 @@ onBeforeUnmount(() => {
     class="full"
     :aria-label="label(index)"
     :data-turn="sideways === 'turned' || undefined"
-    :data-wide="wide || undefined"
-    :data-near="near || undefined"
+    :data-wide="view.wide || undefined"
+    :data-near="thumbs.near.value || undefined"
+    :data-closing="closing || undefined"
     @cancel.prevent="emit('close')"
     @keydown="onKey"
-    @touchstart.passive="onTouchStart"
-    @touchmove="onTouchMove"
-    @touchend.passive="onTouchEnd"
-    @pointermove="onPointer"
+    @touchstart.passive="swipe.onTouchStart"
+    @touchmove="swipe.onTouchMove"
+    @touchend.passive="swipe.onTouchEnd"
+    @pointermove="thumbs.onPointer"
+    @pointerleave="thumbs.onLeave"
   >
     <div class="stage">
       <AppImage
-        v-for="n in shots"
+        v-for="{ n, photo } in shots"
         :key="n"
         class="shot"
         :class="{ current: n === index }"
-        :image="photos[n]!"
+        :image="photo"
         :alt="n === index ? label(n) : ''"
         :aria-hidden="n === index ? undefined : 'true'"
         sizes="100vw"
@@ -203,27 +165,18 @@ onBeforeUnmount(() => {
       <span class="count" aria-live="polite">{{
         t('gallery.count', { n: index + 1, total })
       }}</span>
-      <div
-        class="thumbs"
-        role="group"
-        :aria-label="t('gallery.thumbnails')"
-        @focusin="thumbsWanted = true"
-      >
-        <button
-          v-for="(photo, n) in photos"
-          :key="n"
-          type="button"
-          :class="{ current: n === index }"
-          :aria-label="label(n)"
-          :aria-current="n === index || undefined"
-          @click="index = n"
-        >
-          <AppImage v-if="thumbsWanted" :image="photo" alt="" sizes="72px" fill />
-        </button>
-      </div>
+      <ThumbStrip
+        :photos="photos"
+        :index="index"
+        :label="label"
+        :loaded="thumbs.wanted.value"
+        sizes="72px"
+        @pick="index = $event"
+        @want="thumbs.want"
+      />
     </template>
-    <button v-if="offerTurn" class="turn" type="button" @click="toggleSideways">
-      {{ sideways === 'upright' ? t('gallery.viewSideways') : t('gallery.viewUpright') }}
+    <button v-if="view.offerTurn" class="turn" type="button" @click="toggleSideways">
+      {{ t(view.turnLabel) }}
     </button>
   </dialog>
 </template>
@@ -234,7 +187,7 @@ onBeforeUnmount(() => {
   --r: env(safe-area-inset-right, 0px);
   --b: env(safe-area-inset-bottom, 0px);
   --l: env(safe-area-inset-left, 0px);
-  --contain-at: 50% 50%;
+  --contain-x: 0.5;
 
   position: fixed;
   inset: 0;
@@ -301,10 +254,10 @@ button {
 .close i::before,
 .close i::after {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 1.5px);
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 3px;
   background: currentColor;
   content: '';
   transform: rotate(45deg);
@@ -312,6 +265,10 @@ button {
 
 .close i::after {
   transform: rotate(-45deg);
+}
+
+.full[data-closing] :is(.close, .arrow, .count, .turn, .thumbs) {
+  visibility: hidden;
 }
 
 .arrow {
@@ -349,48 +306,31 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-.thumbs {
+.full .thumbs {
   position: absolute;
   z-index: 2;
   right: 72px;
   bottom: 0;
   left: 72px;
-  display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--s2);
   padding: var(--s6) 0 var(--s3);
   background: linear-gradient(transparent, rgb(0 0 0 / 0.85));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--soft);
 }
 
-.thumbs button {
-  position: relative;
+.full .thumbs :deep(button) {
   flex: 0 1 72px;
   min-width: 0;
-  aspect-ratio: 3 / 2;
-  opacity: 0.6;
-  transition: opacity var(--quick) var(--soft);
-}
-
-.thumbs button:hover {
-  opacity: 0.85;
-}
-
-.thumbs button.current,
-.thumbs button:focus-visible {
-  opacity: 1;
 }
 
 .full[data-near] .thumbs,
-.thumbs:has(:focus-visible) {
+.full .thumbs:has(:focus-visible) {
   opacity: 1;
 }
 
-.full[data-near] .thumbs button,
-.thumbs:has(:focus-visible) button {
+.full[data-near] .thumbs :deep(button),
+.full .thumbs:has(:focus-visible) :deep(button) {
   pointer-events: auto;
 }
 
@@ -419,7 +359,7 @@ button {
 }
 
 @media (hover: none), (max-width: 760px) {
-  .thumbs {
+  .full .thumbs {
     display: none;
   }
 }
@@ -508,9 +448,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shot,
-  .thumbs,
-  .thumbs button {
+  .shot {
     transition: none;
   }
 }

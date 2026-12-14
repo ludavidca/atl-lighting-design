@@ -12,7 +12,7 @@ export const MAX_PHOTO_BYTES = 30 * 1024 * 1024
 export type Edit = Pick<Image, 'rotate' | 'crop'>
 type Shape = Pick<Image, 'width' | 'height' | 'rotate' | 'crop'>
 
-function editedSize(image: Shape): { width: number; height: number } {
+export function editedSize(image: Shape): { width: number; height: number } {
   const { width, height } = image.crop ?? rotatedSize(image)
   return { width, height }
 }

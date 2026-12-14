@@ -25,54 +25,41 @@ const frame = useTemplateRef<HTMLElement>('frame')
 
 const total = computed(() => props.photos.length)
 const many = computed(() => total.value > 1)
-const current = computed(() => props.photos[index.value] ?? props.photos[0]!)
 const label = (n: number) =>
   t('gallery.photo', { title: props.title, n: n + 1, total: total.value })
 const ratio = computed(() => {
-  const { width, height } = editedSize(current.value)
+  const photo = props.photos[index.value]
+  if (!photo) return 1.5
+  const { width, height } = editedSize(photo)
   return width / height
 })
 
-const kept = ref(new Set<number>())
+const kept = ref<number[]>([])
+let last: number | undefined
 watch(
   [index, total],
-  () => {
-    for (const step of [0, -1, 1]) kept.value.add(stepIndex(index.value, step, total.value))
+  ([now, count]) => {
+    kept.value = withNeighbours(last === undefined ? [] : [last], now, count)
+    last = now
   },
   { immediate: true },
 )
-const shots = computed(() => [...kept.value].sort((a, b) => a - b))
+const shots = computed(() =>
+  kept.value.flatMap((n) => {
+    const photo = props.photos[n]
+    return photo ? [{ n, photo }] : []
+  }),
+)
 
 const step = (by: number) => (index.value = stepIndex(index.value, by, total.value))
-const go = (n: number) => (index.value = n)
 
-const near = ref(false)
 const stripOpen = ref(false)
-const thumbsWanted = ref(false)
-let leaving: ReturnType<typeof setTimeout> | undefined
-
-function setNear(on: boolean) {
-  clearTimeout(leaving)
-  if (on) {
-    near.value = true
-    thumbsWanted.value = true
-  } else if (near.value) {
-    leaving = setTimeout(() => (near.value = false), 300)
-  }
-}
-
-function onPointer(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || !frame.value || !many.value) return
-  const inRow = event.target instanceof Element && !!event.target.closest('.thumbs')
-  setNear(
-    inRow ||
-      nearBottom({ x: event.clientX, y: event.clientY }, frame.value.getBoundingClientRect()),
-  )
-}
+const thumbs = useThumbnails(() => (many.value ? frame.value?.getBoundingClientRect() : undefined))
+const { onTouchStart, onTouchEnd } = useSwipe(step)
 
 function toggleStrip() {
   stripOpen.value = !stripOpen.value
-  thumbsWanted.value = true
+  thumbs.want()
 }
 
 function onKey(event: KeyboardEvent) {
@@ -83,19 +70,6 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-let touch: { x: number; y: number } | undefined
-function onTouchStart(event: TouchEvent) {
-  const point = event.touches[0]
-  touch = event.touches.length === 1 && point ? { x: point.clientX, y: point.clientY } : undefined
-}
-function onTouchEnd(event: TouchEvent) {
-  const point = event.changedTouches[0]
-  if (!touch || !point) return
-  const by = swipeStep({ x: point.clientX - touch.x, y: point.clientY - touch.y })
-  touch = undefined
-  if (by) step(by)
-}
-
 const full = ref(false)
 let opener: HTMLElement | null = null
 
@@ -104,7 +78,7 @@ const shotIn = (scope: string) =>
 
 function carry(from: HTMLElement | null, change: () => void, to: () => HTMLElement | null) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!from || still || !document.startViewTransition) {
+  if (!from || still || !('startViewTransition' in document)) {
     change()
     return
   }
@@ -134,12 +108,16 @@ function openFull(event: MouseEvent) {
   )
 }
 
-function closeFull() {
+const closing = ref(false)
+async function closeFull() {
   const back = opener?.isConnected ? opener : frame.value
+  closing.value = true
+  await nextTick()
   carry(
     shotIn('.full'),
     () => {
       full.value = false
+      closing.value = false
       void nextTick(() => back?.focus({ preventScroll: true }))
     },
     () => shotIn('.frame'),
@@ -151,11 +129,11 @@ function closeFull() {
   <div
     ref="root"
     class="viewer"
-    :data-near="near || undefined"
+    :data-near="thumbs.near.value || undefined"
     :style="{ '--ratio': ratio }"
     @keydown="onKey"
-    @pointermove="onPointer"
-    @pointerleave="setNear(false)"
+    @pointermove="thumbs.onPointer"
+    @pointerleave="thumbs.onLeave"
   >
     <div
       ref="frame"
@@ -167,11 +145,11 @@ function closeFull() {
       @touchend.passive="onTouchEnd"
     >
       <AppImage
-        v-for="n in shots"
+        v-for="{ n, photo } in shots"
         :key="n"
         class="shot"
         :class="{ current: n === index }"
-        :image="photos[n]!"
+        :image="photo"
         :alt="n === index ? label(n) : ''"
         :aria-hidden="n === index ? undefined : 'true'"
         :sizes="sizes"
@@ -230,26 +208,17 @@ function closeFull() {
       </button>
     </div>
 
-    <div
+    <ThumbStrip
       v-if="many"
-      class="thumbs"
       :data-open="stripOpen || undefined"
-      role="group"
-      :aria-label="t('gallery.thumbnails')"
-      @focusin="thumbsWanted = true"
-    >
-      <button
-        v-for="(photo, n) in photos"
-        :key="n"
-        type="button"
-        :class="{ current: n === index }"
-        :aria-label="label(n)"
-        :aria-current="n === index || undefined"
-        @click="go(n)"
-      >
-        <AppImage v-if="thumbsWanted" :image="photo" alt="" sizes="88px" fill />
-      </button>
-    </div>
+      :photos="photos"
+      :index="index"
+      :label="label"
+      :loaded="thumbs.wanted.value"
+      sizes="88px"
+      @pick="index = $event"
+      @want="thumbs.want"
+    />
 
     <FullScreen
       v-if="fullScreen && full"
@@ -257,6 +226,7 @@ function closeFull() {
       :photos="photos"
       :shots="shots"
       :label="label"
+      :closing="closing"
       @close="closeFull"
     />
   </div>
@@ -264,7 +234,7 @@ function closeFull() {
 
 <style scoped>
 .viewer {
-  --contain-at: 0% 50%;
+  --contain-x: 0;
   --row: max(min(100%, calc(100% * var(--ratio) / 1.5)), min(100%, 350px));
 
   position: relative;
@@ -317,7 +287,7 @@ function closeFull() {
   align-items: center;
   gap: var(--s4);
   width: var(--row);
-  margin-top: var(--s1);
+  margin-top: calc(var(--s1) * 1.5);
   color: var(--ink-3);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
@@ -355,50 +325,33 @@ function closeFull() {
   margin-left: auto;
 }
 
-.thumbs {
+.viewer .thumbs {
   position: absolute;
   z-index: 3;
   left: 0;
   bottom: 48px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
   width: var(--row);
   padding: var(--s6) 0 var(--s2);
   background: linear-gradient(transparent, rgb(0 0 0 / 0.78));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--soft);
 }
 
-.thumbs button {
-  position: relative;
+.viewer .thumbs :deep(button) {
   flex: 1 1 0;
   min-width: 40px;
   max-width: 88px;
-  aspect-ratio: 3 / 2;
-  opacity: 0.6;
-  transition: opacity var(--quick) var(--soft);
-}
-
-.thumbs button:hover {
-  opacity: 0.85;
-}
-
-.thumbs button.current,
-.thumbs button:focus-visible {
-  opacity: 1;
 }
 
 .viewer[data-near] .thumbs,
-.thumbs:has(:focus-visible),
-.thumbs[data-open] {
+.viewer .thumbs:has(:focus-visible),
+.viewer .thumbs[data-open] {
   opacity: 1;
 }
 
-.viewer[data-near] .thumbs button,
-.thumbs:has(:focus-visible) button,
-.thumbs[data-open] button {
+.viewer[data-near] .thumbs :deep(button),
+.viewer .thumbs:has(:focus-visible) :deep(button),
+.viewer .thumbs[data-open] :deep(button) {
   pointer-events: auto;
 }
 
@@ -412,14 +365,14 @@ function closeFull() {
     margin-left: var(--s3);
   }
 
-  .thumbs:not([data-open]) {
+  .viewer .thumbs:not([data-open]) {
     visibility: hidden;
   }
 }
 
 @media (max-width: 760px) {
   .viewer {
-    --contain-at: 50% 50%;
+    --contain-x: 0.5;
     --row: 100%;
   }
 
@@ -459,7 +412,7 @@ function closeFull() {
     margin-left: auto;
   }
 
-  .thumbs {
+  .viewer .thumbs {
     position: static;
     display: none;
     padding: var(--s2) 0 0;
@@ -468,21 +421,19 @@ function closeFull() {
     pointer-events: auto;
   }
 
-  .thumbs[data-open] {
+  .viewer .thumbs[data-open] {
     display: flex;
     visibility: visible;
   }
 
-  .thumbs button {
+  .viewer .thumbs :deep(button) {
     flex: none;
     width: 72px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shot,
-  .thumbs,
-  .thumbs button {
+  .shot {
     transition: none;
   }
 }

@@ -12,8 +12,17 @@ const props = withDefaults(
     fit?: 'cover' | 'contain'
     fill?: boolean
     priority?: boolean
+    prefetch?: Image
+    prefetchSizes?: string
   }>(),
-  { sizes: '100vw', fit: 'cover', fill: false, priority: false },
+  {
+    sizes: '100vw',
+    fit: 'cover',
+    fill: false,
+    priority: false,
+    prefetch: undefined,
+    prefetchSizes: '100vw',
+  },
 )
 
 const nuxtApp = useNuxtApp()
@@ -31,11 +40,12 @@ onMounted(() => {
 const sources = computed(() => photoSources(shown.value))
 const size = computed(() => editedSize(shown.value))
 const position = computed(() =>
-  props.fit === 'cover' ? focusPosition(shown.value) : 'var(--contain-at, 50% 50%)',
+  props.fit === 'cover' ? focusPosition(shown.value) : 'calc(var(--contain-x, 0.5) * 100%) 50%',
 )
 const style = computed(() => ({
   '--at': position.value,
   '--fit': props.fit,
+  '--ratio': size.value.width / size.value.height,
   aspectRatio: props.fill
     ? undefined
     : `${String(size.value.width)} / ${String(size.value.height)}`,
@@ -48,12 +58,22 @@ watch(
   () => props.image,
   async (next) => {
     const ticket = ++swap
-    await preparePhoto(next, props.sizes).catch(() => undefined)
+    const result: Status = await preparePhoto(next, props.sizes).then(
+      () => 'loaded',
+      () => 'failed',
+    )
     if (ticket !== swap) return
     shown.value = next
-    status.value = 'loaded'
+    status.value = result
   },
 )
+
+let prefetched = false
+function prefetchNext() {
+  if (!props.prefetch || prefetched) return
+  prefetched = true
+  preparePhoto(props.prefetch, props.prefetchSizes).catch(() => (prefetched = false))
+}
 
 if (props.priority) {
   useHead({
@@ -79,6 +99,7 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
     class="app-image"
     :class="[fit, { fill, failed: status === 'failed' }]"
     :style="style"
+    @pointerenter="prefetchNext"
   >
     <picture>
       <source type="image/avif" :srcset="sources.avif" :sizes="sizes" />
@@ -119,7 +140,20 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
 }
 
 .app-image.contain {
-  background-color: transparent;
+  container-type: size;
+  background: none;
+}
+
+.app-image.contain::before {
+  --w: min(100cqw, 100cqh * var(--ratio));
+  position: absolute;
+  top: calc((100cqh - var(--w) / var(--ratio)) / 2);
+  left: calc((100cqw - var(--w)) * var(--contain-x, 0.5));
+  width: var(--w);
+  aspect-ratio: var(--ratio);
+  content: '';
+  background-image: inherit;
+  background-size: 100% 100%;
 }
 
 img {

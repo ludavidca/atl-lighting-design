@@ -2,11 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 import fixture from '../fixtures/gallery/photos.json' with { type: 'json' }
 import { recordTransition } from './support/transitions'
 import { DEV } from './support/servers'
+import { box, viewportWidth } from './support/layout'
 
 const GALLERY = `${DEV}/dev/gallery`
 const main = (page: Page) => page.locator('.main')
 const count = (page: Page) => main(page).locator('.bar .count')
-const isPhone = (page: Page) => page.viewportSize()!.width <= 760
+const isPhone = (page: Page) => viewportWidth(page) <= 760
 
 async function open(page: Page) {
   await page.goto(GALLERY)
@@ -15,9 +16,9 @@ async function open(page: Page) {
 
 async function swipe(page: Page, selector: string, dx: number) {
   const target = page.locator(selector)
-  const box = (await target.boundingBox())!
-  const y = box.y + box.height / 2
-  const from = box.x + box.width / 2
+  const area = await box(target)
+  const y = area.y + area.height / 2
+  const from = area.x + area.width / 2
   const touch = (x: number) => [{ identifier: 1, clientX: x, clientY: y }]
   await target.dispatchEvent('touchstart', { touches: touch(from), changedTouches: touch(from) })
   await target.dispatchEvent('touchend', { touches: [], changedTouches: touch(from + dx) })
@@ -79,7 +80,8 @@ test.describe('viewer', () => {
         ratio: img.naturalWidth / img.naturalHeight,
         fit: getComputedStyle(img).objectFit,
         inside: (() => {
-          const frame = img.closest('.frame')!.getBoundingClientRect()
+          const frame = img.closest('.frame')?.getBoundingClientRect()
+          if (!frame) return false
           const box = img.getBoundingClientRect()
           return box.width <= frame.width + 1 && box.height <= frame.height + 1
         })(),
@@ -98,7 +100,7 @@ test.describe('viewer', () => {
     test.skip(isPhone(page), 'pointer and keyboard')
     await open(page)
     const thumbs = main(page).locator('.thumbs')
-    const frame = (await main(page).locator('.frame').boundingBox())!
+    const frame = await box(main(page).locator('.frame'))
     await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2)
     await expect(thumbs).toHaveCSS('opacity', '0')
     await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height - 10)
@@ -193,13 +195,18 @@ test.describe('loading', () => {
     await page.goto(GALLERY)
     await page.waitForLoadState('load')
     const { top, bottom, stride } = await page.evaluate(() => ({
-      top: document.querySelector('.tiles')!.getBoundingClientRect().top + scrollY - innerHeight,
+      top:
+        (document.querySelector('.tiles')?.getBoundingClientRect().top ?? 0) +
+        scrollY -
+        innerHeight,
       bottom: document.documentElement.scrollHeight - innerHeight,
       stride: Math.round(innerHeight / 2),
     }))
     const unloaded: string[] = []
     for (let y = Math.max(0, top); y <= bottom; y += stride) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+      await page.evaluate((to) => {
+        window.scrollTo({ top: to, behavior: 'instant' })
+      }, y)
       await page.waitForTimeout(250)
       unloaded.push(
         ...(await page.evaluate(() =>
