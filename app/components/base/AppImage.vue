@@ -49,7 +49,7 @@ const style = computed(() => ({
   aspectRatio: props.fill
     ? undefined
     : `${String(size.value.width)} / ${String(size.value.height)}`,
-  backgroundImage:
+  '--placeholder':
     placeholder.value && status.value !== 'loaded' ? `url("${placeholder.value}")` : undefined,
 }))
 
@@ -129,6 +129,7 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
   display: block;
   overflow: hidden;
   background-color: var(--surface);
+  background-image: var(--placeholder, none);
   background-position: var(--at);
   background-repeat: no-repeat;
   background-size: var(--fit);
@@ -152,7 +153,7 @@ const holdPage = props.priority && import.meta.client && !nuxtApp.isHydrating
   width: var(--w);
   aspect-ratio: var(--ratio);
   content: '';
-  background-image: inherit;
+  background-image: var(--placeholder, none);
   background-size: 100% 100%;
 }
 

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import fixture from '../fixtures/gallery/photos.json' with { type: 'json' }
 import { recordTransition } from './support/transitions'
 import { DEV } from './support/servers'
@@ -22,6 +22,20 @@ async function swipe(page: Page, selector: string, dx: number) {
   const touch = (x: number) => [{ identifier: 1, clientX: x, clientY: y }]
   await target.dispatchEvent('touchstart', { touches: touch(from), changedTouches: touch(from) })
   await target.dispatchEvent('touchend', { touches: [], changedTouches: touch(from + dx) })
+}
+
+function placeholderBox(shot: Locator) {
+  return shot.evaluate((element) => {
+    const frame = element.getBoundingClientRect()
+    const own = getComputedStyle(element)
+    const drawn = getComputedStyle(element, '::before')
+    return {
+      frame: { width: frame.width, height: frame.height },
+      image: own.backgroundImage === 'none' ? drawn.backgroundImage : own.backgroundImage,
+      width: own.backgroundImage === 'none' ? parseFloat(drawn.width) : frame.width,
+      height: own.backgroundImage === 'none' ? parseFloat(drawn.height) : frame.height,
+    }
+  })
 }
 
 test.describe('viewer', () => {
@@ -159,8 +173,15 @@ test.describe('loading', () => {
     await page.locator('a.gallery-link').click()
     await expect(page.locator('.gallery-page h1')).toBeVisible({ timeout: 4000 })
     expect(Date.now() - start).toBeLessThan(3000)
-    const shot = main(page).locator('.shot.current')
-    await expect(shot).toHaveCSS('background-image', /data:image\/webp/)
+    for (const [n, photo] of fixture.project.slice(0, 2).entries()) {
+      if (n > 0) await main(page).locator('.next').click()
+      const placed = await placeholderBox(main(page).locator('.shot.current'))
+      expect(placed.image).toMatch(/data:image\/webp/)
+      const ratio = photo.width / photo.height
+      const width = Math.min(placed.frame.width, placed.frame.height * ratio)
+      expect(placed.width).toBeCloseTo(width, 0)
+      expect(placed.height).toBeCloseTo(width / ratio, 0)
+    }
   })
 
   test('T005-7 a photo that fails to load leaves a usable page', async ({ page }) => {

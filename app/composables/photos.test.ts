@@ -56,8 +56,8 @@ describe('stepping through photos', () => {
   })
 })
 
-describe('photos kept loaded', () => {
-  it('the photo shown and its neighbours on both sides join those already seen', () => {
+describe('photos kept mounted', () => {
+  it('the photo shown, its neighbours on both sides and the one it came from', () => {
     expect(withNeighbours([3], 0, 6)).toEqual([0, 1, 3, 5])
     expect(withNeighbours([], 0, 1)).toEqual([0])
   })
