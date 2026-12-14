@@ -7,7 +7,7 @@ type EditorField = (typeof EDITOR_FIELDS)[number]
 export type Public<T> = T extends (infer U)[]
   ? Public<U>[]
   : T extends object
-    ? { [K in Exclude<keyof T, EditorField>]: Public<T[K]> }
+    ? { [K in keyof T as Exclude<K, EditorField>]: Public<T[K]> }
     : T
 
 const FILES = {
@@ -21,7 +21,9 @@ const FILES = {
 }
 
 type FileName = keyof typeof FILES
-export type Loader = () => Promise<unknown>
+type Loader = () => Promise<unknown>
+export type Folder = '' | 'pages' | 'projects' | 'news'
+export type ContentFiles = Partial<Record<Folder, Record<string, Loader>>>
 
 export function publicRecord<T>(value: T): Public<T> {
   if (Array.isArray(value)) return value.map(publicRecord) as Public<T>
@@ -43,20 +45,17 @@ export function publicFolder<S extends z.ZodType<{ hidden: boolean }>>(
     .map(publicRecord)
 }
 
-const pathOf = (name: string) => new RegExp(`(^|/)${name}\\.json$`)
-
-export function publicContent(files: Record<string, Loader>) {
-  const folder = (name: string) =>
-    Promise.all(
-      Object.entries(files)
-        .filter(([path]) => pathOf(`${name}/[^/]+`).test(path))
-        .map(([, load]) => load()),
-    )
+export function publicContent(content: ContentFiles) {
+  const folder = (name: Folder) =>
+    Promise.all(Object.values(content[name] ?? {}).map((load) => load()))
   return {
     async file<K extends FileName>(
       name: K,
     ): Promise<Public<z.infer<(typeof FILES)[K]>> | undefined> {
-      const load = Object.entries(files).find(([path]) => pathOf(name).test(path))?.[1]
+      const [where, base] = name.includes('/') ? name.split('/') : ['', name]
+      const load = Object.entries(content[where as Folder] ?? {}).find(([path]) =>
+        path.endsWith(`/${base}.json`),
+      )?.[1]
       if (!load) return undefined
       return publicRecord(FILES[name].parse(await load()) as z.infer<(typeof FILES)[K]>)
     },

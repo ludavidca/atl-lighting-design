@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { project as projectRule } from '../../shared/schema/content'
+import han from '../../tests/fixtures/content/projects/han-culture-museum.json'
 import {
   chosenCategory,
   inCategory,
   neighbours,
   orderProjects,
   projectAwards,
+  projectIndex,
+  projectPage,
   shownCategories,
   tileSizes,
 } from './useProjects'
@@ -53,6 +57,16 @@ describe('category filter', () => {
   it('narrows the list to one category, or shows all', () => {
     expect(slugs(inCategory(list, 'hospitality'))).toEqual(['b', 'c'])
     expect(slugs(inCategory(list, null))).toEqual(['a', 'b', 'c'])
+  })
+
+  it('lists projects in their own order when there is no hand order or category file', () => {
+    const { ordered, categories: shown } = projectIndex(
+      [project('a', 2020), project('b', 2021)],
+      undefined,
+      undefined,
+    )
+    expect(slugs(ordered)).toEqual(['b', 'a'])
+    expect(shown).toEqual([])
   })
 
   it('treats an unknown or empty category in the address as all', () => {
@@ -132,5 +146,16 @@ describe('awards on a project', () => {
       { id: 'one', name: 'First Prize', note: 'CIES · 2019' },
     ])
     expect(projectAwards(awards, 'q', 'en')).toEqual([])
+  })
+  it('builds a project page with its neighbours, category name and awards in both languages', () => {
+    const base = projectRule.parse(han)
+    const list = ['o', 'p', 'q'].map((slug) => ({ ...base, slug, category: 'arts' }))
+    const page = projectPage(list, categories, awards, 'p')
+    expect(page?.project.slug).toBe('p')
+    expect([page?.previous?.slug, page?.next?.slug]).toEqual(['o', 'q'])
+    expect(page?.category).toEqual(name('Arts'))
+    expect(page?.awards.cn.map((line) => line.id)).toEqual(['two', 'one'])
+    expect(projectPage(list, categories, undefined, 'q')?.awards.en).toEqual([])
+    expect(projectPage(list, categories, awards, 'missing')).toBeNull()
   })
 })

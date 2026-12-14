@@ -59,9 +59,15 @@
   :root {
     --fs-body: 16px;
     --fs-lead: 18px;
-    --fs-name: 20px;
-    --fs-head: 28px;
-    --fs-page: 36px;
+    --fs-name: 19px;
+    --fs-head: 24px;
+    --fs-page: 30px;
+  }
+
+  :root:lang(zh-Hans) {
+    --fs-name: 18px;
+    --fs-head: 22px;
+    --fs-page: 27px;
   }
 }
 

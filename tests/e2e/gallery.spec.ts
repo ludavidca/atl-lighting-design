@@ -27,13 +27,13 @@ async function swipe(page: Page, selector: string, dx: number) {
 function placeholderBox(shot: Locator) {
   return shot.evaluate((element) => {
     const frame = element.getBoundingClientRect()
-    const own = getComputedStyle(element)
-    const drawn = getComputedStyle(element, '::before')
+    const img = element.querySelector('img')
+    const drawn = img?.getBoundingClientRect()
     return {
       frame: { width: frame.width, height: frame.height },
-      image: own.backgroundImage === 'none' ? drawn.backgroundImage : own.backgroundImage,
-      width: own.backgroundImage === 'none' ? parseFloat(drawn.width) : frame.width,
-      height: own.backgroundImage === 'none' ? parseFloat(drawn.height) : frame.height,
+      image: img ? getComputedStyle(img).backgroundImage : 'none',
+      width: drawn?.width ?? 0,
+      height: drawn?.height ?? 0,
     }
   })
 }
