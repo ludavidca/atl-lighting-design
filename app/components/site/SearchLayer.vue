@@ -297,6 +297,8 @@ const isSelected = (key: string) => keys.value[selected.value] === key
 .heading {
   display: block;
   margin: var(--s5) 0 var(--s2);
+  font-family: var(--f-text);
+  line-height: 1.4;
 }
 
 section:first-of-type > .heading,
