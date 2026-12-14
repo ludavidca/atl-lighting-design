@@ -77,7 +77,7 @@ test.describe('page changes', () => {
     const phone = viewportWidth(page) < 761
     if (phone) {
       await page.locator('.site > .site-header .burger').click()
-      await page.waitForTimeout(600)
+      await expect(page.locator('dialog[open]')).toBeVisible()
     }
     const problems = await recordTransition(
       page,
