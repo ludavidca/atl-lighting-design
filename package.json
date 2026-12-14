@@ -17,7 +17,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run test:emulator && npm run validate -- tests/fixtures/content && npm run build && npm run check:output && npm run test:e2e && npm run smoke",
     "screenshots": "node scripts/screenshots.ts",
     "postinstall": "nuxt prepare && npm ci --prefix functions",
-    "test:emulator": "firebase emulators:exec --only storage --project demo-atl-lighting-design \"vitest run --project emulator\""
+    "test:emulator": "npm --prefix functions run build && FAKE_GITHUB_PORT=9290 GITHUB_API_URL=http://127.0.0.1:9290 GITHUB_REPOSITORY=example/site firebase emulators:exec --only auth,functions,storage --project demo-atl-lighting-design \"vitest run --project emulator\""
   },
   "dependencies": {
     "@nuxtjs/i18n": "^10.8.0",

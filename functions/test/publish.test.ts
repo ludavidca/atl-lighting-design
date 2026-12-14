@@ -1,0 +1,201 @@
+import { describe, expect, it, vi } from 'vitest'
+import { publishRequest } from '../../shared/schema/publish.ts'
+import { readContent } from '../../scripts/lib/content-files.ts'
+import { rateLimit, requireEditor } from '../src/editor/access.ts'
+import { github, type Run } from '../src/editor/github.ts'
+import { deployStatus, publish, type PhotoReady } from '../src/editor/publish.ts'
+import { fakeGithub } from './fake-github.ts'
+
+const content = readContent('tests/fixtures/content')
+if (content.kind !== 'read') throw new Error('fixture content has links')
+const start = content.files
+
+const PROJECT = 'projects/fangxia-hotel.json'
+const project = JSON.parse(start[PROJECT]) as Record<string, unknown>
+const edited = (changes: Record<string, unknown>) =>
+  JSON.stringify({ ...project, ...changes }, null, 2)
+
+const allPhotosReady: PhotoReady = () => Promise.resolve(true)
+
+function setup() {
+  const fake = fakeGithub(start)
+  const change = (path: string, text: string | null) => ({
+    path,
+    version: fake.files.has(path) ? fake.version(path) : null,
+    text,
+  })
+  const run = (changes: ReturnType<typeof change>[], photoReady = allPhotosReady) =>
+    publish(fake.repo, photoReady, publishRequest.parse({ changes }), 'editor@example.com')
+  return { fake, change, run }
+}
+
+describe('publish', () => {
+  it('commits several changed files, including a deletion, as one commit', async () => {
+    const { fake, change, run } = setup()
+
+    const result = await run([
+      change(PROJECT, edited({ year: 2024, title: { en: 'Fangxia', cn: '放下' } })),
+      change(
+        'order.json',
+        JSON.stringify({ '2024': ['fangxia-hotel'], none: ['han-culture-museum'] }),
+      ),
+      change('news/ies-awards-2026.json', null),
+    ])
+
+    expect(result).toMatchObject({ outcome: 'published' })
+    expect(fake.commits).toHaveLength(1)
+    expect(Object.keys(fake.commits[0].write).sort()).toEqual([PROJECT, 'order.json'].sort())
+    expect(fake.commits[0].remove).toEqual(['news/ies-awards-2026.json'])
+    expect(fake.commits[0].message).toContain('editor@example.com')
+  })
+
+  it('refuses invalid content with field errors and commits nothing', async () => {
+    const { fake, change, run } = setup()
+
+    const result = await run([change(PROJECT, edited({ title: { en: 'Fangxia', cn: '' } }))])
+
+    expect(result).toMatchObject({
+      outcome: 'invalid',
+      errors: [{ file: PROJECT, field: 'title.cn' }],
+    })
+    expect(fake.commits).toHaveLength(0)
+  })
+
+  it('refuses a photo that has not been resized yet', async () => {
+    const { fake, change, run } = setup()
+    const photo = { id: 'new-photo', width: 1200, height: 800 }
+
+    const result = await run([change(PROJECT, edited({ cover: photo }))], (folder) =>
+      Promise.resolve(folder !== 'new-photo'),
+    )
+
+    expect(result).toMatchObject({
+      outcome: 'invalid',
+      errors: [
+        { file: PROJECT, field: 'cover', message: { en: 'This photo has not been uploaded' } },
+      ],
+    })
+    expect(fake.commits).toHaveLength(0)
+  })
+
+  it('writes nothing when a file changed elsewhere since the editor loaded it', async () => {
+    const { fake, change, run } = setup()
+    const stale = change(PROJECT, edited({ year: 2022 }))
+    fake.editElsewhere(PROJECT, edited({ year: 2021 }))
+
+    const result = await run([change('categories.json', '[]'), stale])
+
+    expect(result).toEqual({ outcome: 'changed-elsewhere', files: [PROJECT] })
+    expect(fake.commits).toHaveLength(0)
+  })
+
+  it('publishing the same draft twice, or retrying after a GitHub failure, makes one commit', async () => {
+    const { fake, change, run } = setup()
+    const draft = [change(PROJECT, edited({ year: 2023, hidden: true }))]
+
+    fake.failNextCommit()
+    await expect(run(draft)).rejects.toThrow()
+    expect(await run(draft)).toMatchObject({ outcome: 'published' })
+    expect(await run(draft)).toMatchObject({ outcome: 'unchanged' })
+    expect(fake.commits).toHaveLength(1)
+  })
+
+  it('retries when main moves between reading and committing', async () => {
+    const { fake, change, run } = setup()
+    const read = fake.repo.read.bind(fake.repo)
+    fake.repo.read = async () => {
+      const snapshot = await read()
+      fake.repo.read = read
+      fake.editElsewhere('pages/site.json', start['pages/site.json'])
+      return snapshot
+    }
+
+    expect(await run([change(PROJECT, edited({ hidden: true }))])).toMatchObject({
+      outcome: 'published',
+    })
+    expect(fake.commits).toHaveLength(1)
+  })
+
+  it.each([
+    '../x',
+    '.github/workflows/ci.yml',
+    'package.json',
+    'content/../x',
+    'projects/../../x.json',
+    'projects/a/b.json',
+  ])('refuses to write %s', (path) => {
+    expect(
+      publishRequest.safeParse({ changes: [{ path, version: null, text: '{}' }] }).success,
+    ).toBe(false)
+  })
+})
+
+describe('publish request', () => {
+  it('caps each file in bytes, so Chinese text cannot slip past the limit', () => {
+    const change = { path: 'pages/site.json', version: null, text: '中'.repeat(100_000) }
+    expect(publishRequest.safeParse({ changes: [change] }).success).toBe(false)
+  })
+})
+
+describe('GitHub module', () => {
+  it('keeps the token out of errors even when GitHub echoes it back', async () => {
+    const token = 'github_pat_SECRET'
+    const echo = vi.fn((_: unknown, init?: RequestInit) =>
+      Promise.resolve(Response.json({ message: JSON.stringify(init?.headers) }, { status: 401 })),
+    )
+    const repo = github({ token, repository: 'owner/site', fetch: echo })
+
+    const error = await repo.read().catch((caught: unknown) => caught)
+
+    expect(String(error)).toMatch(/401/)
+    expect(JSON.stringify(error) + String(error)).not.toContain(token)
+  })
+})
+
+describe('publish status', () => {
+  const run = (commit: string, state: Run['state']): Run => ({ commit, state })
+
+  it.each([
+    ['saved before its deploy starts', [run('b', 'passed')], 'saved'],
+    ['building while its deploy runs', [run('a', 'running')], 'building'],
+    ['live once its deploy passes', [run('a', 'passed')], 'live'],
+    ['live when a newer deploy passes', [run('c', 'passed'), run('a', 'failed')], 'live'],
+    ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], 'failed'],
+  ] as const)('is %s', (_, runs, status) => {
+    expect(deployStatus('a', runs)).toBe(status)
+  })
+})
+
+describe('editor check', () => {
+  const as = (token?: Record<string, unknown>) =>
+    ({ auth: token && { uid: 'u1', token: { email: 'e@example.com', ...token } } }) as Parameters<
+      typeof requireEditor
+    >[0]
+
+  it.each([
+    ['signed out', undefined],
+    ['an unverified editor', { email_verified: false, editor: true }],
+    ['a verified non-editor', { email_verified: true }],
+    ['an editor without an email', { email: undefined, email_verified: true, editor: true }],
+  ])('refuses %s', (_, token) => {
+    expect(() => requireEditor(as(token))).toThrow('Only editors')
+  })
+
+  it('accepts a verified editor', () => {
+    expect(requireEditor(as({ email_verified: true, editor: true }))).toEqual({
+      uid: 'u1',
+      email: 'e@example.com',
+    })
+  })
+})
+
+describe('rate limit', () => {
+  it('allows a number of calls per person per window', () => {
+    let time = 0
+    const allow = rateLimit(2, 60_000, () => time)
+
+    expect([allow('a'), allow('a'), allow('a'), allow('b')]).toEqual([true, true, false, true])
+    time = 60_000
+    expect(allow('a')).toBe(true)
+  })
+})

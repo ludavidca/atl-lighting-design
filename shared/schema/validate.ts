@@ -14,7 +14,7 @@ export interface Report {
   warnings: Problem[]
 }
 
-const SINGLE_FILES = [
+export const SINGLE_FILES = [
   'categories.json',
   'offices.json',
   'order.json',
@@ -33,12 +33,18 @@ const rank = (file: string) => {
 
 const FOLDER = /^(projects|news)\/([^/]+)\.json$/
 
-const LIMITS = { files: 2000, bytes: 20_000_000, fileBytes: 256_000, depth: 64, problems: 200 }
+export const LIMITS = {
+  files: 2000,
+  bytes: 20_000_000,
+  fileBytes: 256_000,
+  depth: 64,
+  problems: 200,
+}
 
 const ALL = '*'
 
 const encoder = new TextEncoder()
-const byteLength = (text: string) => encoder.encode(text).length
+export const byteLength = (text: string) => encoder.encode(text).length
 
 type Path = readonly PropertyKey[]
 

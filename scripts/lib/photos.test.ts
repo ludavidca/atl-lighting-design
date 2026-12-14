@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
-import { fetchPhotos, photoFiles, referencedImages, uploadedIds } from './photos.ts'
+import { referencedImages } from '../../shared/schema/photos.ts'
+import { fetchPhotos, photoFiles, uploadedIds } from './photos.ts'
 
 const used = { id: 'used', width: 1200, height: 800 }
 const content = {

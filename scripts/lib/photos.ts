@@ -1,29 +1,15 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { image as imageRules, type Image } from '../../shared/schema/content.ts'
-import { photoFolder, photoWidths, PHOTO_FORMATS } from '../../shared/schema/photos.ts'
+import type { Image } from '../../shared/schema/content.ts'
+import {
+  photoFolder,
+  photoWidths,
+  PHOTO_FORMATS,
+  type Reference,
+} from '../../shared/schema/photos.ts'
 import { blank, render } from '../../functions/src/photos/resize.ts'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
-
-export interface Reference {
-  file: string
-  image: Image
-}
-
-export function referencedImages(files: Readonly<Record<string, string>>): Reference[] {
-  const found: Reference[] = []
-  const visit = (file: string, value: unknown) => {
-    if (typeof value !== 'object' || value === null) return
-    const image = imageRules.safeParse(value)
-    if (image.success) found.push({ file, image: image.data })
-    else for (const child of Object.values(value)) visit(file, child)
-  }
-  for (const [file, text] of Object.entries(files)) {
-    if (file.endsWith('.json')) visit(file, JSON.parse(text))
-  }
-  return found
-}
 
 export function photoFiles(image: Image): string[] {
   const widths = photoWidths(image)
