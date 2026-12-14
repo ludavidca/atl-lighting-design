@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Awards } from '~~/shared/schema/content'
-import { awardYears, type AwardProject } from './useAwards'
+import { awardYears, firstScreenPhotos, type AwardEntry, type AwardProject } from './useAwards'
 
 const photo = (id: string) => ({ id, width: 2400, height: 1600 })
 const text = (en: string) => ({ en, cn: `${en} 中` })
@@ -115,5 +115,20 @@ describe('awards', () => {
       },
       { entries: [{ project: undefined, title: text('CIES'), bodies: [] }, {}] },
     ])
+  })
+
+  it('marks only the first photos as first-screen, passing over entries without one', () => {
+    const entry = (key: string, image: boolean): AwardEntry => ({
+      key,
+      title: text(key),
+      project: image ? { slug: key, image: photo(key) } : undefined,
+      lines: [],
+      bodies: [],
+    })
+    const years = [
+      { year: 2023, entries: [entry('text-only', false), entry('a', true)] },
+      { year: 2022, entries: [entry('b', true), entry('c', true)] },
+    ]
+    expect([...firstScreenPhotos(years, 2)].map(({ key }) => key)).toEqual(['a', 'b'])
   })
 })

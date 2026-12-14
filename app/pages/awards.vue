@@ -26,23 +26,21 @@ const prize = (line: AwardPrize) => {
   return line.result === 'shortlisted' ? t('awards.shortlisted', { name }) : name
 }
 
-const item = (entry: AwardEntry, index: number): AwardItem => ({
+const first = computed(() => firstScreenPhotos(years.value, FIRST_SCREEN))
+
+const item = (entry: AwardEntry): AwardItem => ({
   key: entry.key,
   title: entry.title[lang.value],
   lines: entry.lines.map(prize),
   bodies: lang.value === 'en' ? entry.bodies.map((body) => body.en).join(' · ') : '',
   to: entry.project && localePath(`/projects/${entry.project.slug}`),
   image: entry.project?.image,
-  priority: index < FIRST_SCREEN,
+  priority: first.value.has(entry),
 })
 
-const shown = computed(() => {
-  let count = 0
-  return years.value.map(({ year, entries }) => ({
-    year,
-    items: entries.map((entry) => item(entry, count++)),
-  }))
-})
+const shown = computed(() =>
+  years.value.map(({ year, entries }) => ({ year, items: entries.map(item) })),
+)
 </script>
 
 <template>

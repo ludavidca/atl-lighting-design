@@ -1,83 +1,39 @@
 {
   "bodies": [
-    {
-      "id": "ies",
-      "name": {
-        "en": "IES",
-        "cn": "IES 照明大奖"
-      },
-      "international": true
-    },
-    {
-      "id": "darc",
-      "name": {
-        "en": "[d]arc",
-        "cn": "[d]arc 照明设计大奖"
-      },
-      "international": true
-    },
-    {
-      "id": "cies",
-      "name": {
-        "en": "CIES",
-        "cn": "中照照明奖"
-      },
-      "international": false
-    }
+    { "id": "ies", "name": { "en": "IES", "cn": "IES 照明大奖" }, "international": true },
+    { "id": "darc", "name": { "en": "[d]arc", "cn": "[d]arc 照明设计大奖" }, "international": true },
+    { "id": "cies", "name": { "en": "CIES", "cn": "中照照明奖" }, "international": false }
   ],
   "awards": [
     {
       "id": "ies-2023-fangxia",
       "year": 2023,
-      "name": {
-        "en": "Illumination Award, Interior Lighting Design",
-        "cn": "照明大奖 · 室内照明设计"
-      },
+      "name": { "en": "Illumination Award, Interior Lighting Design", "cn": "照明大奖 · 室内照明设计" },
       "body": "ies",
       "result": "won",
-      "projects": [
-        "fangxia-hotel"
-      ],
-      "image": {
-        "id": "9c4d2b7a1e6f3058",
-        "width": 2400,
-        "height": 1600
-      }
+      "projects": ["fangxia-hotel"],
+      "image": { "id": "9c4d2b7a1e6f3058", "width": 2400, "height": 1600 }
     },
     {
       "id": "ies-2023-museum-and-hotel",
       "year": 2023,
-      "name": {
-        "en": "Illumination Award for Outdoor Lighting Design",
-        "cn": "照明大奖 · 户外照明设计"
-      },
+      "name": { "en": "Illumination Award for Outdoor Lighting Design", "cn": "照明大奖 · 户外照明设计" },
       "body": "ies",
       "result": "won",
-      "projects": [
-        "taibai-valley",
-        "fangxia-hotel"
-      ]
+      "projects": ["taibai-valley", "fangxia-hotel"]
     },
     {
       "id": "darc-2022-fangxia",
       "year": 2022,
-      "name": {
-        "en": "[d]arc awards",
-        "cn": "[d]arc 照明设计大奖"
-      },
+      "name": { "en": "[d]arc awards", "cn": "[d]arc 照明设计大奖" },
       "body": "darc",
       "result": "shortlisted",
-      "projects": [
-        "fangxia-hotel"
-      ]
+      "projects": ["fangxia-hotel"]
     },
     {
       "id": "cies-2014-guishui",
       "year": 2014,
-      "name": {
-        "en": "Indoor Lighting Design, Second Prize",
-        "cn": "室内照明设计二等奖"
-      },
+      "name": { "en": "Indoor Lighting Design, Second Prize", "cn": "室内照明设计二等奖" },
       "body": "cies",
       "result": "won"
     }

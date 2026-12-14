@@ -80,3 +80,8 @@ export function awardYears(content: Awards, projects: AwardProject[], locale: Lo
     .toSorted(([a], [b]) => b - a)
     .map(([year, entries]) => ({ year, entries: [...entries.values()] }))
 }
+
+export function firstScreenPhotos(years: AwardYear[], count: number): Set<AwardEntry> {
+  const photos = years.flatMap(({ entries }) => entries.filter((entry) => entry.project))
+  return new Set(photos.slice(0, count))
+}

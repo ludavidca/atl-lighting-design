@@ -8,7 +8,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 </script>
 
 <template>
-  <section class="award-year">
+  <section :id="`y${year}`" class="award-year">
     <h2 class="year">{{ year }}</h2>
     <div class="entries">
       <component
@@ -40,6 +40,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 <style scoped>
 .award-year {
+  scroll-margin-top: 80px;
   display: grid;
   grid-template-columns: minmax(160px, 24%) minmax(0, 1fr);
   border-top: 1px solid #4a4740;

@@ -102,6 +102,15 @@ test.describe('layout', () => {
       }
     })
 
+    test(`a year link lands on that year, clear of the header, at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 400 })
+      await open(page, '/cn/awards#y2022')
+      const header = await box(page.locator('.site-header'))
+      const year = await box(page.locator('#y2022 .year'))
+      expect(year.y).toBeGreaterThanOrEqual(header.y + header.height)
+      expect(year.y).toBeLessThan(header.y + header.height + 40)
+    })
+
     test(`the article's back link and title start below the header at ${width}`, async ({
       page,
     }) => {

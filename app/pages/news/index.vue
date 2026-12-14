@@ -30,11 +30,11 @@ const card = (item: NewsSummary) => ({
       <NewsCard v-if="layout.lead" v-bind="card(layout.lead)" variant="lead" priority />
       <div v-if="layout.cards.length" class="cards">
         <NewsCard
-          v-for="item in layout.cards"
+          v-for="(item, n) in layout.cards"
           :key="item.slug"
           v-bind="card(item)"
           variant="card"
-          priority
+          :priority="n === 0"
         />
       </div>
       <div v-if="layout.rows.length" class="rows">
