@@ -32,7 +32,25 @@ function projectName(slug: string): string {
   const current = readFile(draft, path) as ProjectFile | null
   const old = draft.base.files[path]
   const project = current ?? (old ? (JSON.parse(old.text) as ProjectFile) : undefined)
-  return project?.title[editor.lang.value] || project?.title.en || slug
+  return project?.title[editor.lang.value] || project?.title.en || w('untitledProject')
+}
+
+const FIELDS: Record<string, WordKey> = {
+  title: 'fieldName',
+  location: 'fieldPlace',
+  description: 'fieldDescription',
+  images: 'photos',
+  cover: 'cover',
+  category: 'categoryPickOne',
+  name: 'fieldName',
+}
+
+function fieldName(field: string): string {
+  const parts = field.split('.')
+  const key = parts.find((part) => part in FIELDS)
+  if (!key) return field
+  const side = parts.includes('en') ? w('inEnglish') : parts.includes('cn') ? w('inChinese') : ''
+  return `${w(FIELDS[key] ?? 'fieldName')}${side}`
 }
 
 function lineTitle(line: ChangeLine): string {
@@ -53,7 +71,7 @@ const blockers = computed(() =>
     return {
       key: `${problem.file}:${problem.field}`,
       title: slug ? projectName(slug) : lineTitle({ path: problem.file, kind: 'edited' }),
-      text: problem.message[editor.lang.value],
+      text: `${fieldName(problem.field)}${w('colon')}${problem.message[editor.lang.value]}`,
       to: slug
         ? `/admin/projects/${slug}`
         : problem.file === 'categories.json'
@@ -177,7 +195,7 @@ const inProgress = computed(() =>
         </div>
       </template>
       <div v-else class="empty">
-        <h2>{{ w('upToDate') }}</h2>
+        <h2>{{ state.kind === 'failed' ? w('nothingToPublish') : w('upToDate') }}</h2>
         <p>{{ w('changesListedHere') }}</p>
       </div>
     </main>

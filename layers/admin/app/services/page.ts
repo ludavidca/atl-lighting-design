@@ -1,5 +1,5 @@
 import { computed, onMounted, ref } from 'vue'
-import type { Screen, Section, SignInStep } from '../screens'
+import type { Screen, Section, SignInStep, SiteStatus } from '../screens'
 import type { WordKey } from '../words'
 import { startEditor, useEditor } from './editor'
 
@@ -8,6 +8,7 @@ const HANDHELD = '(max-width: 599px), (hover: none) and (pointer: coarse) and (m
 const step = ref<SignInStep>({ kind: 'form', failed: false })
 const handheld = ref(false)
 let linkChecked = false
+let watchingSize = false
 
 export function useEditorPage(section: Section, back?: { to: string; label: WordKey }) {
   const editor = useEditor()
@@ -25,9 +26,12 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
   onMounted(async () => {
     const query = matchMedia(HANDHELD)
     handheld.value = query.matches
-    query.addEventListener('change', () => {
-      handheld.value = query.matches
-    })
+    if (!watchingSize) {
+      watchingSize = true
+      query.addEventListener('change', () => {
+        handheld.value = query.matches
+      })
+    }
     await startEditor()
     if (!handheld.value) await checkLink()
   })
@@ -48,6 +52,13 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
     return step.value
   })
 
+  const status = computed<SiteStatus>(() => {
+    const kind = editor.publishing.value.kind
+    if (editor.changeCount.value > 0) return 'changes'
+    if (kind === 'sending' || kind === 'saved' || kind === 'building') return 'publishing'
+    return kind === 'failed' ? 'failed' : 'up-to-date'
+  })
+
   return {
     editor,
     frame: computed(() => ({
@@ -56,6 +67,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       section,
       back,
       changes: editor.changeCount.value,
+      status: status.value,
       online: editor.online.value,
       loadFailed: editor.loading.value === 'failed',
     })),

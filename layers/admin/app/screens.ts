@@ -9,3 +9,5 @@ export type SignInStep =
   | { kind: 'need-email' }
   | { kind: 'expired' }
   | { kind: 'denied'; email: string }
+
+export type SiteStatus = 'changes' | 'publishing' | 'failed' | 'up-to-date'

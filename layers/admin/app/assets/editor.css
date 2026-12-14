@@ -1410,3 +1410,27 @@
 .editor .catrow {
   grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 110px 34px;
 }
+.editor h1,
+.editor h2,
+.editor h3 {
+  font-family: var(--f);
+  font-synthesis: initial;
+}
+.editor .side span.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.editor .list-note {
+  margin: 16px 0;
+}
+.editor .blockers .row {
+  color: var(--ink-2);
+}

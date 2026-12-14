@@ -1,4 +1,4 @@
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, effectScope, reactive, ref, shallowRef, watch } from 'vue'
 import type { Image, Text } from '../../../../shared/schema/content'
 import { MESSAGES } from '../../../../shared/schema/messages'
 import { photoFolder } from '../../../../shared/schema/photos'
@@ -117,9 +117,10 @@ async function runJob(key: string) {
       return
     }
     if (state.kind !== 'ready') throw new Error('photo not ready')
+    const project = jobs.value.find((item) => item.key === key)?.project ?? job.project
     edit((current) =>
-      updateProject(current, job.project, (project) =>
-        addPhotos(project, [{ id, width: state.width, height: state.height }]),
+      updateProject(current, project, (item) =>
+        addPhotos(item, [{ id, width: state.width, height: state.height }]),
       ),
     )
     jobs.value = jobs.value.filter((item) => item.key !== key)
@@ -162,20 +163,25 @@ export async function startEditor() {
   addEventListener('offline', () => {
     online.value = false
   })
-  watch(lang, (value) => {
-    store(KEYS.lang, value)
-  })
-  watch(draft, (value) => {
+  const saveDraft = () => {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      store(KEYS.draft, value ?? null)
-    }, SAVE_DELAY_MS)
-  })
-  watch(jobs, (value) => {
-    store(KEYS.jobs, value)
-  })
-  watch(publishing, (value) => {
-    store(KEYS.publishing, value)
+    store(KEYS.draft, draft.value ?? null)
+  }
+  addEventListener('pagehide', saveDraft)
+  effectScope(true).run(() => {
+    watch(lang, (value) => {
+      store(KEYS.lang, value)
+    })
+    watch(draft, () => {
+      clearTimeout(saveTimer)
+      saveTimer = setTimeout(saveDraft, SAVE_DELAY_MS)
+    })
+    watch(jobs, (value) => {
+      store(KEYS.jobs, value)
+    })
+    watch(publishing, (value) => {
+      store(KEYS.publishing, value)
+    })
   })
 
   const { connect } = await import('./firebase')
@@ -224,6 +230,9 @@ export function useEditor() {
       return refused
     },
     retry: (key: string) => runJob(key),
+    moveJobs(from: string, to: string) {
+      jobs.value = jobs.value.map((job) => (job.project === from ? { ...job, project: to } : job))
+    },
     canRetry: (key: string) => files.has(key),
     removeJob(key: string) {
       files.delete(key)
@@ -247,10 +256,7 @@ export function useEditor() {
       const api = services.value
       if (!urls.has(folder) && api) {
         urls.set(folder, '')
-        api.photoUrl(image, size).then(
-          (url) => urls.set(folder, url),
-          () => urls.delete(folder),
-        )
+        void api.photoUrl(image, size).then((url) => urls.set(folder, url), () => undefined)
       }
       return urls.get(folder) || undefined
     },

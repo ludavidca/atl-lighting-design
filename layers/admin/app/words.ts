@@ -21,6 +21,8 @@ export const words = {
   publish: { en: 'Publish', cn: '发布' },
   savedHere: { en: 'Saved on this computer', cn: '已存到这台电脑' },
   upToDate: { en: 'The website is up to date', cn: '网站已是最新' },
+  notLiveYet: { en: 'Last change is not live yet', cn: '上次的修改还没上线' },
+  nothingToPublish: { en: 'Nothing to publish', cn: '没有要发布的修改' },
   offline: {
     en: 'No connection (check the VPN). Keep editing: changes are saved on this computer, publish when it is back.',
     cn: '网络断了（请检查 VPN）。可以继续编辑，改动存在这台电脑上，连上后再发布。',

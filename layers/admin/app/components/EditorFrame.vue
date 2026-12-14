@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '../assets/editor.css'
-import type { Screen, Section } from '../screens'
+import type { Screen, Section, SiteStatus } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 import type { IconName } from './EditorIcon.vue'
 
@@ -10,6 +10,7 @@ const props = defineProps<{
   section: Section
   back?: { to: string; label: WordKey }
   changes: number
+  status: SiteStatus
   online: boolean
   loadFailed: boolean
 }>()
@@ -17,6 +18,13 @@ const props = defineProps<{
 const emit = defineEmits<{ language: []; signOut: []; reload: [] }>()
 
 const w = (key: WordKey) => words[key][props.lang]
+
+const STATUS = {
+  changes: 'savedHere',
+  publishing: 'publishing',
+  failed: 'notLiveYet',
+  'up-to-date': 'upToDate',
+} as const satisfies Record<SiteStatus, WordKey>
 
 const NAV: { id: Section; icon: IconName; to?: string }[] = [
   { id: 'projects', icon: 'projects', to: '/admin' },
@@ -96,8 +104,8 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
             <EditorIcon name="left" />{{ w(back.label) }}
           </NuxtLink>
           <div class="end">
-            <span class="state">
-              <EditorIcon name="check" />{{ changes ? w('savedHere') : w('upToDate') }}
+            <span class="state" :class="{ warn: status === 'failed' }">
+              <EditorIcon :name="status === 'failed' ? 'warn' : 'check'" />{{ w(STATUS[status]) }}
             </span>
             <NuxtLink
               v-if="section !== 'publish'"
