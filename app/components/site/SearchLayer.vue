@@ -33,17 +33,13 @@ watch(
       input.value?.focus()
     } else if (!open && dialog.value?.open) {
       dialog.value.close()
+      // WebKit checks focusability against the layout from before the dialog left the top layer
+      button.value?.getBoundingClientRect()
       button.value?.focus()
     }
   },
 )
 watch([query, () => props.groups, () => props.browse], () => (selected.value = -1))
-
-function shut() {
-  dialog.value?.close()
-  button.value?.focus()
-  emit('close')
-}
 
 function move(step: number) {
   const count = keys.value.length
@@ -85,7 +81,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
       ref="dialog"
       class="search-layer"
       :aria-label="$t('search.label')"
-      @cancel.prevent="shut"
+      @cancel.prevent="emit('close')"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
     >

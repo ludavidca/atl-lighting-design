@@ -63,6 +63,7 @@ test('T011-6 the site works with no errors when Umami is blocked, and the editor
   })
 
   await page.goto(`${DEV}/projects`)
+  await expect.poll(() => requests).toBe(1)
   await page.locator('a.tile').first().click()
   await expect(page).toHaveURL(/\/projects\/[a-z-]+$/)
   await expect.poll(() => requests).toBe(3)
