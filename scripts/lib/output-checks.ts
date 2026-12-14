@@ -42,6 +42,17 @@ function isEditorFile(path: string, editorFiles: ReadonlySet<string>) {
   return path === 'admin/index.html' || path.startsWith('admin/') || editorFiles.has(path)
 }
 
+const EDITOR_FIELD = /"(machineTranslated|source)"\s*:/
+
+export function findEditorFields(files: OutputFile[], editorFiles: ReadonlySet<string>) {
+  return files
+    .filter((file) => /\.(html|json)$/.test(file.path) && !isEditorFile(file.path, editorFiles))
+    .flatMap((file) => {
+      const field = EDITOR_FIELD.exec(file.text ?? '')?.[1]
+      return field ? [`${file.path} contains the editor-only field ${field}`] : []
+    })
+}
+
 export function findOversizedImages(files: OutputFile[]) {
   return files
     .filter((file) => IMAGE.test(file.path) && file.size > MAX_IMAGE_BYTES)

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 
@@ -25,6 +26,7 @@ export default defineConfig(async () => ({
     },
     projects: [
       {
+        resolve: { alias: { '#content': resolve('tests/fixtures/content') } },
         test: {
           name: 'unit',
           environment: 'node',

@@ -1,0 +1,30 @@
+{
+  "slug": "lakeside-office",
+  "category": "commercial",
+  "year": 2021,
+  "title": {
+    "en": "Lakeside Office",
+    "cn": "湖畔办公楼"
+  },
+  "location": {
+    "en": "Suzhou, China",
+    "cn": "中国苏州"
+  },
+  "description": {
+    "en": "Not shown yet.",
+    "cn": "暂不公开。"
+  },
+  "cover": {
+    "id": "3f9a1c0e7b2d4a61",
+    "width": 3000,
+    "height": 2000
+  },
+  "images": [
+    {
+      "id": "3f9a1c0e7b2d4a61",
+      "width": 3000,
+      "height": 2000
+    }
+  ],
+  "hidden": true
+}

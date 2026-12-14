@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import {
+  chosenCategory,
+  inCategory,
+  neighbours,
+  orderProjects,
+  projectAwards,
+  shownCategories,
+  tileSizes,
+} from './useProjects'
+
+const project = (slug: string, year?: number, category = 'hospitality') => ({
+  slug,
+  year,
+  category,
+})
+const name = (en: string) => ({ en, cn: en })
+const categories = [
+  { id: 'arts', name: name('Arts') },
+  { id: 'hospitality', name: name('Hospitality') },
+  { id: 'commercial', name: name('Commercial') },
+]
+const slugs = (list: { slug: string }[]) => list.map((item) => item.slug)
+
+describe('project order', () => {
+  it('puts newest years first, hand order within a year, and no-year projects last', () => {
+    const list = [project('old', 2019), project('none-b'), project('b', 2023), project('a', 2023)]
+    const order = { '2023': ['a', 'b'], '2019': ['old'], none: ['none-b'] }
+    expect(slugs(orderProjects(list, order))).toEqual(['a', 'b', 'old', 'none-b'])
+  })
+
+  it('puts a project missing from the hand order at the front of its year', () => {
+    const list = [project('a', 2023), project('new', 2023)]
+    expect(slugs(orderProjects(list, { '2023': ['a'] }))).toEqual(['new', 'a'])
+  })
+})
+
+describe('category filter', () => {
+  const list = [project('a', 2023, 'arts'), project('b', 2022), project('c', 2021)]
+
+  it('shows only categories that have a project, in their own order', () => {
+    expect(shownCategories(categories, list).map((category) => category.id)).toEqual([
+      'arts',
+      'hospitality',
+    ])
+  })
+
+  it('narrows the list to one category, or shows all', () => {
+    expect(slugs(inCategory(list, 'hospitality'))).toEqual(['b', 'c'])
+    expect(slugs(inCategory(list, null))).toEqual(['a', 'b', 'c'])
+  })
+
+  it('treats an unknown or empty category in the address as all', () => {
+    const shown = shownCategories(categories, list)
+    expect(chosenCategory('arts', shown)).toBe('arts')
+    expect(chosenCategory('commercial', shown)).toBeNull()
+    expect(chosenCategory(['arts'], shown)).toBeNull()
+  })
+})
+
+describe('previous and next', () => {
+  it('follow list order and wrap at the ends', () => {
+    const list = [project('a'), project('b'), project('c')]
+    expect(slugs(Object.values(neighbours(list, 'a')!))).toEqual(['c', 'b'])
+    expect(slugs(Object.values(neighbours(list, 'b')!))).toEqual(['a', 'c'])
+    expect(neighbours([project('a')], 'a')).toBeUndefined()
+  })
+})
+
+describe('tile layout', () => {
+  it('fills groups of five with one big tile, alternating sides, and closes the last group', () => {
+    expect(tileSizes(10)).toEqual([
+      'big',
+      'small',
+      'small',
+      'small',
+      'small',
+      'big-right',
+      'small',
+      'small',
+      'small',
+      'small',
+    ])
+    expect(tileSizes(1)).toEqual(['full'])
+    expect(tileSizes(8).slice(5)).toEqual(['big', 'wide', 'wide'])
+  })
+})
+
+describe('awards on a project', () => {
+  const awards = {
+    bodies: [
+      { id: 'ies', name: name('IES'), international: true },
+      { id: 'cies', name: name('CIES'), international: false },
+    ],
+    awards: [
+      {
+        id: 'one',
+        year: 2019,
+        name: name('First Prize'),
+        body: 'cies',
+        result: 'won' as const,
+        projects: ['p'],
+      },
+      {
+        id: 'two',
+        year: 2020,
+        name: name('IES Award'),
+        body: 'ies',
+        result: 'won' as const,
+        projects: ['p'],
+      },
+      {
+        id: 'other',
+        year: 2021,
+        name: name('Other'),
+        body: 'ies',
+        result: 'won' as const,
+        projects: [],
+      },
+    ],
+  }
+
+  it('lists the project’s awards newest first, naming the body unless the award already does', () => {
+    expect(projectAwards(awards, 'p', 'en')).toEqual([
+      { id: 'two', name: 'IES Award', note: '2020' },
+      { id: 'one', name: 'First Prize', note: 'CIES · 2019' },
+    ])
+    expect(projectAwards(awards, 'q', 'en')).toEqual([])
+  })
+})

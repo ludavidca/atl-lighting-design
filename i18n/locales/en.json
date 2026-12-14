@@ -15,6 +15,17 @@
     "closeMenu": "Close menu",
     "skip": "Skip to content"
   },
+  "projects": {
+    "all": "All",
+    "categories": "Categories",
+    "category": "Category",
+    "location": "Location",
+    "year": "Year",
+    "awards": "Awards",
+    "previous": "Previous project",
+    "next": "Next project",
+    "back": "Projects"
+  },
   "language": {
     "other": "中",
     "switchTo": "中 · 切换到中文"
