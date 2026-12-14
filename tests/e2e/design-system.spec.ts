@@ -1,28 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { box, viewportWidth } from './support/layout'
+import { box, overflowing, viewportWidth } from './support/layout'
 import { DEV, PREVIEW } from './support/servers'
 
 const live = '.site > .site-header'
 const isPhone = (page: Page) => viewportWidth(page) < 761
-
-async function overflowing(page: Page) {
-  return page.evaluate(() => {
-    const width = document.documentElement.clientWidth
-    const found: string[] = []
-    if (document.documentElement.scrollWidth > window.innerWidth)
-      found.push('page scrolls sideways')
-    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-      if (el.closest('dialog:not([open]), .skip') || !el.offsetParent) continue
-      const r = el.getBoundingClientRect()
-      const clipped =
-        el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible'
-      if (r.width > 1 && (r.right > width + 1 || r.left < -1 || clipped))
-        found.push(`${el.tagName.toLowerCase()}.${el.className}: ${el.textContent.slice(0, 30)}`)
-    }
-    return found
-  })
-}
 
 test('T003-1 the language switch keeps the page and its query, both ways', async ({ page }) => {
   const switchLanguage = async () => {
@@ -233,7 +215,9 @@ test.describe('built site', () => {
     expect(await page.evaluate(() => document.fonts.check('15px Commissioner'))).toBe(true)
     expect(outside).toEqual([])
     await page.goto('/cn')
-    const family = await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)
+    const family = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--f-display'),
+    )
     expect(family).toMatch(/Songti SC/)
   })
 })

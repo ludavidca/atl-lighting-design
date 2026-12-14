@@ -13,6 +13,7 @@ export interface TransitionCheck {
   tailMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  startsInLowLight?: boolean
 }
 
 interface Measured {
@@ -58,6 +59,14 @@ function regionStats(image: { width: number; height: number; data: Uint8Array },
 const scaled = (box: Box | null, k: number) =>
   box && { x: box.x * k, y: box.y * k, width: box.width * k, height: box.height * k }
 
+function photoStats(image: { width: number; height: number; data: Uint8Array }, shot: Shot) {
+  const stats = shot.photos.map((box) => {
+    const area = scaled(box, shot.scale)
+    return area ? regionStats(image, area) : { mean: 0, spread: 0 }
+  })
+  return { photos: stats.map((s) => s.spread), photoLevels: stats.map((s) => s.mean) }
+}
+
 function toFrame(shot: Shot): Frame {
   const image = jpeg.decode(shot.buf, { useTArray: true })
   const cells: number[] = []
@@ -73,10 +82,7 @@ function toFrame(shot: Shot): Frame {
     spread: whole.spread,
     still: shot.still,
     unseen: shot.unseen,
-    photos: shot.photos.map((box) => {
-      const area = scaled(box, shot.scale)
-      return area ? regionStats(image, area).spread : 0
-    }),
+    ...photoStats(image, shot),
   }
 }
 
@@ -154,14 +160,22 @@ async function shoot(page: Page, t0: number, check: TransitionCheck): Promise<Sh
   return { t, buf, scale: 1, unseen: measured.dissolving, ...measured }
 }
 
-const photosLoaded = (page: Page, check: TransitionCheck) =>
-  page.waitForFunction(
-    (selectors) =>
-      selectors.every((selector) =>
+const photosLoaded = async (page: Page, check: TransitionCheck) => {
+  const selectors = check.photos ?? []
+  await page.waitForFunction(
+    (list) =>
+      list.every((selector) =>
         [...document.querySelectorAll<HTMLImageElement>(selector)].every((image) => image.complete),
       ),
-    check.photos ?? [],
+    selectors,
   )
+  await page.evaluate((list) => {
+    const images = list.flatMap((selector) => [
+      ...document.querySelectorAll<HTMLImageElement>(selector),
+    ])
+    return Promise.all(images.map((image) => image.decode().catch(() => undefined)))
+  }, selectors)
+}
 
 async function settledShot(page: Page, t0: number, check: TransitionCheck): Promise<Shot> {
   for (let attempt = 1; ; attempt++) {
@@ -272,6 +286,7 @@ export async function recordTransition(
     slackMs: check.slackMs,
     timed: chromium && check.timed !== false,
     throughAnotherPage: check.throughAnotherPage,
+    startsInLowLight: check.startsInLowLight,
   })
   if (problems.length) {
     const dir = testInfo.outputPath('frames')

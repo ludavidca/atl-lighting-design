@@ -5,9 +5,11 @@ import { DEV } from './support/servers'
 
 const still = { header: '.site > .site-header .logo' }
 const photos = ['[data-reveal] img']
+const firstPhoto = ['[data-reveal]:first-child img']
 const DISSOLVE = 320
 const REVEAL_ARRIVAL = { expectedMs: 600, slackMs: 450 }
 const SLOW_PHOTO = 1200
+const SCRIPTS_NEVER_COME = 3000
 
 async function warm(page: Page) {
   await page.goto(`${DEV}/dev/reveal`)
@@ -147,6 +149,32 @@ test.describe('loading', () => {
     )
     expect(problems).toEqual([])
   })
+
+  for (const path of ['/dev/reveal', '/news'])
+    test(`before any script runs ${path} paints in low light, and lifts by itself if scripts never come`, async ({
+      page,
+    }, testInfo) => {
+      await page.route('**/_nuxt/*.js', (route) => route.abort())
+      await page.goto(`${DEV}${path}`)
+      await page.waitForFunction(
+        (selector) => document.querySelector<HTMLImageElement>(selector)?.complete,
+        firstPhoto[0],
+      )
+      await page.setContent('<body style="margin:0;background:#0b0b0d">')
+      const problems = await recordTransition(
+        page,
+        () => page.goto(`${DEV}${path}`),
+        {
+          expectedMs: SCRIPTS_NEVER_COME,
+          photos: firstPhoto,
+          tailMs: 1000,
+          timed: false,
+          startsInLowLight: true,
+        },
+        testInfo,
+      )
+      expect(problems).toEqual([])
+    })
 
   test('slow photos wait in low light over their placeholders, then arrive', async ({
     page,

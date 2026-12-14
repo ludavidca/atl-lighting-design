@@ -13,7 +13,7 @@ const entries = fixture.tiles
 </script>
 
 <template>
-  <div ref="root">
+  <div ref="root" data-reveal-root>
     <PageTitle>{{ t('dev.reveal') }}</PageTitle>
     <ul class="entries">
       <li v-for="entry in entries" :key="entry.n" class="entry" data-reveal>

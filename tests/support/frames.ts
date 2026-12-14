@@ -11,6 +11,7 @@ export interface Frame {
   spread: number
   still: Record<string, Box | null>
   photos?: number[]
+  photoLevels?: number[]
   unseen?: boolean
 }
 
@@ -19,6 +20,7 @@ export interface FrameRules {
   slackMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  startsInLowLight?: boolean
 }
 
 const BLANK = 0.004
@@ -30,6 +32,9 @@ const LOW_LIGHT_FLOOR = 0.15
 const DARKER_BY = 0.03
 const BRIGHTER_BY = 0.25
 const MOVED_PX = 1
+const LOW_LIGHT_START = 0.5
+const LIT = 0.03
+const SHOWS = 0.01
 
 const meanDiff = (a: number[], b: number[]) =>
   a.reduce((sum, value, i) => sum + Math.abs(value - (b[i] ?? 0)), 0) / a.length
@@ -109,6 +114,21 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   after.photos?.forEach((spread, i) => {
     if (spread < BLANK) problems.push(`photo area ${i + 1} is still empty at the end`)
   })
+
+  if (rules.startsInLowLight)
+    after.photoLevels?.forEach((level, i) => {
+      const name = `photo area ${i + 1}`
+      const lit = (f: Frame) => (f.photoLevels?.[i] ?? 0) - SITE_BACKGROUND
+      const end = level - SITE_BACKGROUND
+      const first = frames.slice(1, -1).find((f) => lit(f) >= SHOWS)
+      if (end < LIT) problems.push(`${name} ends too dark (${end.toFixed(2)}) to judge its start`)
+      else if (!first)
+        problems.push(`${name} never showed before the end, so its start is unjudged`)
+      else if (lit(first) > end * LOW_LIGHT_START)
+        problems.push(
+          `${name} first shows at ${first.t} ms in full light (${lit(first).toFixed(2)}, ends ${end.toFixed(2)})`,
+        )
+    })
 
   const took = rules.timed === false ? undefined : changeTook(frames)
   const slack = rules.slackMs ?? Math.max(150, rules.expectedMs * 0.5)

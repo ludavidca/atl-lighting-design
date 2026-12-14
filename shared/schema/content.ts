@@ -155,14 +155,26 @@ export const order = z
 export const home = z.strictObject({
   slides: list(z.strictObject({ image, project: slug.optional() }), 50).min(1),
   about: list(prose, 50),
+  photo: image.optional(),
   values: list(z.strictObject({ title: text, body: prose }), 50),
   figures: list(z.strictObject({ value: plain(50), label: text }), 50),
-  designer: z.strictObject({ name: text, bio: prose, photo: image.optional() }),
+  designer: z.strictObject({
+    name: text,
+    role: text.optional(),
+    bio: prose,
+    photo: image.optional(),
+    caption: text.optional(),
+  }),
 })
 
 export const contact = z.strictObject({
   heading: text,
-  careers: z.strictObject({ body: prose, photo: image.optional() }),
+  careers: z.strictObject({
+    body: prose,
+    email: z.email().max(254).optional(),
+    phone: plain(50).optional(),
+    photo: image.optional(),
+  }),
 })
 
 export const site = z.strictObject({ tabTitle: text, footer: text })
@@ -170,6 +182,9 @@ export const site = z.strictObject({ tabTitle: text, footer: text })
 export type Text = z.infer<typeof text>
 export type Image = z.infer<typeof image>
 export type Project = z.infer<typeof project>
+export type News = z.infer<typeof news>
 export type Order = z.infer<typeof order>
 export type Awards = z.infer<typeof awards>
 export type Categories = z.infer<typeof categories>
+export type Offices = z.infer<typeof offices>
+export type Home = z.infer<typeof home>
