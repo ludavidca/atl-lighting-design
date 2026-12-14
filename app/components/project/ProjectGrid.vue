@@ -11,7 +11,8 @@ export interface Tile {
   cover: Image
 }
 
-const props = defineProps<{ tiles: Tile[] }>()
+const props = defineProps<{ tiles: Tile[]; carried: string | null }>()
+defineEmits<{ open: [slug: string] }>()
 
 const sizes = computed(() => tileSizes(props.tiles.length))
 const firstScreen = new Set(props.tiles.slice(0, FIRST_SCREEN).map((tile) => tile.slug))
@@ -29,6 +30,8 @@ const firstScreen = new Set(props.tiles.slice(0, FIRST_SCREEN).map((tile) => til
       :size="sizes[i]!"
       :sizes="TILE_SIZES[sizes[i]!]"
       :priority="firstScreen.has(tile.slug)"
+      :carried="tile.slug === carried"
+      @open="$emit('open', tile.slug)"
     />
   </div>
 </template>

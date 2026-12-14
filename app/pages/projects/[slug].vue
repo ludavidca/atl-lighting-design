@@ -7,6 +7,8 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const data = await useProject(String(route.params.slug))
+const carried = useCarriedPhoto()
+if (carried.value.slug !== route.params.slug) carried.value = { slug: null, top: 0 }
 
 if (!data.value) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
 const page = computed(() => data.value!)
@@ -39,7 +41,7 @@ const next = computed(() => link(page.value.next, t('projects.next')))
   <article class="project-page">
     <PageColumn>
       <NuxtLink class="back" :to="localePath('/projects')">
-        <i aria-hidden="true" />{{ t('projects.back') }}
+        <i aria-hidden="true" />{{ t('nav.projects') }}
       </NuxtLink>
       <h1>{{ title }}</h1>
       <MediaViewer
@@ -89,7 +91,7 @@ const next = computed(() => link(page.value.next, t('projects.next')))
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: var(--s4);
+  margin-bottom: var(--s3);
   color: var(--ink-3);
   font-size: var(--fs-small);
   transition: color 200ms var(--soft);
@@ -139,7 +141,12 @@ h1 {
     padding-top: var(--s7);
   }
 
+  .back {
+    margin-bottom: 12px;
+  }
+
   h1 {
+    margin-bottom: var(--s3);
     font-size: var(--fs-head);
   }
 
