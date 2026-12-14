@@ -1,0 +1,76 @@
+import { expect, type Page } from '@playwright/test'
+import { committed, editor, signIn, test } from './helpers'
+
+const today = () => new Date().toISOString().slice(0, 10)
+
+async function publish(page: Page) {
+  await page.getByRole('link', { name: /发布/ }).click()
+  await page.getByRole('button', { name: /发布修改到网站/ }).click()
+  await expect(page.getByRole('heading', { name: '正在发布' })).toBeVisible({ timeout: 30_000 })
+}
+
+test('T014-1 a new article is dated today, shows first in the list and publishes', async ({
+  page,
+}) => {
+  await editor('news@example.com')
+  await signIn(page, 'news@example.com')
+
+  await page.getByRole('link', { name: '新闻' }).click()
+  await page.getByRole('button', { name: '写新闻' }).click()
+  await expect(page.getByLabel('日期')).toHaveValue(today())
+  await page.getByLabel('标题（中文）').fill('新办公室开幕')
+  await page.getByLabel('标题（英文）').fill('New office opens')
+  await page.getByLabel('标题（英文）').blur()
+  await expect(page).toHaveURL(/\/admin\/news\/new-office-opens$/)
+  await page.getByLabel('段落（中文）').fill('我们在杭州开设了新办公室。')
+  await page.getByLabel('段落（英文）').fill('We opened a new office in Hangzhou.')
+
+  await page.getByRole('link', { name: '新闻' }).first().click()
+  await expect(page.locator('main .list .row').first()).toContainText('新办公室开幕')
+
+  await publish(page)
+  const article = (await committed('news/new-office-opens.json')) as {
+    date: string
+    title: { en: string }
+  }
+  expect(article).toMatchObject({ date: today(), title: { en: 'New office opens' } })
+})
+
+test('T014-2, T014-3 moving an award to another year, and editing the footer and an office, publish together', async ({
+  page,
+}) => {
+  await editor('pages@example.com')
+  await signIn(page, 'pages@example.com')
+
+  await page.getByRole('link', { name: '荣誉' }).click()
+  await page.getByRole('link', { name: '照明大奖 · 室内照明设计' }).first().click()
+  await page.getByRole('button', { name: '去掉照片' }).click()
+  await page.getByRole('link', { name: '荣誉' }).first().click()
+  await page.getByRole('link', { name: '室内照明设计二等奖' }).first().click()
+  await page.getByLabel('年份').fill('2022')
+  await page.getByLabel('年份').blur()
+
+  await page.getByRole('link', { name: '联系' }).click()
+  await page.getByLabel('页面底部文字（英文）').fill('© ATL Lighting Design 2027')
+  await page.getByLabel('电话').nth(1).fill('+86 29 1234 5678')
+  await page.getByRole('button', { name: '去掉照片' }).first().click()
+  await page.getByRole('button', { name: '去掉照片' }).first().click()
+
+  await publish(page)
+  await expect
+    .poll(
+      async () => ((await committed('pages/site.json')) as { footer: { en: string } }).footer.en,
+      {
+        timeout: 30_000,
+      },
+    )
+    .toBe('© ATL Lighting Design 2027')
+  const offices = (await committed('offices.json')) as { id: string; phone: string }[]
+  expect(offices.find((office) => office.id === 'xian')?.phone).toBe('+86 29 1234 5678')
+  const awards = (await committed('awards.json')) as { awards: { id: string; year: number }[] }
+  expect(awards.awards.map(({ id, year }) => [id, year])).toEqual([
+    ['ies-2023-fangxia', 2023],
+    ['cies-2014-guishui', 2022],
+    ['darc-2022-fangxia', 2022],
+  ])
+})

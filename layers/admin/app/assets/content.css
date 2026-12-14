@@ -121,3 +121,20 @@
   outline: 1px dashed var(--line);
   border-radius: var(--r);
 }
+.editor .listedit .photo-one .frame,
+.editor .listedit .block-photo {
+  background: var(--fill-2);
+}
+.editor .row .flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.editor .date-field {
+  max-width: 260px;
+}
+.editor .slide-row {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-end;
+}

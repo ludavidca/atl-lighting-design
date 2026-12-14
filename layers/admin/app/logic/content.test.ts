@@ -10,6 +10,7 @@ import {
   setInternational,
 } from './awards'
 import { changes, draftTexts, startDraft, type Draft } from './draft'
+import { findProject } from './editing'
 import {
   addNews,
   deleteNews,
@@ -133,6 +134,8 @@ describe('photos', () => {
     expect(findNews(draft, slug)?.cover).toEqual(photo)
     expect(findNews(draft, slug)?.body.at(-1)).toEqual({ type: 'image', image: photo })
 
+    draft = attachPhoto(draft, 'fangxia-hotel', photo)
+    expect(findProject(draft, 'fangxia-hotel')?.images.at(-1)).toEqual(photo)
     draft = attachPhoto(draft, 'office:calgary', photo)
     expect(readPage(draft, 'offices.json')?.at(-1)?.photo).toEqual(photo)
     draft = attachPhoto(draft, 'slide:', photo)
