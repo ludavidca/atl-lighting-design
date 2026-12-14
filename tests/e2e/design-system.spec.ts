@@ -183,10 +183,14 @@ test.describe('accessibility', () => {
     test(`T003-6 no serious problems on ${path}`, async ({ page }) => {
       await page.goto(DEV + path)
       await page.waitForLoadState('networkidle')
-      const scan = async () =>
-        (await new AxeBuilder({ page }).exclude('nuxt-devtools-frame').analyze()).violations
+      const scan = async () => {
+        await page.waitForFunction(() =>
+          document.getAnimations().every((animation) => animation.playState !== 'running'),
+        )
+        return (await new AxeBuilder({ page }).exclude('nuxt-devtools-frame').analyze()).violations
           .filter((v) => v.impact === 'serious' || v.impact === 'critical')
           .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+      }
       expect(await scan()).toEqual([])
       if (isPhone(page)) {
         await page.locator('.site > .site-header .burger').click()

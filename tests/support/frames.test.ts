@@ -55,7 +55,9 @@ describe('flashes and empty frames', () => {
       'blank frame at 70 ms',
     ],
   ])('fails %s', (_, frames, problem) => {
-    expect(analyseFrames(frames, { expectedMs: 320 })).toContain(problem)
+    expect(analyseFrames(frames, { expectedMs: 320 })).toContainEqual(
+      expect.stringMatching(new RegExp(`^${problem}`)),
+    )
   })
 
   it.each([

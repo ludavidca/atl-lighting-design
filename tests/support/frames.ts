@@ -42,13 +42,23 @@ const sameBox = (a: Box | null, b: Box | null) =>
       Math.abs(a.height - b.height) <= MOVED_PX
 
 function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
+  const side = Math.round(Math.sqrt(frame.cells.length))
   for (let i = 0; i < frame.cells.length; i++) {
     const value = frame.cells[i]!
     const low = Math.min(before.cells[i]!, after.cells[i]!)
     const high = Math.max(before.cells[i]!, after.cells[i]!)
-    if (value > high + BRIGHTER_BY) return 'white'
     const lit = value - SITE_BACKGROUND
-    if (lit < (low - SITE_BACKGROUND) * LOW_LIGHT_FLOOR && low - value > DARKER_BY) return 'black'
+    const kind =
+      value > high + BRIGHTER_BY
+        ? 'white'
+        : lit < (low - SITE_BACKGROUND) * LOW_LIGHT_FLOOR && low - value > DARKER_BY
+          ? 'black'
+          : undefined
+    if (kind) {
+      const where = `row ${Math.floor(i / side) + 1}, column ${(i % side) + 1}`
+      const levels = [value, before.cells[i]!, after.cells[i]!].map((v) => v.toFixed(2))
+      return `${kind} flash at ${frame.t} ms (${where}: ${levels[0]}, ends ${levels[1]} and ${levels[2]})`
+    }
   }
   return undefined
 }
@@ -84,8 +94,8 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   const problems: string[] = []
 
   for (const frame of seen.slice(1, -1)) {
-    const kind = flash(frame, before, after)
-    if (kind) problems.push(`${kind} flash at ${frame.t} ms`)
+    const found = flash(frame, before, after)
+    if (found) problems.push(found)
     if (frame.spread < BLANK && before.spread >= BLANK && after.spread >= BLANK)
       problems.push(`blank frame at ${frame.t} ms`)
   }
