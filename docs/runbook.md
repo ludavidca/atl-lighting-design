@@ -1,0 +1,134 @@
+# Runbook
+
+How to keep the site running and put things back when they go wrong. Commands run from the repo root.
+
+Before any command below, sign in once per computer:
+
+```bash
+gcloud auth login
+gcloud auth application-default login
+gh auth login
+export PROJECT=$(node -p "require('./.firebaserc').projects.default")
+export PHOTO_BUCKET=$(gh variable get PHOTO_BUCKET)
+```
+
+What is kept where:
+
+| Thing | Where | How it comes back |
+|---|---|---|
+| Text, order, categories | `content/` in git | every publish is a commit; revert it |
+| Original photos | `originals/` in the photo bucket | 30-day soft delete, then the local backup |
+| Resized photos | `derived/` in the photo bucket | made again from the original |
+| The live site | Firebase Hosting, last 5 releases | roll back a release |
+| Unpublished edits | the editor's browser on that computer | nowhere else |
+
+## Roll back the live site
+
+Use this when a deploy broke the site and you need it back now.
+
+1. Firebase console › Hosting › Release history. Each release's message is its commit. On the last good one: ⋮ › Roll back.
+2. Then undo the commit that caused it (next section, or a pull request that reverts it for code). Until then, the next push to `main` deploys the broken version again.
+
+Functions and Storage rules do not roll back from the console. Revert the commit and let the deploy run.
+
+## Undo a bad edit
+
+A publish is one commit on `main` that changes only `content/`. Undoing it is a new commit; history is never rewritten.
+
+```bash
+git switch main && git pull
+git log --oneline -10 -- content/
+git revert --no-edit <commit>
+git push
+```
+
+The push runs the content check, build and deploy (a few minutes). The editor shows "changed elsewhere" for an item someone has open; reloading the editor picks up the restored text. If the revert reports a conflict, a later publish changed the same file: revert the later commits too, newest first.
+
+## Restore a photo
+
+Originals are never changed or deleted by the editor, so a missing original means someone deleted it in the console. Find its id in the project's file under `content/` (`"id"` inside the image).
+
+Within 30 days, from soft delete:
+
+```bash
+gcloud storage ls --soft-deleted "gs://$PHOTO_BUCKET/originals/<id>"
+gcloud storage restore "gs://$PHOTO_BUCKET/originals/<id>#<generation>"
+```
+
+Later, from the local backup:
+
+```bash
+npm run backup -- /Volumes/<drive>/atl-photos --restore <id>
+```
+
+Either way, restoring the original makes the resized copies again within a few minutes. Then publish anything (or re-run the last deploy in GitHub › Actions) so the build picks them up.
+
+## Back up the photos
+
+Once a month, with the backup drive plugged in:
+
+```bash
+npm run backup -- /Volumes/<drive>/atl-photos
+```
+
+It copies only photos the drive does not have yet, and lists any it could not copy (run it again for those). Content needs no backup of its own: every clone of the repo has its whole history.
+
+## Renew the GitHub token
+
+When it expires, Publish fails with "Could not reach GitHub".
+
+1. GitHub › Settings › Developer settings › Fine-grained tokens › generate a new one. Repository access: only this repository. Permissions: Contents read and write, Actions read. Expiry: one year, and put the date in the calendar.
+2. Store it from a terminal (paste when asked, never into a chat):
+
+   ```bash
+   npx firebase functions:secrets:set GITHUB_TOKEN --project "$PROJECT"
+   ```
+
+3. Re-run the latest Deploy in GitHub › Actions so the functions pick up the new version. Delete the old token.
+
+## Add or remove an editor
+
+The person signs in to `/admin` once first (they will see "This email cannot edit the site"). Then:
+
+```bash
+npm run grant-editor -- person@example.com
+npm run grant-editor -- person@example.com --remove
+```
+
+They sign out and in again to start editing. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+
+## Alerts
+
+- **Uptime:** a free monitor (UptimeRobot or Better Stack) checks `/` and `/cn/` every 5 minutes and emails when either fails. To test it, add a third check on a page that does not exist, wait for the email, then delete that check.
+- **Budget:** Google Cloud console › Billing › Budgets has a $5 alert that emails at 50%, 90% and 100%. It warns; it does not stop charges.
+- **Deploys:** GitHub emails whoever triggered a failed run. The editor shows "not live yet".
+
+## Storage protection (set up once)
+
+```bash
+gcloud storage buckets update "gs://$PHOTO_BUCKET" --versioning --soft-delete-duration=30d
+cat > /tmp/lifecycle.json <<'JSON'
+{"rule": [{"action": {"type": "Delete"}, "condition": {"isLive": false, "daysSinceNoncurrentTime": 30}}]}
+JSON
+gcloud storage buckets update "gs://$PHOTO_BUCKET" --lifecycle-file=/tmp/lifecycle.json
+gcloud storage buckets describe "gs://$PHOTO_BUCKET" --format="yaml(versioning,soft_delete_policy,lifecycle)"
+```
+
+Old versions are deleted 30 days after they are replaced, so storage cost stays close to the live photos.
+
+## Every month
+
+1. Merge Dependabot's two grouped pull requests (npm, GitHub Actions) once their checks pass. If one fails, close it and note the failing package; the next month tries again.
+2. Back up the photos (above).
+3. Check the GitHub token's expiry date.
+
+## Move hosting
+
+Public pages are plain files with photos and fonts inside the build, so they can be served from anywhere. Firebase keeps the editor, sign-in, functions and photo storage. The planned move, once needed, is Alibaba Cloud OSS with its CDN: Hong Kong first (no ICP filing), then mainland and global once ATL has an ICP number, with the ICP and PSB numbers in the footer.
+
+1. Create the bucket and CDN, a budget alert, and an upload role limited to that bucket.
+2. Add a deploy step that uploads `.output/public` there after the build, next to the Firebase Hosting deploy.
+3. Point the domain: DNS TXT record for verification, a CNAME to the CDN, and a certificate.
+4. Keep the editor at its Firebase address, and update the editor address on the printed help sheet.
+
+OSS keeps no release list, so a rollback there means redeploying an earlier build: keep the last few `.output/public` builds as GitHub Actions artifacts.

@@ -1,6 +1,6 @@
 export type Screen = 'phone' | 'loading' | 'sign-in' | 'denied' | 'editor'
 
-export type Section = 'projects' | 'news' | 'awards' | 'home' | 'contact' | 'publish'
+export type Section = 'projects' | 'news' | 'awards' | 'home' | 'contact' | 'publish' | 'help'
 
 export type SignInStep =
   | { kind: 'phone' }

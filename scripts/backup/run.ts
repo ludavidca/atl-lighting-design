@@ -6,7 +6,7 @@ const [folder, flag, id] = process.argv.slice(2)
 const bucket = process.env.PHOTO_BUCKET
 if (!folder || !bucket || (flag && (flag !== '--restore' || !id))) {
   console.error(
-    'Usage: PHOTO_BUCKET=<bucket> node scripts/backup/run.ts <folder> [--restore <photo id>]\n用法：PHOTO_BUCKET=<存储桶> node scripts/backup/run.ts <文件夹> [--restore <照片编号>]',
+    'Usage: PHOTO_BUCKET=<bucket> npm run backup -- <folder> [--restore <photo id>]\n用法：PHOTO_BUCKET=<存储桶> npm run backup -- <文件夹> [--restore <照片编号>]',
   )
   process.exit(1)
 }

@@ -132,3 +132,27 @@ test('T013-5 a change made elsewhere stops the publish and keeps the draft', asy
   await expect(page.getByText('有人在别处改过同一项内容')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
 })
+
+test('help opens from sign-in, the sidebar and the offline banner, with the editor address and email', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/admin')
+  await page.getByRole('link', { name: '登录不了？' }).click()
+  await expect(page.getByRole('heading', { name: '帮助' })).toBeVisible()
+  await expect(page.getByText('用编辑器之前，先打开 VPN')).toBeVisible()
+  await expect(page.getByText(`${new URL(page.url()).origin}/admin`)).toBeVisible()
+
+  await editor('help@example.com')
+  await signIn(page, 'help@example.com')
+  await page.getByRole('navigation').getByRole('link', { name: '帮助' }).click()
+  await expect(page.getByRole('heading', { name: '帮助' })).toBeVisible()
+  await expect(page.getByText('help@example.com')).toBeVisible()
+
+  await context.setOffline(true)
+  await expect(page.getByRole('status').getByRole('link', { name: '怎么办？' })).toHaveAttribute(
+    'href',
+    '/admin/help',
+  )
+  await context.setOffline(false)
+})

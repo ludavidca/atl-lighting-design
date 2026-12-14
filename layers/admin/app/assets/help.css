@@ -1,0 +1,110 @@
+.editor .help .vpn {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s3);
+  border-radius: var(--r-l);
+  background: var(--fill-2);
+}
+.editor .help .vpn .ic {
+  width: 24px;
+  height: 24px;
+}
+.editor .help .where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin: 0 0 var(--s4);
+}
+.editor .help .where dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.editor .help .where dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.editor .helpgrid {
+  columns: 2 340px;
+  column-gap: var(--s3);
+}
+.editor .helpgrid .sec {
+  break-inside: avoid;
+}
+.editor .helpgrid h3 {
+  margin-bottom: 10px;
+}
+.editor .helpgrid ol {
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  color: var(--ink-2);
+}
+.editor .helpgrid li + li {
+  margin-top: 6px;
+}
+.editor main > .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.editor main > .acts + .head {
+  margin-top: var(--s4);
+}
+.editor .print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .editor {
+    --bg: #fff;
+    --card: #fff;
+    --fill-2: #111;
+    --ink: #111;
+    --ink-2: #111;
+    --ink-3: #555;
+    color-scheme: light;
+    font-size: 11.5pt;
+  }
+  .editor .side,
+  .editor .top,
+  .editor .banner,
+  .editor .head,
+  .editor .print-hide,
+  .editor main > .love {
+    display: none;
+  }
+  .editor .page {
+    margin: 0;
+  }
+  .editor main,
+  .editor main.narrow {
+    padding: 0;
+  }
+  .editor .print-only {
+    display: block;
+  }
+  .editor .help h1 {
+    margin-bottom: 3mm;
+  }
+  .editor .help .vpn {
+    color: #fff;
+    print-color-adjust: exact;
+  }
+  .editor .help .vpn .ic {
+    display: none;
+  }
+  .editor .helpgrid .sec {
+    padding: 0;
+    margin-bottom: 4.5mm;
+  }
+  .editor .help .love {
+    text-align: center;
+  }
+}

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 
 const [email, flag] = process.argv.slice(2)
 if (!email || (flag && flag !== '--remove')) {
-  console.error('Usage: node scripts/grant-editor.mjs <email> [--remove]')
+  console.error('Usage: npm run grant-editor -- <email> [--remove]')
   process.exit(1)
 }
 
