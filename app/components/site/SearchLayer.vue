@@ -15,7 +15,7 @@ const emit = defineEmits<{ open: []; close: [] }>()
 const button = useTemplateRef<HTMLButtonElement>('button')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
-const body = useTemplateRef<HTMLElement>('body')
+const results = useTemplateRef<HTMLElement>('results')
 const selected = ref(-1)
 
 const keys = computed(() => [
@@ -23,7 +23,7 @@ const keys = computed(() => [
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
 const link = (key: string | undefined) =>
-  key ? body.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
+  key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
 
 watch(
   () => props.open,
@@ -115,7 +115,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
           </div>
         </div>
       </div>
-      <div ref="body" class="body">
+      <div ref="results" class="results">
         <div class="column" aria-live="polite">
           <template v-if="status === 'loading'">
             <p class="note">{{ $t('search.loading') }}</p>
@@ -281,7 +281,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
   color: var(--hi);
 }
 
-.body {
+.results {
   flex: 1;
   min-height: 0;
   padding: var(--s5) 0 var(--s7);
