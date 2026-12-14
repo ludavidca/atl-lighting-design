@@ -90,7 +90,7 @@ const next = computed(() => link(page.next, t('projects.next')))
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: var(--s3);
+  margin-bottom: var(--s2);
   color: var(--ink-3);
   font-size: var(--fs-small);
   transition: color 200ms var(--soft);
@@ -109,9 +109,10 @@ const next = computed(() => link(page.next, t('projects.next')))
 }
 
 h1 {
-  margin-bottom: var(--s4);
+  margin-bottom: var(--s3);
   font-size: var(--fs-page);
   line-height: 1.15;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 

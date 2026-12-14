@@ -108,7 +108,7 @@ a.on:hover {
     align-items: center;
     gap: var(--s2);
     min-height: 44px;
-    margin: -6px 0 -8px;
+    margin: 0 0 -8px;
     color: var(--red);
     font-weight: 500;
     white-space: nowrap;
