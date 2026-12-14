@@ -201,6 +201,13 @@ describe('T002-5 references', () => {
       'c3a7e1d9f5b20864',
       '8b2e6d1f0a9c4e57',
       '2d8f4b6a0e1c9573',
+      '4b8e2f6a0c1d9357',
+      '5c9f3a7b1d2e0468',
+      '6d0a4b8c2e3f1579',
+      '7e1b5c9d3f4a2680',
+      '8f2c6d0e4a5b3791',
+      '9a3d7e1f5b6c4802',
+      'ab4e8f2a6c7d5913',
     ])
     expect(where(check(() => {}, uploaded).errors)).toEqual([
       'offices.json 0.photo',
