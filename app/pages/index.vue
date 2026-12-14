@@ -4,7 +4,6 @@ import type { Slide } from '~/components/home/HomeSlideshow.vue'
 
 const say = useLocalText()
 const localePath = useLocalePath()
-const router = useRouter()
 
 const { data } = await useAsyncData('home', async () => {
   const [home, projects] = await Promise.all([
@@ -32,21 +31,14 @@ const { data } = await useAsyncData('home', async () => {
 })
 
 const slides = computed<Slide[]>(() =>
-  (data.value?.slides ?? []).map(({ image, project }) => {
-    const to = project && localePath(`/projects/${project.slug}`)
-    const exists = !!to && router.resolve(to).matched.length > 0
-    return {
-      image,
-      link:
-        project && exists
-          ? {
-              to,
-              title: say(project.title),
-              place: [say(project.location), project.year].filter(Boolean).join(' · '),
-            }
-          : undefined,
-    }
-  }),
+  (data.value?.slides ?? []).map(({ image, project }) => ({
+    image,
+    link: project && {
+      to: localePath(`/projects/${project.slug}`),
+      title: say(project.title),
+      place: [say(project.location), project.year].filter(Boolean).join(' · '),
+    },
+  })),
 )
 </script>
 

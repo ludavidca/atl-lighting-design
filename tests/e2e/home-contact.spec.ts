@@ -25,6 +25,7 @@ test('T010-3 each office links its address to the right map app, phone and email
     await expect(offices.first().locator('a[href="tel:+862152137649"]')).toBeVisible()
     await expect(offices.first().locator('a[href="mailto:info@atl-design.com"]')).toBeVisible()
     await expect(page.locator('.careers a[href="mailto:hr@atl-design.com"]')).toBeVisible()
+    await expect(page.locator('.careers a[href="tel:+862152137649"]')).toBeVisible()
   }
 })
 
