@@ -8,6 +8,7 @@ const photos = ['[data-reveal] img']
 const DISSOLVE = 320
 const REVEAL_ARRIVAL = { expectedMs: 600, slackMs: 450 }
 const SLOW_PHOTO = 1200
+const SLOW_SCRIPT = 800
 
 async function warm(page: Page) {
   await page.goto(`${DEV}/dev/reveal`)
@@ -143,6 +144,23 @@ test.describe('loading', () => {
       page,
       () => page.goto(`${DEV}/dev/reveal`),
       { expectedMs: 1200, photos, tailMs: 1500 },
+      testInfo,
+    )
+    expect(problems).toEqual([])
+  })
+
+  test('on a slow phone the first load starts in low light before scripts run', async ({
+    page,
+  }, testInfo) => {
+    await page.route('**/_nuxt/*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, SLOW_SCRIPT))
+      await route.continue()
+    })
+    await page.setContent('<body style="margin:0;background:#0b0b0d">')
+    const problems = await recordTransition(
+      page,
+      () => page.goto(`${DEV}/dev/reveal`),
+      { expectedMs: 1200, photos, tailMs: 1500, timed: false, startsInLowLight: true },
       testInfo,
     )
     expect(problems).toEqual([])

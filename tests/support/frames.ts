@@ -19,6 +19,7 @@ export interface FrameRules {
   slackMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  startsInLowLight?: boolean
 }
 
 const BLANK = 0.004
@@ -30,6 +31,7 @@ const LOW_LIGHT_FLOOR = 0.15
 const DARKER_BY = 0.03
 const BRIGHTER_BY = 0.25
 const MOVED_PX = 1
+const LOW_LIGHT_START = 0.5
 
 const meanDiff = (a: number[], b: number[]) =>
   a.reduce((sum, value, i) => sum + Math.abs(value - (b[i] ?? 0)), 0) / a.length
@@ -109,6 +111,16 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   after.photos?.forEach((spread, i) => {
     if (spread < BLANK) problems.push(`photo area ${i + 1} is still empty at the end`)
   })
+
+  if (rules.startsInLowLight)
+    after.photos?.forEach((end, i) => {
+      const first = frames.slice(1).find((frame) => (frame.photos?.[i] ?? 0) >= BLANK)
+      const start = first?.photos?.[i] ?? 0
+      if (first && start > end * LOW_LIGHT_START)
+        problems.push(
+          `photo area ${i + 1} first shows at ${first.t} ms in full light (${start.toFixed(2)}, ends ${end.toFixed(2)})`,
+        )
+    })
 
   const took = rules.timed === false ? undefined : changeTook(frames)
   const slack = rules.slackMs ?? Math.max(150, rules.expectedMs * 0.5)

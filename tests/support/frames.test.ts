@@ -89,6 +89,20 @@ describe('flashes and empty frames', () => {
       'photo area 2 is still empty at the end',
     ])
   })
+
+  it.each([
+    ['passes', 0.03, []],
+    ['fails', 0.1, ['photo area 1 first shows at 35 ms in full light (0.10, ends 0.12)']],
+  ])(
+    '%s when a photo should start in low light and first shows at %s contrast',
+    (_, start, expected) => {
+      const frames = dissolve(0.3, 0.3, 320).map((f, i) => ({ ...f, photos: [i === 0 ? 0 : 0.12] }))
+      frames[1] = { ...frames[1], photos: [start] }
+      expect(
+        analyseFrames(frames, { expectedMs: 320, timed: false, startsInLowLight: true }),
+      ).toEqual(expected)
+    },
+  )
 })
 
 describe('parts that should stay still', () => {

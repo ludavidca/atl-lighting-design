@@ -13,6 +13,7 @@ export interface TransitionCheck {
   tailMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  startsInLowLight?: boolean
 }
 
 interface Measured {
@@ -272,6 +273,7 @@ export async function recordTransition(
     slackMs: check.slackMs,
     timed: chromium && check.timed !== false,
     throughAnotherPage: check.throughAnotherPage,
+    startsInLowLight: check.startsInLowLight,
   })
   if (problems.length) {
     const dir = testInfo.outputPath('frames')

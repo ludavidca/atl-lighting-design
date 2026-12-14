@@ -2,8 +2,8 @@ import type { Ref } from 'vue'
 import { isLanguageSwitch } from './useSiteNav'
 
 const REVEAL = {
-  text: { from: 0.2, duration: 640, delay: 80 },
-  photo: { from: 0.22, duration: 960 },
+  text: { duration: 640, delay: 80 },
+  photo: { duration: 960 },
 } as const
 
 const STAGGER = 80
@@ -30,14 +30,15 @@ export function revealPlan(boxes: Box[], viewportHeight: number): RevealStep[] {
 
 function animatePart(part: HTMLElement, isUnit: boolean, delay: number) {
   const photo = part.matches('img, [data-reveal-photo]')
+  const from = { opacity: getComputedStyle(part).opacity }
   const animation = photo
-    ? part.animate([{ opacity: REVEAL.photo.from }, { opacity: 1 }], {
+    ? part.animate([from, { opacity: 1 }], {
         duration: REVEAL.photo.duration,
         delay,
         easing: SOFT,
         fill: 'backwards',
       })
-    : part.animate([{ opacity: REVEAL.text.from }, { opacity: 1 }], {
+    : part.animate([from, { opacity: 1 }], {
         duration: REVEAL.text.duration,
         delay: delay + (isUnit ? 0 : REVEAL.text.delay),
         easing: OUT,
@@ -58,6 +59,21 @@ function animatePart(part: HTMLElement, isUnit: boolean, delay: number) {
   return animation
 }
 
+function reveal(page: HTMLElement) {
+  const units = [...page.querySelectorAll<HTMLElement>('[data-reveal]')]
+  const plan = revealPlan(
+    units.map((unit) => unit.getBoundingClientRect()),
+    window.innerHeight,
+  )
+  return plan.flatMap(({ index, delay }) => {
+    const unit = units[index]
+    if (!unit) return []
+    const parts =
+      unit.dataset.reveal === 'self' ? [unit] : [...unit.children].map((n) => n as HTMLElement)
+    return parts.map((part) => animatePart(part, part === unit, delay))
+  })
+}
+
 export function useReveal(root: Ref<HTMLElement | null>) {
   const route = useRoute()
   const router = useRouter()
@@ -72,25 +88,12 @@ export function useReveal(root: Ref<HTMLElement | null>) {
   const still = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
   onMounted(() => {
+    const page = root.value
+    if (!page) return
     const from = router.options.history.state.back
-    if (
-      !root.value ||
-      still().matches ||
-      isLanguageSwitch(typeof from === 'string' ? from : '', route.path)
-    )
-      return
-    const units = [...root.value.querySelectorAll<HTMLElement>('[data-reveal]')]
-    const plan = revealPlan(
-      units.map((unit) => unit.getBoundingClientRect()),
-      window.innerHeight,
-    )
-    animations = plan.flatMap(({ index, delay }) => {
-      const unit = units[index]
-      if (!unit) return []
-      const parts =
-        unit.dataset.reveal === 'self' ? [unit] : [...unit.children].map((n) => n as HTMLElement)
-      return parts.map((part) => animatePart(part, part === unit, delay))
-    })
+    if (!still().matches && !isLanguageSwitch(typeof from === 'string' ? from : '', route.path))
+      animations = reveal(page)
+    page.dataset.revealed = ''
     motion = still()
     motion.addEventListener('change', stop, { once: true })
     window.addEventListener('beforeprint', stop, { once: true })

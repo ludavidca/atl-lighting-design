@@ -193,6 +193,19 @@ button {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal-root]:not([data-revealed]) {
+    & [data-reveal='self'],
+    & [data-reveal]:not([data-reveal='self']) > * {
+      opacity: 0.2;
+    }
+
+    & [data-reveal]:not([data-reveal='self']) > :is(img, [data-reveal-photo]) {
+      opacity: 0.22;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
