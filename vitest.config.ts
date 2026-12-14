@@ -16,6 +16,7 @@ export default defineConfig(async () => ({
       exclude: [
         '**/*.test.ts',
         'functions/src/index.ts',
+        'functions/src/options.ts',
         'functions/src/editor/index.ts',
         'functions/src/editor/github.ts',
         'functions/src/photos/index.ts',
