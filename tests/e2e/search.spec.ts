@@ -19,7 +19,9 @@ test('T011-3 the index downloads only when search opens, and Escape gives focus 
   await page.waitForLoadState('networkidle')
   expect(fetched).toEqual([])
 
-  const layer = await openSearch(page, '/news')
+  await page.locator('.search-button:visible').focus()
+  await page.keyboard.press('Enter')
+  const layer = page.getByRole('dialog')
   await expect(layer.getByRole('searchbox')).toBeFocused()
   await expect(layer.getByRole('link', { name: 'Hospitality' })).toBeVisible()
   expect(fetched).toEqual([`${DEV}/search/en.json`])

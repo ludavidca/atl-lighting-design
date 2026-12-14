@@ -39,6 +39,12 @@ watch(
 )
 watch([query, () => props.groups, () => props.browse], () => (selected.value = -1))
 
+function shut() {
+  dialog.value?.close()
+  button.value?.focus()
+  emit('close')
+}
+
 function move(step: number) {
   const count = keys.value.length
   if (!count) return
@@ -79,7 +85,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
       ref="dialog"
       class="search-layer"
       :aria-label="$t('search.label')"
-      @cancel.prevent="emit('close')"
+      @cancel.prevent="shut"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
     >
