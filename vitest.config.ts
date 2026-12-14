@@ -10,6 +10,7 @@ export default defineConfig(async () => ({
         'functions/src/**/*.ts',
         'app/composables/**/*.ts',
         'layers/admin/app/composables/**/*.ts',
+        'layers/admin/app/logic/**/*.ts',
         'scripts/lib/**/*.ts',
         'build/**/*.{ts,mjs}',
       ],
@@ -33,7 +34,7 @@ export default defineConfig(async () => ({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['{build,scripts,shared,tests,functions/test,app}/**/*.test.ts'],
+          include: ['{build,scripts,shared,tests,functions/test,app,layers}/**/*.test.ts'],
           exclude: ['**/*.nuxt.test.ts', '**/*.emulator.test.ts', '**/node_modules/**'],
           testTimeout: 180_000,
           hookTimeout: 180_000,

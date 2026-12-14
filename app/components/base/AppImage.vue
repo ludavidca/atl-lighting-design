@@ -37,7 +37,8 @@ onMounted(() => {
   if (img?.complete) status.value = img.naturalWidth > 0 ? 'loaded' : 'failed'
 })
 
-const sources = computed(() => photoSources(shown.value))
+const sourcesOf = inject(PHOTO_SOURCES, photoSources)
+const sources = computed(() => sourcesOf(shown.value))
 const size = computed(() => editedSize(shown.value))
 const position = computed(() =>
   props.fit === 'cover' ? focusPosition(shown.value) : 'calc(var(--contain-x, 0.5) * 100%) 50%',
@@ -57,7 +58,7 @@ watch(
   () => props.image,
   async (next) => {
     const ticket = ++swap
-    const result: Status = await preparePhoto(next, props.sizes).then(
+    const result: Status = await preparePhoto(next, props.sizes, sourcesOf(next)).then(
       () => 'loaded',
       () => 'failed',
     )
@@ -71,7 +72,9 @@ let prefetched = false
 function prefetchNext() {
   if (!props.prefetch || prefetched) return
   prefetched = true
-  preparePhoto(props.prefetch, props.prefetchSizes).catch(() => (prefetched = false))
+  preparePhoto(props.prefetch, props.prefetchSizes, sourcesOf(props.prefetch)).catch(
+    () => (prefetched = false),
+  )
 }
 
 if (props.priority) {

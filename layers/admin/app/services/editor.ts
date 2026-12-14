@@ -1,0 +1,407 @@
+import { computed, effectScope, reactive, ref, shallowRef, watch } from 'vue'
+import type { Image, Text } from '../../../../shared/schema/content'
+import { MESSAGES } from '../../../../shared/schema/messages'
+import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
+import { photoFolder } from '../../../../shared/schema/photos'
+import {
+  changes,
+  draftSnapshot,
+  keepLaterEdits,
+  rebase,
+  startDraft,
+  type Draft,
+} from '../logic/draft'
+import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
+import { addPhotos, editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
+import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import {
+  isPending,
+  photoId,
+  restoreJobs,
+  screenFiles,
+  type Job,
+  type Refusal,
+} from '../logic/uploads'
+import type { PreviewView } from '../screens'
+import type { Lang } from '../words'
+import type { Account, LinkOutcome, PhotoSize, Services } from './firebase'
+
+type Loading = 'loading' | 'ready' | 'failed'
+
+interface SavedDraft {
+  owner: string
+  draft: Draft
+}
+
+const KEYS = {
+  draft: 'atl-editor-draft',
+  jobs: 'atl-editor-uploads',
+  publishing: 'atl-editor-publishing',
+  lang: 'atl-editor-language',
+  preview: 'atl-editor-preview',
+} as const
+
+const POLL_MS = 15_000
+const PHOTO_POLL_MS = 2_000
+const PHOTO_WAIT_MS = 10 * 60_000
+const SAVE_DELAY_MS = 300
+
+function forget(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    return
+  }
+}
+
+function stored<T>(key: string, fallback: T): T {
+  try {
+    const text = localStorage.getItem(key)
+    return text === null ? fallback : (JSON.parse(text) as T)
+  } catch {
+    return fallback
+  }
+}
+
+const store = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    return
+  }
+}
+
+const sleep = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+
+const services = shallowRef<Services>()
+const account = ref<Account | { kind: 'loading' } | { kind: 'unavailable' }>({ kind: 'loading' })
+const lang = ref<Lang>('cn')
+const draft = shallowRef<Draft>()
+const loading = ref<Loading>('loading')
+const jobs = ref<Job[]>([])
+const publishing = ref<Publishing>({ kind: 'idle' })
+const online = ref(true)
+const urls = reactive(new Map<string, string>())
+const files = new Map<string, File>()
+let started = false
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+const found = computed(() => (draft.value ? problems(draft.value) : []))
+const pending = computed(() => jobs.value.filter(isPending).length)
+const changeCount = computed(() => (draft.value ? changes(draft.value).length : 0))
+
+function setJob(key: string, change: Partial<Job>) {
+  jobs.value = jobs.value.map((job) => (job.key === key ? { ...job, ...change } : job))
+}
+
+let latestLoad = 0
+async function freshContent(api: Services) {
+  const run = ++latestLoad
+  const fresh = await api.loadContent()
+  return run === latestLoad ? fresh : undefined
+}
+
+async function load() {
+  const api = services.value
+  if (!api || publishing.value.kind === 'sending') return
+  loading.value = 'loading'
+  try {
+    const fresh = await freshContent(api)
+    if (fresh) draft.value = rebase(draft.value, fresh)
+    loading.value = 'ready'
+  } catch {
+    loading.value = draft.value ? 'ready' : 'failed'
+  }
+}
+
+async function waitForPhoto(folder: string, id: string) {
+  const api = services.value
+  if (!api) throw new Error('not connected')
+  for (let waited = 0; waited < PHOTO_WAIT_MS; waited += PHOTO_POLL_MS) {
+    const state = await api.photoState(folder, id)
+    if (state.kind !== 'waiting') return state
+    await sleep(PHOTO_POLL_MS)
+  }
+  return { kind: 'waiting' } as const
+}
+
+async function runJob(key: string) {
+  const api = services.value
+  const file = files.get(key)
+  const job = jobs.value.find((item) => item.key === key)
+  if (!api || !file || !job) return
+  setJob(key, { stage: 'uploading', progress: 0 })
+  try {
+    const id = job.id ?? (await photoId(await file.arrayBuffer()))
+    setJob(key, { id })
+    if ((await api.photoState(id, id)).kind !== 'ready') {
+      await api
+        .upload(id, file, (progress) => {
+          setJob(key, { progress })
+        })
+        .catch(async (error: unknown) => {
+          if ((await api.photoState(id, id)).kind === 'waiting') throw error
+        })
+    }
+    setJob(key, { stage: 'processing', progress: 100 })
+    const state = await waitForPhoto(id, id)
+    if (state.kind === 'refused') {
+      setJob(key, { stage: 'failed', message: state.message })
+      return
+    }
+    if (state.kind !== 'ready') throw new Error('photo not ready')
+    const project = jobs.value.find((item) => item.key === key)?.project ?? job.project
+    edit((current) =>
+      updateProject(current, project, (item) =>
+        addPhotos(item, [{ id, width: state.width, height: state.height }]),
+      ),
+    )
+    jobs.value = jobs.value.filter((item) => item.key !== key)
+    files.delete(key)
+  } catch {
+    setJob(key, { stage: 'failed' })
+  }
+}
+
+function photoUrl(image: Image, size: PhotoSize = 'thumb'): string | undefined {
+  const folder = `${photoFolder(image)}:${size}`
+  const api = services.value
+  if (!urls.has(folder) && api) {
+    urls.set(folder, '')
+    void api.photoUrl(image, size).then(
+      (url) => urls.set(folder, url),
+      () => undefined,
+    )
+  }
+  return urls.get(folder) || undefined
+}
+
+const preview = shallowRef<{ content: ContentSnapshot; view: PreviewView } | null>(null)
+
+function openPreview(content: ContentSnapshot) {
+  preview.value = { content, view: { lang: lang.value, device: 'computer' } }
+}
+
+function writePreview(page: PreviewPage) {
+  const shown = preview.value
+  if (!shown) return
+  const files = Object.fromEntries(
+    Object.entries(shown.content.files).map(([path, file]) => [path, file.text]),
+  )
+  const photos = Object.fromEntries(
+    previewImages(files, page).flatMap((image) => {
+      const url = photoUrl(image, 'large')
+      return url ? [[photoFolder(image), url]] : []
+    }),
+  )
+  store(KEYS.preview, { files, photos, page, lang: shown.view.lang } satisfies PreviewInput)
+}
+
+export const readPreview = () => stored<PreviewInput | null>(KEYS.preview, null)
+export const PREVIEW_KEY = KEYS.preview
+
+function edit(change: (current: Draft) => Draft) {
+  if (draft.value) draft.value = change(draft.value)
+}
+
+async function pollStatus() {
+  const api = services.value
+  while (api && isWaiting(publishing.value)) {
+    const { commit } = publishing.value
+    try {
+      const status = await api.publishStatus(commit)
+      publishing.value = { kind: status, commit }
+    } catch {
+      return
+    }
+    if (isWaiting(publishing.value)) await sleep(POLL_MS)
+  }
+}
+
+type Connect = () => Promise<Services>
+const firebase: Connect = async () => (await import('./firebase')).connect()
+
+export async function startEditor(connect: Connect = firebase) {
+  if (started) return
+  started = true
+  lang.value = stored<Lang>(KEYS.lang, 'cn')
+  let saved = stored<SavedDraft | null>(KEYS.draft, null)
+  jobs.value = restoreJobs(stored<Job[]>(KEYS.jobs, []))
+  const before = stored<Publishing>(KEYS.publishing, { kind: 'idle' })
+  publishing.value = before.kind === 'sending' ? { kind: 'idle' } : before
+  online.value = navigator.onLine
+  addEventListener('online', () => {
+    online.value = true
+  })
+  addEventListener('offline', () => {
+    online.value = false
+  })
+  const saveDraft = () => {
+    clearTimeout(saveTimer)
+    const owner = account.value.kind === 'editor' ? account.value.email : undefined
+    if (owner && draft.value) store(KEYS.draft, { owner, draft: draft.value } satisfies SavedDraft)
+  }
+  addEventListener('pagehide', saveDraft)
+  effectScope(true).run(() => {
+    watch(lang, (value) => {
+      store(KEYS.lang, value)
+    })
+    watch(draft, () => {
+      clearTimeout(saveTimer)
+      saveTimer = setTimeout(saveDraft, SAVE_DELAY_MS)
+    })
+    watch(jobs, (value) => {
+      store(KEYS.jobs, value)
+    })
+    watch(publishing, (value) => {
+      store(KEYS.publishing, value)
+    })
+  })
+
+  let api: Services
+  try {
+    api = await connect()
+  } catch {
+    account.value = { kind: 'unavailable' }
+    return
+  }
+  services.value = api
+  api.watchAccount((next) => {
+    const was = account.value.kind
+    account.value = next
+    if (next.kind === 'editor' && was !== 'editor') {
+      if (saved?.owner === next.email) draft.value = saved.draft
+      else forget(KEYS.draft)
+      saved = null
+      void load()
+      void pollStatus()
+    }
+  })
+}
+
+export function useEditor() {
+  return {
+    account,
+    lang,
+    draft,
+    loading,
+    jobs,
+    publishing,
+    online,
+    found,
+    pending,
+    changeCount,
+    edit,
+    load,
+    sendLink: (email: string) => services.value?.sendLink(email, lang.value),
+    finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
+      (await services.value?.finishLink(href, email)) ?? 'not-a-link',
+    async signOut() {
+      preview.value = null
+      for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
+      draft.value = undefined
+      jobs.value = []
+      publishing.value = { kind: 'idle' }
+      await services.value?.signOut()
+    },
+
+    addFiles(project: string, chosen: readonly File[]): Refusal[] {
+      const { accepted, refused } = screenFiles(chosen)
+      for (const file of accepted) {
+        const key = crypto.randomUUID()
+        files.set(key, file)
+        jobs.value = [
+          ...jobs.value,
+          { key, project, name: file.name, stage: 'uploading', progress: 0 },
+        ]
+        void runJob(key)
+      }
+      return refused
+    },
+    retry: (key: string) => runJob(key),
+    rename(from: string): string {
+      const current = draft.value
+      const name = current && findProject(current, from)?.title.en
+      if (!current || name === undefined) return from
+      const renamed = renameProject(current, from, name)
+      draft.value = renamed.draft
+      jobs.value = jobs.value.map((job) =>
+        job.project === from ? { ...job, project: renamed.slug } : job,
+      )
+      return renamed.slug
+    },
+    canRetry: (key: string) => files.has(key),
+    removeJob(key: string) {
+      files.delete(key)
+      jobs.value = jobs.value.filter((job) => job.key !== key)
+    },
+
+    async editPhoto(project: string, image: Image): Promise<Text | undefined> {
+      const api = services.value
+      if (!api) return MESSAGES['publish-failed']
+      try {
+        if (image.rotate || image.crop) await api.photoEdited(image)
+      } catch {
+        return MESSAGES['photo-edit']
+      }
+      edit((current) => updateProject(current, project, (item) => editPhoto(item, image)))
+      return undefined
+    },
+
+    photoUrl,
+    preview,
+    writePreview,
+    openPreview,
+    showDraftPreview() {
+      if (draft.value) openPreview(draftSnapshot(draft.value))
+    },
+    setPreviewView(view: PreviewView | null) {
+      preview.value = view && preview.value ? { ...preview.value, view } : null
+    },
+
+    async publish() {
+      const api = services.value
+      const sent = draft.value
+      if (!api || !sent || publishing.value.kind === 'sending') return
+      publishing.value = { kind: 'sending' }
+      latestLoad++
+      let result: PublishResult
+      try {
+        result = await api.publish({ changes: changes(sent) })
+      } catch (error) {
+        const text = (error as { text?: Text }).text
+        publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
+        return
+      }
+      publishing.value = afterPublish(result)
+      if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
+      void pollStatus()
+      try {
+        const fresh = await freshContent(api)
+        if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
+      } catch {
+        setTimeout(() => void load(), POLL_MS)
+      }
+    },
+    async discardAndReload() {
+      const api = services.value
+      if (!api) return
+      loading.value = 'loading'
+      try {
+        const fresh = await freshContent(api)
+        if (fresh) draft.value = startDraft(fresh)
+        else if (draft.value) draft.value = startDraft(draft.value.base)
+        publishing.value = { kind: 'idle' }
+        loading.value = 'ready'
+      } catch {
+        loading.value = 'failed'
+      }
+    },
+    closePublishing() {
+      if (!isWaiting(publishing.value)) publishing.value = { kind: 'idle' }
+    },
+  }
+}

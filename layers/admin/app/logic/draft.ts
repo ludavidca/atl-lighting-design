@@ -1,0 +1,110 @@
+import type { z } from 'zod'
+import type { awards, Categories, home, Order, Project } from '../../../../shared/schema/content'
+import type { ContentSnapshot, PublishRequest } from '../../../../shared/schema/publish'
+
+type Draftable<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
+
+export type ProjectFile = Draftable<Project, 'cover' | 'hidden' | 'machineTranslated'>
+
+interface ContentFiles {
+  'categories.json': Categories
+  'order.json': Order
+  'awards.json': z.input<typeof awards>
+  'pages/home.json': z.input<typeof home>
+}
+
+export interface Draft {
+  base: ContentSnapshot
+  edits: Record<string, unknown>
+}
+
+export type Change = PublishRequest['changes'][number]
+
+export const serialise = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+
+export function startDraft(base: ContentSnapshot): Draft {
+  return { base, edits: {} }
+}
+
+export function readFile(draft: Draft, path: string): unknown {
+  if (Object.hasOwn(draft.edits, path)) return draft.edits[path]
+  const file = draft.base.files[path]
+  return file === undefined ? null : JSON.parse(file.text)
+}
+
+export const readContentFile = <P extends keyof ContentFiles>(draft: Draft, path: P) =>
+  readFile(draft, path) as ContentFiles[P] | null
+
+export const readProject = (draft: Draft, path: string) =>
+  readFile(draft, path) as ProjectFile | null
+
+export function writeFile(draft: Draft, path: string, value: unknown): Draft {
+  return { ...draft, edits: { ...draft.edits, [path]: value } }
+}
+
+function filePaths(draft: Draft): string[] {
+  const paths = new Set([...Object.keys(draft.base.files), ...Object.keys(draft.edits)])
+  return [...paths].filter((path) => readFile(draft, path) !== null).sort()
+}
+
+export function changes(draft: Draft): Change[] {
+  return Object.entries(draft.edits).flatMap(([path, value]): Change[] => {
+    const base = draft.base.files[path]
+    const text = value === null ? null : serialise(value)
+    if (base === undefined) return text === null ? [] : [{ path, version: null, text }]
+    if (text !== null && text === serialise(JSON.parse(base.text))) return []
+    return [{ path, version: base.version, text }]
+  })
+}
+
+export function draftTexts(draft: Draft): Record<string, string> {
+  return Object.fromEntries(
+    filePaths(draft).map((path) => [path, serialise(readFile(draft, path))]),
+  )
+}
+
+const same = (value: unknown, file: ContentSnapshot['files'][string] | undefined) =>
+  value === null
+    ? file === undefined
+    : file !== undefined && serialise(value) === serialise(JSON.parse(file.text))
+
+export function rebase(draft: Draft | undefined, fresh: ContentSnapshot): Draft {
+  if (!draft) return startDraft(fresh)
+  const edits = Object.fromEntries(
+    Object.entries(draft.edits).filter(([path, value]) => !same(value, fresh.files[path])),
+  )
+  const kept = Object.entries(fresh.files).filter(([path]) => !Object.hasOwn(edits, path))
+  const old = Object.keys(edits).flatMap((path) => {
+    const file = draft.base.files[path]
+    return file ? [[path, file] as const] : []
+  })
+  return { base: { commit: fresh.commit, files: Object.fromEntries([...kept, ...old]) }, edits }
+}
+
+export function draftSnapshot(draft: Draft): ContentSnapshot {
+  const files = Object.entries(draftTexts(draft)).map(
+    ([path, text]) => [path, { version: draft.base.files[path]?.version ?? '', text }] as const,
+  )
+  return { commit: draft.base.commit, files: Object.fromEntries(files) }
+}
+
+export function keepLaterEdits(sent: Draft, current: Draft, fresh: ContentSnapshot): Draft {
+  const later = Object.entries(current.edits).filter(
+    ([path, value]) =>
+      !Object.hasOwn(sent.edits, path) || serialise(value) !== serialise(sent.edits[path]),
+  )
+  const known = (path: string) => {
+    if (Object.hasOwn(sent.edits, path)) return sent.edits[path]
+    const file = current.base.files[path]
+    return file ? (JSON.parse(file.text) as unknown) : null
+  }
+  const stale = later.map(([path]) => path).filter((path) => !same(known(path), fresh.files[path]))
+  const files = Object.fromEntries([
+    ...Object.entries(fresh.files).filter(([path]) => !stale.includes(path)),
+    ...stale.flatMap((path) => {
+      const file = current.base.files[path]
+      return file ? [[path, file] as const] : []
+    }),
+  ])
+  return { base: { commit: fresh.commit, files }, edits: Object.fromEntries(later) }
+}

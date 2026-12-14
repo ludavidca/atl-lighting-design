@@ -60,9 +60,6 @@
     "map": "Open {name} in a map app",
     "careers": "Join Us"
   },
-  "admin": {
-    "title": "ATL Admin"
-  },
   "dev": {
     "title": "Components",
     "header": "Header",

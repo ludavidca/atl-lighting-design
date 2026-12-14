@@ -10,7 +10,7 @@ jobs:
   static:
     name: lint, types, unit tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +29,8 @@ jobs:
       - run: npm run test
       - run: npm run test:emulator
       - run: npm run validate -- tests/fixtures/content
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:editor
       - run: npm run build
       - run: npm run check:output
 

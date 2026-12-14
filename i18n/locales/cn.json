@@ -60,9 +60,6 @@
     "map": "在地图应用中打开{name}",
     "careers": "招聘信息"
   },
-  "admin": {
-    "title": "ATL 内容管理"
-  },
   "dev": {
     "title": "组件",
     "header": "页眉",

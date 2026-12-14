@@ -1,0 +1,161 @@
+<script setup lang="ts">
+import '../assets/editor.css'
+import type { Device, PreviewView, Screen, Section, SiteStatus } from '../screens'
+import { words, type Lang, type WordKey } from '../words'
+import type { IconName } from './EditorIcon.vue'
+
+const props = defineProps<{
+  screen: Screen
+  lang: Lang
+  section: Section
+  back?: { to: string; label: WordKey }
+  changes: number
+  status: SiteStatus
+  online: boolean
+  loadFailed: boolean
+  preview: PreviewView | null
+}>()
+
+const emit = defineEmits<{
+  language: []
+  signOut: []
+  reload: []
+  preview: []
+  previewLanguage: [lang: Lang]
+  previewDevice: [device: Device]
+  closePreview: []
+}>()
+
+const w = (key: WordKey) => words[key][props.lang]
+
+const STATUS = {
+  changes: 'savedHere',
+  publishing: 'publishing',
+  failed: 'notLiveYet',
+  'up-to-date': 'upToDate',
+} as const satisfies Record<SiteStatus, WordKey>
+
+const NAV: { id: Section; icon: IconName; to?: string }[] = [
+  { id: 'projects', icon: 'projects', to: '/admin' },
+  { id: 'news', icon: 'news' },
+  { id: 'awards', icon: 'awards' },
+  { id: 'home', icon: 'home' },
+  { id: 'contact', icon: 'contact' },
+]
+</script>
+
+<template>
+  <div class="editor" :lang="lang === 'cn' ? 'zh-CN' : 'en'">
+    <div v-if="screen === 'phone' || screen === 'sign-in' || screen === 'denied'" class="centre">
+      <div class="panel" :class="{ phone: screen === 'phone' }">
+        <div class="brand">
+          <b>{{ w('brand') }}</b><span>{{ w('editorName') }}</span>
+        </div>
+        <slot name="outside" />
+        <p class="frame-foot">
+          <button class="btn quiet" type="button" @click="emit('language')">
+            {{ w('otherLanguage') }}
+          </button>
+          <button
+            v-if="screen === 'denied'"
+            class="btn quiet"
+            type="button"
+            @click="emit('signOut')"
+          >
+            {{ w('useAnotherEmail') }}
+          </button>
+        </p>
+        <p class="love">
+          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
+        </p>
+      </div>
+    </div>
+    <div v-else-if="screen === 'loading'" class="centre" role="status">
+      <p class="muted">{{ w('loading') }}</p>
+    </div>
+    <div v-else-if="screen === 'unavailable'" class="centre" role="alert">
+      <div class="panel">
+        <h1>{{ w('unavailableTitle') }}</h1>
+        <p class="soft">{{ w('unavailableBody') }}</p>
+      </div>
+    </div>
+    <template v-else>
+      <nav class="side" :aria-label="w('mainMenu')">
+        <NuxtLink class="brand" to="/admin">
+          <b>{{ w('brand') }}</b><span>{{ w('editorName') }}</span>
+        </NuxtLink>
+        <template v-for="item in NAV" :key="item.id">
+          <NuxtLink
+            v-if="item.to"
+            :to="item.to"
+            class="item"
+            :class="{ on: section === item.id }"
+            :aria-current="section === item.id ? 'page' : undefined"
+            :title="w(item.id)"
+          >
+            <EditorIcon :name="item.icon" /><span>{{ w(item.id) }}</span>
+          </NuxtLink>
+          <span v-else class="item soon" aria-disabled="true" :title="w('comingSoon')">
+            <EditorIcon :name="item.icon" /><span>{{ w(item.id) }}</span>
+          </span>
+        </template>
+        <div class="gap" />
+        <slot name="help" />
+        <button class="item" type="button" :title="w('otherLanguage')" @click="emit('language')">
+          <b class="lang-mark">{{ w('otherLanguageShort') }}</b><span>{{
+            w('otherLanguage')
+          }}</span>
+        </button>
+        <button class="item" type="button" :title="w('signOut')" @click="emit('signOut')">
+          <EditorIcon name="logout" /><span>{{ w('signOut') }}</span>
+        </button>
+        <p class="love">
+          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
+        </p>
+      </nav>
+      <div class="page">
+        <header class="top">
+          <NuxtLink v-if="back" class="back" :to="back.to">
+            <EditorIcon name="left" />{{ w(back.label) }}
+          </NuxtLink>
+          <div class="end">
+            <span class="state" :class="{ warn: status === 'failed' }">
+              <EditorIcon :name="status === 'failed' ? 'warn' : 'check'" />{{ w(STATUS[status]) }}
+            </span>
+            <button class="btn" type="button" @click="emit('preview')">
+              <EditorIcon name="eye" />{{ w('preview') }}
+            </button>
+            <NuxtLink
+              v-if="section !== 'publish'"
+              class="btn"
+              :class="{ primary: changes > 0 }"
+              to="/admin/publish"
+            >
+              <EditorIcon name="publish" />{{ w('publish') }}
+              <span v-if="changes" class="count">{{ changes }}</span>
+            </NuxtLink>
+          </div>
+        </header>
+        <div v-if="!online" class="banner warn" role="status">
+          <EditorIcon name="offline" /><span>{{ w('offline') }}</span>
+          <slot name="help-link" />
+        </div>
+        <div v-else-if="loadFailed" class="banner warn" role="status">
+          <EditorIcon name="alert" /><span>{{ w('loadFailed') }}</span>
+          <button class="btn" type="button" @click="emit('reload')">
+            <EditorIcon name="retry" />{{ w('tryAgain') }}
+          </button>
+        </div>
+        <slot />
+      </div>
+      <PreviewPanel
+        v-if="preview"
+        :lang="lang"
+        :view="preview"
+        @language="(next: Lang) => emit('previewLanguage', next)"
+        @device="(next: Device) => emit('previewDevice', next)"
+        @close="emit('closePreview')"
+      />
+    </template>
+  </div>
+</template>

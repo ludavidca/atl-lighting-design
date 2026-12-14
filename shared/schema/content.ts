@@ -48,7 +48,7 @@ const fieldPaths = unique(
   200,
 ).default([])
 
-const year = z.number().int().min(1990).max(2100)
+export const year = z.number().int().min(1990).max(2100)
 const unit = z.number().min(0).max(1)
 const pixel = z.number().int().max(20_000)
 

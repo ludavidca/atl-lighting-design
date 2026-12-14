@@ -49,7 +49,20 @@ export function fakeGithub(start: Record<string, string>) {
       files.set(path, text)
       head = blob(`elsewhere ${text}`)
     },
-    serve: (port: number) => serve(repo, port),
+    serve: (port: number) =>
+      serve(repo, port, {
+        'fail-next-commit': () => {
+          failures++
+        },
+        'build-failed': () => {
+          runs.unshift({ commit: head, state: 'failed' })
+        },
+        file: (path: string) => files.get(path),
+        'edit-elsewhere': (path: string) => {
+          files.set(path, `${files.get(path) ?? ''}\n`)
+          head = blob(`elsewhere ${String(commits.length)} ${path}`)
+        },
+      }),
   }
 }
 
@@ -61,7 +74,15 @@ interface GraphqlCommit {
 
 const strip = (path: string) => path.replace(/^content\//, '')
 
-function serve(repo: Repo, port: number): Promise<Server> {
+type Controls = Partial<Record<string, (path: string) => unknown>>
+
+const GITHUB_STATE: Record<Run['state'], { status: string; conclusion: string | null }> = {
+  running: { status: 'in_progress', conclusion: null },
+  passed: { status: 'completed', conclusion: 'success' },
+  failed: { status: 'completed', conclusion: 'failure' },
+}
+
+function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
   const server = createServer((request, response) => {
     let body = ''
     request.on('data', (chunk: Buffer) => {
@@ -71,7 +92,20 @@ function serve(repo: Repo, port: number): Promise<Server> {
     async function answer() {
       const reply = (value: unknown) => response.end(JSON.stringify(value))
       try {
-        if (request.url?.includes('/actions/')) return reply({ workflow_runs: [] })
+        const control = /^\/fake\/([a-z-]+)\?path=(.*)$/.exec(request.url ?? '')
+        if (control) {
+          const [, name = '', path = ''] = control
+          return reply(controls[name]?.(decodeURIComponent(path)) ?? {})
+        }
+        if (request.url?.includes('/actions/')) {
+          const runs = await repo.runs()
+          return reply({
+            workflow_runs: runs.map((run) => ({
+              head_sha: run.commit,
+              ...GITHUB_STATE[run.state],
+            })),
+          })
+        }
         const { query, variables } = JSON.parse(body) as {
           query: string
           variables: { input?: GraphqlCommit }
