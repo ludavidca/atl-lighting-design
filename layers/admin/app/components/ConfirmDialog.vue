@@ -12,7 +12,13 @@ const emit = defineEmits<{ ok: []; cancel: []; alternative: [] }>()
 </script>
 
 <template>
-  <EditorDialog :close="close" alert labelledby="confirm-title" @close="emit('cancel')">
+  <EditorDialog
+    :close="close"
+    alert
+    labelledby="confirm-title"
+    describedby="confirm-body"
+    @close="emit('cancel')"
+  >
     <h2 id="confirm-title">{{ title }}</h2>
     <p id="confirm-body">{{ body }}</p>
     <div class="foot">

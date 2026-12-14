@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { useModal } from '../services/modal'
 
-defineProps<{ close: string; big?: boolean; alert?: boolean; labelledby: string }>()
+defineProps<{
+  close: string
+  big?: boolean
+  alert?: boolean
+  labelledby: string
+  describedby?: string
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 useModal(useTemplateRef<HTMLDialogElement>('root'))
@@ -13,6 +19,7 @@ useModal(useTemplateRef<HTMLDialogElement>('root'))
     class="scrim"
     :role="alert ? 'alertdialog' : undefined"
     :aria-labelledby="labelledby"
+    :aria-describedby="describedby"
     @cancel.prevent="emit('close')"
     @click.self="emit('close')"
   >

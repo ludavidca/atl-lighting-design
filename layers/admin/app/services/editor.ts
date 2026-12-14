@@ -393,6 +393,7 @@ export function useEditor() {
       try {
         const fresh = await freshContent(api)
         if (fresh) draft.value = startDraft(fresh)
+        else if (draft.value) draft.value = startDraft(draft.value.base)
         publishing.value = { kind: 'idle' }
         loading.value = 'ready'
       } catch {

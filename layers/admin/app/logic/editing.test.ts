@@ -153,6 +153,18 @@ describe('draft', () => {
     const next = keepLaterEdits(sent, current, fresh)
     expect(changes(next).map((change) => change.path)).toEqual(['projects/bodu-east-lane.json'])
     expect(next.base.commit).toBe(fresh.commit)
+
+    const again = updateProject(current, 'lakeside-office', (item) =>
+      setText(item, 'title', 'en', 'Lake again'),
+    )
+    const mine = draftSnapshot(sent)
+    const lake = 'projects/lakeside-office.json'
+    const published = {
+      commit: 'e'.repeat(40),
+      files: { ...mine.files, [lake]: { version: 'v-mine', text: mine.files[lake]?.text ?? '' } },
+    }
+    const rebased = keepLaterEdits(sent, again, published)
+    expect(changes(rebased).find((change) => change.path === lake)?.version).toBe('v-mine')
   })
 })
 
@@ -172,6 +184,11 @@ describe('projects by year', () => {
     expect(years(moved)[2]).toEqual([2024, ['jiangning-citizen-center', 'bodu-east-lane']])
     expect(valid(moved)).toEqual([])
     expect(changeLines(moved).map((line) => line.path)).toContain('order.json')
+    const added = addProject(start(), 'commercial').draft
+    expect(changeLines(added).map((line) => line.path)).not.toContain('order.json')
+    expect(
+      changeLines(moveProject(added, 'bodu-east-lane', 2024, 1)).map((line) => line.path),
+    ).toContain('order.json')
 
     const undated = moveProject(moved, 'bodu-east-lane', null, 1)
     expect(findProject(undated, 'bodu-east-lane')?.year).toBeUndefined()

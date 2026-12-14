@@ -1,7 +1,7 @@
 import type { Text } from '../../../../shared/schema/content'
 import type { PublishResult, PublishStatus } from '../../../../shared/schema/publish'
 import { validateContent, type Problem } from '../../../../shared/schema/validate'
-import { changes, draftTexts, type Draft } from './draft'
+import { changes, draftTexts, readContentFile, serialise, startDraft, type Draft } from './draft'
 
 export type Publishing =
   | { kind: 'idle' }
@@ -69,8 +69,18 @@ export function changeLines(draft: Draft): ChangeLine[] {
     const project = PROJECT_FILE.exec(path)?.[1]
     return project ? { path, kind, project } : { path, kind }
   })
-  const comesAndGoes = lines.some((line) => line.project && line.kind !== 'edited')
-  return comesAndGoes ? lines.filter((line) => line.path !== ORDER_FILE) : lines
+  const comesAndGoes = new Set(
+    lines.flatMap((line) => (line.project && line.kind !== 'edited' ? [line.project] : [])),
+  )
+  const rest = (from: Draft) =>
+    serialise(
+      Object.entries(readContentFile(from, ORDER_FILE) ?? {}).flatMap(([year, slugs]) => {
+        const kept = slugs.filter((slug) => !comesAndGoes.has(slug))
+        return kept.length ? [[year, kept]] : []
+      }),
+    )
+  const onlyThem = comesAndGoes.size > 0 && rest(draft) === rest(startDraft(draft.base))
+  return onlyThem ? lines.filter((line) => line.path !== ORDER_FILE) : lines
 }
 
 const SIDES = ['cn', 'en']
