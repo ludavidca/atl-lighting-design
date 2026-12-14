@@ -8,15 +8,14 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    concurrency:
-      group: deploy-live-check
-      cancel-in-progress: true
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read
+    outputs:
+      kind: ${{ steps.run.outputs.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,31 +24,40 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-      - run: npm ci
       - id: run
         run: |
           deployed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
           echo "kind=$(node scripts/deploy/choose-run.ts "$deployed")" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  checks:
+    needs: plan
+    if: needs.plan.outputs.kind == 'full'
+    concurrency:
+      group: deploy-live-checks
+      cancel-in-progress: true
+    uses: ./.github/workflows/checks.yml
+
+  check:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: deploy-live-check
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - if: hashFiles('content/**/*.json') != ''
         run: npm run validate
-      - if: steps.run.outputs.kind == 'full'
-        run: npx playwright install-deps chromium webkit && npm run check
-      - if: steps.run.outputs.kind == 'content'
-        run: |
-          npx playwright install --with-deps chromium
-          npm run build
-          npm run check:output
-          npm run smoke
+      - run: npm run build && npm run check:output
+      - if: needs.plan.outputs.kind == 'content'
+        run: npx playwright install --with-deps chromium && npm run smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -58,7 +66,8 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    needs: check
+    needs: [plan, checks, check]
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.plan.outputs.kind == 'content')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -71,14 +80,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
