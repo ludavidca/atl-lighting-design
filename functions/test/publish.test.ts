@@ -12,6 +12,7 @@ const start = content.files
 
 const PROJECT = 'projects/fangxia-hotel.json'
 const project = JSON.parse(start[PROJECT]) as Record<string, unknown>
+const order = JSON.parse(start['order.json']) as Record<string, string[] | undefined>
 const edited = (changes: Record<string, unknown>) =>
   JSON.stringify({ ...project, ...changes }, null, 2)
 
@@ -37,7 +38,11 @@ describe('publish', () => {
       change(PROJECT, edited({ year: 2024, title: { en: 'Fangxia', cn: '放下' } })),
       change(
         'order.json',
-        JSON.stringify({ '2024': ['fangxia-hotel'], none: ['han-culture-museum'] }),
+        JSON.stringify({
+          ...order,
+          '2023': order['2023']?.filter((slug) => slug !== 'fangxia-hotel'),
+          '2024': [...(order['2024'] ?? []), 'fangxia-hotel'],
+        }),
       ),
       change('news/ies-awards-2026.json', null),
     ])
