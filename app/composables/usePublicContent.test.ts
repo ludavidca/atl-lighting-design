@@ -15,7 +15,7 @@ describe('public content', () => {
     expect(() => publicFolder([{ ...han, year: 'soon' }], project)).toThrow()
   })
 
-  it('reads the fixture content folder', async () => {
+  it('reads the fixture content folder without hidden projects or editor-only fields', async () => {
     const content = publicContent({
       '': import.meta.glob('../../tests/fixtures/content/*.json', { import: 'default' }),
       projects: import.meta.glob('../../tests/fixtures/content/projects/*.json', {
@@ -24,6 +24,7 @@ describe('public content', () => {
     })
     const projects = await content.projects()
     expect(projects.map((item) => item.slug)).not.toContain('lakeside-office')
+    expect(JSON.stringify(projects)).not.toContain('machineTranslated')
     expect((await content.file('categories'))?.length).toBe(4)
     expect(await content.file('pages/home')).toBeUndefined()
   })
