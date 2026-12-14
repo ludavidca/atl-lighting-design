@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { findBlockedDomains, findBrokenLinks, findOversizedImages } from './output-checks.ts'
+import {
+  findBlockedDomains,
+  findBrokenLinks,
+  findEditorFields,
+  findOversizedImages,
+} from './output-checks.ts'
 
 const file = (path: string, text = '', size = text.length) => ({ path, text, size })
 
@@ -80,5 +85,21 @@ describe('broken links', () => {
   it('reports a missing page, image and stylesheet asset', () => {
     expect(broken('<a href="/nope"><img src="/gone.jpg">')).toHaveLength(2)
     expect(findBrokenLinks([file('_nuxt/a.css', 'a{background:url("/gone.png")}')])).toHaveLength(1)
+  })
+})
+
+describe('T008-9 editor-only fields', () => {
+  it('fails on a public page or data file that carries one, and ignores the editor and quoted text', () => {
+    const files = [
+      file('projects/a/_payload.json', '[{"slug":1,"machineTranslated":2}]'),
+      file('news/index.html', '<script>{"source":{"cn":3}}</script><picture><source srcset="x">'),
+      file('admin/index.html', '"machineTranslated":[]'),
+      file('index.html', '<source type="image/avif">'),
+      file('about/_payload.json', '["a page that quotes \\"source\\": in its text"]'),
+    ]
+    expect(findEditorFields(files, new Set())).toEqual([
+      'projects/a/_payload.json contains the editor-only field machineTranslated',
+      'news/index.html contains the editor-only field source',
+    ])
   })
 })

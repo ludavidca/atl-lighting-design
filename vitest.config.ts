@@ -23,6 +23,7 @@ export default defineConfig(async () => ({
         'scripts/lib/photo-source.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
+        'app/composables/useSiteContent.ts',
       ],
       thresholds: { perFile: true, lines: 90, branches: 90 },
     },

@@ -1,0 +1,34 @@
+{
+  "slug": "bodu-east-lane",
+  "category": "city-and-landscape",
+  "year": 2025,
+  "title": {
+    "en": "Bodu East Lane Old Street",
+    "cn": "亳都东巷老街"
+  },
+  "location": {
+    "en": "Zhengzhou, China",
+    "cn": "中国郑州"
+  },
+  "description": {
+    "en": "A restored old street lit for evening walks.",
+    "cn": "修复后的老街，为夜游而设计的照明。"
+  },
+  "cover": {
+    "id": "d4c8f1a2b6e09375",
+    "width": 3000,
+    "height": 2000
+  },
+  "images": [
+    {
+      "id": "d4c8f1a2b6e09375",
+      "width": 3000,
+      "height": 2000
+    },
+    {
+      "id": "3f9a1c0e7b2d4a61",
+      "width": 3000,
+      "height": 2000
+    }
+  ]
+}

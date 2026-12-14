@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import type { FilterItem } from '~/composables/useProjects'
+
+const props = defineProps<{ items: FilterItem[]; label: string }>()
+const emit = defineEmits<{ choose: [id: string | null] }>()
+
+const open = ref(false)
+const current = computed(() => props.items.find((item) => item.current) ?? props.items[0])
+
+function pick(item: FilterItem) {
+  if (item.current) open.value = false
+  else emit('choose', item.id)
+}
+
+watch(
+  () => current.value?.id,
+  () => (open.value = false),
+)
+</script>
+
+<template>
+  <nav class="category-filter" :aria-label="label" @keydown.esc="open = false">
+    <ul class="row">
+      <li v-for="item in items" :key="item.id ?? ''">
+        <a
+          :href="item.to"
+          :class="{ on: item.current }"
+          :aria-current="item.current || undefined"
+          @click.exact.prevent="pick(item)"
+        >
+          {{ item.name }}
+        </a>
+      </li>
+    </ul>
+    <button
+      type="button"
+      class="toggle"
+      :aria-expanded="open"
+      aria-controls="category-sheet"
+      @click="open = !open"
+    >
+      <span class="sr-only">{{ label }}:</span> {{ current?.name }}
+      <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" :class="{ up: open }">
+        <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+    <ul v-show="open" id="category-sheet" class="sheet">
+      <li v-for="item in items" :key="item.id ?? ''">
+        <a
+          :href="item.to"
+          :class="{ on: item.current }"
+          :aria-current="item.current || undefined"
+          @click.exact.prevent="pick(item)"
+        >
+          {{ item.name }}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</template>
+
+<style scoped>
+.category-filter {
+  margin-left: auto;
+  font-size: var(--fs-small);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--s5);
+}
+
+a {
+  display: block;
+  color: var(--ink-3);
+  line-height: 24px;
+  white-space: nowrap;
+  transition: color 200ms var(--soft);
+}
+
+a:hover {
+  color: var(--hi);
+}
+
+a.on,
+a.on:hover {
+  color: var(--red);
+}
+
+.toggle,
+.sheet {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .category-filter {
+    margin-left: 0;
+  }
+
+  .row {
+    display: none;
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 44px;
+    margin: 0 0 -8px;
+    color: var(--red);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .toggle svg {
+    transition: transform var(--quick) var(--soft);
+  }
+
+  .toggle svg.up {
+    transform: rotate(180deg);
+  }
+
+  .sheet {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: block;
+    min-height: 100vh;
+    padding: 0 var(--pad);
+    background: var(--bg);
+  }
+
+  .sheet li {
+    border-top: 1px solid var(--line);
+  }
+
+  .sheet li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sheet a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--ink-2);
+  }
+
+  .sheet a.on {
+    color: var(--red);
+  }
+}
+</style>

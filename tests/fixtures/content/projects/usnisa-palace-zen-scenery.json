@@ -1,0 +1,39 @@
+{
+  "slug": "usnisa-palace-zen-scenery",
+  "category": "arts-and-culture",
+  "year": 2016,
+  "title": {
+    "en": "Thousand-Buddha Hall and Zen State Scenery at the Usnisa Palace, Niushou Mountain, Nanjing",
+    "cn": "牛首山佛顶宫千佛殿与禅境大观"
+  },
+  "location": {
+    "en": "Nanjing, China",
+    "cn": "中国南京"
+  },
+  "description": {
+    "en": "Light for a vast underground palace that holds a relic of the Buddha.\n\nThousands of small lamps trace the dome.",
+    "cn": "为供奉佛顶骨舍利的地宫所做的照明。\n\n数千盏小灯勾勒出穹顶。"
+  },
+  "cover": {
+    "id": "e27c5a9f0d3b1864",
+    "width": 2400,
+    "height": 1600
+  },
+  "images": [
+    {
+      "id": "e27c5a9f0d3b1864",
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "id": "3f9a1c0e7b2d4a61",
+      "width": 3000,
+      "height": 2000
+    },
+    {
+      "id": "9c4d2b7a1e6f3058",
+      "width": 2400,
+      "height": 1600
+    }
+  ]
+}

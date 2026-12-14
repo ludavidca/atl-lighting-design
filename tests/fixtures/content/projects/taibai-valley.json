@@ -1,0 +1,29 @@
+{
+  "slug": "taibai-valley",
+  "category": "city-and-landscape",
+  "year": 2023,
+  "title": {
+    "en": "Taibai Valley",
+    "cn": "太白山谷"
+  },
+  "location": {
+    "en": "Taibai Mountain, China",
+    "cn": "中国太白山"
+  },
+  "description": {
+    "en": "A valley in the mountains, lit along its paths.",
+    "cn": "沿山谷步道布置的照明。"
+  },
+  "cover": {
+    "id": "d4c8f1a2b6e09375",
+    "width": 3000,
+    "height": 2000
+  },
+  "images": [
+    {
+      "id": "d4c8f1a2b6e09375",
+      "width": 3000,
+      "height": 2000
+    }
+  ]
+}

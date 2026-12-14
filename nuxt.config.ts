@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import type { NuxtPage } from 'nuxt/schema'
 import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES } from './shared/schema/locales'
@@ -13,6 +14,7 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary'],
   devtools: { enabled: true },
   components: [{ path: '~/components', pathPrefix: false }],
+  alias: { '#content': resolve(process.env.ATL_CONTENT ?? 'content') },
   css: ['~/assets/css/main.css'],
   app: {
     head: {
