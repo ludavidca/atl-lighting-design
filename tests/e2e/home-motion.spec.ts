@@ -168,6 +168,7 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
   const list = await motions(page)
 
   const values = await page.locator('.values li').count()
+  const intro = await page.locator('.company .intro p').count()
   const lead = await page
     .locator('.designers .lead > *')
     .evaluateAll((nodes) =>
@@ -222,8 +223,7 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
   ])
   expect(seen.filter(([target]) => target !== 'i')).toEqual([
     rise('h1'),
-    rise('p', 90),
-    rise('p', 180),
+    ...Array.from({ length: intro }, (_, n) => rise('p', (n + 1) * 90)),
     fade('img', '1', '0', 1600, 160),
     rise('h2'),
     ...Array.from({ length: values }, () => [
