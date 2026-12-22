@@ -1,0 +1,114 @@
+import type { Page } from '@playwright/test'
+
+export const OUT = 'cubic-bezier(0.2,0.7,0.2,1)'
+export const SOFT = 'cubic-bezier(0.4,0,0.2,1)'
+
+export interface Motion {
+  target: string
+  pseudo: string | null
+  property: string
+  duration: number
+  delay: number
+  easing: string
+  start: number
+  from: string | null
+  to: string | null
+}
+
+declare global {
+  interface Window {
+    __motion?: { seen: WeakSet<Animation>; list: Motion[]; origin: number; stop: boolean }
+  }
+}
+
+function install() {
+  const tidy = (s: string) => s.replace(/\s+/g, '')
+  const describe = (node: Element | null) => {
+    if (!node) return ''
+    const classes = [...node.classList].map((c) => `.${c}`).join('')
+    return `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ''}${classes}`
+  }
+  const state = { seen: new WeakSet<Animation>(), list: [] as Motion[], origin: 0, stop: false }
+  window.__motion = state
+  const look = () => {
+    for (const animation of document.getAnimations()) {
+      if (state.seen.has(animation)) continue
+      state.seen.add(animation)
+      const effect = animation.effect as KeyframeEffect | null
+      if (!effect) continue
+      const timing = effect.getTiming()
+      const frames = effect.getKeyframes()
+      const transition = animation as Animation & { transitionProperty?: string }
+      const css = animation as Animation & { animationName?: string }
+      const property =
+        transition.transitionProperty ??
+        css.animationName ??
+        Object.keys(frames[0] ?? {})
+          .filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k))
+          .join(',')
+      const keyed = transition.transitionProperty ?? Object.keys(frames[0] ?? {})[0] ?? ''
+      const value = (frame: Keyframe | undefined) => {
+        const v = frame?.[keyed.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())]
+        return typeof v === 'string' || typeof v === 'number' ? String(v) : null
+      }
+      const easing = timing.easing !== 'linear' ? timing.easing : (frames[0]?.easing ?? 'linear')
+      state.list.push({
+        target: describe(effect.target),
+        pseudo: effect.pseudoElement,
+        property,
+        duration: Number(timing.duration) || 0,
+        delay: timing.delay ?? 0,
+        easing: tidy(easing),
+        start: performance.now() - state.origin,
+        from: value(frames[0]),
+        to: value(frames.at(-1)),
+      })
+    }
+    if (!state.stop) requestAnimationFrame(look)
+  }
+  state.origin = performance.now()
+  requestAnimationFrame(look)
+}
+
+export async function watchMotion(page: Page) {
+  await page.evaluate(install)
+}
+
+export async function watchMotionFromLoad(page: Page) {
+  await page.addInitScript(install)
+}
+
+export async function settled(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  )
+}
+
+export async function motions(page: Page): Promise<Motion[]> {
+  return page.evaluate(() => {
+    const state = window.__motion
+    if (!state) return []
+    state.stop = true
+    return state.list
+  })
+}
+
+export async function recordMotion(page: Page, act: () => Promise<unknown>) {
+  await watchMotion(page)
+  await act()
+  await settled(page)
+  return motions(page)
+}
+
+export const find = (list: Motion[], target: RegExp | string, property: string) =>
+  list.filter(
+    (m) =>
+      (typeof target === 'string'
+        ? m.target.includes(target) || m.pseudo?.includes(target)
+        : target.test(`${m.target}${m.pseudo ?? ''}`)) && m.property.split(',').includes(property),
+  )
