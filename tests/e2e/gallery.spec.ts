@@ -5,6 +5,7 @@ import { DEV } from './support/servers'
 import { box, viewportWidth } from './support/layout'
 
 const GALLERY = `${DEV}/dev/gallery`
+const FULL_SCREEN_SETTLES = 360
 const main = (page: Page) => page.locator('.main')
 const count = (page: Page) => main(page).locator('.bar .count')
 const isPhone = (page: Page) => viewportWidth(page) <= 760
@@ -153,14 +154,14 @@ test.describe('viewer', () => {
     const opened = await recordTransition(
       page,
       () => main(page).locator('.go-full').click(),
-      { expectedMs: 640 },
+      { expectedMs: FULL_SCREEN_SETTLES },
       testInfo,
     )
     expect(opened).toEqual([])
     const closed = await recordTransition(
       page,
       () => page.locator('dialog.full[open] .close').click(),
-      { expectedMs: 640 },
+      { expectedMs: FULL_SCREEN_SETTLES },
       testInfo,
     )
     expect(closed).toEqual([])
