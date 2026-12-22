@@ -65,6 +65,8 @@ export type Failure = z.infer<typeof failures>[number]
 
 const partial = bilingual.partial()
 
+const chosen = z.strictObject({ url: z.string(), reason: z.string() })
+
 export const matches = z.strictObject({
   places: z.partialRecord(z.string(), z.string()),
   projects: z.array(
@@ -84,7 +86,8 @@ export const matches = z.strictObject({
       yearNote: z.string().optional(),
       match: z.string().optional(),
       categoryNote: z.string().optional(),
-      drop: z.array(z.strictObject({ url: z.string(), reason: z.string() })).optional(),
+      drop: z.array(chosen).optional(),
+      first: chosen.optional(),
     }),
   ),
   news: z.array(
@@ -110,6 +113,7 @@ export const matches = z.strictObject({
       honor: z.number().optional(),
       drive: z.boolean().optional(),
       note: z.string().optional(),
+      photo: chosen.optional(),
     }),
   ),
   excluded: z.array(

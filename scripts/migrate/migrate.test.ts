@@ -273,6 +273,31 @@ describe('migration', () => {
     expect(Object.values(without).some((text) => text.includes(photoId(dropped)))).toBe(false)
   })
 
+  it('T007-16 opens a gallery on its chosen first photo and gives an award its chosen photo', () => {
+    const [project] = matches.projects
+    const [award] = matches.awards
+    const urls = sourceUrls(sources, matches).get(project.slug) ?? []
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const last = urls.findLast((url) => byUrl.has(url)) ?? ''
+    const chosen = { url: last, reason: 'test' }
+    const files = merge(
+      sources,
+      {
+        ...matches,
+        projects: [{ ...project, first: chosen }, ...matches.projects.slice(1)],
+        awards: [{ ...award, photo: chosen }, ...matches.awards.slice(1)],
+      },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+    ).files
+    const gallery = JSON.parse(files[`projects/${project.slug}.json`] ?? '{}') as Project
+    const shown = (JSON.parse(files['awards.json'] ?? '{}') as Awards).awards[0]
+    expect([gallery.images[0]?.id, gallery.cover.id, shown.image?.id]).toEqual(
+      Array(3).fill(gallery.images[0]?.id),
+    )
+    expect(gallery.images[0]?.id).not.toBe(records<Project>('projects')[0]?.images[0]?.id)
+  })
+
   it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {
     const [award] = matches.awards
     const again = { ...award, id: `${award.id}-again`, year: award.year - 1 }

@@ -371,7 +371,11 @@
       "title": {
         "en": "Walnew House"
       },
-      "place": "Wuxi"
+      "place": "Wuxi",
+      "first": {
+        "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/walnew-house-2.jpg",
+        "reason": "The approved prototype opens the gallery on the dining room."
+      }
     },
     {
       "slug": "yunshu-therapy-house",
@@ -1085,7 +1089,11 @@
         "cn": "第九届金手指奖室内照明工程三等奖"
       },
       "projects": ["junkang-spring-experience-centre"],
-      "honor": 41
+      "honor": 41,
+      "photo": {
+        "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/junkang-spring-experience-centre-2.jpg",
+        "reason": "The approved prototype shows the lobby with the staircase for this award."
+      }
     },
     {
       "id": "ies-2020-confucian-palace",

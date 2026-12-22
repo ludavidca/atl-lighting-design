@@ -75,6 +75,7 @@ export function sourceUrls(sources: Sources, matches: Matches): Map<string, stri
     matches.projects.map((match) => [
       match.slug,
       [
+        ...(match.first ? [match.first.url] : []),
         ...((match.v1 && v1.get(match.v1)) || []),
         ...((match.cn && cn.get(match.cn)) || []),
         ...(match.honors ?? []).flatMap((id) => honors.get(id) ?? []),
@@ -83,7 +84,10 @@ export function sourceUrls(sources: Sources, matches: Matches): Map<string, stri
             .filter((photo) => photo.url.startsWith(`drive:${folder}/`))
             .map((photo) => photo.url),
         ),
-      ].filter((url) => !match.drop?.some((dropped) => dropped.url === url)),
+      ].filter(
+        (url, index, urls) =>
+          urls.indexOf(url) === index && !match.drop?.some((dropped) => dropped.url === url),
+      ),
     ]),
   )
 }
@@ -360,7 +364,10 @@ export function merge(
     const v1Image = v1 ? [v1.image] : []
     const honorImages = honor?.images ?? []
     const own = images(
-      shared ? [...honorImages, ...v1Image] : [...v1Image, ...honorImages],
+      [
+        ...(match.photo ? [match.photo.url] : []),
+        ...(shared ? [...honorImages, ...v1Image] : [...v1Image, ...honorImages]),
+      ],
       match.id,
       match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
     )
