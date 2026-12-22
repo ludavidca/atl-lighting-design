@@ -35,16 +35,37 @@ jobs:
       - run: npm run build
       - run: npm run check:output
 
+  sites:
+    name: build sites for e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run build
+      - run: npm run build:test-site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-sites
+          path: |
+            .output/public
+            node_modules/.cache/dev-site/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
   e2e:
     name: e2e ${{ matrix.project }}
+    needs: sites
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       matrix:
         include:
           - { browser: chromium, project: chromium-* }
-          - { browser: webkit, project: webkit-desktop }
-          - { browser: webkit, project: webkit-phone }
+          - { browser: webkit, project: webkit-* }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,16 +80,19 @@ jobs:
       - run: npx playwright install --with-deps "$BROWSER"
         env:
           BROWSER: ${{ matrix.browser }}
-      - run: npm run build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: e2e-sites
       - run: npx playwright test --project="$PROJECT" --workers=1
         env:
           PROJECT: ${{ matrix.project }}
+          E2E_PREBUILT: '1'
       - if: matrix.browser == 'chromium'
         run: npm run smoke
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-results-${{ matrix.browser }}-${{ strategy.job-index }}
+          name: e2e-results-${{ matrix.browser }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

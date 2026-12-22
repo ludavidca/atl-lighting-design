@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "node scripts/fetch-photos.ts && nuxt generate && npm --prefix functions run build",
+    "build:test-site": "node scripts/fetch-photos.ts tests/fixtures/gallery tests/fixtures/content && ATL_CONTENT=tests/fixtures/content ATL_DEV_PAGES=1 nuxt generate",
     "preview": "sirv .output/public --port 4173",
     "lint": "eslint . --max-warnings 0 && prettier --check . && knip",
     "format": "prettier --write .",
