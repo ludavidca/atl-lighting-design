@@ -18,6 +18,7 @@ describe('scroll on page change', () => {
     expect(move('/news', '/awards', { history: true })).toBe('router')
     expect(move('/news', '/awards', { hash: '#2024' })).toBe('router')
     expect(move('/news', '/news')).toBe('router')
+    expect(move('/projects/', '/projects')).toBe('router')
   })
 
   it('goes back to where you were in the list you came from', () => {

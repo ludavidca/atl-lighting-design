@@ -106,7 +106,14 @@ test.describe('page changes', () => {
         await expect(page).toHaveURL(/dev\/reveal/)
         await page.goBack()
       },
-      { expectedMs: PAGE_CHANGE, still, tailMs: 1200, timed: false, throughAnotherPage: true },
+      {
+        expectedMs: PAGE_CHANGE,
+        still,
+        tailMs: 1200,
+        timed: false,
+        throughAnotherPage: true,
+        throughDark: true,
+      },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/components/)

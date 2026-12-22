@@ -9,7 +9,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 <template>
   <section :id="`y${year}`" class="award-year">
-    <h2 class="year" data-reveal="self">{{ year }}</h2>
+    <h2 class="year">{{ year }}</h2>
     <div class="entries">
       <component
         :is="item.to ? NuxtLink : 'div'"
@@ -173,6 +173,15 @@ a.entry:is(:hover, :focus-visible) .name {
     margin: 0 calc(var(--pad) * -1);
     padding: var(--s3) var(--pad) 12px;
     background: var(--bg);
+    transition: top var(--change) var(--soft);
+  }
+
+  :root:has(.site-header.shown.over) .year {
+    top: 56px;
+  }
+
+  :root:is(.leaving, .vt-page) .year {
+    transition: none;
   }
 
   .year::after {

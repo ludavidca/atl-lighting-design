@@ -115,7 +115,11 @@ a.on:hover {
   }
 
   .toggle svg {
-    transition: transform var(--quick) var(--soft);
+    transition: transform 0.25s ease;
+  }
+
+  .sheet {
+    animation: drop 240ms var(--out);
   }
 
   .toggle svg.up {
@@ -151,6 +155,13 @@ a.on:hover {
 
   .sheet a.on {
     color: var(--red);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 </style>

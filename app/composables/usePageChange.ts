@@ -17,6 +17,8 @@ const kindOf = (path: string) => {
   return slug ? `${section}/` : section
 }
 
+const samePage = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '')
+
 export function isBack(from: string, to: string) {
   const a = kindOf(from)
   const b = kindOf(to)
@@ -32,7 +34,7 @@ export function scrollPlan(move: {
   history: boolean
 }): ScrollPlan {
   if (isLanguageSwitch(move.from, move.to)) return 'keep'
-  if (move.history || move.hash || move.from === move.to) return 'router'
+  if (move.history || move.hash || samePage(move.from, move.to)) return 'router'
   if (isBack(move.from, move.to)) return 'list'
   return 'top-early'
 }
@@ -192,7 +194,7 @@ export function usePageChange() {
   const stopMotion = router.beforeResolve((to, from) => {
     const fromHistory = history
     history = false
-    if (!from.matched.length || to.path === from.path) return
+    if (!from.matched.length || samePage(to.path, from.path)) return
     if (fromHistory && browserAnimates) return
     const photo = takeClickedPhoto(to)
     const motion = pageMotion({

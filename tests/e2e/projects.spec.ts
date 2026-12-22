@@ -167,7 +167,7 @@ test.describe('projects', () => {
   })
 
   test(
-    'the category switch dissolves without a flash',
+    'the category switch dissolves without a flash; on a phone the list closes first, showing the old grid',
     { tag: '@phone' },
     async ({ page }, testInfo) => {
       await page.goto(`${DEV}/projects`)
@@ -179,7 +179,11 @@ test.describe('projects', () => {
       const problems = await recordTransition(
         page,
         () => link.click(),
-        { expectedMs: 320, still: { header: '.site > .site-header .logo' } },
+        {
+          expectedMs: 320,
+          still: { header: '.site > .site-header .logo' },
+          throughAnotherPage: isPhone(page),
+        },
         testInfo,
       )
       await expect(tiles(page)).toHaveCount(1)
