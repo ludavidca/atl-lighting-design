@@ -11,30 +11,20 @@
     "cn": "中国宜兴"
   },
   "cover": {
-    "id": "c588ca6c521a766e",
-    "width": 487,
-    "height": 302
+    "id": "ce2b85255a41fb36",
+    "width": 1920,
+    "height": 1246
   },
   "images": [
-    {
-      "id": "c588ca6c521a766e",
-      "width": 487,
-      "height": 302
-    },
     {
       "id": "ce2b85255a41fb36",
       "width": 1920,
       "height": 1246
     },
     {
-      "id": "faada4c1bab51392",
-      "width": 487,
-      "height": 302
-    },
-    {
-      "id": "51ebfd26d391add9",
-      "width": 1920,
-      "height": 1246
+      "id": "f39f5c9d92837e81",
+      "width": 8138,
+      "height": 5728
     },
     {
       "id": "eda2cb671b083cc5",
@@ -60,11 +50,6 @@
       "id": "4684853480177269",
       "width": 6232,
       "height": 4155
-    },
-    {
-      "id": "f39f5c9d92837e81",
-      "width": 8138,
-      "height": 5728
     },
     {
       "id": "80c85f9c740d6f01",

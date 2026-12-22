@@ -74,3 +74,139 @@ export function copiesOf(photo: Downloaded, pool: readonly Downloaded[]): Downlo
       (aspect(photo, other) < ASPECT && distance(photo.detail, other.detail) <= SAME),
   )
 }
+
+export interface Shot {
+  width: number
+  height: number
+  grey: string
+}
+
+const SHOT_SIDE = 128
+const PROBE = 32
+const CROPS = Array.from({ length: 11 }, (_, step) => 1 + step / 20)
+const COARSE_PROBE = 12
+const COARSE_CROPS = [1, 1.25, 1.5]
+const UNLIKE = 0.6
+const SHOT_ASPECT = 0.45
+const SAME_SHOT = 0.88
+
+export async function shot(data: Buffer): Promise<Shot> {
+  const preview = await sharp(data, { limitInputPixels: false })
+    .autoOrient()
+    .resize({ width: 640, height: 640, fit: 'inside' })
+    .toBuffer({ resolveWithObject: true })
+  const { width, height } = await dimensions(data)
+  const trimmed = await sharp(preview.data)
+    .trim({ background: '#000000', threshold: 40 })
+    .toBuffer({ resolveWithObject: true })
+    .catch(() => preview)
+  const scale = width / preview.info.width
+  const inner = {
+    width: Math.min(width, Math.round(trimmed.info.width * scale)),
+    height: Math.min(height, Math.round(trimmed.info.height * scale)),
+  }
+  const grey = await sharp(trimmed.data)
+    .greyscale()
+    .resize(SHOT_SIDE, Math.max(4, Math.round((SHOT_SIDE * inner.height) / inner.width)), {
+      fit: 'fill',
+    })
+    .raw()
+    .toBuffer()
+  return { ...inner, grey: grey.toString('base64') }
+}
+
+interface Grid {
+  width: number
+  height: number
+  values: Float64Array
+}
+
+const grids = new WeakMap<Shot, Grid>()
+const gridOf = (shot: Shot): Grid => {
+  const known = grids.get(shot)
+  if (known) return known
+  const values = Float64Array.from(Buffer.from(shot.grey, 'base64'))
+  const grid = { width: SHOT_SIDE, height: values.length / SHOT_SIDE, values }
+  grids.set(shot, grid)
+  return grid
+}
+
+function scaled(grid: Grid, width: number, height: number): Grid {
+  const values = new Float64Array(width * height)
+  for (let y = 0; y < height; y++) {
+    const top = Math.floor((y * grid.height) / height)
+    const bottom = Math.max(top + 1, Math.floor(((y + 1) * grid.height) / height))
+    for (let x = 0; x < width; x++) {
+      const left = Math.floor((x * grid.width) / width)
+      const right = Math.max(left + 1, Math.floor(((x + 1) * grid.width) / width))
+      let sum = 0
+      for (let row = top; row < bottom; row++)
+        for (let column = left; column < right; column++)
+          sum += grid.values[row * grid.width + column] ?? 0
+      values[y * width + x] = sum / ((bottom - top) * (right - left))
+    }
+  }
+  return { width, height, values }
+}
+
+function bestOverlap(scene: Grid, probe: Grid): number {
+  const count = probe.width * probe.height
+  const mean = probe.values.reduce((sum, value) => sum + value, 0) / count
+  const centred = probe.values.map((value) => value - mean)
+  const spread = centred.reduce((sum, value) => sum + value * value, 0)
+  let best = -1
+  for (let top = 0; top + probe.height <= scene.height; top++) {
+    for (let left = 0; left + probe.width <= scene.width; left++) {
+      let total = 0
+      for (let y = 0; y < probe.height; y++)
+        for (let x = 0; x < probe.width; x++)
+          total += scene.values[(top + y) * scene.width + left + x] ?? 0
+      const sceneMean = total / count
+      let sceneSpread = 0
+      let product = 0
+      for (let y = 0; y < probe.height; y++) {
+        for (let x = 0; x < probe.width; x++) {
+          const value = (scene.values[(top + y) * scene.width + left + x] ?? 0) - sceneMean
+          sceneSpread += value * value
+          product += value * (centred[y * probe.width + x] ?? 0)
+        }
+      }
+      best = Math.max(best, product / Math.sqrt(sceneSpread * spread + 1e-9))
+    }
+  }
+  return best
+}
+
+function match(a: Shot, b: Shot, width: number, crops: readonly number[]): number {
+  let best = -1
+  for (const [outer, inner] of [
+    [gridOf(a), gridOf(b)],
+    [gridOf(b), gridOf(a)],
+  ] as const) {
+    const probe = scaled(
+      inner,
+      width,
+      Math.max(4, Math.round((width * inner.height) / inner.width)),
+    )
+    const cover = Math.max(probe.width / outer.width, probe.height / outer.height)
+    for (const crop of crops) {
+      const scene = scaled(
+        outer,
+        Math.round(outer.width * cover * crop),
+        Math.round(outer.height * cover * crop),
+      )
+      if (scene.width >= probe.width && scene.height >= probe.height)
+        best = Math.max(best, bestOverlap(scene, probe))
+    }
+  }
+  return best
+}
+
+function similarity(a: Shot, b: Shot): number {
+  const coarse = match(a, b, COARSE_PROBE, COARSE_CROPS)
+  return coarse < UNLIKE ? coarse : match(a, b, PROBE, CROPS)
+}
+
+export const sameShot = (a: Shot, b: Shot) =>
+  Math.abs(Math.log(a.width / a.height / (b.width / b.height))) <= SHOT_ASPECT &&
+  similarity(a, b) >= SAME_SHOT

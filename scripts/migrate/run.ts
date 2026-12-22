@@ -17,9 +17,17 @@ import { MAX_DERIVED_BYTES, MAX_PHOTO_BYTES, photoWidths } from '../../shared/sc
 import { CACHE } from './cache.ts'
 import { readContent } from '../lib/content-files.ts'
 import { fitted, merge, photoId } from './merge.ts'
-import type { Downloaded } from './photos.ts'
+import { isDownloaded, shot, type Downloaded, type Shot } from './photos.ts'
 import { report } from './report.ts'
-import { matches, pages, readJson, shrunkPhotos, translations, type Shrunk } from './schema.ts'
+import {
+  matches,
+  pages,
+  readJson,
+  shots as shotsFile,
+  shrunkPhotos,
+  translations,
+  type Shrunk,
+} from './schema.ts'
 import { readSources } from './sources.ts'
 import { unaccounted, unredirected } from './audit.ts'
 
@@ -35,11 +43,26 @@ const { values } = parseArgs({
 const sources = readSources()
 const table = readJson('scripts/migrate/matches.json', matches)
 const text = readJson('scripts/migrate/pages.json', pages)
+
+const shotRecord = '.cache/migrate/shots.json'
+const shots = new Map<string, Shot>(
+  existsSync(shotRecord) ? Object.entries(readJson(shotRecord, shotsFile)) : [],
+)
+const unseen = sources.photos.filter(isDownloaded).filter((photo) => !shots.has(photo.sha256))
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let next = unseen.shift(); next; next = unseen.shift())
+      shots.set(next.sha256, await shot(readFileSync(join(CACHE, next.sha256))))
+  }),
+)
+writeFileSync(shotRecord, JSON.stringify(Object.fromEntries(shots)))
+
 const merged = merge(
   sources,
   table,
   text,
   readJson('scripts/migrate/translations.json', translations),
+  shots,
 )
 
 const gaps = [...unaccounted(sources, table), ...unredirected(sources.cn.links, merged.redirects)]

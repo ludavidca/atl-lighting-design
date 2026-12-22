@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import type { Awards, Image, News, Project, SOURCES, Text } from '../../shared/schema/content.ts'
 import type { CnProject, V1Project } from './parse.ts'
-import { best, copiesOf, isDownloaded, type Downloaded } from './photos.ts'
+import { best, copiesOf, isDownloaded, sameShot, type Downloaded, type Shot } from './photos.ts'
 import { redirects, type Redirect } from './redirects.ts'
-import type { Matches, Pages, Translations } from './schema.ts'
+import { PHOTO_SOURCES, type Matches, type Pages, type Translations } from './schema.ts'
 import type { Sources } from './sources.ts'
 
 type Source = (typeof SOURCES)[number]
@@ -33,6 +33,7 @@ export interface Merged {
 }
 
 const LOW_RESOLUTION = 1600
+const CLOSE_IN_SIZE = 1.2
 const MAX_PIXELS = 100_000_000
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
@@ -72,7 +73,7 @@ export function sourceUrls(sources: Sources, matches: Matches): Map<string, stri
             .filter((photo) => photo.url.startsWith(`drive:${folder}/`))
             .map((photo) => photo.url),
         ),
-      ],
+      ].filter((url) => !match.drop?.some((dropped) => dropped.url === url)),
     ]),
   )
 }
@@ -82,6 +83,7 @@ export function merge(
   matches: Matches,
   pages: Pages,
   translations: Translations,
+  shots: ReadonlyMap<string, Shot> = new Map(),
 ): Merged {
   const wanted: Wanted[] = []
   const items: Item[] = []
@@ -102,8 +104,14 @@ export function merge(
   const leftOut = matches.excluded.flatMap(({ ref }) =>
     ref.startsWith('drive:') ? [`${ref}/`] : [],
   )
+  const dropped = new Set(
+    matches.projects.flatMap((match) => match.drop ?? []).map(({ url }) => url),
+  )
   const library = downloaded.filter(
-    (photo) => !owned.has(photo.url) && !leftOut.some((folder) => photo.url.startsWith(folder)),
+    (photo) =>
+      !owned.has(photo.url) &&
+      !dropped.has(photo.url) &&
+      !leftOut.some((folder) => photo.url.startsWith(folder)),
   )
   const photosAt = (urls: string[]) =>
     urls.flatMap((url) => {
@@ -111,10 +119,38 @@ export function merge(
       return photo && isDownloaded(photo) ? [photo] : []
     })
 
+  const area = (photo: Downloaded) => {
+    const shot = shots.get(photo.sha256)
+    return shot ? shot.width * shot.height : photo.width * photo.height
+  }
+  const longSide = (photo: Downloaded) => {
+    const shot = shots.get(photo.sha256)
+    return shot ? Math.max(shot.width, shot.height) : Math.max(photo.width, photo.height)
+  }
+  const sharper = (other: Downloaded, kept: Downloaded) =>
+    area(other) > area(kept) * CLOSE_IN_SIZE ||
+    (area(other) * CLOSE_IN_SIZE >= area(kept) &&
+      PHOTO_SOURCES.indexOf(other.source) < PHOTO_SOURCES.indexOf(kept.source))
+  const sameAs = (a: Downloaded, b: Downloaded) => {
+    if (a.source === b.source && a.width === b.width && a.height === b.height) return false
+    const [first, second] = [shots.get(a.sha256), shots.get(b.sha256)]
+    return first !== undefined && second !== undefined && sameShot(first, second)
+  }
+
   const image = (url: string, item: string, pool: Downloaded[]): Image | undefined => {
     const photo = byUrl.get(url)
     if (!photo || !isDownloaded(photo)) return undefined
-    const winner = best(copiesOf(photo, [...pool, ...library]))
+    const largest = (copy: Downloaded) => best(copiesOf(copy, [...pool, ...library]))
+    const first = largest(photo)
+    const upgrade = (start: Downloaded, others: Downloaded[]) =>
+      others.reduce((kept, other) => {
+        if (other.sha256 === kept.sha256 || !(sameAs(first, other) || sameAs(kept, other)))
+          return kept
+        const candidate = largest(other)
+        return sharper(candidate, kept) ? candidate : kept
+      }, start)
+    const fromPool = upgrade(first, pool)
+    const winner = longSide(fromPool) < LOW_RESOLUTION ? upgrade(fromPool, library) : fromPool
     used.set(photoId(winner), winner)
     if (winner.width < LOW_RESOLUTION)
       lowResolution.push({ item, url: winner.url, width: winner.width })
@@ -282,15 +318,44 @@ export function merge(
   const v1Awards = new Map(
     sources.v1.awards.flatMap((award) => award.names.map((name) => [name, award])),
   )
+  const shown: { project: string; image: Image }[] = []
+  const pictures = new Map<string, Image | undefined>()
+  const newestFirst = matches.awards.toSorted((a, b) => b.year - a.year)
+  for (const match of newestFirst) {
+    const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
+    const honor = match.honor ? honors.get(match.honor) : undefined
+    const shared = v1 !== undefined && v1.names.length > 1
+    const v1Image = v1 ? [v1.image] : []
+    const honorImages = honor?.images ?? []
+    const own = images(
+      shared ? [...honorImages, ...v1Image] : [...v1Image, ...honorImages],
+      match.id,
+      match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
+    )
+    const gallery = projects
+      .filter((project) => match.projects.includes(project.slug))
+      .flatMap((project) => project.images)
+    const same = (a: Image, b: Image) => {
+      const [first, second] = [used.get(a.id), used.get(b.id)]
+      return a.id === b.id || (first !== undefined && second !== undefined && sameAs(first, second))
+    }
+    const unseen = (candidate: Image) =>
+      !shown.some((seen) => match.projects.includes(seen.project) && same(seen.image, candidate))
+    const fine = (candidate: Image) => {
+      const photo = used.get(candidate.id)
+      return photo !== undefined && photo.width > photo.height && longSide(photo) >= LOW_RESOLUTION
+    }
+    const picture =
+      [...own.filter(fine), ...gallery.filter(fine), ...own, ...gallery].find(unseen) ??
+      own.at(0) ??
+      gallery.at(0)
+    pictures.set(match.id, picture)
+    if (picture) shown.push(...match.projects.map((project) => ({ project, image: picture })))
+  }
   const awards: Awards['awards'] = matches.awards.map((match) => {
     const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
     const honor = match.honor ? honors.get(match.honor) : undefined
-    const picture =
-      images(
-        [...(v1 ? [v1.image] : []), ...(honor?.images ?? [])],
-        match.id,
-        match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
-      ).at(0) ?? projects.find((project) => match.projects.includes(project.slug))?.cover
+    const picture = pictures.get(match.id)
     const source: Source[] = [
       ...(v1 || match.v1News ? (['en-site'] as const) : []),
       ...(honor ? (['cn-site'] as const) : []),
