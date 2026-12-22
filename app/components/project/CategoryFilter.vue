@@ -9,7 +9,7 @@ const current = computed(() => props.items.find((item) => item.current) ?? props
 
 function pick(item: FilterItem) {
   if (item.current) open.value = false
-  else emit('choose', item.id)
+  emit('choose', item.id)
 }
 
 watch(

@@ -254,6 +254,12 @@ function toAbout(event: MouseEvent) {
   animation: lift 0s 3s forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .js .arriving .slide:first-child {
+    animation: lift 0s 3s forwards !important;
+  }
+}
+
 .shade {
   position: absolute;
   right: 0;

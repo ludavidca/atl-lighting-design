@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { findEditorFields } from '../../scripts/lib/output-checks'
-import { OUT, SOFT, find, recordMotion, type Motion } from './support/motion'
+import { OUT, SOFT, find, recordMotion, settled, type Motion } from './support/motion'
 import { DEV } from './support/servers'
 
 const VISIBLE = [
@@ -218,23 +218,45 @@ test.describe('projects', () => {
     await expect(tiles(page).last().locator('.place')).toHaveText('Hanzhong, China')
   })
 
-  test('the last category chosen wins while photos are still loading', async ({ page }) => {
+  test('the last click wins while the chosen photos are still loading', async ({ page }) => {
+    const held: Promise<void>[] = []
+    let release = () => {}
+    const hold = async () => {
+      await page.unroute('**/photos/**')
+      held.length = 0
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      await page.route('**/photos/**', (route) => {
+        held.push(gate.then(() => route.continue()))
+      })
+    }
+    const landed = async () => {
+      release()
+      await Promise.all(held)
+      await page.waitForLoadState('networkidle')
+      await page.waitForFunction(() => [...document.images].every((image) => image.complete))
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      )
+      await settled(page)
+    }
+
     await page.goto(`${DEV}/projects`)
     await page.waitForLoadState('networkidle')
     const all = await tiles(page).count()
-    let release = () => {}
-    const held = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    await page.route('**/photos/**', async (route) => {
-      await held
-      await route.continue()
-    })
+    await hold()
     await chooseCategory(page, 'Hospitality')
     await chooseCategory(page, 'All')
-    release()
+    await landed()
     await expect(page).toHaveURL(/\/projects$/)
     await expect(tiles(page)).toHaveCount(all)
+
+    await hold()
+    await chooseCategory(page, 'Hospitality')
+    await page.locator('.site > .site-header .nav a[href$="/news"]').click()
+    await landed()
+    await expect(page).toHaveURL(/\/news$/)
   })
 
   test(

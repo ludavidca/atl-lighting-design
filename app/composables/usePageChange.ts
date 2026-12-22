@@ -92,6 +92,9 @@ export function usePageChange() {
     const link = event.target instanceof Element ? event.target.closest('a') : null
     if (!link || link.origin !== location.origin || !plainClick(event, link)) return
     clicked = { link, at: performance.now() }
+    const photo = link.querySelector('img')
+    if (photo?.currentSrc)
+      keepPlace('opensOn', pathWithoutLocale(link.pathname), photoId(photo.currentSrc))
     const here = link.pathname === location.pathname && link.search === location.search
     if (here && !link.hash && !kindOf(link.pathname).endsWith('/'))
       window.scrollTo({ top: 0, behavior: motionOff() ? 'instant' : 'smooth' })
@@ -216,7 +219,6 @@ export function usePageChange() {
     const photo = back ? viewerPhoto() : clickedPhoto
     if (!canCarry(photo)) return leave(['news', 'awards'].includes(kindOf(to.path)))
     if (!back) {
-      keepPlace('opensOn', pathWithoutLocale(to.path), photoId(photo.currentSrc))
       const link = photo.closest('a')
       opened = link ? { list: from.path, index: listItems().indexOf(link) } : undefined
     }

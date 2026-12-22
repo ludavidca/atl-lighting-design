@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { inFullScreenEntry, leaveStaleFullScreenEntry } from './fullScreenHistory'
 import { nextTick } from 'vue'
 import type { Image } from '~~/shared/schema/content'
 import { editedSize } from '~~/shared/schema/photos'
 import { keepPlace, keptPlace, takePlace } from '~/composables/places'
-import { pathWithoutLocale } from '~/composables/useSiteNav'
+import { isLanguageSwitch, pathWithoutLocale } from '~/composables/useSiteNav'
 
 const props = withDefaults(
   defineProps<{
@@ -28,8 +29,11 @@ const firstPhoto = props.photos[0]?.id ?? ''
 if (import.meta.client) {
   const opensOn = takePlace('opensOn', where)
   const at = opensOn ? props.photos.findIndex((photo) => photo.id === opensOn) : -1
-  const relanging = document.documentElement.classList.contains('relanging')
-  const before = relanging ? keptPlace('photo', firstPhoto) : undefined
+  const came = (history.state as { back?: unknown } | null)?.back
+  const before =
+    typeof came === 'string' && isLanguageSwitch(came, route.path)
+      ? keptPlace('photo', firstPhoto)
+      : undefined
   if (at >= 0) index.value = at
   else if (before !== undefined && before < props.photos.length) index.value = before
 }
@@ -106,8 +110,7 @@ watch(index, () => {
 
 let entry = false
 function onPop() {
-  if (!entry || !full.value || (history.state as { fullScreen?: boolean } | null)?.fullScreen)
-    return
+  if (!entry || !full.value || inFullScreenEntry()) return
   entry = false
   closeFull()
 }
@@ -119,8 +122,7 @@ function askClose() {
   closeFull()
 }
 onMounted(() => {
-  if ((history.state as { fullScreen?: boolean } | null)?.fullScreen)
-    history.replaceState({ ...history.state, fullScreen: undefined }, '')
+  leaveStaleFullScreenEntry()
   requestAnimationFrame(() => (settled.value = true))
   window.addEventListener('popstate', onPop)
 })

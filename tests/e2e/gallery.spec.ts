@@ -290,6 +290,21 @@ test.describe('viewer motion', () => {
     },
   )
 
+  test('after a reload in full screen, one Back leaves the page', async ({ page }) => {
+    await page.goto(`${DEV}/projects`)
+    const before = page.url()
+    await open(page)
+    await main(page).locator('.go-full').click()
+    await expect(page.locator('dialog.full[open]')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('dialog.full')).toHaveCount(0)
+    await page.waitForFunction(
+      () => !(history.state as { fullScreen?: boolean } | null)?.fullScreen,
+    )
+    await page.goBack()
+    await expect(page).toHaveURL(before)
+  })
+
   test('in full screen the next photo dissolves through added light in 320ms and thumbnails answer in 160ms', async ({
     page,
   }) => {

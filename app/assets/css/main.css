@@ -431,4 +431,8 @@ html.vt-close::view-transition-new(root) {
     transition: none !important;
     animation: none !important;
   }
+
+  .js .site.waiting {
+    animation: lift 0s 3s forwards !important;
+  }
 }

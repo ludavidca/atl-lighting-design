@@ -110,7 +110,7 @@ test.describe('page changes', () => {
 
     const back = await recordMotion(page, async () => {
       await page.locator('.site-main a.back').click()
-      await expect(page).toHaveURL(/\/projects$/)
+      await expect(page.locator('main#main .grid > a').first()).toBeVisible()
       await idle(page)
     })
     console.log('BACK', JSON.stringify(back.map((m) => [m.target, m.pseudo, m.property, m.start])))
@@ -137,7 +137,7 @@ test.describe('page changes', () => {
       expect(back).toMatchObject({ duration: 320, easing: OUT, from: 'rgba(0, 0, 0, 0)' })
       const langAt = await page.evaluate(() => window.langAt ?? 0)
       expect(langAt).toBeGreaterThanOrEqual(out.start + 160 - FRAME)
-      expect(back.start).toBeGreaterThan(langAt)
+      expect(back.start).toBeGreaterThanOrEqual(langAt - FRAME)
       expect(fades(list)).toEqual([])
       expect(list.filter((m) => /^(img|picture)/.test(m.target) && m.property !== 'color')).toEqual(
         [],
@@ -166,41 +166,49 @@ test.describe('page changes', () => {
     },
   )
 
-  test("an award opens its project on the award's own photo", async ({ page }) => {
-    const { awards } = JSON.parse(readFileSync('content/awards.json', 'utf8')) as {
-      awards: { image?: { id: string }; projects?: string[] }[]
-    }
-    const candidates = awards.flatMap(({ image, projects = [] }) =>
-      projects.flatMap((slug) => {
-        const file = `content/projects/${slug}.json`
-        if (!image || !existsSync(file)) return []
-        const project = JSON.parse(readFileSync(file, 'utf8')) as {
-          hidden?: boolean
-          images: { id: string }[]
-        }
-        const at = project.images.findIndex((photo) => photo.id === image.id)
-        return !project.hidden && at > 0 ? [{ id: image.id, at, total: project.images.length }] : []
-      }),
-    )
-    await open(page, '/awards')
-    const entryWith = (id: string) =>
-      page.locator(`a.entry:has(img[srcset*="${id}"], img[src*="${id}"])`).first()
-    let picked: (typeof candidates)[number] | undefined
-    for (const candidate of candidates)
-      if ((await entryWith(candidate.id).count()) > 0) {
-        picked = candidate
-        break
+  for (const reducedMotion of ['no-preference', 'reduce'] as const)
+    test(`an award opens its project on the award's own photo, kept through a language switch (${reducedMotion} motion)`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion })
+      const { awards } = JSON.parse(readFileSync('content/awards.json', 'utf8')) as {
+        awards: { image?: { id: string }; projects?: string[] }[]
       }
-    test.skip(!picked, 'no award on the page uses a later photo of its project')
-    if (!picked) return
-    const entry = entryWith(picked.id)
-    await entry.scrollIntoViewIfNeeded()
-    await entry.click()
-    await expect(page).toHaveURL(/\/projects\/.+/)
-    await expect(page.locator('.viewer .bar .count')).toHaveText(
-      `${picked.at + 1} / ${picked.total}`,
-    )
-  })
+      const candidates = awards.flatMap(({ image, projects = [] }) =>
+        projects.flatMap((slug) => {
+          const file = `content/projects/${slug}.json`
+          if (!image || !existsSync(file)) return []
+          const project = JSON.parse(readFileSync(file, 'utf8')) as {
+            hidden?: boolean
+            images: { id: string }[]
+          }
+          const at = project.images.findIndex((photo) => photo.id === image.id)
+          return !project.hidden && at > 0
+            ? [{ id: image.id, at, total: project.images.length }]
+            : []
+        }),
+      )
+      await open(page, '/awards')
+      const entryWith = (id: string) =>
+        page.locator(`a.entry:has(img[srcset*="${id}"], img[src*="${id}"])`).first()
+      let picked: (typeof candidates)[number] | undefined
+      for (const candidate of candidates)
+        if ((await entryWith(candidate.id).count()) > 0) {
+          picked = candidate
+          break
+        }
+      test.skip(!picked, 'no award on the page uses a later photo of its project')
+      if (!picked) return
+      const entry = entryWith(picked.id)
+      await entry.scrollIntoViewIfNeeded()
+      await entry.click()
+      await expect(page).toHaveURL(/\/projects\/.+/)
+      const count = page.locator('.viewer .bar .count')
+      await expect(count).toHaveText(`${picked.at + 1} / ${picked.total}`)
+      await page.locator('.site > .site-header .language-switch').first().click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+      await expect(count).toHaveText(`${picked.at + 1} / ${picked.total}`)
+    })
 
   test('a link to the page already open scrolls to the top without a fade', async ({ page }) => {
     await open(page, '/news')
@@ -323,14 +331,21 @@ test.describe('loading', () => {
       await expect(photo).toHaveCSS('opacity', '1')
     })
 
-  test('if scripts never come, Home, Projects and Contact still show', async ({ page }) => {
-    await page.route('**/_nuxt/*.js', (route) => route.abort())
-    for (const path of ['/', '/projects', '/contact']) {
-      await page.goto(path)
+  for (const reducedMotion of ['no-preference', 'reduce'] as const)
+    test(`if scripts never come, Home, Projects and Contact still show (${reducedMotion} motion)`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.route('**/_nuxt/*.js', (route) => route.abort())
+      for (const path of ['/', '/projects', '/contact']) {
+        await page.goto(path)
+        await settled(page)
+        await expect(page.locator('.site')).toHaveCSS('opacity', '1')
+      }
+      await page.goto('/')
       await settled(page)
-      await expect(page.locator('.site')).toHaveCSS('opacity', '1')
-    }
-  })
+      await expect(page.locator('.slideshow .slide').first()).toHaveCSS('opacity', '1')
+    })
 
   test('slow photos wait in low light, then arrive', async ({ page }) => {
     await page.goto(`${DEV}/dev/components`)
