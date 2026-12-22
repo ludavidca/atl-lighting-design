@@ -36,5 +36,3 @@ export async function useProject(slug: string) {
 export function useCategoryMemory() {
   return useState<string | null>('projects:category', () => null)
 }
-
-
