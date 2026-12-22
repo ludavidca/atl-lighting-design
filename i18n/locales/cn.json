@@ -10,7 +10,7 @@
     "news": "新闻",
     "awards": "荣誉",
     "contact": "联系",
-    "home": "上海艾特照明设计，首页",
+    "home": "ATL Lighting Design",
     "menu": "菜单",
     "closeMenu": "关闭菜单",
     "skip": "跳到正文"
@@ -27,7 +27,7 @@
   },
   "language": {
     "other": "EN",
-    "switchTo": "EN · Switch to English"
+    "switchTo": "Switch to English"
   },
   "gallery": {
     "previous": "上一张",
@@ -43,8 +43,8 @@
     "viewUpright": "竖屏查看"
   },
   "home": {
-    "carousel": "轮播图",
-    "slideshow": "精选案例",
+    "carousel": "图片轮播",
+    "slideshow": "案例",
     "previous": "上一张",
     "next": "下一张",
     "pause": "暂停",
