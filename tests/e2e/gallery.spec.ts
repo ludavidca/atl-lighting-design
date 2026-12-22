@@ -63,15 +63,19 @@ test.describe('viewer', () => {
     await expect(count(page)).toHaveText('1 / 6')
   })
 
-  test('T005-2 a swipe steps on the page and in full screen', async ({ page }) => {
-    test.skip(!isPhone(page), 'touch')
-    await open(page)
-    await swipe(page, '.main .frame', -120)
-    await expect(count(page)).toHaveText('2 / 6')
-    await main(page).locator('.go-full').click()
-    await swipe(page, 'dialog.full[open]', 120)
-    await expect(page.locator('dialog.full .count')).toHaveText('1 / 6')
-  })
+  test(
+    'T005-2 a swipe steps on the page and in full screen',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'touch')
+      await open(page)
+      await swipe(page, '.main .frame', -120)
+      await expect(count(page)).toHaveText('2 / 6')
+      await main(page).locator('.go-full').click()
+      await swipe(page, 'dialog.full[open]', 120)
+      await expect(page.locator('dialog.full .count')).toHaveText('1 / 6')
+    },
+  )
 
   test('T005-3 a single photo shows no arrows or thumbnails', async ({ page }) => {
     await open(page)
@@ -130,15 +134,19 @@ test.describe('viewer', () => {
     await expect(count(page)).toHaveText('3 / 6')
   })
 
-  test('T005-5 on a touch screen the Thumbnails button opens the row', async ({ page }) => {
-    test.skip(!isPhone(page), 'touch')
-    await open(page)
-    const thumbs = main(page).locator('.thumbs button')
-    await expect(thumbs.first()).toBeHidden()
-    await main(page).locator('.strip').tap()
-    await thumbs.nth(3).tap()
-    await expect(count(page)).toHaveText('4 / 6')
-  })
+  test(
+    'T005-5 on a touch screen the Thumbnails button opens the row',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'touch')
+      await open(page)
+      const thumbs = main(page).locator('.thumbs button')
+      await expect(thumbs.first()).toBeHidden()
+      await main(page).locator('.strip').tap()
+      await thumbs.nth(3).tap()
+      await expect(count(page)).toHaveText('4 / 6')
+    },
+  )
 
   test('full screen opens and closes without a flash', async ({ page }, testInfo) => {
     await open(page)
