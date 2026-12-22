@@ -209,13 +209,21 @@ test.describe('projects', () => {
         expect(sheetDrops(opened).map(timing)).toEqual([{ duration: 240, delay: 0, easing: OUT }])
       }
       const before = await placesOnScreen(page)
+      const stillTiles = page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            new MutationObserver((_, observer) => {
+              const count = document.querySelectorAll('[data-grid-still] > .grid > *').length
+              if (!count) return
+              observer.disconnect()
+              resolve(count)
+            }).observe(document.body, { childList: true, subtree: true })
+          }),
+      )
       const list = await recordMotion(page, async () => {
         await chooseOpenCategory(page, 'City & Landscape')
-        await page.waitForFunction(
-          () =>
-            document.querySelectorAll('[data-grid-still] > .grid > *').length === 8 &&
-            document.querySelectorAll('.grid > a').length === 5,
-        )
+        expect(await stillTiles).toBe(8)
+        await expect(tiles(page)).toHaveCount(5)
         await expect(page.locator('[data-grid-still]')).toHaveCount(0)
       })
       const after = await placesOnScreen(page)

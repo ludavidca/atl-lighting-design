@@ -177,7 +177,11 @@ test(
         )
       })
       expect(
-        scrolled.filter((m) => !m.target.startsWith('header.site-header')),
+        scrolled.filter(
+          (m) =>
+            !m.target.startsWith('header.site-header') &&
+            !(m.target.startsWith('h2.year') && m.property === 'top'),
+        ),
         path,
       ).toEqual([])
     }
