@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -70,6 +70,26 @@ describe('photo backup', () => {
 
     const { failed } = await backupOriginals(store, folder)
     expect(failed.map(({ id }) => id)).toEqual(['a1'])
+  })
+
+  it('carries on past a copy it cannot read', async () => {
+    const { live, store, folder } = setUp({ a1: 3 })
+    await backupOriginals(store, folder)
+    rmSync(join(folder, 'a1'))
+    mkdirSync(join(folder, 'a1'))
+    live.delete('a1')
+    live.set('b2', { data: bytes(5), type: 'image/png' })
+
+    const { copied, failed } = await backupOriginals(store, folder)
+    expect(copied).toEqual(['b2'])
+    expect(failed.map(({ id }) => id)).toEqual(['a1'])
+  })
+
+  it('says when a listed copy has gone missing', async () => {
+    const { store, folder } = setUp({ a1: 3 })
+    await backupOriginals(store, folder)
+    rmSync(join(folder, 'a1'))
+    expect(await restoreOriginal(store, folder, 'a1')).toBe('missing')
   })
 
   it.each([

@@ -24,6 +24,7 @@ if (id) {
     restored: `Restored ${id}; its sizes are made again within a few minutes / 已恢复 ${id}，几分钟内重新生成尺寸`,
     'already-there': `${id} is still in Storage; nothing to do / ${id} 还在存储里，不用恢复`,
     'not-in-backup': `${folder} has no copy of ${id} listed in checksums.json / ${folder} 的 checksums.json 里没有 ${id}`,
+    missing: `The copy of ${id} is missing from ${folder}; nothing was restored / ${folder} 里的 ${id} 不见了，没有恢复`,
     damaged: `The copy of ${id} in ${folder} is damaged; nothing was restored / ${folder} 里的 ${id} 已损坏，没有恢复`,
   }[outcome]
   console.log(text)
@@ -35,6 +36,6 @@ console.log(
   `${String(copied.length)} copied, ${String(skipped)} already there / 新复制 ${String(copied.length)} 张，已有 ${String(skipped)} 张`,
 )
 for (const { id: failedId, reason } of failed) {
-  console.error(`failed  ${failedId}  ${reason} / 复制失败`)
+  console.error(`Failed / 失败  ${failedId}  ${reason}`)
 }
 if (failed.length > 0) process.exit(1)
