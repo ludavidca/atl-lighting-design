@@ -16,23 +16,20 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ back: [] }>()
 
+let leaving = false
 function goBack(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
-  if (!props.historyBack) return navigate(event)
+  if (!props.historyBack || !plainClick(event)) return navigate(event)
   event.preventDefault()
+  if (leaving) return
+  leaving = true
   emit('back')
 }
 
 const { t, locale } = useI18n()
 const title = computed(() => props.project.title[locale.value])
-const paragraphs = computed(
-  () =>
-    props.project.description?.[locale.value]
-      .split(/\n\s*\n/)
-      .map((text) => text.trim())
-      .filter(Boolean) ?? [],
-)
+const body = computed(() => paragraphs(props.project.description?.[locale.value] ?? ''))
 const missing = computed(
-  () => locale.value === 'cn' && !paragraphs.value.length && !!props.project.description?.en.trim(),
+  () => locale.value === 'cn' && !body.value.length && !!props.project.description?.en.trim(),
 )
 </script>
 
@@ -75,8 +72,8 @@ const missing = computed(
           </dd>
         </div>
       </template>
-      <template v-if="paragraphs.length" #body>
-        <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
+      <template v-if="body.length" #body>
+        <p v-for="(text, i) in body" :key="i">{{ text }}</p>
       </template>
       <template v-else-if="missing" #body>
         <p class="missing">{{ t('projects.chineseToCome') }}</p>
