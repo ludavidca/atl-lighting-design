@@ -140,14 +140,16 @@ test('help opens from sign-in, the sidebar and the offline banner, with the edit
   await page.goto('/admin')
   await page.getByRole('link', { name: '登录不了？' }).click()
   await expect(page.getByRole('heading', { name: '帮助' })).toBeVisible()
-  await expect(page.getByText('用编辑器之前，先打开 VPN')).toBeVisible()
-  await expect(page.getByText(`${new URL(page.url()).origin}/admin`)).toBeVisible()
+  await expect(page.getByText('用编辑器之前，先打开 VPN').first()).toBeVisible()
+  await expect(page.getByRole('definition').first()).toHaveText(
+    `${new URL(page.url()).origin}/admin`,
+  )
 
   await editor('help@example.com')
   await signIn(page, 'help@example.com')
   await page.getByRole('navigation').getByRole('link', { name: '帮助' }).click()
   await expect(page.getByRole('heading', { name: '帮助' })).toBeVisible()
-  await expect(page.getByText('help@example.com')).toBeVisible()
+  await expect(page.getByRole('definition').last()).toHaveText('help@example.com')
 
   await context.setOffline(true)
   await expect(page.getByRole('status').getByRole('link', { name: '怎么办？' })).toHaveAttribute(
@@ -155,6 +157,19 @@ test('help opens from sign-in, the sidebar and the offline banner, with the edit
     '/admin/help',
   )
   await context.setOffline(false)
+})
+
+test('the English help page prints one Chinese page without its buttons', async ({ page }) => {
+  await page.goto('/admin/help')
+  await page.getByRole('button', { name: 'English' }).click()
+  const print = page.getByRole('button', { name: 'Print this page' })
+  await expect(print).toBeVisible()
+
+  await page.emulateMedia({ media: 'print' })
+  await expect(print).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('网站编辑：遇到问题怎么办')
+  const pdf = (await page.pdf({ format: 'A4' })).toString('latin1')
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
 })
 
 test('the preview shows the draft in Chinese with the website labels', async ({ page }) => {

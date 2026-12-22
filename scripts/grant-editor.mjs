@@ -8,7 +8,8 @@ if (!email || (flag && flag !== '--remove')) {
 }
 
 const rc = JSON.parse(readFileSync('.firebaserc', 'utf8'))
-const projectId = process.env.PROJECT_ID ?? rc.projects.default
+const projectId = process.env.PROJECT ?? rc.projects.default
+console.log(`Project: ${projectId}`)
 const require = createRequire(new URL('../functions/package.json', import.meta.url))
 const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')

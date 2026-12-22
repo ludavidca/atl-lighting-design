@@ -1,4 +1,4 @@
-.editor .help .vpn {
+.editor .vpn {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -7,7 +7,7 @@
   border-radius: var(--r-l);
   background: var(--fill-2);
 }
-.editor .help .vpn .ic {
+.editor .vpn .ic {
   width: 24px;
   height: 24px;
 }
@@ -53,7 +53,7 @@
 .editor main > .acts + .head {
   margin-top: var(--s4);
 }
-.editor .print-only {
+.editor .help-sheet {
   display: none;
 }
 
@@ -62,12 +62,14 @@
     size: A4;
     margin: 14mm;
   }
-  .editor {
+  html:has(.help-sheet),
+  html:has(.help-sheet) body {
+    background: #fff;
+    color-scheme: light;
+  }
+  .editor:has(.help-sheet) {
     --bg: #fff;
-    --card: #fff;
-    --fill-2: #111;
     --ink: #111;
-    --ink-2: #111;
     --ink-3: #555;
     color-scheme: light;
     font-size: 11.5pt;
@@ -76,39 +78,69 @@
   .editor .top,
   .editor .banner,
   .editor .head,
-  .editor .print-hide,
-  .editor main > .love {
+  .editor main > .acts,
+  .editor .print-hide {
     display: none;
   }
   .editor .page {
     margin: 0;
   }
-  .editor main,
   .editor main.narrow {
     padding: 0;
+    max-width: none;
   }
-  .editor .print-only {
+  .editor .help-sheet {
     display: block;
   }
-  .editor .help h1 {
+  .editor .help-sheet h1 {
     margin-bottom: 3mm;
+    font-size: 21pt;
   }
-  .editor .help .vpn {
+  .editor .help-sheet .vpn {
+    padding: 4mm 5mm;
+    border-radius: 4mm;
+    background: #111;
     color: #fff;
+    font-size: 15pt;
     print-color-adjust: exact;
   }
-  .editor .help .vpn .ic {
+  .editor .help-sheet .vpn .ic {
     display: none;
   }
-  .editor .helpgrid {
+  .editor .help-sheet .blanks {
+    display: flex;
+    gap: 8mm;
+    margin: 4mm 0;
+  }
+  .editor .help-sheet .blanks p {
+    flex: 1;
+    padding-bottom: 1mm;
+    border-bottom: 1px solid #999;
+    overflow-wrap: anywhere;
+  }
+  .editor .help-sheet .helpgrid {
     columns: 2;
     column-gap: 8mm;
   }
-  .editor .helpgrid .sec {
+  .editor .help-sheet .sec {
     padding: 0;
     margin-bottom: 4.5mm;
+    background: none;
   }
-  .editor .help .love {
+  .editor .help-sheet h3 {
+    margin-bottom: 1mm;
+    font-size: 12.5pt;
+  }
+  .editor .help-sheet ol {
+    padding-left: 5mm;
+    color: inherit;
+  }
+  .editor .help-sheet li + li {
+    margin-top: 0;
+  }
+  .editor .help-sheet .love {
+    margin-top: 3mm;
+    font-size: inherit;
     text-align: center;
   }
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { bucketStore } from '../../functions/src/photos/store.ts'
+import { z } from 'zod'
 import { backupOriginals, restoreOriginal } from './photos.ts'
+import { originalStore } from './store.ts'
 
 const [folder, flag, id] = process.argv.slice(2)
 const bucket = process.env.PHOTO_BUCKET
@@ -10,9 +11,12 @@ if (!folder || !bucket || (flag && (flag !== '--restore' || !id))) {
   )
   process.exit(1)
 }
-const rc = JSON.parse(readFileSync('.firebaserc', 'utf8')) as { projects: { default: string } }
-process.env.GOOGLE_CLOUD_PROJECT ??= rc.projects.default
-const store = bucketStore(bucket)
+const { projects } = z
+  .object({ projects: z.object({ default: z.string() }) })
+  .parse(JSON.parse(readFileSync('.firebaserc', 'utf8')))
+const project = process.env.PROJECT ?? projects.default
+console.log(`Project / 项目: ${project}\nBucket / 存储桶: ${bucket}`)
+const store = originalStore(project, bucket)
 
 if (id) {
   const outcome = await restoreOriginal(store, folder, id)
@@ -20,9 +24,10 @@ if (id) {
     restored: `Restored ${id}; its sizes are made again within a few minutes / 已恢复 ${id}，几分钟内重新生成尺寸`,
     'already-there': `${id} is still in Storage; nothing to do / ${id} 还在存储里，不用恢复`,
     'not-in-backup': `${id} is not in ${folder} / ${folder} 里没有 ${id}`,
+    damaged: `The copy of ${id} in ${folder} is damaged; nothing was restored / ${folder} 里的 ${id} 已损坏，没有恢复`,
   }[outcome]
   console.log(text)
-  process.exit(outcome === 'not-in-backup' ? 1 : 0)
+  process.exit(outcome === 'restored' || outcome === 'already-there' ? 0 : 1)
 }
 
 const { copied, skipped, failed } = await backupOriginals(store, folder)

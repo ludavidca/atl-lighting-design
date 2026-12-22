@@ -1,71 +1,74 @@
-import { mkdtempSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { PhotoStore } from '../../functions/src/photos/store.ts'
-import { backupOriginals, restoreOriginal } from './photos.ts'
+import { backupOriginals, restoreOriginal, type OriginalStore } from './photos.ts'
 
-function memoryStore(files: Record<string, Buffer> = {}, broken: string[] = []) {
-  const data = new Map(Object.entries(files))
-  const store: PhotoStore = {
-    read: (path) =>
-      broken.includes(path)
-        ? Promise.reject(new Error('timed out'))
-        : Promise.resolve(data.get(path)),
-    write: (path, value) => {
-      data.set(path, value)
-      return Promise.resolve()
-    },
-    list: (prefix) => Promise.resolve([...data.keys()].filter((path) => path.startsWith(prefix))),
-    remove: (path) => {
-      data.delete(path)
-      return Promise.resolve()
-    },
-  }
-  return { store, data }
-}
-
-const folder = () => mkdtempSync(join(tmpdir(), 'atl-backup-'))
 const bytes = (seed: number) =>
   Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * seed) % 256))
 
+function setUp(seeds: Record<string, number>) {
+  const live = new Map<string, { data: Buffer; type: string }>(
+    Object.entries(seeds).map(([id, seed]) => [id, { data: bytes(seed), type: 'image/png' }]),
+  )
+  const unreachable = new Set<string>()
+  const store: OriginalStore = {
+    list: () => Promise.resolve([...live].map(([id, { type }]) => ({ id, type }))),
+    read: (id) => {
+      const photo = live.get(id)
+      return photo && !unreachable.has(id)
+        ? Promise.resolve(photo.data)
+        : Promise.reject(new Error('timed out'))
+    },
+    create: (id, data, type) => {
+      if (live.has(id)) return Promise.resolve('already-there')
+      live.set(id, { data, type })
+      return Promise.resolve('restored')
+    },
+  }
+  return { live, store, unreachable, folder: mkdtempSync(join(tmpdir(), 'atl-backup-')) }
+}
+
 describe('photo backup', () => {
-  it('T016-1 a photo restored from the backup matches the original exactly', async () => {
-    const original = bytes(7)
-    const live = memoryStore({ 'originals/a1': original, 'derived/a1/meta.json': bytes(1) })
-    const local = folder()
+  it('T016-1 a restored photo matches the original exactly', async () => {
+    const { live, store, folder } = setUp({ a1: 7 })
+    await backupOriginals(store, folder)
+    live.delete('a1')
 
-    await backupOriginals(live.store, local)
-    live.data.delete('originals/a1')
-
-    expect(await restoreOriginal(live.store, local, 'a1')).toBe('restored')
-    expect(live.data.get('originals/a1')?.equals(original)).toBe(true)
-    expect(readdirSync(local)).toEqual(['a1'])
+    expect(await restoreOriginal(store, folder, 'a1')).toBe('restored')
+    expect(live.get('a1')).toEqual({ data: bytes(7), type: 'image/png' })
   })
 
-  it('T016-3 skips photos it already has and reports the ones it could not copy', async () => {
-    const live = memoryStore(
-      { 'originals/a1': bytes(3), 'originals/b2': bytes(5), 'originals/c3': bytes(9) },
-      ['originals/c3'],
-    )
-    const local = folder()
+  it('T016-3 skips photos it has and reports the ones it could not copy', async () => {
+    const { store, unreachable, folder } = setUp({ a1: 3, b2: 5, c3: 9 })
+    unreachable.add('c3')
+    expect(await backupOriginals(store, folder)).toEqual({
+      copied: ['a1', 'b2'],
+      skipped: 0,
+      failed: [{ id: 'c3', reason: 'timed out' }],
+    })
 
-    const first = await backupOriginals(live.store, local)
-    expect(first.copied.sort()).toEqual(['a1', 'b2'])
-    expect(first.failed).toEqual([{ id: 'c3', reason: 'timed out' }])
-    expect(readdirSync(local).sort()).toEqual(['a1', 'b2'])
-
-    const second = await backupOriginals(memoryStore(Object.fromEntries(live.data)).store, local)
-    expect(second).toEqual({ copied: ['c3'], skipped: 2, failed: [] })
+    unreachable.clear()
+    expect(await backupOriginals(store, folder)).toEqual({ copied: ['c3'], skipped: 2, failed: [] })
   })
 
-  it('does not overwrite a photo that is still in Storage, or restore one it never saved', async () => {
-    const live = memoryStore({ 'originals/a1': bytes(3) })
-    const local = folder()
-    await backupOriginals(live.store, local)
+  it('never restores a damaged copy, and the next backup replaces it', async () => {
+    const { live, store, folder } = setUp({ a1: 3 })
+    await backupOriginals(store, folder)
+    writeFileSync(join(folder, 'a1'), 'damaged')
 
-    expect(await restoreOriginal(live.store, local, 'a1')).toBe('already-there')
-    expect(await restoreOriginal(live.store, local, 'zz')).toBe('not-in-backup')
-    expect(await restoreOriginal(live.store, local, '../a1')).toBe('not-in-backup')
+    expect(await restoreOriginal(store, folder, 'a1')).toBe('damaged')
+    expect((await backupOriginals(store, folder)).copied).toEqual(['a1'])
+    expect(readFileSync(join(folder, 'a1'))).toEqual(live.get('a1')?.data)
+  })
+
+  it.each([
+    ['a1', 'already-there'],
+    ['zz', 'not-in-backup'],
+    ['../a1', 'not-in-backup'],
+  ])('leaves Storage alone when asked to restore %s', async (id, outcome) => {
+    const { store, folder } = setUp({ a1: 3 })
+    await backupOriginals(store, folder)
+    expect(await restoreOriginal(store, folder, id)).toBe(outcome)
   })
 })

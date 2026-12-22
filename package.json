@@ -36,6 +36,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@google-cloud/storage": "^8.4.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/kit": "^4.7.1",
     "@nuxt/test-utils": "^4.5.0",

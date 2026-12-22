@@ -68,9 +68,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
             {{ w('useAnotherEmail') }}
           </button>
         </p>
-        <p class="love">
-          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
-        </p>
+        <LoveLine :lang="lang" />
       </div>
     </div>
     <div v-else-if="screen === 'loading'" class="centre" role="status">
@@ -120,9 +118,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         <button class="item" type="button" :title="w('signOut')" @click="emit('signOut')">
           <EditorIcon name="logout" /><span>{{ w('signOut') }}</span>
         </button>
-        <p class="love">
-          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
-        </p>
+        <LoveLine :lang="lang" />
       </nav>
       <div class="page">
         <header class="top">

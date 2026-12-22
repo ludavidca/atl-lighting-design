@@ -2,13 +2,18 @@
 
 How to keep the site running and put things back when they go wrong. Commands run from the repo root.
 
-Before any command below, sign in once per computer:
+Sign in once per computer:
 
 ```bash
 gcloud auth login
 gcloud auth application-default login
 gh auth login
-export PROJECT=$(node -p "require('./.firebaserc').projects.default")
+```
+
+Then run these two lines in every new terminal window. The commands below use them:
+
+```bash
+export PROJECT=$(node -p "JSON.parse(fs.readFileSync('.firebaserc')).projects.default")
 export PHOTO_BUCKET=$(gh variable get PHOTO_BUCKET)
 ```
 
@@ -68,17 +73,18 @@ After that, from the local backup:
 npm run backup -- /Volumes/<drive>/atl-photos --restore <id>
 ```
 
-Either way, restoring the original makes the resized copies again within a few minutes. Then publish anything (or re-run the last deploy in GitHub › Actions) so the build picks them up.
+Whichever way, restoring the original makes its uncropped sizes again within a few minutes. If `derived/` was lost too, a cropped or rotated photo also needs its crop saved again in the editor. Then publish anything (or re-run the last deploy in GitHub › Actions) so the build picks them up.
 
 ## Back up the photos
 
 Once a month, with the backup drive plugged in:
 
 ```bash
+export PHOTO_BUCKET=$(gh variable get PHOTO_BUCKET)
 npm run backup -- /Volumes/<drive>/atl-photos
 ```
 
-It copies only photos the drive does not have yet, and lists any it could not copy (run it again for those). Content needs no backup of its own: every clone of the repo has its whole history.
+It checks every photo already on the drive against `checksums.json` in the same folder, copies the ones that are missing or damaged, and lists any it could not copy (run it again for those). Keep `checksums.json`: a restore needs it. Content needs no backup of its own: every clone of the repo has its whole history.
 
 ## Renew the GitHub token
 

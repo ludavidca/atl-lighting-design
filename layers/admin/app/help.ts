@@ -79,6 +79,7 @@ export const HELP: HelpTopic[] = [
         en: 'The Publish page lists what is missing. Press Fix.',
       },
       { cn: '中文和英文都要填，才能发布。', en: 'Both Chinese and English are needed to publish.' },
+      { cn: '改完就发布，不要攒太多。', en: 'Publish often.' },
       {
         cn: '发布要等几分钟，然后刷新网站。',
         en: 'Publishing takes a few minutes. Then reload the website.',

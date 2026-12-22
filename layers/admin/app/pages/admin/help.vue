@@ -35,7 +35,7 @@ function print() {
           <h1>{{ w('help') }}</h1>
           <p class="lede">{{ w('helpLede') }}</p>
         </div>
-        <div class="acts print-hide">
+        <div class="acts">
           <button class="btn" type="button" @click="print">{{ w('printSheet') }}</button>
         </div>
       </div>
@@ -44,7 +44,7 @@ function print() {
   </EditorFrame>
   <div v-else class="editor" :lang="frame.lang === 'cn' ? 'zh-CN' : 'en'">
     <main class="narrow">
-      <p class="acts print-hide">
+      <p class="acts">
         <NuxtLink class="btn" to="/admin"
           ><EditorIcon name="left" />{{ w('backToSignIn') }}</NuxtLink
         >
@@ -57,9 +57,7 @@ function print() {
         <h1>{{ w('help') }}</h1>
       </div>
       <HelpGuide :lang="frame.lang" :address="address" :email="email" />
-      <p class="love">
-        {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
-      </p>
+      <LoveLine :lang="frame.lang" class="print-hide" />
     </main>
   </div>
 </template>
