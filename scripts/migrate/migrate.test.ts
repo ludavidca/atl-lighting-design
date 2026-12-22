@@ -10,7 +10,13 @@ import { uploadPhotos } from './bucket.ts'
 import type { UploadStore } from './upload-store.ts'
 import { fitted, merge, photoId, sourceUrls } from './merge.ts'
 import { isDownloaded, sameShot, shot, shows } from './photos.ts'
-import { matches as matchesSchema, pages, readJson, translations } from './schema.ts'
+import {
+  matches as matchesSchema,
+  pages,
+  readJson,
+  translations,
+  type Prototype,
+} from './schema.ts'
 import { readSources } from './sources.ts'
 import { unaccounted, unredirected } from './audit.ts'
 
@@ -206,7 +212,7 @@ describe('migration', () => {
     )
   })
 
-  it('T007-14 keeps a copy without black bars, or one that shows more, over a larger copy unless it is much smaller, and never a relit copy', async () => {
+  it('T007-14 keeps a copy without black bars, or one that shows more, over a larger copy unless it is much smaller, never a relit copy, and always a crop the prototype chose', async () => {
     const { slug } = matches.projects[0]
     const urls = sourceUrls(sources, matches).get(slug) ?? []
     const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
@@ -215,7 +221,7 @@ describe('migration', () => {
     const hall = photo('hall-warm')
     const { width, height } = await sharp(hall).metadata()
     const courtyard = sharp(photo('courtyard'))
-    const keeper = async (small: Buffer, large: Buffer, pool = sources) => {
+    const keeper = async (small: Buffer, large: Buffer, pool = sources, exact: string[] = []) => {
       const result = merge(
         pool,
         matches,
@@ -225,6 +231,7 @@ describe('migration', () => {
           [first.sha256, await shot(small)],
           [third.sha256, await shot(large)],
         ]),
+        { projects: [], awards: [], bodies: {}, news: [], exact },
       )
       const ids = (JSON.parse(result.files[`projects/${slug}.json`] ?? '{}') as Project).images.map(
         ({ id }) => id,
@@ -248,6 +255,7 @@ describe('migration', () => {
     expect([await keeper(await wide(1600), narrow), await keeper(await wide(900), narrow)]).toEqual(
       [[photoId(first)], [photoId(third)]],
     )
+    expect(await keeper(await wide(900), narrow, sources, [first.url])).toContain(photoId(first))
 
     const lookalike = {
       ...sources,
@@ -395,12 +403,13 @@ describe('migration', () => {
         awards: [],
         bodies: {},
         news: [],
+        exact: [],
       },
     ).files['projects/silk-road-street.json']
     expect(spare && listed.includes(photoId(spare))).toBe(false)
   })
 
-  it('T007-16 opens a gallery on its chosen first photo, gives an award its chosen photo, and refuses a chosen photo no source has', () => {
+  it('T007-16 opens a gallery on its chosen first photo, gives an award its chosen photo, and refuses a chosen photo, snapshot photo, body or slug that does not exist', () => {
     const [project] = matches.projects
     const [award] = matches.awards
     const urls = sourceUrls(sources, matches).get(project.slug) ?? []
@@ -433,10 +442,34 @@ describe('migration', () => {
         readJson('scripts/migrate/translations.json', translations),
       ),
     ).toThrow('mistyped')
+    const snapshot = (changes: Partial<Prototype>) => () =>
+      merge(
+        sources,
+        matches,
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+        new Map(),
+        { projects: [], awards: [], bodies: {}, news: [], exact: [], ...changes },
+      )
+    expect(snapshot({ exact: ['no-such-photo'] })).toThrow('no-such-photo')
+    expect(snapshot({ bodies: { 'no-such-body': 'X' } })).toThrow('no-such-body')
+    expect(
+      snapshot({
+        news: [
+          {
+            slug: 'no-such-story',
+            date: '2001-01-01',
+            photos: [],
+            title: { en: 'X' },
+            paragraphs: { en: [] },
+          },
+        ],
+      }),
+    ).toThrow('no-such-story')
   })
 
-  it('T007-18 takes titles, places, addresses, years, text, photo order, project order, award names and pictures, and news from the approved prototype, keeping extra photos and original Chinese', () => {
-    const [first, second] = matches.projects
+  it('T007-18 takes titles, places, addresses, years, text, photo order, project order, award names and pictures, and news from the approved prototype, keeping extra photos and original Chinese and marking translations', () => {
+    const [first, second, english] = matches.projects
     const [award] = matches.awards
     const urls = sourceUrls(sources, matches).get(first.slug) ?? []
     const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
@@ -446,7 +479,14 @@ describe('migration', () => {
     const site =
       sources.cn.news
         .find(({ id }) => id === story.cn)
-        ?.body.filter(({ type }) => type === 'paragraph').length ?? 0
+        ?.body.flatMap((block) => (block.type === 'paragraph' ? [block.text] : [])) ?? []
+    const told = (lines: string[]) => ({
+      slug: story.slug,
+      date: '2001-02-03',
+      photos: [last],
+      title: { en: 'Story', cn: '故事' },
+      paragraphs: { en: site.map(() => 'Told.'), cn: lines },
+    })
     const twin = { ...award, id: `${award.id}-twin`, name: { en: 'Other', cn: '其他' } }
     const shown = {
       slug: first.slug,
@@ -457,6 +497,7 @@ describe('migration', () => {
       category: 'hospitality',
       description: { en: ['One.', 'Two.'], cn: ['一。', '二。'] },
       photos: [last],
+      translated: ['description.en' as const],
     }
     const result = merge(
       sources,
@@ -469,7 +510,11 @@ describe('migration', () => {
       readJson('scripts/migrate/translations.json', translations),
       new Map(),
       {
-        projects: [{ ...shown, slug: second.slug, photos: [] }, shown],
+        projects: [
+          { ...shown, slug: second.slug, photos: [] },
+          shown,
+          { ...shown, slug: english.slug, photos: [], translated: [] },
+        ],
         awards: [
           {
             project: award.projects[0] ?? null,
@@ -487,13 +532,22 @@ describe('migration', () => {
           title: { en: 'Story', cn: '故事' },
           paragraphs:
             slug === story.slug
-              ? { en: Array<string>(site).fill('Told.'), cn: Array<string>(site).fill('讲述。') }
+              ? { en: site.map(() => 'Told.'), cn: site.map((line) => `${line}。`) }
               : { en: ['Told.'], cn: ['讲述。'] },
         })),
+        exact: [],
       },
     ).files
     const project = JSON.parse(result[`projects/${first.slug}.json`] ?? '{}') as Project
     const prizes = JSON.parse(result['awards.json'] ?? '{}') as Awards
+    const flagged = (slug: string) =>
+      (JSON.parse(result[`projects/${slug}.json`] ?? '{}') as Project).machineTranslated.filter(
+        (path) => /^(title|description)\./.test(path),
+      )
+    expect([flagged(first.slug), flagged(english.slug)]).toEqual([
+      ['description.en'],
+      ['title.cn', 'description.cn'],
+    ])
     expect(project.images.length).toBe(
       new Set(urls.flatMap((url) => byUrl.get(url)?.sha256 ?? [])).size,
     )
@@ -519,13 +573,29 @@ describe('migration', () => {
       prizes.bodies.find(({ id }) => id === award.body)?.name.en,
     ]).toEqual(['Prize', photo && photoId(photo), 'Other', 'Short'])
 
-    const told = (slug: string) => JSON.parse(result[`news/${slug}.json`] ?? '{}') as News
-    const [original, draft] = [told(story.slug), told(drafted.slug)]
+    const storyIn = (files: Record<string, string>, slug: string) =>
+      JSON.parse(files[`news/${slug}.json`] ?? '{}') as News
+    const [original, draft] = [storyIn(result, story.slug), storyIn(result, drafted.slug)]
     expect([original.date, original.title.en, original.body[0], original.cover?.id]).toEqual([
       '2001-02-03',
       'Story',
-      { type: 'paragraph', text: { en: 'Told.', cn: expect.not.stringMatching('讲述') as string } },
+      { type: 'paragraph', text: { en: 'Told.', cn: site[0] } },
       photo && photoId(photo),
+    ])
+    const unlike = storyIn(
+      merge(
+        sources,
+        matches,
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+        new Map(),
+        { projects: [], awards: [], bodies: {}, news: [told(site.map(() => '讲述。'))], exact: [] },
+      ).files,
+      story.slug,
+    )
+    expect([unlike.body[0], unlike.machineTranslated.includes('body.0.text.cn')]).toEqual([
+      { type: 'paragraph', text: { en: 'Told.', cn: '讲述。' } },
+      true,
     ])
     expect([
       original.machineTranslated.filter((path) => path.endsWith('.cn')),

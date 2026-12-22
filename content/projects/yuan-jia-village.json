@@ -83,7 +83,8 @@
   ],
   "hidden": false,
   "machineTranslated": [
-    "location.cn"
+    "location.cn",
+    "description.en"
   ],
   "source": [
     "en-site",

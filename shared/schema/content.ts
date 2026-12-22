@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
-const CONTROL = /\p{Cc}/u
+const CONTROL = /[\p{Cc}\uFFFD]/u
 const ENTITY = /&[a-z]+;/i
 
 function plain(max: number, lines = false) {

@@ -70,6 +70,22 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
 const CITY_PREFIX = /^(北京|上海|南京|苏州|无锡|郑州|西安|杭州)\s+/
 
+const SAME_STORY = 0.3
+
+const pairsOf = (text: string) => {
+  const letters = Array.from(
+    new Intl.Segmenter().segment(text.replace(/[\s\p{P}]/gu, '')),
+    ({ segment }) => segment,
+  )
+  return new Set(letters.slice(1).map((letter, index) => `${letters[index] ?? ''}${letter}`))
+}
+
+const likeness = (a: string, b: string) => {
+  const [first, second] = [pairsOf(a), pairsOf(b)]
+  const shared = [...first].filter((pair) => second.has(pair)).length
+  return first.size + second.size ? (2 * shared) / (first.size + second.size) : 0
+}
+
 const paragraphsOf = (text: string | undefined) =>
   (text ?? '')
     .split(/\n+/)
@@ -107,10 +123,11 @@ export function merge(
   pages: Pages,
   translations: Translations,
   shots: ReadonlyMap<string, Shot> = new Map(),
-  prototype: Prototype = { projects: [], awards: [], bodies: {}, news: [] },
+  prototype: Prototype = { projects: [], awards: [], bodies: {}, news: [], exact: [] },
 ): Merged {
   const approved = new Map(prototype.projects.map((project) => [project.slug, project]))
   const stories = new Map(prototype.news.map((story) => [story.slug, story]))
+  const exact = new Set(prototype.exact)
   const mistyped = [
     ...prototype.projects.filter(
       ({ slug }) => !matches.projects.some((match) => match.slug === slug),
@@ -134,6 +151,21 @@ export function merge(
   const unknown = chosen.filter(({ url }) => !byUrl.has(url)).map(({ url }) => url)
   if (unknown.length)
     throw new Error(`matches.json names photos no source has: ${unknown.join(', ')}`)
+  const shownUrls = [
+    ...prototype.projects.flatMap(({ photos }) => photos),
+    ...prototype.news.flatMap(({ photos }) => photos),
+    ...prototype.awards.flatMap(({ picture }) => (picture ? [picture] : [])),
+    ...prototype.exact,
+  ]
+  const bodyIds = new Set(matches.bodies.map(({ id }) => id))
+  const wrong = [
+    ...shownUrls.filter((url) => !byUrl.has(url)),
+    ...[...prototype.awards.map(({ body }) => body), ...Object.keys(prototype.bodies)].filter(
+      (body) => !bodyIds.has(body),
+    ),
+  ]
+  if (wrong.length)
+    throw new Error(`prototype.json names unknown photos or bodies: ${wrong.join(', ')}`)
 
   const translate = (key: string, from: 'en' | 'cn', text: string): string | undefined => {
     const done = translations[key]
@@ -222,6 +254,10 @@ export function merge(
         top = Math.max(top, longSide(candidate))
         return sharper(candidate, kept, top) ? candidate : kept
       }, start)
+    if (exact.has(url)) {
+      used.set(photoId(photo), photo)
+      return { id: photoId(photo), ...fitted(photo) }
+    }
     const fromPool = upgrade(first, pool)
     const winner =
       longSide(fromPool) < LOW_RESOLUTION || mayBeCropped(fromPool)
@@ -305,8 +341,9 @@ export function merge(
         machine.length,
         ...machine.filter((path) => !path.startsWith('description.')),
       )
-      if (!v1) machine.push('description.en')
-      if (!cn && !match.drive) machine.push('description.cn')
+      if (!v1 || shown.translated?.includes('description.en')) machine.push('description.en')
+      if ((!cn && !match.drive) || shown.translated?.includes('description.cn'))
+        machine.push('description.cn')
     }
     if (!description) notes.push('No description')
 
@@ -379,7 +416,15 @@ export function merge(
       .flatMap((block) => (block.type === 'paragraph' ? [block.text] : []))
       .join('\n\n')
     const drafted = told?.paragraphs.cn?.join('\n\n')
-    const pairs = told === undefined || paragraphsOf(site).length === told.paragraphs.en.length
+    const lines = paragraphsOf(site)
+    const pairs =
+      told === undefined ||
+      (lines.length === told.paragraphs.en.length &&
+        lines.every(
+          (line, index) =>
+            told.paragraphs.cn === undefined ||
+            likeness(line, told.paragraphs.cn[index] ?? '') >= SAME_STORY,
+        ))
     const zh = v1 ? ((pairs ? site : undefined) ?? drafted ?? site) : (drafted ?? site)
     const chinese = v1 ? zh === site && site !== undefined : zh !== undefined
     const titleEn =

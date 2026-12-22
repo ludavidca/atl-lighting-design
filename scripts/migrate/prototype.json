@@ -234,7 +234,7 @@
       "slug": "guolian-office",
       "title": {
         "en": "Guolian Office",
-        "cn": "国联办��"
+        "cn": "国联办公"
       },
       "location": {
         "en": "Shanghai, China",
@@ -571,7 +571,8 @@
         "drive:_canvas-preview-images/zh09-4.jpg",
         "drive:_canvas-preview-images/prototype-crop-344-c.jpg",
         "drive:_canvas-preview-images/zh09-6.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "wuxiang-water-town",
@@ -602,7 +603,8 @@
         "drive:_canvas-preview-images/prototype-crop-353-c.jpg",
         "drive:_canvas-preview-images/zh14-4.jpg",
         "drive:_canvas-preview-images/prototype-crop-356-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "zhoutie-granary-exterior",
@@ -637,7 +639,8 @@
         "drive:_canvas-preview-images/prototype-crop-366-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-367-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-368-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "zhoutie-granary-interior",
@@ -672,7 +675,8 @@
         "drive:_canvas-preview-images/prototype-crop-360-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-361-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-362-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "starry-sky-restaurant",
@@ -703,7 +707,8 @@
         "drive:_canvas-preview-images/prototype-crop-395-c.jpg",
         "drive:_canvas-preview-images/zh32-5.jpg",
         "drive:_canvas-preview-images/prototype-crop-397-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "jinling-town",
@@ -1022,7 +1027,8 @@
         "drive:_canvas-preview-images/yuan-jia-village-3.jpg",
         "drive:_canvas-preview-images/yuan-jia-village-4.jpg",
         "drive:_canvas-preview-images/yuan-jia-village-5.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "nianhua-bay-guesthouses",
@@ -1092,32 +1098,34 @@
       ]
     },
     {
-      "slug": "gui-zhong-resort",
+      "slug": "wutong-family-sales-center-and-showroom",
       "title": {
-        "en": "Gui Zong Resort",
-        "cn": "庐山归宗度假村"
+        "en": "Wutong Family Sales Center",
+        "cn": "上海“梧桐人家”养老社区"
       },
       "location": {
-        "en": "Lushan, China",
-        "cn": "庐山"
+        "en": "Shanghai, China",
+        "cn": "上海"
       },
-      "year": 2016,
-      "category": "city-and-landscape",
+      "year": 2018,
+      "category": "commercial",
       "description": {
         "en": [
-          "Gui Zong Resort is located at the foothills of Lushan Mountain, a famous scenic hot spring spot in Jiangxi Province.",
-          "Considering the dark surroundings, architectural lighting focused on creating a safe, warm and comfortable environment. LED strips were hidden under the façade, illuminating the eaves so that the perimeter of the building is lit by the reflection of light.  A warm and serene atmosphere was created through bamboo lanterns hung around the building, as well as lights on the lawn, garden and trees."
+          "Wutong family is the first community service center for seniors developed by the China Taiping Insurance Group. It is built for the high-end pensioner market. The community is in Shanghai Zhoupu International Medical Park, with a construction area of 290,000 square meters and an estimated investment of CNY 3 billion (Appx. USD 428M).",
+          "The interior design of the sales center was simple and comfortable. The warm white lighting created a bright and relaxing atmosphere. A suspended sky-light box was used to illuminate the display area with natural light. The lighting design of the meeting area combined both direct and indirect illumination, providing a more private atmosphere.",
+          "The model house displays different activities of seniors’ daily life. In addition to the display function, the lighting design considered special accommodations required by the occupants. Due to challenges with vision and cognition, it is essential that the spaces are well lit and have uniformity of light dispersed throughout the space. The space is dominated by 3000K/4000K neutral light, creating a bright and comfortable home environment. In the model balconies and windows, 6500K high-color temperature ceiling lamps are used to simulate outdoor visual effects in an indoor closed space."
         ],
         "cn": [
-          "归宗度假村位于江西庐山山麓，那里是著名的温泉胜地。",
-          "考虑到周边环境较暗，建筑照明着重营造安全、温暖、舒适的氛围。LED灯带隐藏于立面之下照亮屋檐，以反射光勾勒建筑轮廓。建筑四周悬挂的竹灯笼，以及草坪、花园和树木间的灯光，共同营造温暖宁静的氛围。"
+          "“梧桐人家”是由中国太平保险集团打造的国内首个高端养老社区。该养老社区坐落于上海周浦国际医学园区内，建筑面积29万余平方米。",
+          "销售中心室内设计以简约舒适为主，灯光氛围以暖白光为主，营造明亮舒适的空间。其中沙盘展示区采用吊装发光天棚模拟自然光环境，为沙盘区提高不低于500lx的照度；洽谈区采用虚实结合的照明设计手法，结合屏风隔断保障客人洽谈的私密性。",
+          "中心会所内部包含泳池、特色餐厅、书吧、烘焙厨房等公共活动空间，以及老年教室、影音室、桌球室、瑜伽室、理发室等老年人专属活动空间，为社区老年人提供一站式服务。灯光根据每个空间使用功能进行差异化设计，保证老年人在室内空间活动的安全性，满足不同功能空间的光环境需求，营造温暖、安全、明亮、舒适、温馨的生活空间。"
         ]
       },
       "photos": [
-        "drive:_canvas-preview-images/gui-zhong-resort-1.jpg",
-        "drive:_canvas-preview-images/gui-zhong-resort-2.jpg",
-        "drive:_canvas-preview-images/gui-zhong-resort-3.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/gui-zhong-resort-4.jpg"
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-1.jpg",
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-2.jpg",
+        "drive:_canvas-preview-images/prototype-crop-315-c.jpg",
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-4.jpg"
       ]
     },
     {
@@ -1227,34 +1235,32 @@
       ]
     },
     {
-      "slug": "wutong-family-sales-center-and-showroom",
+      "slug": "gui-zhong-resort",
       "title": {
-        "en": "Wutong Family Sales Center",
-        "cn": "上海“梧桐人家”养老社区"
+        "en": "Gui Zong Resort",
+        "cn": "庐山归宗度假村"
       },
       "location": {
-        "en": "Shanghai, China",
-        "cn": "上海"
+        "en": "Lushan, China",
+        "cn": "庐山"
       },
-      "year": 2018,
-      "category": "commercial",
+      "year": 2016,
+      "category": "city-and-landscape",
       "description": {
         "en": [
-          "Wutong family is the first community service center for seniors developed by the China Taiping Insurance Group. It is built for the high-end pensioner market. The community is in Shanghai Zhoupu International Medical Park, with a construction area of 290,000 square meters and an estimated investment of CNY 3 billion (Appx. USD 428M).",
-          "The interior design of the sales center was simple and comfortable. The warm white lighting created a bright and relaxing atmosphere. A suspended sky-light box was used to illuminate the display area with natural light. The lighting design of the meeting area combined both direct and indirect illumination, providing a more private atmosphere.",
-          "The model house displays different activities of seniors’ daily life. In addition to the display function, the lighting design considered special accommodations required by the occupants. Due to challenges with vision and cognition, it is essential that the spaces are well lit and have uniformity of light dispersed throughout the space. The space is dominated by 3000K/4000K neutral light, creating a bright and comfortable home environment. In the model balconies and windows, 6500K high-color temperature ceiling lamps are used to simulate outdoor visual effects in an indoor closed space."
+          "Gui Zong Resort is located at the foothills of Lushan Mountain, a famous scenic hot spring spot in Jiangxi Province.",
+          "Considering the dark surroundings, architectural lighting focused on creating a safe, warm and comfortable environment. LED strips were hidden under the façade, illuminating the eaves so that the perimeter of the building is lit by the reflection of light.  A warm and serene atmosphere was created through bamboo lanterns hung around the building, as well as lights on the lawn, garden and trees."
         ],
         "cn": [
-          "“梧桐人家”是由中国太平保险集团打造的国内首个高端养老社区。该养老社区坐落于上海周浦国际医学园区内，建筑面积29万余平方米。",
-          "销售中心室内设计以简约舒适为主，灯光氛围以暖白光为主，营造明亮舒适的空间。其中沙盘展示区采用吊装发光天棚模拟自然光环境，为沙盘区提高不低于500lx的照度；洽谈区采用虚实结合的照明设计手法，结合屏风隔断保障客人洽谈的私密性。",
-          "中心会所内部包含泳池、特色餐厅、书吧、烘焙厨房等公共活动空间，以及老年教室、影音室、桌球室、瑜伽室、理发室等老年人专属活动空间，为社区老年人提供一站式服务。灯光根据每个空间使用功能进行差异化设计，保证老年人在室内空间活动的安全性，满足不同功能空间的光环境需求，营造温暖、安全、明亮、舒适、温馨的生活空间。"
+          "归宗度假村位于江西庐山山麓，那里是著名的温泉胜地。",
+          "考虑到周边环境较暗，建筑照明着重营造安全、温暖、舒适的氛围。LED灯带隐藏于立面之下照亮屋檐，以反射光勾勒建筑轮廓。建筑四周悬挂的竹灯笼，以及草坪、花园和树木间的灯光，共同营造温暖宁静的氛围。"
         ]
       },
       "photos": [
-        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-1.jpg",
-        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-2.jpg",
-        "drive:_canvas-preview-images/prototype-crop-315-c.jpg",
-        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-4.jpg"
+        "drive:_canvas-preview-images/gui-zhong-resort-1.jpg",
+        "drive:_canvas-preview-images/gui-zhong-resort-2.jpg",
+        "drive:_canvas-preview-images/gui-zhong-resort-3.jpg",
+        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/gui-zhong-resort-4.jpg"
       ]
     },
     {
@@ -1448,7 +1454,8 @@
         "drive:_canvas-preview-images/prototype-crop-401-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-402-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-403-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "silk-road-street",
@@ -1707,7 +1714,8 @@
         "drive:_canvas-preview-images/prototype-crop-332-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-333-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-334-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "han-culture-museum",
@@ -1738,7 +1746,8 @@
         "drive:_canvas-preview-images/prototype-crop-337-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-338-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-339-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "han-street-inn",
@@ -1768,7 +1777,8 @@
         "drive:_canvas-preview-images/prototype-crop-389-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-390-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-391-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "hkg-office-building",
@@ -1798,7 +1808,8 @@
         "drive:_canvas-preview-images/prototype-crop-412-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-413-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-414-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "jiazhi-old-street",
@@ -1828,7 +1839,8 @@
         "drive:_canvas-preview-images/prototype-crop-349-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-350-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-351-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "lingshan-retreat",
@@ -1860,7 +1872,8 @@
         "drive:_canvas-preview-images/prototype-crop-377-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-378-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-379-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "mantingfang-inn",
@@ -1892,7 +1905,8 @@
         "drive:_canvas-preview-images/prototype-crop-383-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-384-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-385-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "shared-office-renovation",
@@ -1921,7 +1935,8 @@
         "drive:_canvas-preview-images/prototype-crop-406-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-407-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-408-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     },
     {
       "slug": "tang-town-hot-spring-hotel",
@@ -1950,7 +1965,8 @@
         "drive:_canvas-preview-images/prototype-crop-371-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-372-c.jpg",
         "drive:_canvas-preview-images/prototype-crop-373-c.jpg"
-      ]
+      ],
+      "translated": ["description.en"]
     }
   ],
   "awards": [
@@ -2246,7 +2262,8 @@
       "year": 2017,
       "body": "clad",
       "name": {
-        "en": "Merit Award, 9th China Lighting Application Design Competition"
+        "en": "Merit Award, 9th China Lighting Application Design Competition",
+        "cn": "第九届中国照明应用设计大赛佳作奖"
       },
       "picture": "drive:_canvas-preview-images/gou-shan-li-1-hd.jpg"
     },
@@ -2859,5 +2876,87 @@
         ]
       }
     }
+  ],
+  "exact": [
+    "drive:_canvas-preview-images/prototype-crop-163-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-164-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-168-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-315-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-330-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-331-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-332-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-333-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-334-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-336-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-337-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-338-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-339-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-340-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-341-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-344-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-346-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-347-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-348-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-349-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-350-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-351-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-352-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-353-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-356-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-357-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-358-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-359-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-360-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-361-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-362-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-363-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-365-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-366-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-367-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-368-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-370-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-371-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-372-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-373-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-375-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-377-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-378-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-379-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-380-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-381-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-382-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-383-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-384-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-385-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-386-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-387-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-388-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-389-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-390-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-391-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-392-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-394-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-395-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-397-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-398-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-399-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-400-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-401-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-402-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-403-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-404-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-405-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-406-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-407-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-408-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-409-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-410-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-411-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-412-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-413-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-414-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-425-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-428-c.jpg",
+    "drive:_canvas-preview-images/prototype-crop-79-c.jpg"
   ]
 }

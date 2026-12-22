@@ -80,6 +80,7 @@ export const prototype = z.strictObject({
       category: slug,
       description: paragraphs,
       photos: z.array(z.string()),
+      translated: z.array(z.enum(['description.en', 'description.cn'])).optional(),
     }),
   ),
   awards: z.array(
@@ -102,6 +103,7 @@ export const prototype = z.strictObject({
       paragraphs: paragraphs.partial().extend({ en: z.array(z.string()) }),
     }),
   ),
+  exact: z.array(z.string()),
 })
 export type Prototype = z.infer<typeof prototype>
 
