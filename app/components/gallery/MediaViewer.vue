@@ -343,7 +343,7 @@ async function closeFull() {
   display: none;
 }
 
-.go-full {
+.bar .go-full {
   margin-left: auto;
   text-align: right;
 }

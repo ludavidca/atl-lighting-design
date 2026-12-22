@@ -21,6 +21,8 @@ const origin = useState<Origin>('projects:origin', () => 'projects')
 if (import.meta.client && !nuxtApp.isHydrating) {
   origin.value = arrivedFrom(router.options.history.state.back, origin.value)
 }
+const historyBack =
+  import.meta.client && returnsByHistory(router.options.history.state.back, origin.value)
 const remembered = useCategoryMemory()
 
 const back = computed(() =>
@@ -49,7 +51,9 @@ const next = computed(() => link(near.value.next, t('projects.next')))
     :awards="awards"
     :back-to="back.to"
     :back-label="back.label"
+    :history-back="historyBack"
     :previous="previous"
     :next="next"
+    @back="router.back()"
   />
 </template>
