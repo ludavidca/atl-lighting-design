@@ -421,6 +421,12 @@ function closeFull() {
   display: none;
 }
 
+@media (hover: hover) {
+  .viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
+    opacity: 0.8;
+  }
+}
+
 .viewer[data-strip='row'] .thumbs :deep(button) {
   flex: none;
   width: 88px;
@@ -429,7 +435,7 @@ function closeFull() {
   opacity: 0.4;
 }
 
-.viewer[data-strip='row'] .thumbs :deep(button:hover) {
+.viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
   opacity: 0.8;
 }
 
