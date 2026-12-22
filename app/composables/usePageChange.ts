@@ -1,6 +1,29 @@
-import { isLanguageSwitch } from './useSiteNav'
+import type { RouteLocationNormalized } from 'vue-router'
+import { carryPhoto, canCarry, motionOff } from './carry'
+import { isLanguageSwitch, pathWithoutLocale } from './useSiteNav'
 
-export type ScrollPlan = 'top-early' | 'keep' | 'router'
+export type ScrollPlan = 'top-early' | 'keep' | 'list' | 'router'
+export type PageMotion = 'relang' | 'carry' | 'fade' | 'direct' | 'none'
+
+const QUICK = 160
+const SETTLE = 60
+const DIRECT_AFTER = 80
+const RELANG_AFTER = 340
+const CLICK_AGE = 1000
+const WAIT_CAP = 2000
+
+const kindOf = (path: string) => {
+  const [section = '', slug] = pathWithoutLocale(path).split('/').filter(Boolean)
+  return slug ? `${section}/` : section
+}
+
+export function isBack(from: string, to: string) {
+  const a = kindOf(from)
+  const b = kindOf(to)
+  return (
+    (a === 'projects/' && (b === 'projects' || b === 'awards')) || (a === 'news/' && b === 'news')
+  )
+}
 
 export function scrollPlan(move: {
   from: string
@@ -10,48 +33,194 @@ export function scrollPlan(move: {
 }): ScrollPlan {
   if (isLanguageSwitch(move.from, move.to)) return 'keep'
   if (move.history || move.hash || move.from === move.to) return 'router'
+  if (isBack(move.from, move.to)) return 'list'
   return 'top-early'
 }
+
+export function pageMotion(move: {
+  from: string
+  to: string
+  reduced: boolean
+  clickedPhoto: boolean
+}): PageMotion {
+  if (move.reduced) return 'none'
+  if (isLanguageSwitch(move.from, move.to)) return 'relang'
+  const opening = kindOf(move.to).endsWith('/') && move.clickedPhoto
+  if (opening || isBack(move.from, move.to)) return 'carry'
+  const to = kindOf(move.to)
+  return to === 'news' || to === 'awards' ? 'direct' : 'fade'
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export function usePageChange() {
   const nuxtApp = useNuxtApp()
   const router = useRouter()
+  const root = () => document.documentElement
   let history = false
+  let browserAnimates = false
   const plans = new WeakMap<object, ScrollPlan>()
-  let dissolve: ViewTransition | undefined
+  const listTops = new Map<string, number>()
+  let clicked: { link: HTMLAnchorElement; at: number } | undefined
+  let opened: { list: string; index: number } | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
 
-  const onPopState = () => {
+  const pageShown = () =>
+    Promise.race([
+      new Promise<void>((resolve) =>
+        nuxtApp.hooks.hookOnce('page:finish', () => {
+          resolve()
+        }),
+      ),
+      wait(WAIT_CAP),
+    ])
+
+  const onPopState = (event: PopStateEvent) => {
     history = true
-    dissolve?.skipTransition()
+    browserAnimates = event.hasUAVisualTransition
+  }
+  const onClick = (event: MouseEvent) => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null
+    if (!link || link.origin !== location.origin) return
+    clicked = { link, at: performance.now() }
+    const here = link.pathname === location.pathname && link.search === location.search
+    if (here && !link.hash && !kindOf(link.pathname).endsWith('/'))
+      window.scrollTo({ top: 0, behavior: motionOff() ? 'instant' : 'smooth' })
   }
   onMounted(() => {
     window.addEventListener('popstate', onPopState)
+    document.addEventListener('click', onClick, true)
   })
   onBeforeUnmount(() => {
     window.removeEventListener('popstate', onPopState)
+    document.removeEventListener('click', onClick, true)
   })
+
+  function takeClickedPhoto(to: RouteLocationNormalized) {
+    const recent = clicked && performance.now() - clicked.at < CLICK_AGE ? clicked.link : null
+    clicked = undefined
+    return recent?.pathname === to.path ? recent.querySelector('img') : null
+  }
+
+  function leave(direct: boolean) {
+    const html = root()
+    clearTimeout(timer)
+    html.classList.add('leaving')
+    return wait(QUICK).then(() => {
+      void pageShown().then(() => {
+        if (direct) html.classList.add('direct')
+        timer = setTimeout(() => {
+          html.classList.remove('leaving')
+          timer = setTimeout(() => {
+            html.classList.remove('direct')
+          }, DIRECT_AFTER)
+        }, SETTLE)
+      })
+    })
+  }
+
+  function relang() {
+    const html = root()
+    clearTimeout(timer)
+    html.classList.add('relanging', 'relang')
+    return wait(QUICK).then(() => {
+      void pageShown().then(() => {
+        timer = setTimeout(() => {
+          html.classList.remove('relang')
+          timer = setTimeout(() => {
+            html.classList.remove('relanging')
+          }, RELANG_AFTER)
+        }, SETTLE)
+      })
+    })
+  }
+
+  const listItems = () => [...document.querySelectorAll<HTMLAnchorElement>('.site-main a')]
+
+  function backTarget(leaving: string, list: string) {
+    const items = listItems().filter((a) => a.pathname === leaving && a.querySelector('img'))
+    const kept = opened?.list === list ? listItems()[opened.index] : undefined
+    const item = kept && kept.pathname === leaving ? kept : items[0]
+    const img = item?.querySelector('img')
+    if (!img) return null
+    const r = img.getBoundingClientRect()
+    const top = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0
+    if (r.top < top || r.bottom > window.innerHeight)
+      window.scrollTo({
+        top: window.scrollY + r.top - (window.innerHeight + top - r.height) / 2,
+        behavior: 'instant',
+      })
+    return img
+  }
+
+  const viewerPhoto = () =>
+    document.querySelector<HTMLImageElement>('.viewer .frame .shot.current img')
+
+  function carry(
+    to: RouteLocationNormalized,
+    from: RouteLocationNormalized,
+    clickedPhoto: HTMLImageElement | null,
+  ) {
+    const back = isBack(from.path, to.path)
+    const photo = back ? viewerPhoto() : clickedPhoto
+    if (!canCarry(photo)) return leave(false)
+    if (!back) {
+      const link = photo.closest('a')
+      opened = link ? { list: from.path, index: listItems().indexOf(link) } : undefined
+    }
+    return new Promise<void>((resolve) => {
+      carryPhoto(
+        photo,
+        () => {
+          const shown = pageShown()
+          resolve()
+          return shown
+        },
+        () => (back ? backTarget(from.path, to.path) : viewerPhoto()),
+        'vt-page',
+      )
+    })
+  }
 
   const stopGuard = router.beforeEach((to, from) => {
     const plan = scrollPlan({ from: from.path, to: to.path, hash: to.hash, history })
     plans.set(to, plan)
+    if (from.matched.length) listTops.set(from.path, window.scrollY)
+    if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
+  })
+
+  const stopMotion = router.beforeResolve((to, from) => {
+    const fromHistory = history
     history = false
-    if (plan === 'keep') to.meta.scrollToTop = false
-    if (dissolve) to.meta.viewTransition = false
+    if (!from.matched.length || to.path === from.path) return
+    if (fromHistory && browserAnimates) return
+    const photo = takeClickedPhoto(to)
+    const motion = pageMotion({
+      from: from.path,
+      to: to.path,
+      reduced: motionOff(),
+      clickedPhoto: !!photo,
+    })
+    if (motion === 'relang') return relang()
+    if (motion === 'carry') return carry(to, from, photo)
+    if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
   })
-  const stopDissolve = nuxtApp.hook('page:view-transition:start', (transition) => {
-    dissolve = transition
-    const done = () => {
-      if (dissolve === transition) dissolve = undefined
-    }
-    transition.finished.then(done, done)
-  })
+
   const stopScroll = router.afterEach((to, _from, failure) => {
-    if (!failure && plans.get(to) === 'top-early')
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    if (failure) return
+    const plan = plans.get(to)
+    if (plan === 'top-early') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    if (plan === 'list') {
+      const top = listTops.get(to.path) ?? 0
+      nuxtApp.hooks.hookOnce('page:finish', () => {
+        window.scrollTo({ top, left: 0, behavior: 'instant' })
+      })
+    }
   })
   onBeforeUnmount(() => {
     stopGuard()
+    stopMotion()
     stopScroll()
-    stopDissolve()
+    clearTimeout(timer)
   })
 }

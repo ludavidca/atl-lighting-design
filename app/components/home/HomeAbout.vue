@@ -5,31 +5,46 @@ defineProps<{ home: Omit<Home, 'slides'> }>()
 
 const { t, locale } = useI18n()
 const say = useLocalText()
+const root = useTemplateRef<HTMLElement>('root')
+useArrivals(root)
 </script>
 
 <template>
-  <div class="about">
+  <div ref="root" class="about">
     <section class="company">
-      <h1>{{ t('home.company') }}</h1>
+      <h1 data-arrive="rise">{{ t('home.company') }}</h1>
       <div class="intro">
-        <p v-for="(paragraph, n) in home.about" :key="n">{{ say(paragraph) }}</p>
+        <p
+          v-for="(paragraph, n) in home.about"
+          :key="n"
+          data-arrive="rise"
+          :data-arrive-delay="(n + 1) * 90"
+        >
+          {{ say(paragraph) }}
+        </p>
       </div>
     </section>
 
     <AppImage
       v-if="home.photo"
       class="band"
+      data-arrive="lamps"
       :image="home.photo"
       :alt="t('home.company')"
       sizes="100vw"
     />
 
     <section v-if="home.values.length" class="values">
-      <h2>{{ t('home.values') }}</h2>
+      <h2 data-arrive="rise">{{ t('home.values') }}</h2>
       <div class="split">
-        <ValuesArt />
+        <ValuesArt data-arrive="shades" data-arrive-line="0.85" />
         <ul>
-          <li v-for="(value, n) in home.values" :key="n">
+          <li
+            v-for="(value, n) in home.values"
+            :key="n"
+            data-arrive="rule"
+            data-arrive-stagger="150"
+          >
             <h3>{{ say(value.title) }}</h3>
             <p>{{ say(value.body) }}</p>
           </li>
@@ -38,26 +53,39 @@ const say = useLocalText()
     </section>
 
     <section class="designers">
-      <h2>{{ t('home.designers') }}</h2>
+      <h2 data-arrive="rise">{{ t('home.designers') }}</h2>
       <div class="split" :class="{ alone: !home.designer.photo }">
         <figure v-if="home.designer.photo">
           <AppImage
             :image="home.designer.photo"
             :alt="home.designer.caption ? say(home.designer.caption) : say(home.designer.name)"
             sizes="(max-width: 760px) 100vw, 66vw"
+            data-arrive="dim"
+            data-arrive-line="0.9"
           />
           <figcaption v-if="home.designer.caption">{{ say(home.designer.caption) }}</figcaption>
         </figure>
         <div class="lead">
-          <p v-if="locale === 'en'" class="kicker">{{ t('home.ledBy') }}</p>
-          <h3>{{ say(home.designer.name) }}</h3>
-          <p v-if="home.designer.role" class="kicker role">{{ say(home.designer.role) }}</p>
-          <p class="bio">{{ say(home.designer.bio) }}</p>
+          <p v-if="locale === 'en'" class="kicker" data-arrive="rise" data-arrive-stagger="80">
+            {{ t('home.ledBy') }}
+          </p>
+          <h3 data-arrive="rise" data-arrive-stagger="80">{{ say(home.designer.name) }}</h3>
+          <p
+            v-if="home.designer.role"
+            class="kicker role"
+            data-arrive="rise"
+            data-arrive-stagger="80"
+          >
+            {{ say(home.designer.role) }}
+          </p>
+          <p class="bio" data-arrive="rise" data-arrive-stagger="80">
+            {{ say(home.designer.bio) }}
+          </p>
         </div>
       </div>
     </section>
 
-    <dl v-if="home.figures.length" class="figures">
+    <dl v-if="home.figures.length" class="figures" data-arrive="figures">
       <div v-for="(figure, n) in home.figures" :key="n">
         <dt class="kicker">{{ say(figure.label) }}</dt>
         <dd>{{ figure.value }}</dd>

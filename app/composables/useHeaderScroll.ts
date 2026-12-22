@@ -20,17 +20,30 @@ export function nextHeaderState(state: HeaderState, y: number): HeaderState {
   return { y, run, visibility, shade: y >= TOP ? 'over' : 'clear' }
 }
 
+export function settledHeader(y: number): HeaderState {
+  return { y, run: 0, visibility: 'shown', shade: y >= TOP ? 'over' : 'clear' }
+}
+
+const SETTLE = 100
+
 export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
     state.value = nextHeaderState(state.value, window.scrollY)
   }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stopSettle = useNuxtApp().hook('page:finish', () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => (state.value = settledHeader(window.scrollY)), SETTLE)
+  })
   onMounted(() => {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
   })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll)
+    stopSettle()
+    clearTimeout(timer)
   })
   return state
 }

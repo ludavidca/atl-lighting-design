@@ -37,11 +37,4 @@ export function useCategoryMemory() {
   return useState<string | null>('projects:category', () => null)
 }
 
-export interface Carried {
-  slug: string | null
-  top: number
-}
 
-export function useCarriedPhoto() {
-  return useState<Carried>('projects:carried', () => ({ slug: null, top: 0 }))
-}

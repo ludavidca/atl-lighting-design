@@ -28,7 +28,6 @@ export default defineNuxtConfig({
       script: [{ innerHTML: "document.documentElement.classList.add('js')" }],
     },
   },
-  experimental: { viewTransition: true },
   compatibilityDate: '2025-07-15',
   nitro: {
     prerender: { failOnError: true },

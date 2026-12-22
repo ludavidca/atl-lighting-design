@@ -27,7 +27,7 @@ const tiles = TILES.map((tile) => ({
 
 <template>
   <div class="values-art" role="img" :aria-label="t('home.valuesArt')">
-    <picture v-for="{ tile, avif, webp } in tiles" :key="tile" :class="tile">
+    <picture v-for="{ tile, avif, webp } in tiles" :key="tile" :class="tile" data-shade>
       <source type="image/avif" :srcset="avif" sizes="(max-width: 760px) 50vw, 25vw" />
       <img :srcset="webp" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1100" height="800" />
     </picture>
@@ -41,7 +41,25 @@ const tiles = TILES.map((tile) => ({
 }
 
 picture {
+  position: relative;
   grid-column: span 2;
+}
+
+picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity var(--travel) var(--soft);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .values-art:has(picture:hover) picture:not(:hover)::after {
+    opacity: 0.68;
+    transition-duration: var(--change);
+  }
 }
 
 .peopleCentric {

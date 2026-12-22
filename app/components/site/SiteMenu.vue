@@ -33,14 +33,10 @@ function finish() {
   emit('close')
 }
 
-function leaveFor(to: string) {
-  if (to === props.path) finish()
-}
-
 watch(
   () => props.path,
   () => {
-    if (state.value !== 'closed') finish()
+    if (state.value === 'open') finish()
   },
 )
 
@@ -65,12 +61,7 @@ watch(
     @animationend="onAnimationEnd"
   >
     <div class="row">
-      <NuxtLink
-        class="logo"
-        :to="homePath"
-        :aria-label="$t('nav.home')"
-        @click="leaveFor(homePath)"
-      >
+      <NuxtLink class="logo" :to="homePath" :aria-label="$t('nav.home')" @click="close">
         <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
       </NuxtLink>
       <button type="button" class="close" :aria-label="$t('nav.closeMenu')" @click="close">
@@ -85,12 +76,12 @@ watch(
         :class="{ on: item.current }"
         :aria-current="item.current ? 'page' : undefined"
         :autofocus="i === 0"
-        @click="leaveFor(item.path)"
+        @click="close"
       >
         {{ $t(`nav.${item.section}`) }}
       </NuxtLink>
     </nav>
-    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" />
+    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" @click="close" />
   </dialog>
 </template>
 
@@ -130,7 +121,7 @@ watch(
 }
 
 .site-menu.closing {
-  animation: fade-out var(--quick) var(--soft) both;
+  animation: fade-out var(--quick) linear both;
 }
 
 .row {

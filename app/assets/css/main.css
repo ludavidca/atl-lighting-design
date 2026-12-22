@@ -158,14 +158,95 @@ button {
   background: var(--bg);
 }
 
+.site-main,
+.site-footer {
+  transition: opacity var(--change) var(--out);
+}
+
+html.leaving :is(.site-main, .site-footer) {
+  opacity: 0;
+  transition: opacity var(--quick) var(--soft);
+}
+
+html.direct :is(.site-main, .site-footer) {
+  transition: none;
+}
+
+html.relanging .site,
+html.relanging .site * {
+  transition:
+    color var(--change) var(--out),
+    text-shadow var(--change) var(--out) !important;
+}
+
+html.relang .site,
+html.relang .site * {
+  color: transparent !important;
+  text-decoration-color: transparent !important;
+  text-shadow: none !important;
+  transition-duration: var(--quick) !important;
+}
+
 ::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
 ::view-transition-new(root) {
-  animation: fade-in var(--dissolve) var(--out) both;
+  animation: fade-in var(--change) var(--out) both;
   mix-blend-mode: normal;
+}
+
+::view-transition-group(carry) {
+  z-index: 2;
+  animation-duration: var(--travel);
+  animation-timing-function: var(--out);
+}
+
+::view-transition-old(carry),
+::view-transition-new(carry) {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  animation-duration: var(--travel);
+}
+
+html.carry-new::view-transition-old(carry) {
+  display: none;
+}
+
+html.carry-old::view-transition-new(carry) {
+  animation: fade-in 240ms var(--soft) 400ms both;
+  mix-blend-mode: normal;
+}
+
+html.carry-new::view-transition-new(carry),
+html.carry-old::view-transition-old(carry) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+html.carry-lost::view-transition-group(carry) {
+  animation: none;
+}
+
+html.carry-lost::view-transition-old(carry) {
+  animation: fade-out var(--quick) var(--soft) both;
+}
+
+::view-transition-group(carry-cap) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-old(carry-cap) {
+  animation: fade-out var(--quick) var(--soft) both;
+}
+
+::view-transition-new(carry-cap) {
+  animation: fade-in 240ms var(--out) 400ms both;
 }
 
 ::view-transition-group(site-header) {
@@ -181,6 +262,61 @@ button {
   animation: none;
 }
 
+html.vt-open::view-transition-old(root) {
+  animation: none;
+}
+
+html.vt-open::view-transition-new(root) {
+  animation: fade-in var(--change) var(--out) both;
+}
+
+html.vt-close::view-transition-old(root) {
+  z-index: 1;
+  animation: fade-out var(--change) var(--soft) both;
+}
+
+html.vt-close::view-transition-new(root) {
+  animation: none;
+}
+
+[data-arrive='rule'],
+[data-arrive='figures'] {
+  position: relative;
+  border-top-color: transparent;
+}
+
+:is([data-arrive='rule'], [data-arrive='figures'])::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+[data-arrive='figures']::before {
+  transform-origin: 50% 50%;
+}
+
+[data-lamps] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55) contrast(1.9) saturate(1.1);
+  pointer-events: none;
+}
+
+@media print {
+  [data-lamps] {
+    display: none;
+  }
+}
+
 @keyframes lift {
   to {
     opacity: 1;
@@ -191,9 +327,17 @@ button {
   from {
     opacity: 0;
   }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
   to {
     opacity: 0;
   }

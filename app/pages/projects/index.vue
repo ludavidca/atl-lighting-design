@@ -17,8 +17,6 @@ const localePath = useLocalePath()
 const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
-const carried = useCarriedPhoto()
-if (carried.value.top !== 0) carried.value = { slug: null, top: 0 }
 
 useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
 
@@ -52,19 +50,13 @@ const filters = computed<FilterItem[]>(() => [
   })),
 ])
 
-function open(slug: string) {
-  carried.value = { slug, top: Math.round(window.scrollY) }
-}
-
-let latest: ViewTransition | undefined
+const page = useTemplateRef<HTMLElement>('page')
 
 async function choose(id: string | null) {
   memory.value = id
   const change = () => router.replace({ query: id ? { ...route.query, category: id } : {} })
-  if (
-    !('startViewTransition' in document) ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  const grid = page.value?.querySelector<HTMLElement>('.grid')
+  if (!grid || motionOff()) {
     await change()
     return
   }
@@ -74,33 +66,19 @@ async function choose(id: string | null) {
     next.map((project, i) => preparePhoto(project.cover, TILE_SIZES[sizes[i] ?? 'small'])),
     READY_CAP,
   )
-  const root = document.documentElement
-  root.dataset.change = 'category'
-  root.dataset.names = 'out'
-  const transition = document.startViewTransition(async () => {
-    root.dataset.names = 'in'
-    await change()
-    await nextTick()
-  })
-  latest = transition
-  const done = () => {
-    if (latest !== transition) return
-    delete root.dataset.change
-    delete root.dataset.names
-  }
-  transition.finished.then(done, done)
+  await dissolveGrid(grid, change)
 }
 </script>
 
 <template>
-  <div class="projects">
+  <div ref="page" class="projects">
     <PageTitle class="head">
       {{ t('nav.projects') }}
       <template v-if="list.categories.length > 1" #aside>
         <CategoryFilter :items="filters" :label="t('projects.categories')" @choose="choose" />
       </template>
     </PageTitle>
-    <ProjectGrid :tiles="tiles" :carried="carried.slug" @open="open" />
+    <ProjectGrid :tiles="tiles" />
   </div>
 </template>
 

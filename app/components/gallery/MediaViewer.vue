@@ -74,29 +74,27 @@ const full = ref(false)
 let opener: HTMLElement | null = null
 
 const shotIn = (scope: string) =>
-  root.value?.querySelector<HTMLElement>(`${scope} .shot.current img`) ?? null
+  root.value?.querySelector<HTMLImageElement>(`${scope} .shot.current img`) ?? null
 
-function carry(from: HTMLElement | null, change: () => void, to: () => HTMLElement | null) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!from || still || !('startViewTransition' in document)) {
+function carry(
+  from: HTMLImageElement | null,
+  change: () => void,
+  to: () => HTMLImageElement | null,
+  kind: 'vt-open' | 'vt-close',
+) {
+  if (!canCarry(from)) {
     change()
     return
   }
-  from.style.viewTransitionName = 'viewer-photo'
-  document.documentElement.dataset.carry = ''
-  const transition = document.startViewTransition(async () => {
-    from.style.viewTransitionName = ''
-    change()
-    await nextTick()
-    const target = to()
-    if (target) target.style.viewTransitionName = 'viewer-photo'
-  })
-  const clear = () => {
-    delete document.documentElement.dataset.carry
-    const target = to()
-    if (target) target.style.viewTransitionName = ''
-  }
-  transition.finished.then(clear, clear)
+  carryPhoto(
+    from,
+    async () => {
+      change()
+      await nextTick()
+    },
+    to,
+    kind,
+  )
 }
 
 function openFull(event: MouseEvent) {
@@ -107,6 +105,7 @@ function openFull(event: MouseEvent) {
     shotIn('.frame'),
     () => (full.value = true),
     () => shotIn('.full'),
+    'vt-open',
   )
 }
 
@@ -123,6 +122,7 @@ async function closeFull() {
       void nextTick(() => back?.focus({ preventScroll: true }))
     },
     () => shotIn('.frame'),
+    'vt-close',
   )
 }
 </script>
@@ -442,25 +442,6 @@ async function closeFull() {
 </style>
 
 <style>
-::view-transition-group(viewer-photo) {
-  animation-duration: var(--travel);
-  animation-timing-function: var(--out);
-}
-
-:root[data-carry]::view-transition-new(root) {
-  animation-duration: var(--travel);
-}
-
-:root[data-carry] .site > .site-header {
-  view-transition-name: none;
-}
-
-::view-transition-old(viewer-photo),
-::view-transition-new(viewer-photo) {
-  height: 100%;
-  object-fit: contain;
-}
-
 :root:has(dialog.full[open]) {
   overflow: hidden;
 }

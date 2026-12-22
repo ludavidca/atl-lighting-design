@@ -3,7 +3,6 @@ import type { Image } from '~~/shared/schema/content'
 import type { TileSize } from '~/composables/useProjects'
 
 defineProps<{
-  slug: string
   to: string
   title: string
   place: string
@@ -11,15 +10,13 @@ defineProps<{
   size: TileSize
   sizes: string
   priority: boolean
-  carried: boolean
 }>()
-defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <NuxtLink :to="to" class="tile" :class="[size, { carried }]" @click="$emit('open')">
+  <NuxtLink :to="to" class="tile" :class="size">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
-    <span class="label" :style="{ '--name': `name-${slug}` }">
+    <span class="label" data-carry-cap>
       <span class="name">{{ title }}</span>
       <span v-if="place" class="place kicker">{{ place }}</span>
     </span>
@@ -55,10 +52,6 @@ defineEmits<{ open: [] }>()
   grid-column: 1 / -1;
 }
 
-.carried :deep(.app-image) {
-  view-transition-name: project-photo;
-}
-
 .label {
   position: absolute;
   right: 0;
@@ -68,14 +61,6 @@ defineEmits<{ open: [] }>()
   display: block;
   padding: var(--s7) 12px var(--s3) var(--s4);
   background: linear-gradient(rgb(8 8 10 / 0), rgb(8 8 10 / 0.78));
-}
-
-html[data-names='out'] .label {
-  view-transition-name: var(--name);
-}
-
-html[data-names='in'] .label {
-  animation: fade-in var(--names-in) var(--out) var(--names-in) both;
 }
 
 .big .label,

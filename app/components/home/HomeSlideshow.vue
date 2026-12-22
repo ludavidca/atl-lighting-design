@@ -8,12 +8,17 @@ export interface Slide {
 
 const props = defineProps<{ slides: Slide[]; aboutId: string }>()
 
-const ADVANCE = 5000
+const ADVANCE = 6000
+const HOLD = 9000
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()
 const index = ref(0)
 const paused = ref(false)
+const pace = ref<'auto' | 'asked'>('auto')
+const motion = ref<'full' | 'still'>('full')
+const stage = useTemplateRef<HTMLElement>('stage')
+let holdUntil = 0
 const arriving = import.meta.server || nuxtApp.isHydrating
 
 const total = computed(() => props.slides.length)
@@ -31,23 +36,39 @@ const shown = computed(() =>
 let timer: ReturnType<typeof setInterval> | undefined
 let still: MediaQueryList | undefined
 
+function waiting() {
+  return (
+    document.hidden ||
+    paused.value ||
+    Date.now() < holdUntil ||
+    !!stage.value?.matches(':focus-visible, :has(:focus-visible)')
+  )
+}
+
 function restart() {
   clearInterval(timer)
   timer = undefined
-  if (!many.value || paused.value || still?.matches) return
+  motion.value = still?.matches ? 'still' : 'full'
+  if (!many.value || motion.value === 'still') return
   timer = setInterval(() => {
-    if (!document.hidden) index.value = stepIndex(index.value, 1, total.value)
+    if (waiting()) return
+    pace.value = 'auto'
+    index.value = stepIndex(index.value, 1, total.value)
   }, ADVANCE)
 }
 
+function hold() {
+  holdUntil = Date.now() + HOLD
+}
+
 function step(by: number) {
+  hold()
+  pace.value = 'asked'
   index.value = stepIndex(index.value, by, total.value)
-  restart()
 }
 
 function togglePause() {
   paused.value = !paused.value
-  restart()
 }
 
 onMounted(() => {
@@ -93,8 +114,9 @@ function toAbout(event: MouseEvent) {
 
 <template>
   <section
+    ref="stage"
     class="slideshow"
-    :class="{ arriving }"
+    :class="[pace, { arriving }]"
     tabindex="0"
     :aria-roledescription="t('home.carousel')"
     :aria-label="t('home.slideshow')"
@@ -114,10 +136,18 @@ function toAbout(event: MouseEvent) {
       fill
     />
     <div class="shade" />
-    <NuxtLink v-if="current?.link" :key="index" class="caption" :to="current.link.to">
-      <span class="title">{{ current.link.title }}</span>
-      <span class="place kicker">{{ current.link.place }}</span>
-    </NuxtLink>
+    <Transition name="caption" appear>
+      <NuxtLink
+        v-if="current?.link"
+        :key="index"
+        class="caption"
+        :to="current.link.to"
+        @click="hold"
+      >
+        <span class="title">{{ current.link.title }}</span>
+        <span class="place kicker">{{ current.link.place }}</span>
+      </NuxtLink>
+    </Transition>
     <div class="controls">
       <div v-if="many" class="steps">
         <button
@@ -129,6 +159,7 @@ function toAbout(event: MouseEvent) {
           <i aria-hidden="true" />
         </button>
         <button
+          v-if="motion === 'full'"
           class="pause"
           type="button"
           :aria-label="paused ? t('home.play') : t('home.pause')"
@@ -159,7 +190,11 @@ function toAbout(event: MouseEvent) {
 
 .slide {
   opacity: 0;
-  transition: opacity 1.2s var(--soft);
+  transition: opacity var(--travel) var(--soft);
+}
+
+.asked .slide {
+  transition-duration: var(--change);
 }
 
 .slide.current {
@@ -173,7 +208,7 @@ function toAbout(event: MouseEvent) {
 @keyframes arrive {
   from {
     opacity: 0;
-    filter: brightness(0.15);
+    filter: brightness(0.15) contrast(1.3);
   }
 
   45% {
@@ -181,7 +216,7 @@ function toAbout(event: MouseEvent) {
   }
 
   to {
-    filter: brightness(1);
+    filter: brightness(1) contrast(1);
   }
 }
 
@@ -201,11 +236,29 @@ function toAbout(event: MouseEvent) {
   left: var(--pad);
   max-width: min(620px, calc(100% - 2 * var(--pad)));
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
-  animation: fade-in var(--change) var(--out) both;
+}
+
+.caption-enter-active {
+  transition: opacity var(--change) linear var(--quick);
+}
+
+.caption-leave-active {
+  pointer-events: none;
+  transition: opacity var(--quick) linear;
+}
+
+.caption-enter-from,
+.caption-leave-to {
+  opacity: 0;
+}
+
+.caption:hover .title {
+  color: var(--hi);
 }
 
 .caption .title {
   display: block;
+  transition: color 200ms var(--soft);
   font-family: var(--f-display);
   font-size: var(--fs-head);
   line-height: 1.15;
