@@ -54,11 +54,17 @@
     "values": "设计理念",
     "designers": "主创设计师",
     "valuesArt": "艺术（Art）、科技（Technology）、照明（Lighting）：ATL 三个字母",
-    "ledBy": "带领"
+    "ledBy": "带领",
+    "tiles": {
+      "art": "艺术",
+      "technology": "科技",
+      "lighting": "照明"
+    }
   },
   "contact": {
     "map": "在地图应用中打开{name}",
-    "careers": "招聘信息"
+    "careers": "招聘信息",
+    "mapWord": "地图"
   },
   "dev": {
     "title": "组件",

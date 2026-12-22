@@ -23,6 +23,8 @@ export default defineConfig(async () => ({
         'functions/src/photos/index.ts',
         'functions/src/photos/store.ts',
         'scripts/lib/photo-source.ts',
+        'app/composables/useCompanyScenes.ts',
+        'app/composables/useLanguageFade.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
         'app/composables/useSiteContent.ts',

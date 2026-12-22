@@ -5,10 +5,12 @@ defineProps<{ home: Omit<Home, 'slides'> }>()
 
 const { t, locale } = useI18n()
 const say = useLocalText()
+const root = useTemplateRef<HTMLElement>('root')
+useCompanyScenes(root)
 </script>
 
 <template>
-  <div class="about">
+  <div ref="root" class="about">
     <section class="company">
       <h1>{{ t('home.company') }}</h1>
       <div class="intro">
@@ -16,13 +18,21 @@ const say = useLocalText()
       </div>
     </section>
 
-    <AppImage
+    <div
       v-if="home.photo"
-      class="band"
-      :image="home.photo"
-      :alt="t('home.company')"
-      sizes="100vw"
-    />
+      class="band-frame"
+      :style="{ '--band-ratio': `${home.photo.width} / ${home.photo.height}` }"
+    >
+      <AppImage class="band" :image="home.photo" :alt="t('home.company')" sizes="100vw" fill />
+      <AppImage
+        class="band-lamps"
+        :image="home.photo"
+        alt=""
+        sizes="100vw"
+        fill
+        aria-hidden="true"
+      />
+    </div>
 
     <section v-if="home.values.length" class="values">
       <h2>{{ t('home.values') }}</h2>
@@ -84,28 +94,37 @@ h1 {
 }
 
 h2 {
-  margin-bottom: var(--s6);
+  margin-bottom: var(--s5);
   font-size: var(--fs-head);
 }
 
 .company {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--s5);
+  column-gap: var(--s7);
   align-items: start;
 }
 
 .intro {
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
+  gap: 1em;
+  max-width: 62ch;
   color: var(--ink);
-  font-size: var(--fs-body);
-  line-height: 1.7;
+  font-size: var(--fs-lead);
 }
 
-.band {
+.band-frame {
+  position: relative;
+  height: min(86vh, 63.1vw);
   margin-top: var(--s7);
+}
+
+.band-lamps {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.55) contrast(1.9) saturate(1.1);
+  pointer-events: none;
 }
 
 .values,
@@ -127,8 +146,25 @@ ul {
 }
 
 li {
+  position: relative;
   padding: var(--s5) 0;
-  border-top: 1px solid var(--line);
+}
+
+li::before,
+.figures::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.figures::before {
+  transform-origin: 50% 50%;
 }
 
 li h3 {
@@ -136,7 +172,11 @@ li h3 {
   font-size: var(--fs-name);
 }
 
-li p,
+li p {
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
 .bio {
   color: var(--ink-2);
   font-size: var(--fs-small);
@@ -174,9 +214,9 @@ figcaption {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: var(--s3);
+  position: relative;
   margin-block: var(--s8) 0;
   padding-top: var(--s6);
-  border-top: 1px solid var(--line);
   text-align: center;
 }
 
@@ -193,10 +233,6 @@ figcaption {
   line-height: 1.1;
 }
 
-.figures dt {
-  margin-top: var(--s2);
-}
-
 @media (max-width: 760px) {
   .about {
     padding-top: var(--s7);
@@ -209,8 +245,14 @@ figcaption {
     gap: var(--s5);
   }
 
-  .band {
-    margin: var(--s6) var(--pad) 0;
+  .intro {
+    font-size: var(--fs-body);
+  }
+
+  .band-frame {
+    height: auto;
+    aspect-ratio: var(--band-ratio);
+    margin: var(--s5) var(--pad) 0;
   }
 
   .values,
@@ -224,10 +266,6 @@ figcaption {
 
   .figures dd {
     font-size: 36px;
-  }
-
-  .figures dt {
-    font-size: 11px;
   }
 }
 </style>

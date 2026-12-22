@@ -65,11 +65,15 @@ small {
   display: block;
   font-family: var(--f-display);
   font-size: var(--fs-name);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25;
   text-wrap: balance;
   overflow-wrap: anywhere;
   transition: color 200ms var(--soft);
+}
+
+:lang(zh-Hans) .name {
+  font-weight: 500;
 }
 
 a:hover .name,
@@ -106,6 +110,10 @@ a:focus-visible .name {
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;
+  }
+
+  .name {
+    font-size: var(--fs-body);
   }
 }
 </style>

@@ -39,15 +39,15 @@ for (const prefix of ['', '/cn']) {
   })
 }
 
-test('T009-3 a story with no photo shows a placeholder, and many photos sit in one viewer', async ({
+test('T009-3 a story with no photo shows the office reception, and many photos sit in one viewer', async ({
   page,
 }) => {
   await open(page, '/news')
-  await expect(
-    page.locator('.news-card[href="/news/frankfurt-lighting-fair"] .placeholder'),
-  ).toBeVisible()
+  const card = page.locator('.news-card[href="/news/frankfurt-lighting-fair"]')
+  await expect(card.locator('img')).toBeVisible()
+  await expect(card.locator('.placeholder')).toHaveCount(0)
   await open(page, `/news/frankfurt-lighting-fair`)
-  await expect(page.locator('.viewer')).toHaveCount(0)
+  await expect(page.locator('.viewer img')).toBeVisible()
   await expect(page.locator('.story .body p')).toHaveCount(1)
   await open(page, `/news/hills-of-light`)
   await expect(page.locator('.viewer')).toHaveCount(1)

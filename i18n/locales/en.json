@@ -54,11 +54,17 @@
     "values": "Our Values",
     "designers": "Our Principal Designers",
     "valuesArt": "Art, Technology, Lighting: the letters A, T and L",
-    "ledBy": "Led by"
+    "ledBy": "Led by",
+    "tiles": {
+      "art": "Art",
+      "technology": "Technology",
+      "lighting": "Lighting"
+    }
   },
   "contact": {
     "map": "Open {name} in a map app",
-    "careers": "Join Us"
+    "careers": "Join Us",
+    "mapWord": "Map"
   },
   "dev": {
     "title": "Components",

@@ -32,7 +32,7 @@ describe('HomeSlideshow', () => {
     const { current, press } = await mount(three)
     expect(current()).toContain('first')
 
-    await vi.advanceTimersByTimeAsync(5000)
+    await vi.advanceTimersByTimeAsync(6000)
     expect(current()).toContain('second')
 
     await press('previous')
@@ -46,12 +46,24 @@ describe('HomeSlideshow', () => {
     expect(current()).toContain('first')
   })
 
-  it('T010-1 does not move by itself when motion is reduced', async () => {
+  it('T010-1 waits after a manual step before moving on again', async () => {
+    vi.useFakeTimers()
+    reduceMotion(false)
+    const { current, press } = await mount(three)
+    await press('next')
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(current()).toContain('second')
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(current()).toContain('third')
+  })
+
+  it('T010-1 does not move by itself and has no pause when motion is reduced', async () => {
     vi.useFakeTimers()
     reduceMotion(true)
-    const { current } = await mount(three)
+    const { wrapper, current } = await mount(three)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(current()).toContain('first')
+    expect(wrapper.find('.pause').exists()).toBe(false)
   })
 
   it('T010-2 one slide has no arrows or pause', async () => {

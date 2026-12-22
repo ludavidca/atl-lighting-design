@@ -22,7 +22,12 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
         <span class="words">
           <h3 class="name">{{ item.title }}</h3>
           <span v-for="(line, n) in item.lines" :key="n" class="prize">{{ line }}</span>
-          <span v-if="item.bodies" class="kicker">{{ item.bodies }}</span>
+          <span
+            v-if="item.bodies"
+            class="kicker"
+            :class="{ asis: item.bodies.includes('[d]arc') }"
+            >{{ item.bodies }}</span
+          >
         </span>
         <span v-if="item.image" class="photo" data-reveal-photo>
           <AppImage
@@ -110,6 +115,9 @@ a.entry:is(:hover, :focus-visible) .name {
 
 .kicker {
   margin-top: 4px;
+}
+
+.kicker.asis {
   text-transform: none;
 }
 

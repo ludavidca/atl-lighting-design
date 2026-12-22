@@ -73,7 +73,9 @@ watch(
 }
 
 a {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink-3);
   line-height: 24px;
   white-space: nowrap;

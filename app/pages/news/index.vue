@@ -6,7 +6,13 @@ const localePath = useLocalePath()
 const lang = computed(() => locale.value)
 const { data: news } = await useAsyncData(
   'news',
-  async () => newestFirst(await siteContent.news()).map(newsSummary),
+  async () => {
+    const [news, contact] = await Promise.all([
+      siteContent.news(),
+      siteContent.file('pages/contact'),
+    ])
+    return newestFirst(news).map((item) => newsSummary(item, contact?.careers.photo))
+  },
   { default: () => [] },
 )
 const layout = computed(() => newsLayout(news.value))
@@ -67,11 +73,13 @@ const card = (item: NewsSummary) => ({
   border-bottom: 0;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1000px) and (min-width: 761px) {
   .news-page :deep(.page-title) {
     padding-bottom: var(--s4);
   }
+}
 
+@media (max-width: 1000px) {
   .list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
