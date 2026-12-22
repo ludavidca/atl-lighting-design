@@ -26,6 +26,7 @@ export default defineConfig(async () => ({
         'app/composables/carry.ts',
         'app/composables/gridDissolve.ts',
         'app/composables/useArrivals.ts',
+        'build/cn-fonts.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
         'app/composables/useSiteContent.ts',

@@ -22,7 +22,9 @@ const paragraphs = computed(
       .map((text) => text.trim())
       .filter(Boolean) ?? [],
 )
-const missing = computed(() => locale.value === 'cn' && !paragraphs.value.length)
+const missing = computed(
+  () => locale.value === 'cn' && !paragraphs.value.length && !!props.project.description?.en.trim(),
+)
 </script>
 
 <template>

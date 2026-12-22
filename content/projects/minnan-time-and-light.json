@@ -11,20 +11,15 @@
     "cn": "中国厦门"
   },
   "cover": {
-    "id": "ec585500755f10a5",
-    "width": 487,
-    "height": 302
+    "id": "8f1e8ca27d0fda84",
+    "width": 11547,
+    "height": 8660
   },
   "images": [
     {
-      "id": "ec585500755f10a5",
-      "width": 487,
-      "height": 302
-    },
-    {
-      "id": "16029d7b3a835098",
-      "width": 1920,
-      "height": 1246
+      "id": "8f1e8ca27d0fda84",
+      "width": 11547,
+      "height": 8660
     },
     {
       "id": "57140a99ec2c88c5",
@@ -65,11 +60,6 @@
       "id": "a02fd5464d5381d6",
       "width": 9552,
       "height": 6368
-    },
-    {
-      "id": "8f1e8ca27d0fda84",
-      "width": 11547,
-      "height": 8660
     },
     {
       "id": "d977df7d904c4cc1",
