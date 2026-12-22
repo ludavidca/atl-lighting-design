@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import type { Text } from '~~/shared/schema/content'
 import {
-  addBody,
   deleteAward,
   findAward,
+  giveNewBody,
   moveAward,
+  newBodyProblems,
   readAwards,
   toggleProject,
   updateAward,
   type Award,
 } from '../../../logic/awards'
-import { findProject, listProjects } from '../../../logic/editing'
+import { findProject } from '../../../logic/editing'
 import { fieldProblems, problemFor } from '../../../logic/publishing'
+import { blank, typed, type Side } from '../../../logic/text'
+import { steppedYear, typedYear, yearBounds } from '../../../logic/years'
+import { useProjectChoices } from '../../../services/choices'
 import { usePhotoTools } from '../../../services/crop'
 import { useEditorPage } from '../../../services/page'
 import { words, type WordKey } from '../../../words'
 
 definePageMeta({ i18n: false, layout: false })
-
-type Side = 'en' | 'cn'
 
 const route = useRoute()
 const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('awards', {
@@ -26,6 +27,7 @@ const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('awards',
   label: 'awards',
 })
 const photos = usePhotoTools(editor)
+const { cropDialog } = photos
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const id = computed(() => String(route.params.id))
@@ -45,13 +47,7 @@ const sides = (field: string) => ({
   cn: problemFor(found.value, `${prefix.value}.${field}.cn`),
 })
 
-const projects = computed(() =>
-  (editor.draft.value ? listProjects(editor.draft.value) : []).map((project) => ({
-    slug: project.slug,
-    name: project.title[editor.lang.value] || project.title.en,
-    url: project.cover ? editor.photoUrl(project.cover) : undefined,
-  })),
-)
+const projects = useProjectChoices(editor)
 const linked = computed(() =>
   (award.value?.projects ?? []).map(
     (slug) =>
@@ -69,35 +65,41 @@ function change(update: (item: Award) => Award) {
 }
 
 function setName(side: Side, value: string) {
-  change((item) => ({ ...item, name: { ...item.name, [side]: value } }))
+  change((item) => ({ ...item, name: typed(item.name, side, value) }))
 }
 
 const yearText = ref('')
 watchEffect(() => {
   yearText.value = award.value ? String(award.value.year) : ''
 })
-const MIN_YEAR = 1990
+const thisYear = new Date().getFullYear()
+const bounds = yearBounds(thisYear)
 function setYear(year: number) {
-  const current = award.value
-  if (!current || year === current.year || year < MIN_YEAR || year > new Date().getFullYear() + 1)
-    return
-  editor.edit((draft) => moveAward(draft, id.value, year, 0))
+  if (year !== award.value?.year) editor.edit((draft) => moveAward(draft, id.value, year, 0))
 }
-function typedYear() {
-  if (/^\d{4}$/.test(yearText.value.trim())) setYear(Number(yearText.value.trim()))
+function settleYear() {
+  const year = typedYear(yearText.value, bounds)
+  if (typeof year === 'number') setYear(year)
   yearText.value = award.value ? String(award.value.year) : ''
+}
+function stepYear(step: number) {
+  setYear(steppedYear(award.value?.year, step, bounds, thisYear))
 }
 
 const picking = ref(false)
-const newBody = ref<Text>({ en: '', cn: '' })
+const newBody = ref(blank())
 const addingBody = ref(false)
+const triedToAdd = ref(false)
+const newBodyFound = computed(() =>
+  triedToAdd.value && editor.draft.value ? newBodyProblems(editor.draft.value, newBody.value) : {},
+)
 function saveBody() {
-  const draft = editor.draft.value
-  if (!draft || !newBody.value.en.trim() || !newBody.value.cn.trim()) return
-  const added = addBody(draft, newBody.value)
-  editor.draft.value = updateAward(added.draft, id.value, (item) => ({ ...item, body: added.id }))
-  newBody.value = { en: '', cn: '' }
+  triedToAdd.value = true
+  if (newBodyFound.value.en || newBodyFound.value.cn) return
+  editor.edit((draft) => giveNewBody(draft, id.value, newBody.value))
+  newBody.value = blank()
   addingBody.value = false
+  triedToAdd.value = false
 }
 
 const asking = ref(false)
@@ -163,7 +165,7 @@ async function remove() {
               class="iconbtn"
               type="button"
               :aria-label="w('yearEarlier')"
-              @click="setYear(award.year - 1)"
+              @click="stepYear(-1)"
             >
               <EditorIcon name="down" />
             </button>
@@ -171,14 +173,9 @@ async function remove() {
               v-model="yearText"
               inputmode="numeric"
               :aria-label="w('year')"
-              @change="typedYear"
+              @change="settleYear"
             />
-            <button
-              class="iconbtn"
-              type="button"
-              :aria-label="w('yearLater')"
-              @click="setYear(award.year + 1)"
-            >
+            <button class="iconbtn" type="button" :aria-label="w('yearLater')" @click="stepYear(1)">
               <EditorIcon name="up" />
             </button>
           </div>
@@ -212,7 +209,8 @@ async function remove() {
               :label="words.bodyName"
               :value="newBody"
               :lang="frame.lang"
-              @update="(side: Side, value: string) => (newBody = { ...newBody, [side]: value })"
+              :problems="newBodyFound"
+              @update="(side: Side, value: string) => (newBody = typed(newBody, side, value))"
             />
             <button class="btn primary" type="button" @click="saveBody">{{ w('add') }}</button>
           </div>
@@ -250,13 +248,13 @@ async function remove() {
           :label="w('photo')"
           :photo="award.image ?? coverFallback"
           :url="photos.url(award.image ?? coverFallback)"
-          :job="photos.job(target)"
+          v-bind="photos.uploads(target)"
           :lang="frame.lang"
           :removable="!!award.image"
-          @add="(files) => photos.add(target, files)"
-          @crop="photos.cropping.value = award.image ?? coverFallback"
+          @add="(files) => editor.replaceFile(target, files)"
+          @crop="photos.crop(award.image ?? coverFallback)"
           @remove="change(({ image: _gone, ...item }) => item)"
-          @dismiss="photos.job(target) && editor.removeJob(photos.job(target)?.key ?? '')"
+          v-on="photos.onUploads"
         />
       </section>
 
@@ -286,16 +284,6 @@ async function remove() {
       @ok="remove"
       @cancel="asking = false"
     />
-    <CropDialog
-      v-if="photos.cropping.value"
-      :photo="photos.cropping.value"
-      :original="photos.original(photos.cropping.value)"
-      :edited="photos.edited(photos.cropping.value)"
-      :lang="frame.lang"
-      :saving="photos.saving.value"
-      :problem="photos.problem.value"
-      @save="photos.save"
-      @close="photos.cropping.value = undefined"
-    />
+    <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
 </template>

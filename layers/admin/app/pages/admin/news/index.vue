@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { addNews, listNews, newsPath } from '../../../logic/news'
+import { newsDate } from '~~/app/composables/useNews'
+import { addNews, listNews, localDay, newsPath } from '../../../logic/news'
 import { useEditorPage } from '../../../services/page'
 import { words, type WordKey } from '../../../words'
 
@@ -9,7 +10,6 @@ const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('news')
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const news = computed(() => (editor.draft.value ? listNews(editor.draft.value) : []))
-const today = () => new Date().toISOString().slice(0, 10)
 
 function state(slug: string): 'new' | 'changed' | 'live' {
   const draft = editor.draft.value
@@ -19,19 +19,9 @@ function state(slug: string): 'new' | 'changed' | 'live' {
 }
 
 async function add() {
-  const draft = editor.draft.value
-  if (!draft) return
-  const added = addNews(draft, today())
-  editor.draft.value = added.draft
-  await navigateTo(`/admin/news/${added.slug}`)
+  const added = editor.editWith((draft) => addNews(draft, localDay(new Date())))
+  if (added) await navigateTo(`/admin/news/${added.slug}`)
 }
-
-const dateText = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString(editor.lang.value === 'cn' ? 'zh-CN' : 'en-GB', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 </script>
 
 <template>
@@ -69,7 +59,7 @@ const dateText = (date: string) =>
           </span>
           <span class="txt">
             <b>{{ item.title[frame.lang] || item.title.en || w('untitledArticle') }}</b>
-            <span>{{ dateText(item.date) }}</span>
+            <span>{{ newsDate(item.date, frame.lang) }}</span>
             <span class="flags">
               <span v-if="item.hidden" class="muted"
                 ><EditorIcon name="eyeOff" />{{ w('hidden') }}</span

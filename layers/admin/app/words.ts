@@ -128,6 +128,10 @@ export const words = {
   },
   addOnePhoto: { en: 'Add at least one photo', cn: '至少放一张照片' },
   notAdded: { en: 'Some files were not added', cn: '有些文件没有加上' },
+  photoHomeGone: {
+    en: 'What this photo was for has been deleted.',
+    cn: '这张照片要加到的内容已经删除了。',
+  },
   gotIt: { en: 'Got it', cn: '知道了' },
   details: { en: 'Details', cn: '基本信息' },
   fieldName: { en: 'Name', cn: '名称' },
@@ -329,13 +333,11 @@ export const words = {
     en: 'It disappears from the website when you publish. Ask David if you need it back.',
     cn: '发布后网站上就没有了。需要找回请问 David。',
   },
-  moveUp: { en: 'Move up', cn: '上移' },
-  moveDown: { en: 'Move down', cn: '下移' },
   awardsHelp: {
     en: 'By year, as on the website. Drag to reorder or move to another year. The Chinese site shows all, the English site international awards only.',
     cn: '和网站一样按年份排列，可以拖动换顺序或换年份。中文网站显示全部，英文网站只显示国际奖项。',
   },
-  whichInternational: { en: 'Which count as international', cn: '哪些算国际奖' },
+  awardingBodies: { en: 'Awarding bodies', cn: '颁奖机构' },
   addAward: { en: 'Add award', cn: '添加奖项' },
   noAwards: { en: 'No awards yet', cn: '还没有奖项' },
   noAwardsBody: {
@@ -374,10 +376,10 @@ export const words = {
     cn: '发布后会从荣誉页和相关案例上去掉。',
   },
   internationalHelp: {
-    en: 'Awards from these bodies show on the English site too.',
-    cn: '这些机构的奖项也会在英文网站显示。',
+    en: 'Awards from international bodies show on the English site too.',
+    cn: '国际机构的奖项也会在英文网站显示。',
   },
-  international: { en: 'International', cn: '国际' },
+  international: { en: 'International: shown on both sites', cn: '国际奖项：中文和英文网站都显示' },
   homeHelp: {
     en: 'Top to bottom, in the same order as the home page.',
     cn: '从上到下，和网站首页的顺序一样。',
@@ -387,11 +389,8 @@ export const words = {
     en: 'Plays in this order. A linked project opens when the photo is clicked.',
     cn: '按这个顺序循环播放。关联案例后，点照片会打开那个案例。',
   },
-  addSlide: { en: 'Add photo', cn: '添加照片' },
   linkProject: { en: 'Link a project', cn: '关联案例' },
-  unlink: { en: 'Unlink', cn: '取消关联' },
   company: { en: 'Company', cn: '公司介绍' },
-  aboutParagraph: { en: 'Paragraph', cn: '段落' },
   companyPhoto: { en: 'Company photo', cn: '公司照片' },
   values: { en: 'Values', cn: '核心价值' },
   valuesHelp: {
@@ -432,7 +431,17 @@ export const words = {
   footer: { en: 'Footer text', cn: '页面底部文字' },
   pickProjects: { en: 'Choose projects', cn: '选案例' },
   pickOneProject: { en: 'Choose a project', cn: '选一个案例' },
+  deleteBody: { en: 'Delete this body', cn: '删除这个机构' },
+  bodyInUse: {
+    en: 'This body still has awards. Give them another body first.',
+    cn: '这个机构还有奖项，请先把它们换到别的机构。',
+  },
   removeItem: { en: 'Remove', cn: '删除' },
+  removeItemTitle: { en: 'Remove this from the page?', cn: '从页面上删除这一项？' },
+  removeItemBody: {
+    en: 'It disappears from the website when you publish.',
+    cn: '发布后网站上就没有了。',
+  },
   earlierVersions: { en: 'Earlier versions', cn: '以前的版本' },
   listJoin: { en: ', ', cn: '、' },
 } satisfies Record<string, Text>

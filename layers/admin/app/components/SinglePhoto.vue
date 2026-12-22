@@ -7,12 +7,19 @@ const props = defineProps<{
   label: string
   photo: Image | undefined
   url: string | undefined
-  job: Job | undefined
+  jobs: Job[]
+  retryable: string[]
   lang: Lang
   removable?: boolean
 }>()
 
-const emit = defineEmits<{ add: [files: File[]]; crop: []; remove: []; dismiss: [] }>()
+const emit = defineEmits<{
+  add: [files: File[]]
+  crop: []
+  remove: []
+  retry: [key: string]
+  dismiss: [key: string]
+}>()
 const w = (key: WordKey) => words[key][props.lang]
 
 function chosen(event: Event) {
@@ -20,29 +27,24 @@ function chosen(event: Event) {
   emit('add', [...(input.files ?? [])])
   input.value = ''
 }
-
-const jobText = computed(() => {
-  const job = props.job
-  if (!job) return ''
-  if (job.stage === 'uploading') return `${w('uploading')} ${String(Math.round(job.progress))}%`
-  if (job.stage === 'processing') return w('makingSizes')
-  if (job.stage === 'interrupted') return w('uploadInterrupted')
-  return job.message?.[props.lang] ?? w('uploadFailed')
-})
 </script>
 
 <template>
   <div class="field">
     <span class="lab">{{ label }}</span>
     <div class="photo-one">
-      <div class="frame">
+      <div v-if="photo || !jobs.length" class="frame">
         <img v-if="photo && url" :src="url" alt="" />
-        <div v-else-if="job" class="veil" :class="{ bad: job.stage === 'failed' }" role="status">
-          <EditorIcon :name="job.stage === 'failed' ? 'alert' : 'upload'" /><span>{{
-            jobText
-          }}</span>
-        </div>
       </div>
+      <UploadTile
+        v-for="job in jobs"
+        :key="job.key"
+        :job="job"
+        :retryable="retryable.includes(job.key)"
+        :lang="lang"
+        @retry="emit('retry', job.key)"
+        @dismiss="emit('dismiss', job.key)"
+      />
       <div class="acts">
         <label class="btn">
           <EditorIcon name="upload" />{{ photo ? w('replacePhoto') : w('uploadPhoto') }}
@@ -59,14 +61,6 @@ const jobText = computed(() => {
         </button>
         <button v-if="photo && removable" class="btn quiet" type="button" @click="emit('remove')">
           <EditorIcon name="trash" />{{ w('removePhoto') }}
-        </button>
-        <button
-          v-if="job && job.stage === 'failed'"
-          class="btn del"
-          type="button"
-          @click="emit('dismiss')"
-        >
-          {{ w('remove') }}
         </button>
       </div>
     </div>

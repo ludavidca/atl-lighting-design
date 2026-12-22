@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
-import { changes, startDraft } from '../logic/draft'
+import { changes, draftSnapshot, startDraft } from '../logic/draft'
 import { addProject, findProject, setText, updateProject } from '../logic/editing'
+import { addNews, deleteNews } from '../logic/news'
+import { readPage } from '../logic/pages'
 import type { Services } from './firebase'
 
 const fixture = readContent('tests/fixtures/content')
@@ -24,6 +26,8 @@ function later<T>() {
 }
 
 const uploaded = new Set<string>()
+const bridge = () =>
+  new File([readFileSync('app/assets/images/dev/bridge.jpg')], 'bridge.jpg', { type: 'image/jpeg' })
 let signInAgain: () => void = () => undefined
 const fake = (overrides: Partial<Services>): Services => ({
   watchAccount: (listener) => {
@@ -120,11 +124,7 @@ describe('the editor', () => {
     })
     const added = addProject(draftOf(editor), 'commercial')
     editor.draft.value = added.draft
-    editor.addFiles(added.slug, [
-      new File([readFileSync('app/assets/images/dev/bridge.jpg')], 'bridge.jpg', {
-        type: 'image/jpeg',
-      }),
-    ])
+    editor.addFiles(added.slug, [bridge()])
     editor.edit((current) =>
       updateProject(current, added.slug, (item) => setText(item, 'title', 'en', 'Lake House')),
     )
@@ -135,6 +135,67 @@ describe('the editor', () => {
       expect(editor.jobs.value).toEqual([])
     })
     expect(findProject(draftOf(editor), slug)?.images).toHaveLength(1)
+  })
+
+  it('says so when a photo finishes uploading after its article was deleted', async () => {
+    const upload = later<undefined>()
+    const editor = await editorWith({
+      upload: async (id: string) => {
+        await upload.promise
+        uploaded.add(id)
+      },
+    })
+    const slug = editor.editWith((draft) => addNews(draft, '2026-12-14'))?.slug ?? ''
+    editor.addFiles(`news:${slug}`, [bridge()])
+    editor.edit((draft) => deleteNews(draft, slug))
+    upload.release(undefined)
+    await vi.waitFor(() => {
+      expect(editor.notAdded.value.map((file) => file.name)).toEqual(['bridge.jpg'])
+    })
+    expect(editor.jobs.value).toEqual([])
+  })
+
+  it('a new choice of photo replaces the upload that failed; a refused file does not', async () => {
+    let refuse = true
+    const editor = await editorWith({
+      upload: (id: string) => {
+        if (refuse) return Promise.reject(new Error('offline'))
+        uploaded.add(id)
+        return Promise.resolve()
+      },
+    })
+    const stages = () => editor.jobs.value.map((job) => job.stage)
+    editor.replaceFile('careers:', [bridge()])
+    await vi.waitFor(() => {
+      expect(stages()).toEqual(['failed'])
+    })
+    editor.replaceFile('careers:', [new File(['x'], 'notes.txt', { type: 'text/plain' })])
+    expect(stages()).toEqual(['failed'])
+    expect(editor.notAdded.value.map((file) => file.name)).toEqual(['notes.txt'])
+    refuse = false
+    editor.replaceFile('careers:', [bridge()])
+    await vi.waitFor(() => {
+      expect(editor.jobs.value).toEqual([])
+    })
+    expect(readPage(draftOf(editor), 'pages/contact.json')?.careers.photo).toMatchObject({
+      width: 3000,
+    })
+  })
+
+  it('an article deleted while its publish is sending stays deleted', async () => {
+    const result = later<PublishResult>()
+    let live = snapshot('a'.repeat(40))
+    const editor = await editorWith({
+      publish: () => result.promise,
+      loadContent: () => Promise.resolve(live),
+    })
+    const slug = editor.editWith((draft) => addNews(draft, '2026-12-14'))?.slug ?? ''
+    live = draftSnapshot(draftOf(editor))
+    const sending = editor.publish()
+    editor.edit((draft) => deleteNews(draft, slug))
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+    expect(changes(draftOf(editor))).toMatchObject([{ path: `news/${slug}.json`, text: null }])
   })
 
   it('keeps edits made while a publish is sending, and sends only once', async () => {

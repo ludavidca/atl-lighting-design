@@ -22,6 +22,17 @@ export type Change = PublishRequest['changes'][number]
 
 export const serialise = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const sortedKeys = (_key: string, value: unknown): unknown =>
+  isRecord(value)
+    ? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+    : value
+
+export const alike = (a: unknown, b: unknown) =>
+  JSON.stringify(a, sortedKeys) === JSON.stringify(b, sortedKeys)
+
 export function startDraft(base: ContentSnapshot): Draft {
   return { base, edits: {} }
 }
@@ -52,7 +63,7 @@ export function changes(draft: Draft): Change[] {
     const base = draft.base.files[path]
     const text = value === null ? null : serialise(value)
     if (base === undefined) return text === null ? [] : [{ path, version: null, text }]
-    if (text !== null && text === serialise(JSON.parse(base.text))) return []
+    if (same(value, base)) return []
     return [{ path, version: base.version, text }]
   })
 }
@@ -64,14 +75,16 @@ export function draftTexts(draft: Draft): Record<string, string> {
 }
 
 const same = (value: unknown, file: ContentSnapshot['files'][string] | undefined) =>
-  value === null
-    ? file === undefined
-    : file !== undefined && serialise(value) === serialise(JSON.parse(file.text))
+  value === null ? file === undefined : file !== undefined && alike(value, JSON.parse(file.text))
 
 export function rebase(draft: Draft | undefined, fresh: ContentSnapshot): Draft {
   if (!draft) return startDraft(fresh)
+  const { files: base } = draft.base
   const edits = Object.fromEntries(
-    Object.entries(draft.edits).filter(([path, value]) => !same(value, fresh.files[path])),
+    Object.entries(draft.edits).filter(
+      ([path, value]) =>
+        !same(value, fresh.files[path]) && (value !== null || base[path] !== undefined),
+    ),
   )
   const kept = Object.entries(fresh.files).filter(([path]) => !Object.hasOwn(edits, path))
   const old = Object.keys(edits).flatMap((path) => {
@@ -90,8 +103,7 @@ export function draftSnapshot(draft: Draft): ContentSnapshot {
 
 export function keepLaterEdits(sent: Draft, current: Draft, fresh: ContentSnapshot): Draft {
   const later = Object.entries(current.edits).filter(
-    ([path, value]) =>
-      !Object.hasOwn(sent.edits, path) || serialise(value) !== serialise(sent.edits[path]),
+    ([path, value]) => !Object.hasOwn(sent.edits, path) || !alike(value, sent.edits[path]),
   )
   const known = (path: string) => {
     if (Object.hasOwn(sent.edits, path)) return sent.edits[path]

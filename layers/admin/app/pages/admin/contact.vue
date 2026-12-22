@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { Contact, Site, Text } from '~~/shared/schema/content'
+import type { Contact, Site } from '~~/shared/schema/content'
 import { moveItem, removeAt } from '../../logic/lists'
-import { addOffice, readPage, updatePage, type Office } from '../../logic/pages'
+import { addOffice, readPage, setCareers, updatePage, type Office } from '../../logic/pages'
 import { fieldProblems, problemFor } from '../../logic/publishing'
+import { typed, type Side } from '../../logic/text'
 import { usePhotoTools } from '../../services/crop'
 import { useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
-type Side = 'en' | 'cn'
-
 const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('contact')
 const photos = usePhotoTools(editor)
+const { cropDialog } = photos
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const contact = computed(
@@ -33,16 +33,6 @@ const sides = (file: keyof typeof found, field: string) => ({
   en: problemFor(found[file].value, `${field}.en`),
   cn: problemFor(found[file].value, `${field}.cn`),
 })
-const one = (file: keyof typeof found, field: string) =>
-  problemFor(found[file].value, field)?.[editor.lang.value]
-const typed = (side: Side, value: string, text: Partial<Text> | undefined): Text => ({
-  en: '',
-  cn: '',
-  ...text,
-  [side]: value,
-})
-const inputValue = (event: Event) => (event.target as HTMLInputElement).value
-
 function setContact(update: (page: Contact) => Contact) {
   editor.edit((draft) => updatePage(draft, 'pages/contact.json', update))
 }
@@ -55,12 +45,6 @@ function setOffice(id: string, update: (office: Office) => Office) {
       list.map((office) => (office.id === id ? update(office) : office)),
     ),
   )
-}
-function setCareers(field: 'email' | 'phone', value: string) {
-  setContact((page) => {
-    const { [field]: _old, ...careers } = page.careers
-    return { ...page, careers: value.trim() ? { ...careers, [field]: value.trim() } : careers }
-  })
 }
 </script>
 
@@ -89,12 +73,11 @@ function setCareers(field: 'email' | 'phone', value: string) {
           :problems="sides('contact', 'heading')"
           @update="
             (side: Side, value: string) =>
-              setContact((page) => ({ ...page, heading: typed(side, value, page.heading) }))
+              setContact((page) => ({ ...page, heading: typed(page.heading, side, value) }))
           "
         />
         <ListEditor
           :items="offices"
-          :item-key="(office) => office.id"
           :lang="frame.lang"
           @move="
             (from, to) =>
@@ -118,42 +101,28 @@ function setCareers(field: 'email' | 'phone', value: string) {
               :problems="sides('offices', `${index}.name`)"
               @update="
                 (side: Side, value: string) =>
-                  setOffice(office.id, (item) => ({ ...item, name: typed(side, value, item.name) }))
+                  setOffice(office.id, (item) => ({ ...item, name: typed(item.name, side, value) }))
               "
             />
             <div class="pair">
-              <div class="field">
-                <label :for="`office-${office.id}-email`">{{ w('email') }}</label>
-                <input
-                  :id="`office-${office.id}-email`"
-                  class="input"
-                  type="email"
-                  :value="office.email"
-                  :aria-invalid="one('offices', `${index}.email`) ? 'true' : undefined"
-                  @input="
-                    (event) =>
-                      setOffice(office.id, (item) => ({ ...item, email: inputValue(event).trim() }))
-                  "
-                />
-                <p v-if="one('offices', `${index}.email`)" class="note bad">
-                  <EditorIcon name="alert" /><span
-                    >{{ w('email') }}{{ w('colon') }}{{ one('offices', `${index}.email`) }}</span
-                  >
-                </p>
-              </div>
-              <div class="field">
-                <label :for="`office-${office.id}-phone`">{{ w('telephone') }}</label>
-                <input
-                  :id="`office-${office.id}-phone`"
-                  class="input"
-                  type="tel"
-                  :value="office.phone"
-                  @input="
-                    (event) =>
-                      setOffice(office.id, (item) => ({ ...item, phone: inputValue(event) }))
-                  "
-                />
-              </div>
+              <PlainField
+                :id="`office-${office.id}-email`"
+                :label="w('email')"
+                type="email"
+                :value="office.email"
+                :problem="problemFor(found.offices.value, `${index}.email`)"
+                :lang="frame.lang"
+                @update="(email) => setOffice(office.id, (item) => ({ ...item, email }))"
+              />
+              <PlainField
+                :id="`office-${office.id}-phone`"
+                :label="w('telephone')"
+                type="tel"
+                :value="office.phone"
+                :problem="problemFor(found.offices.value, `${index}.phone`)"
+                :lang="frame.lang"
+                @update="(phone) => setOffice(office.id, (item) => ({ ...item, phone }))"
+              />
             </div>
             <BilingualField
               :id="`office-${office.id}-address`"
@@ -166,7 +135,7 @@ function setCareers(field: 'email' | 'phone', value: string) {
                 (side: Side, value: string) =>
                   setOffice(office.id, (item) => ({
                     ...item,
-                    address: typed(side, value, item.address),
+                    address: typed(item.address, side, value),
                   }))
               "
             />
@@ -188,13 +157,13 @@ function setCareers(field: 'email' | 'phone', value: string) {
               :label="w('photo')"
               :photo="office.photo"
               :url="photos.url(office.photo)"
-              :job="photos.job(`office:${office.id}`)"
+              v-bind="photos.uploads(`office:${office.id}`)"
               :lang="frame.lang"
               removable
-              @add="(files) => photos.add(`office:${office.id}`, files)"
-              @crop="photos.cropping.value = office.photo"
+              @add="(files) => editor.replaceFile(`office:${office.id}`, files)"
+              @crop="photos.crop(office.photo)"
               @remove="setOffice(office.id, ({ photo: _gone, ...item }) => item)"
-              @dismiss="editor.removeJob(photos.job(`office:${office.id}`)?.key ?? '')"
+              v-on="photos.onUploads"
             />
           </template>
         </ListEditor>
@@ -224,53 +193,46 @@ function setCareers(field: 'email' | 'phone', value: string) {
             (side: Side, value: string) =>
               setContact((page) => ({
                 ...page,
-                careers: { ...page.careers, body: typed(side, value, page.careers.body) },
+                careers: { ...page.careers, body: typed(page.careers.body, side, value) },
               }))
           "
         />
         <div class="pair">
-          <div class="field">
-            <label for="careers-email">{{ w('careersEmail') }}</label>
-            <input
-              id="careers-email"
-              class="input"
-              type="email"
-              :value="contact.careers.email ?? ''"
-              @input="setCareers('email', inputValue($event))"
-            />
-            <p v-if="one('contact', 'careers.email')" class="note bad">
-              <EditorIcon name="alert" /><span
-                >{{ w('careersEmail') }}{{ w('colon') }}{{ one('contact', 'careers.email') }}</span
-              >
-            </p>
-          </div>
-          <div class="field">
-            <label for="careers-phone">{{ w('careersPhone') }}</label>
-            <input
-              id="careers-phone"
-              class="input"
-              type="tel"
-              :value="contact.careers.phone ?? ''"
-              @input="setCareers('phone', inputValue($event))"
-            />
-          </div>
+          <PlainField
+            id="careers-email"
+            :label="w('careersEmail')"
+            type="email"
+            :value="contact.careers.email"
+            :problem="problemFor(found.contact.value, 'careers.email')"
+            :lang="frame.lang"
+            @update="(value) => setContact((page) => setCareers(page, 'email', value))"
+          />
+          <PlainField
+            id="careers-phone"
+            :label="w('careersPhone')"
+            type="tel"
+            :value="contact.careers.phone"
+            :problem="problemFor(found.contact.value, 'careers.phone')"
+            :lang="frame.lang"
+            @update="(value) => setContact((page) => setCareers(page, 'phone', value))"
+          />
         </div>
         <SinglePhoto
           :label="w('photo')"
           :photo="contact.careers.photo"
           :url="photos.url(contact.careers.photo)"
-          :job="photos.job('careers:')"
+          v-bind="photos.uploads('careers:')"
           :lang="frame.lang"
           removable
-          @add="(files) => photos.add('careers:', files)"
-          @crop="photos.cropping.value = contact.careers.photo"
+          @add="(files) => editor.replaceFile('careers:', files)"
+          @crop="photos.crop(contact.careers.photo)"
           @remove="
             setContact((page) => {
               const { photo: _gone, ...careers } = page.careers
               return { ...page, careers }
             })
           "
-          @dismiss="editor.removeJob(photos.job('careers:')?.key ?? '')"
+          v-on="photos.onUploads"
         />
       </section>
 
@@ -286,7 +248,7 @@ function setCareers(field: 'email' | 'phone', value: string) {
           :problems="sides('site', 'tabTitle')"
           @update="
             (side: Side, value: string) =>
-              setSite((page) => ({ ...page, tabTitle: typed(side, value, page.tabTitle) }))
+              setSite((page) => ({ ...page, tabTitle: typed(page.tabTitle, side, value) }))
           "
         />
         <BilingualField
@@ -297,21 +259,11 @@ function setCareers(field: 'email' | 'phone', value: string) {
           :problems="sides('site', 'footer')"
           @update="
             (side: Side, value: string) =>
-              setSite((page) => ({ ...page, footer: typed(side, value, page.footer) }))
+              setSite((page) => ({ ...page, footer: typed(page.footer, side, value) }))
           "
         />
       </section>
     </main>
-    <CropDialog
-      v-if="photos.cropping.value"
-      :photo="photos.cropping.value"
-      :original="photos.original(photos.cropping.value)"
-      :edited="photos.edited(photos.cropping.value)"
-      :lang="frame.lang"
-      :saving="photos.saving.value"
-      :problem="photos.problem.value"
-      @save="photos.save"
-      @close="photos.cropping.value = undefined"
-    />
+    <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
 </template>

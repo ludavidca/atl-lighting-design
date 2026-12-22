@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { MESSAGES } from '~~/shared/schema/messages'
 import {
   addParagraph,
   confirmNewsTranslation,
@@ -14,13 +13,12 @@ import {
   type NewsFile,
 } from '../../../logic/news'
 import { fieldProblems, problemFor } from '../../../logic/publishing'
+import type { Side } from '../../../logic/text'
 import { usePhotoTools } from '../../../services/crop'
 import { useEditorPage } from '../../../services/page'
 import { words, type WordKey } from '../../../words'
 
 definePageMeta({ i18n: false, layout: false })
-
-type Side = 'en' | 'cn'
 
 const route = useRoute()
 const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('news', {
@@ -28,6 +26,7 @@ const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('news', {
   label: 'news',
 })
 const photos = usePhotoTools(editor)
+const { cropDialog } = photos
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const slug = computed(() => String(route.params.slug))
@@ -45,20 +44,18 @@ const marked = (field: string) =>
 const galleryPhotos = computed(() =>
   (article.value?.body ?? []).flatMap((block) => (block.type === 'image' ? [block.image] : [])),
 )
-const jobs = computed(() => editor.jobs.value.filter((job) => job.project === target.value))
 
 function change(update: (item: NewsFile) => NewsFile) {
   editor.edit((draft) => updateNews(draft, slug.value, update))
 }
 
 function settleName() {
-  const draft = editor.draft.value
   const name = article.value?.title.en
-  if (!draft || name === undefined) return
-  const renamed = renameNews(draft, slug.value, name)
-  editor.draft.value = renamed.draft
-  editor.moveJobs(target.value, `news:${renamed.slug}`)
-  if (renamed.slug !== slug.value) void navigateTo(`/admin/news/${renamed.slug}`, { replace: true })
+  if (name === undefined) return
+  const renamed = editor.editWith((draft) => renameNews(draft, slug.value, name))?.slug
+  if (renamed === undefined || renamed === slug.value) return
+  editor.moveJobs(target.value, `news:${renamed}`)
+  void navigateTo(`/admin/news/${renamed}`, { replace: true })
 }
 
 function setDate(event: Event) {
@@ -76,7 +73,6 @@ function hideInstead() {
   asking.value = false
   change((item) => ({ ...item, hidden: true }))
 }
-const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor.lang.value]
 </script>
 
 <template>
@@ -123,9 +119,6 @@ const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor
         </header>
         <ListEditor
           :items="article.body"
-          :item-key="
-            (block, index) => (block.type === 'image' ? block.image.id : `p${String(index)}`)
-          "
           :lang="frame.lang"
           @move="(from, to) => change((item) => moveBlock(item, from, to))"
           @remove="(index) => change((item) => removeBlock(item, index))"
@@ -154,7 +147,7 @@ const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor
                 type="button"
                 class="shot"
                 :aria-label="w('crop')"
-                @click="photos.cropping.value = block.image"
+                @click="photos.crop(block.image)"
               >
                 <img v-if="photos.url(block.image)" :src="photos.url(block.image)" alt="" />
               </button>
@@ -170,24 +163,11 @@ const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor
           :photos="[]"
           :urls="{}"
           :cover-id="undefined"
-          :jobs="jobs"
-          :retryable="jobs.filter((job) => editor.canRetry(job.key)).map((job) => job.key)"
+          v-bind="photos.uploads(target)"
           :lang="frame.lang"
-          @add="(files) => photos.addMany(target, files)"
-          @retry="(key) => editor.retry(key)"
-          @dismiss="(key) => editor.removeJob(key)"
+          @add="(files) => editor.addFiles(target, files)"
+          v-on="photos.onUploads"
         />
-        <div v-if="photos.refused.value.length" class="note bad" role="alert">
-          <EditorIcon name="alert" />
-          <div>
-            <span>{{ w('notAdded') }}</span>
-            <ul class="refused">
-              <li v-for="item in photos.refused.value" :key="item.name">
-                {{ item.name }}{{ w('colon') }}{{ refusalText(item.problem) }}
-              </li>
-            </ul>
-          </div>
-        </div>
       </section>
 
       <section v-if="galleryPhotos.length" class="sec">
@@ -246,16 +226,6 @@ const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor
       @cancel="asking = false"
       @alternative="hideInstead"
     />
-    <CropDialog
-      v-if="photos.cropping.value"
-      :photo="photos.cropping.value"
-      :original="photos.original(photos.cropping.value)"
-      :edited="photos.edited(photos.cropping.value)"
-      :lang="frame.lang"
-      :saving="photos.saving.value"
-      :problem="photos.problem.value"
-      @save="photos.save"
-      @close="photos.cropping.value = undefined"
-    />
+    <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
 </template>

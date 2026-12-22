@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import type { Home, Text } from '~~/shared/schema/content'
-import { listProjects } from '../../logic/editing'
+import type { Home } from '~~/shared/schema/content'
 import { moveItem, removeAt, replaceAt } from '../../logic/lists'
-import { readPage, updatePage } from '../../logic/pages'
+import {
+  readPage,
+  setDesigner,
+  toggleSlideProject,
+  updatePage,
+  type DesignerText,
+} from '../../logic/pages'
 import { fieldProblems, problemFor } from '../../logic/publishing'
+import { blank, typed, type Side } from '../../logic/text'
+import { useProjectChoices } from '../../services/choices'
 import { usePhotoTools } from '../../services/crop'
 import { useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
-type Side = 'en' | 'cn'
-
 const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('home')
 const photos = usePhotoTools(editor)
+const { cropDialog } = photos
 const w = (key: WordKey) => words[key][editor.lang.value]
 
 const home = computed(() => editor.draft.value && readPage(editor.draft.value, 'pages/home.json'))
@@ -22,59 +28,23 @@ const sides = (field: string) => ({
   en: problemFor(found.value, `${field}.en`),
   cn: problemFor(found.value, `${field}.cn`),
 })
-const blank = (): Text => ({ en: '', cn: '' })
-const typed = (side: Side, value: string, text: Partial<Text> | undefined): Text => ({
-  ...blank(),
-  ...text,
-  [side]: value,
-})
-
-type DesignerText = 'name' | 'role' | 'bio' | 'caption'
-const OPTIONAL: DesignerText[] = ['role', 'caption']
-
-function setDesigner(field: DesignerText, side: Side, value: string) {
-  change((page) => {
-    const text = typed(side, value, page.designer[field])
-    const { [field]: _old, ...rest } = page.designer
-    const empty = OPTIONAL.includes(field) && !text.en.trim() && !text.cn.trim()
-    return { ...page, designer: (empty ? rest : { ...rest, [field]: text }) as Home['designer'] }
-  })
-}
-
 function change(update: (page: Home) => Home) {
   editor.edit((draft) => updatePage(draft, 'pages/home.json', update))
 }
+const changeDesigner = (field: DesignerText, side: Side, value: string) => {
+  change((page) => setDesigner(page, field, side, value))
+}
 
-const projects = computed(() =>
-  (editor.draft.value ? listProjects(editor.draft.value) : []).map((project) => ({
-    slug: project.slug,
-    name: project.title[editor.lang.value] || project.title.en,
-    url: project.cover ? editor.photoUrl(project.cover) : undefined,
-  })),
-)
+const projects = useProjectChoices(editor)
 const projectName = (slug: string | undefined) =>
   projects.value.find((item) => item.slug === slug)?.name
 
 const linking = ref<number>()
 function link(slug: string) {
   const at = linking.value
-  if (at === undefined) return
-  change((page) => {
-    const slide = page.slides[at]
-    if (!slide) return page
-    const { project: _old, ...rest } = slide
-    return {
-      ...page,
-      slides: replaceAt(
-        page.slides,
-        at,
-        slide.project === slug ? rest : { ...rest, project: slug },
-      ),
-    }
-  })
+  if (at !== undefined) change((page) => toggleSlideProject(page, at, slug))
   linking.value = undefined
 }
-const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project === 'slide:'))
 </script>
 
 <template>
@@ -97,7 +67,6 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
         </header>
         <ListEditor
           :items="home.slides"
-          :item-key="(slide, index) => `${slide.image.id}-${index}`"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, slides: moveItem(page.slides, from, to) }))
@@ -110,7 +79,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
                 class="block-photo"
                 type="button"
                 :aria-label="w('crop')"
-                @click="photos.cropping.value = slide.image"
+                @click="photos.crop(slide.image)"
               >
                 <img v-if="photos.url(slide.image)" :src="photos.url(slide.image)" alt="" />
               </button>
@@ -129,12 +98,10 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :photos="[]"
           :urls="{}"
           :cover-id="undefined"
-          :jobs="slideJobs"
-          :retryable="slideJobs.filter((job) => editor.canRetry(job.key)).map((job) => job.key)"
+          v-bind="photos.uploads('slide:')"
           :lang="frame.lang"
-          @add="(files) => photos.addMany('slide:', files)"
-          @retry="(key) => editor.retry(key)"
-          @dismiss="(key) => editor.removeJob(key)"
+          @add="(files) => editor.addFiles('slide:', files)"
+          v-on="photos.onUploads"
         />
       </section>
 
@@ -144,7 +111,6 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
         </header>
         <ListEditor
           :items="home.about"
-          :item-key="(_, index) => `about-${index}`"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, about: moveItem(page.about, from, to) }))
@@ -154,7 +120,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           <template #default="{ item, index }">
             <BilingualField
               :id="`about-${index}`"
-              :label="words.aboutParagraph"
+              :label="words.paragraph"
               :value="item"
               :lang="frame.lang"
               :rows="5"
@@ -163,7 +129,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
                 (side: Side, value: string) =>
                   change((page) => ({
                     ...page,
-                    about: replaceAt(page.about, index, typed(side, value, item)),
+                    about: replaceAt(page.about, index, typed(item, side, value)),
                   }))
               "
             />
@@ -182,13 +148,13 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :label="w('companyPhoto')"
           :photo="home.photo"
           :url="photos.url(home.photo)"
-          :job="photos.job('home-photo:')"
+          v-bind="photos.uploads('home-photo:')"
           :lang="frame.lang"
           removable
-          @add="(files) => photos.add('home-photo:', files)"
-          @crop="photos.cropping.value = home.photo"
+          @add="(files) => editor.replaceFile('home-photo:', files)"
+          @crop="photos.crop(home.photo)"
           @remove="change(({ photo: _gone, ...page }) => page)"
-          @dismiss="editor.removeJob(photos.job('home-photo:')?.key ?? '')"
+          v-on="photos.onUploads"
         />
       </section>
 
@@ -199,7 +165,6 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
         </header>
         <ListEditor
           :items="home.values"
-          :item-key="(_, index) => `value-${index}`"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, values: moveItem(page.values, from, to) }))
@@ -219,7 +184,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
                     ...page,
                     values: replaceAt(page.values, index, {
                       ...item,
-                      title: typed(side, value, item.title),
+                      title: typed(item.title, side, value),
                     }),
                   }))
               "
@@ -237,7 +202,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
                     ...page,
                     values: replaceAt(page.values, index, {
                       ...item,
-                      body: typed(side, value, item.body),
+                      body: typed(item.body, side, value),
                     }),
                   }))
               "
@@ -270,7 +235,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :value="home.designer.name"
           :lang="frame.lang"
           :problems="sides('designer.name')"
-          @update="(side: Side, value: string) => setDesigner('name', side, value)"
+          @update="(side: Side, value: string) => changeDesigner('name', side, value)"
         />
         <BilingualField
           id="designer-role"
@@ -278,7 +243,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :value="home.designer.role"
           :lang="frame.lang"
           :problems="sides('designer.role')"
-          @update="(side: Side, value: string) => setDesigner('role', side, value)"
+          @update="(side: Side, value: string) => changeDesigner('role', side, value)"
         />
         <BilingualField
           id="designer-bio"
@@ -287,24 +252,24 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :lang="frame.lang"
           :rows="8"
           :problems="sides('designer.bio')"
-          @update="(side: Side, value: string) => setDesigner('bio', side, value)"
+          @update="(side: Side, value: string) => changeDesigner('bio', side, value)"
         />
         <SinglePhoto
           :label="w('photo')"
           :photo="home.designer.photo"
           :url="photos.url(home.designer.photo)"
-          :job="photos.job('designer:')"
+          v-bind="photos.uploads('designer:')"
           :lang="frame.lang"
           removable
-          @add="(files) => photos.add('designer:', files)"
-          @crop="photos.cropping.value = home.designer.photo"
+          @add="(files) => editor.replaceFile('designer:', files)"
+          @crop="photos.crop(home.designer.photo)"
           @remove="
             change((page) => {
               const { photo: _gone, ...designer } = page.designer
               return { ...page, designer }
             })
           "
-          @dismiss="editor.removeJob(photos.job('designer:')?.key ?? '')"
+          v-on="photos.onUploads"
         />
         <BilingualField
           id="designer-caption"
@@ -312,7 +277,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
           :value="home.designer.caption"
           :lang="frame.lang"
           :problems="sides('designer.caption')"
-          @update="(side: Side, value: string) => setDesigner('caption', side, value)"
+          @update="(side: Side, value: string) => changeDesigner('caption', side, value)"
         />
       </section>
 
@@ -322,7 +287,6 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
         </header>
         <ListEditor
           :items="home.figures"
-          :item-key="(_, index) => `figure-${index}`"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, figures: moveItem(page.figures, from, to) }))
@@ -333,24 +297,20 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
         >
           <template #default="{ item, index }">
             <div class="figure-row">
-              <div class="field">
-                <label :for="`figure-${index}`">{{ w('figure') }}</label>
-                <input
-                  :id="`figure-${index}`"
-                  class="input"
-                  :value="item.value"
-                  @input="
-                    (event) =>
-                      change((page) => ({
-                        ...page,
-                        figures: replaceAt(page.figures, index, {
-                          ...item,
-                          value: (event.target as HTMLInputElement).value,
-                        }),
-                      }))
-                  "
-                />
-              </div>
+              <PlainField
+                :id="`figure-${index}`"
+                :label="w('figure')"
+                :value="item.value"
+                :problem="problemFor(found, `figures.${index}.value`)"
+                :lang="frame.lang"
+                @update="
+                  (value) =>
+                    change((page) => ({
+                      ...page,
+                      figures: replaceAt(page.figures, index, { ...item, value }),
+                    }))
+                "
+              />
               <BilingualField
                 :id="`figure-${index}-label`"
                 :label="words.figureLabel"
@@ -363,7 +323,7 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
                       ...page,
                       figures: replaceAt(page.figures, index, {
                         ...item,
-                        label: typed(side, value, item.label),
+                        label: typed(item.label, side, value),
                       }),
                     }))
                 "
@@ -396,16 +356,6 @@ const slideJobs = computed(() => editor.jobs.value.filter((job) => job.project =
       @toggle="link"
       @close="linking = undefined"
     />
-    <CropDialog
-      v-if="photos.cropping.value"
-      :photo="photos.cropping.value"
-      :original="photos.original(photos.cropping.value)"
-      :edited="photos.edited(photos.cropping.value)"
-      :lang="frame.lang"
-      :saving="photos.saving.value"
-      :problem="photos.problem.value"
-      @save="photos.save"
-      @close="photos.cropping.value = undefined"
-    />
+    <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
 </template>

@@ -21,10 +21,10 @@ import {
   restoreJobs,
   screenFiles,
   type Job,
-  type Refusal,
+  type NotAdded,
 } from '../logic/uploads'
 import type { PreviewView } from '../screens'
-import type { Lang } from '../words'
+import { words, type Lang } from '../words'
 import type { Account, LinkOutcome, PhotoSize, Services } from './firebase'
 
 type Loading = 'loading' | 'ready' | 'failed'
@@ -83,6 +83,7 @@ const lang = ref<Lang>('cn')
 const draft = shallowRef<Draft>()
 const loading = ref<Loading>('loading')
 const jobs = ref<Job[]>([])
+const notAdded = ref<NotAdded[]>([])
 const publishing = ref<Publishing>({ kind: 'idle' })
 const online = ref(true)
 const urls = reactive(new Map<string, string>())
@@ -158,10 +159,12 @@ async function runJob(key: string) {
       return
     }
     if (state.kind !== 'ready') throw new Error('photo not ready')
-    const project = jobs.value.find((item) => item.key === key)?.project ?? job.project
-    edit((current) =>
-      attachPhoto(current, project, { id, width: state.width, height: state.height }),
-    )
+    const target = jobs.value.find((item) => item.key === key)?.project
+    if (target === undefined || !draft.value) return
+    const next = attachPhoto(draft.value, target, { id, width: state.width, height: state.height })
+    if (next === 'gone')
+      notAdded.value = [...notAdded.value, { name: job.name, reason: words.photoHomeGone }]
+    else draft.value = next
     jobs.value = jobs.value.filter((item) => item.key !== key)
     files.delete(key)
   } catch {
@@ -208,6 +211,13 @@ export const PREVIEW_KEY = KEYS.preview
 
 function edit(change: (current: Draft) => Draft) {
   if (draft.value) draft.value = change(draft.value)
+}
+
+function editWith<R extends { draft: Draft }>(change: (current: Draft) => R): R | undefined {
+  if (!draft.value) return undefined
+  const result = change(draft.value)
+  draft.value = result.draft
+  return result
 }
 
 async function pollStatus() {
@@ -292,12 +302,14 @@ export function useEditor() {
     draft,
     loading,
     jobs,
+    notAdded,
     publishing,
     online,
     found,
     pending,
     changeCount,
     edit,
+    editWith,
     load,
     sendLink: (email: string) => services.value?.sendLink(email, lang.value),
     finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
@@ -307,11 +319,12 @@ export function useEditor() {
       for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
       draft.value = undefined
       jobs.value = []
+      notAdded.value = []
       publishing.value = { kind: 'idle' }
       await services.value?.signOut()
     },
 
-    addFiles(project: string, chosen: readonly File[]): Refusal[] {
+    addFiles(project: string, chosen: readonly File[]) {
       const { accepted, refused } = screenFiles(chosen)
       for (const file of accepted) {
         const key = crypto.randomUUID()
@@ -322,7 +335,16 @@ export function useEditor() {
         ]
         void runJob(key)
       }
-      return refused
+      notAdded.value = [
+        ...notAdded.value,
+        ...refused.map(({ name, problem }) => ({ name, reason: MESSAGES[problem] })),
+      ]
+    },
+    replaceFile(target: string, chosen: readonly File[]) {
+      const before = jobs.value.filter((job) => job.project === target)
+      this.addFiles(target, chosen.slice(0, 1))
+      const added = jobs.value.some((job) => job.project === target && !before.includes(job))
+      if (added) for (const { key } of before) this.removeJob(key)
     },
     retry: (key: string) => runJob(key),
     rename(from: string): string {

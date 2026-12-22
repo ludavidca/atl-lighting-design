@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import {
   addAward,
-  awardYears,
+  awardsByYear,
+  deleteBody,
   moveAward,
   readAwards,
-  setInternational,
+  updateBody,
 } from '../../../logic/awards'
 import { findProject } from '../../../logic/editing'
+import { fieldProblems, problemFor } from '../../../logic/publishing'
+import { typed, type Side } from '../../../logic/text'
 import { useEditorPage } from '../../../services/page'
 import { words, type WordKey } from '../../../words'
 
@@ -17,7 +20,7 @@ const w = (key: WordKey) => words[key][editor.lang.value]
 
 const file = computed(() => (editor.draft.value ? readAwards(editor.draft.value) : undefined))
 const groups = computed(() =>
-  awardYears(file.value?.awards ?? []).map(({ year, items }) => ({
+  awardsByYear(file.value?.awards ?? []).map(({ year, items }) => ({
     year,
     items: items.map((award) => ({ ...award, slug: award.id })),
   })),
@@ -43,14 +46,28 @@ function projectNames(slugs: string[] | undefined): string {
 }
 
 async function add() {
-  const draft = editor.draft.value
-  if (!draft) return
-  const added = addAward(draft, new Date().getFullYear())
-  editor.draft.value = added.draft
-  await navigateTo(`/admin/awards/${added.id}`)
+  const added = editor.editWith((draft) => addAward(draft, new Date().getFullYear()))
+  if (added) await navigateTo(`/admin/awards/${added.id}`)
 }
 
 const choosing = ref(false)
+const inUse = ref<string>()
+const found = computed(() => fieldProblems(editor.found.value, 'awards.json'))
+const bodyProblems = (index: number) => ({
+  en: problemFor(found.value, `bodies.${String(index)}.name.en`),
+  cn: problemFor(found.value, `bodies.${String(index)}.name.cn`),
+})
+function removeBody(id: string) {
+  editor.edit((draft) => {
+    const next = deleteBody(draft, id)
+    inUse.value = next === 'in-use' ? id : undefined
+    return next === 'in-use' ? draft : next
+  })
+}
+function closeBodies() {
+  choosing.value = false
+  inUse.value = undefined
+}
 </script>
 
 <template>
@@ -66,7 +83,7 @@ const choosing = ref(false)
         </div>
         <div class="acts">
           <button class="btn" type="button" @click="choosing = true">
-            {{ w('whichInternational') }}
+            {{ w('awardingBodies') }}
           </button>
           <button class="btn primary" type="button" @click="add">
             <EditorIcon name="plus" />{{ w('addAward') }}
@@ -126,26 +143,63 @@ const choosing = ref(false)
     <EditorDialog
       v-if="choosing && file"
       :close="w('close')"
-      labelledby="intl-title"
-      @close="choosing = false"
+      big
+      labelledby="bodies-title"
+      @close="closeBodies"
     >
-      <h2 id="intl-title">{{ w('whichInternational') }}</h2>
+      <h2 id="bodies-title">{{ w('awardingBodies') }}</h2>
       <p>{{ w('internationalHelp') }}</p>
-      <div class="menu-list">
-        <button
-          v-for="body in file.bodies"
-          :key="body.id"
-          class="switch"
-          type="button"
-          role="switch"
-          :aria-checked="body.international"
-          @click="editor.edit((draft) => setInternational(draft, body.id, !body.international))"
-        >
-          <i /><span>{{ body.name[frame.lang] }}</span>
-        </button>
+      <div v-for="(body, index) in file.bodies" :key="body.id" class="listedit">
+        <div class="grow">
+          <BilingualField
+            :id="`body-${body.id}`"
+            :label="words.bodyName"
+            :value="body.name"
+            :lang="frame.lang"
+            :problems="bodyProblems(index)"
+            @update="
+              (side: Side, value: string) =>
+                editor.edit((draft) =>
+                  updateBody(draft, body.id, (item) => ({
+                    ...item,
+                    name: typed(item.name, side, value),
+                  })),
+                )
+            "
+          />
+          <button
+            class="switch"
+            type="button"
+            role="switch"
+            :aria-checked="body.international"
+            @click="
+              editor.edit((draft) =>
+                updateBody(draft, body.id, (item) => ({
+                  ...item,
+                  international: !item.international,
+                })),
+              )
+            "
+          >
+            <i /><span>{{ w('international') }}</span>
+          </button>
+          <p v-if="inUse === body.id" class="note bad" role="alert">
+            <EditorIcon name="alert" /><span>{{ w('bodyInUse') }}</span>
+          </p>
+        </div>
+        <div class="col-acts">
+          <button
+            class="iconbtn"
+            type="button"
+            :aria-label="w('deleteBody')"
+            @click="removeBody(body.id)"
+          >
+            <EditorIcon name="trash" />
+          </button>
+        </div>
       </div>
       <div class="foot">
-        <button class="btn primary" type="button" @click="choosing = false">
+        <button class="btn primary" type="button" @click="closeBodies">
           {{ w('done') }}
         </button>
       </div>

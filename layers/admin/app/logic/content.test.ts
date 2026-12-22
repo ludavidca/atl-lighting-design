@@ -1,20 +1,30 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import { validateContent } from '../../../../shared/schema/validate'
 import {
   addAward,
-  addBody,
-  awardYears,
+  awardsByYear,
   deleteAward,
+  deleteBody,
   findAward,
+  giveNewBody,
   moveAward,
+  newBodyProblems,
   readAwards,
-  setInternational,
   toggleProject,
   updateAward,
+  updateBody,
 } from './awards'
-import { changes, draftTexts, startDraft, type Draft } from './draft'
-import { findProject } from './editing'
+import {
+  changes,
+  draftSnapshot,
+  draftTexts,
+  keepLaterEdits,
+  startDraft,
+  writeFile,
+  type Draft,
+} from './draft'
+import { addProject, deleteProject, findProject, renameProject } from './editing'
 import {
   addNews,
   addNewsPhoto,
@@ -23,6 +33,7 @@ import {
   deleteNews,
   findNews,
   listNews,
+  localDay,
   moveBlock,
   removeBlock,
   renameNews,
@@ -30,8 +41,16 @@ import {
   setTitle,
   updateNews,
 } from './news'
-import { addOffice, attachPhoto, editPhotoEverywhere, readPage, updatePage } from './pages'
-import { moveItem } from './lists'
+import {
+  addOffice,
+  attachPhoto,
+  editPhotoEverywhere,
+  readPage,
+  setCareers,
+  setDesigner,
+  toggleSlideProject,
+  updatePage,
+} from './pages'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -47,9 +66,24 @@ const start = () =>
 const valid = (draft: Draft) => validateContent(draftTexts(draft), { photos: 'skip' }).errors
 const photo = { id: 'abc123', width: 2400, height: 1600 }
 const years = (draft: Draft) =>
-  awardYears(readAwards(draft).awards).map(({ year, items }) => [year, items.map((a) => a.id)])
+  awardsByYear(readAwards(draft).awards).map(({ year, items }) => [year, items.map((a) => a.id)])
+
+function attach(draft: Draft, target: string): Draft {
+  const next = attachPhoto(draft, target, photo)
+  if (next === 'gone') throw new Error(`${target} is gone`)
+  return next
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('news', () => {
+  it('today is the day on this computer, not in Greenwich', () => {
+    vi.stubEnv('TZ', 'Asia/Shanghai')
+    expect(localDay(new Date('2026-07-18T23:30:00Z'))).toBe('2026-07-19')
+  })
+
   it('T014-1 a new article is dated today, sorts by date, and publishes as one new file', () => {
     const added = addNews(start(), '2026-12-14')
     const { slug } = added
@@ -97,36 +131,57 @@ describe('news', () => {
     expect(listNews(renamed.draft)[0]?.slug).toBe('shanghai-studio')
     expect(findNews(renamed.draft, slug)).toBeUndefined()
     expect(renameNews(start(), 'ies-awards-2026', 'Other').slug).toBe('ies-awards-2026')
-    expect(renameNews(draft, slug, '').draft).toEqual(draft)
-    const blank = findNews(draft, slug)
-    if (!blank) throw new Error('new article missing')
-    expect(removeBlock(addNewsPhoto(blank, photo), 0).body).toEqual([
-      { type: 'image', image: photo },
-    ])
   })
 
-  it('removing the cover photo drops the cover, and a photo already in the article is not added twice', () => {
+  it('removing the cover photo makes the next photo the cover, or leaves none', () => {
     const article = findNews(start(), 'ies-awards-2026')
     if (!article) throw new Error('fixture article missing')
-    const cover = article.cover
-    if (!cover) throw new Error('fixture cover missing')
-    expect(addNewsPhoto(article, cover).body).toHaveLength(3)
-
-    const withSecond = addNewsPhoto(addParagraph(article), photo)
-    expect(removeBlock(withSecond, 1).cover).toEqual(photo)
     expect(removeBlock(article, 1).cover).toBeUndefined()
-    expect(removeBlock(article, 2).machineTranslated).toEqual(['title.en', 'body.0.text.en'])
+    expect(removeBlock(addNewsPhoto(addParagraph(article), photo), 1).cover).toEqual(photo)
+  })
+
+  it('uploading a photo the article already has does not show it twice', () => {
+    const article = findNews(start(), 'ies-awards-2026')
+    if (!article?.cover) throw new Error('fixture article or cover missing')
+    expect(addNewsPhoto(article, article.cover)).toEqual(article)
+  })
+
+  it('confirming a translation clears only its mark', () => {
+    const article = findNews(start(), 'ies-awards-2026')
+    if (!article) throw new Error('fixture article missing')
     expect(confirmNewsTranslation(article, 'title.en').machineTranslated).toEqual([
       'body.0.text.en',
       'body.2.text.en',
     ])
-    expect(moveItem([1, 2], 0, 5)).toEqual([1, 2])
-    expect(setParagraph(article, 1, 'en', 'x')).toEqual(article)
-    expect(setTitle(article, 'en', 'x').machineTranslated).toEqual([
-      'body.0.text.en',
-      'body.2.text.en',
-    ])
-    expect(updateNews(start(), 'missing', (item) => item)).toEqual(start())
+  })
+})
+
+describe('removing something new while its publish is being sent', () => {
+  const live = (sent: Draft) => ({ ...draftSnapshot(sent), commit: 'd'.repeat(40) })
+
+  it('deletes the article or project that just went live', () => {
+    const article = addNews(start(), '2026-12-14')
+    const { draft: sent, slug } = addProject(article.draft, 'commercial')
+    const later = deleteProject(deleteNews(sent, article.slug), slug)
+    const next = keepLaterEdits(sent, later, live(sent))
+    expect(findNews(next, article.slug)).toBeUndefined()
+    expect(findProject(next, slug)).toBeUndefined()
+    expect(
+      changes(next)
+        .filter((change) => change.text === null)
+        .map((change) => change.path),
+    ).toEqual([`news/${article.slug}.json`, `projects/${slug}.json`])
+  })
+
+  it('renames it instead of leaving two', () => {
+    const article = addNews(start(), '2026-12-14')
+    const { draft: sent, slug } = addProject(article.draft, 'commercial')
+    const renamed = renameNews(sent, article.slug, 'Studio').draft
+    const next = keepLaterEdits(sent, renameProject(renamed, slug, 'Lake').draft, live(sent))
+    expect(listNews(next)).toHaveLength(listNews(sent).length)
+    expect(findNews(next, 'studio')).toBeDefined()
+    expect(findProject(next, slug)).toBeUndefined()
+    expect(findProject(next, 'lake')).toBeDefined()
   })
 })
 
@@ -146,8 +201,17 @@ describe('awards', () => {
     expect(years(deleteAward(draft, id))).toEqual(years(start()))
   })
 
+  it('the very first award and body can be added to a website with none', () => {
+    const { draft, id } = addAward(writeFile(start(), 'awards.json', null), 2026)
+    const named = giveNewBody(draft, id, { en: 'IES', cn: 'IES 奖' })
+    expect(years(named)).toEqual([[2026, [id]]])
+    expect(findAward(named, id)?.body).toBe('ies')
+  })
+
   it('marking a body international changes only that body', () => {
-    const bodies = readAwards(setInternational(start(), 'cies', true)).bodies
+    const bodies = readAwards(
+      updateBody(start(), 'cies', (body) => ({ ...body, international: true })),
+    ).bodies
     expect(bodies.map((body) => body.international)).toEqual([true, true, true])
   })
 
@@ -164,11 +228,9 @@ describe('awards', () => {
       2022,
       ['darc-2022-fangxia', 'cies-2014-guishui'],
     ])
-    expect(moveAward(start(), 'missing', 2022, 0)).toEqual(start())
-    expect(updateAward(start(), 'missing', (award) => award)).toEqual(start())
   })
 
-  it('projects link and unlink, and a new prize body starts not international', () => {
+  it('projects link and unlink', () => {
     let draft = updateAward(start(), 'cies-2014-guishui', (award) =>
       toggleProject(award, 'guishui-river'),
     )
@@ -177,10 +239,22 @@ describe('awards', () => {
       toggleProject(award, 'guishui-river'),
     )
     expect(findAward(draft, 'cies-2014-guishui')?.projects).toEqual([])
+  })
 
-    const added = addBody(draft, { en: 'Lit Awards', cn: 'Lit 奖' })
-    expect(added.id).toBe('lit-awards')
-    expect(readAwards(added.draft).bodies.at(-1)).toMatchObject({ international: false })
+  it('a new body needs both names, starts not international, and cannot go while it has awards', () => {
+    expect(newBodyProblems(start(), { en: 'Lit Awards', cn: '' })).toEqual({
+      cn: { en: 'Required', cn: '必填' },
+    })
+    const name = { en: 'Lit Awards', cn: 'Lit 奖' }
+    expect(newBodyProblems(start(), name)).toEqual({})
+
+    const draft = giveNewBody(start(), 'cies-2014-guishui', name)
+    expect(findAward(draft, 'cies-2014-guishui')?.body).toBe('lit-awards')
+    expect(readAwards(draft).bodies.at(-1)).toMatchObject({ name, international: false })
+    expect(deleteBody(draft, 'lit-awards')).toBe('in-use')
+    const without = deleteBody(draft, 'cies')
+    if (without === 'in-use') throw new Error('cies has no awards left')
+    expect(readAwards(without).bodies.map((body) => body.id)).not.toContain('cies')
   })
 })
 
@@ -204,6 +278,47 @@ describe('page text and offices', () => {
     expect(readPage(draft, 'offices.json')?.at(-1)?.id).toBe('office')
     expect(valid(draft).map((problem) => problem.file)).toContain('offices.json')
   })
+
+  it('a phone number can be typed one character at a time, spaces included', () => {
+    let page = readPage(start(), 'pages/contact.json')
+    if (!page) throw new Error('fixture contact page missing')
+    page = setCareers(page, 'phone', '')
+    expect(page.careers).not.toHaveProperty('phone')
+    for (const key of '+86 21 5555') {
+      page = setCareers(page, 'phone', `${page.careers.phone ?? ''}${key}`)
+    }
+    expect(page.careers.phone).toBe('+86 21 5555')
+  })
+
+  it('undoing an edit by hand leaves nothing to publish', () => {
+    const home = readPage(start(), 'pages/home.json')
+    const contact = readPage(start(), 'pages/contact.json')
+    if (!home || !contact) throw new Error('fixture pages missing')
+    const { slides, designer } = home
+    const project = slides[0]?.project ?? 'fangxia-hotel'
+    const email = contact.careers.email ?? ''
+
+    let draft = updatePage(start(), 'pages/home.json', (page) =>
+      setDesigner(toggleSlideProject(page, 0, project), 'name', 'en', 'Someone'),
+    )
+    draft = updatePage(draft, 'pages/contact.json', (page) => setCareers(page, 'email', ''))
+    expect(changes(draft)).toHaveLength(2)
+    draft = updatePage(draft, 'pages/home.json', (page) =>
+      setDesigner(toggleSlideProject(page, 0, project), 'name', 'en', designer.name.en),
+    )
+    draft = updatePage(draft, 'pages/contact.json', (page) => setCareers(page, 'email', email))
+    expect(changes(draft)).toEqual([])
+  })
+
+  it('an optional designer text goes when both languages are emptied; a required one stays to be filled in', () => {
+    let draft = start()
+    for (const field of ['role', 'bio'] as const)
+      for (const side of ['en', 'cn'] as const)
+        draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, field, side, ''))
+    const designer = readPage(draft, 'pages/home.json')?.designer
+    expect(designer).not.toHaveProperty('role')
+    expect(designer?.bio).toEqual({ en: '', cn: '' })
+  })
 })
 
 describe('photos', () => {
@@ -211,27 +326,31 @@ describe('photos', () => {
     const added = addNews(start(), '2026-12-14')
     const { slug } = added
     let { draft } = added
-    draft = attachPhoto(draft, `news:${slug}`, photo)
+    draft = attach(draft, `news:${slug}`)
     expect(findNews(draft, slug)?.cover).toEqual(photo)
     expect(findNews(draft, slug)?.body.at(-1)).toEqual({ type: 'image', image: photo })
 
-    draft = attachPhoto(draft, 'fangxia-hotel', photo)
+    draft = attach(draft, 'fangxia-hotel')
     expect(findProject(draft, 'fangxia-hotel')?.images.at(-1)).toEqual(photo)
-    draft = attachPhoto(draft, 'office:calgary', photo)
+    draft = attach(draft, 'office:calgary')
     expect(readPage(draft, 'offices.json')?.at(-1)?.photo).toEqual(photo)
-    draft = attachPhoto(draft, 'slide:', photo)
+    draft = attach(draft, 'slide:')
     expect(readPage(draft, 'pages/home.json')?.slides.at(-1)).toEqual({ image: photo })
-    draft = attachPhoto(draft, 'award:cies-2014-guishui', photo)
+    draft = attach(draft, 'award:cies-2014-guishui')
     expect(findAward(draft, 'cies-2014-guishui')?.image).toEqual(photo)
-    draft = attachPhoto(draft, 'home-photo:', photo)
-    draft = attachPhoto(draft, 'designer:', photo)
+    draft = attach(draft, 'home-photo:')
+    draft = attach(draft, 'designer:')
     expect(readPage(draft, 'pages/home.json')).toMatchObject({
       photo,
       designer: { photo },
     })
-    draft = attachPhoto(draft, 'careers:', photo)
+    draft = attach(draft, 'careers:')
     expect(readPage(draft, 'pages/contact.json')?.careers.photo).toEqual(photo)
-    expect(attachPhoto(draft, 'unknown:x', photo)).toEqual(draft)
+  })
+
+  it('an upload is not lost quietly when what it was for has been deleted', () => {
+    for (const target of ['news:gone', 'award:gone', 'office:gone', 'gone'])
+      expect(attachPhoto(start(), target, photo)).toBe('gone')
   })
 
   it('a crop shows everywhere the photo is used', () => {

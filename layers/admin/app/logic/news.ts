@@ -1,7 +1,9 @@
-import type { Image, News, Text } from '../../../../shared/schema/content'
+import { newestFirst, newsPhotos } from '../../../../app/composables/useNews'
+import type { Image, News } from '../../../../shared/schema/content'
 import { readFile, writeFile, type Draft } from './draft'
 import { slugFromName } from './editing'
-import { moveItem, removeAt, replaceAt, withoutMark } from './lists'
+import { moveItem, removeAt } from './lists'
+import { blank, typed, type Side } from './text'
 
 type Block = News['body'][number]
 export type NewsFile = Omit<News, 'hidden' | 'machineTranslated'> & {
@@ -13,12 +15,19 @@ const NEWS = /^news\/([^/]+)\.json$/
 const NEW_ARTICLE = 'new-article'
 export const newsPath = (slug: string) => `news/${slug}.json`
 
+const twoDigits = (value: number) => String(value).padStart(2, '0')
+
+export const localDay = (now: Date) =>
+  `${String(now.getFullYear())}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`
+
 export function listNews(draft: Draft): NewsFile[] {
-  return [...new Set([...Object.keys(draft.base.files), ...Object.keys(draft.edits)])]
-    .filter((path) => NEWS.test(path))
-    .map((path) => readFile(draft, path) as NewsFile | null)
-    .filter((item): item is NewsFile => item !== null)
-    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
+  const paths = new Set([...Object.keys(draft.base.files), ...Object.keys(draft.edits)])
+  return newestFirst(
+    [...paths]
+      .filter((path) => NEWS.test(path))
+      .map((path) => readFile(draft, path) as NewsFile | null)
+      .filter((item): item is NewsFile => item !== null),
+  )
 }
 
 export function findNews(draft: Draft, slug: string): NewsFile | undefined {
@@ -31,12 +40,11 @@ export function addNews(draft: Draft, today: string): { draft: Draft; slug: stri
     listNews(draft).map((item) => item.slug),
     NEW_ARTICLE,
   )
-  const blank = { en: '', cn: '' }
   const article: NewsFile = {
     slug,
     date: today,
-    title: blank,
-    body: [{ type: 'paragraph', text: blank }],
+    title: blank(),
+    body: [{ type: 'paragraph', text: blank() }],
   }
   return { draft: writeFile(draft, newsPath(slug), article), slug }
 }
@@ -51,9 +59,7 @@ export function updateNews(
 }
 
 export function deleteNews(draft: Draft, slug: string): Draft {
-  if (draft.base.files[newsPath(slug)] !== undefined) return writeFile(draft, newsPath(slug), null)
-  const { [newsPath(slug)]: _gone, ...edits } = draft.edits
-  return { ...draft, edits }
+  return writeFile(draft, newsPath(slug), null)
 }
 
 export function renameNews(
@@ -71,57 +77,46 @@ export function renameNews(
   return { draft: writeFile(deleteNews(draft, from), newsPath(slug), { ...article, slug }), slug }
 }
 
-export function setTitle(article: NewsFile, lang: keyof Text, value: string): NewsFile {
-  return {
-    ...article,
-    title: { ...article.title, [lang]: value },
-    ...(article.machineTranslated && {
-      machineTranslated: withoutMark(article.machineTranslated, `title.${lang}`),
-    }),
-  }
+export function confirmNewsTranslation(article: NewsFile, path: string): NewsFile {
+  const { machineTranslated: marks } = article
+  return marks ? { ...article, machineTranslated: marks.filter((mark) => mark !== path) } : article
+}
+
+export function setTitle(article: NewsFile, side: Side, value: string): NewsFile {
+  const title = typed(article.title, side, value)
+  return confirmNewsTranslation({ ...article, title }, `title.${side}`)
 }
 
 export function setParagraph(
   article: NewsFile,
   index: number,
-  lang: keyof Text,
+  side: Side,
   value: string,
 ): NewsFile {
-  const block = article.body[index]
-  if (block?.type !== 'paragraph') return article
-  return {
-    ...article,
-    body: replaceAt(article.body, index, { ...block, text: { ...block.text, [lang]: value } }),
-    ...(article.machineTranslated && {
-      machineTranslated: withoutMark(
-        article.machineTranslated,
-        `body.${String(index)}.text.${lang}`,
-      ),
-    }),
-  }
+  const body = article.body.map((block, at) =>
+    at === index && block.type === 'paragraph'
+      ? { ...block, text: typed(block.text, side, value) }
+      : block,
+  )
+  return confirmNewsTranslation({ ...article, body }, `body.${String(index)}.text.${side}`)
 }
 
-export function confirmNewsTranslation(article: NewsFile, path: string): NewsFile {
-  return { ...article, machineTranslated: withoutMark(article.machineTranslated, path) }
-}
-
-function shiftMarks(article: NewsFile, order: number[]): string[] | undefined {
-  if (!article.machineTranslated) return undefined
-  return article.machineTranslated.flatMap((mark) => {
-    const found = /^body\.(\d+)\.(.+)$/.exec(mark)
-    if (!found) return [mark]
-    const to = order.indexOf(Number(found[1]))
-    return to === -1 ? [] : [`body.${String(to)}.${found[2] ?? ''}`]
+function shiftMarks(marks: string[], order: number[]): string[] {
+  return marks.flatMap((mark) => {
+    const [field, index, ...rest] = mark.split('.')
+    if (field !== 'body') return [mark]
+    const to = order.indexOf(Number(index))
+    return to === -1 ? [] : [['body', String(to), ...rest].join('.')]
   })
 }
 
 function reorder(article: NewsFile, body: Block[], order: number[]): NewsFile {
-  const marks = shiftMarks(article, order)
-  return { ...article, body, ...(marks && { machineTranslated: marks }) }
+  const { machineTranslated: marks } = article
+  return { ...article, body, ...(marks && { machineTranslated: shiftMarks(marks, order) }) }
 }
 
 export function addParagraph(article: NewsFile): NewsFile {
-  return { ...article, body: [...article.body, { type: 'paragraph', text: { en: '', cn: '' } }] }
+  return { ...article, body: [...article.body, { type: 'paragraph', text: blank() }] }
 }
 
 export function moveBlock(article: NewsFile, from: number, to: number): NewsFile {
@@ -140,10 +135,10 @@ export function removeBlock(article: NewsFile, index: number): NewsFile {
   )
   const removed = article.body[index]
   const next = reorder(article, removeAt(article.body, index), order)
-  if (removed?.type !== 'image' || next.cover?.id !== removed.image.id) return next
+  if (removed?.type !== 'image' || removed.image.id !== next.cover?.id) return next
   const { cover: _old, ...rest } = next
-  const cover = next.body.find((block) => block.type === 'image')
-  return cover?.type === 'image' ? { ...rest, cover: cover.image } : rest
+  const [cover] = newsPhotos(rest)
+  return cover ? { ...rest, cover } : rest
 }
 
 export function addNewsPhoto(article: NewsFile, image: Image): NewsFile {
