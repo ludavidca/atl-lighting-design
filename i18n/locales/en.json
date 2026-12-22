@@ -10,7 +10,7 @@
     "news": "News",
     "awards": "Awards",
     "contact": "Contact",
-    "home": "ATL Lighting Design, home",
+    "home": "ATL Lighting Design",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "skip": "Skip to content"
@@ -27,7 +27,7 @@
   },
   "language": {
     "other": "中",
-    "switchTo": "中 · 切换到中文"
+    "switchTo": "切换到中文"
   },
   "gallery": {
     "previous": "Previous",
@@ -44,7 +44,7 @@
   },
   "home": {
     "carousel": "carousel",
-    "slideshow": "Selected projects",
+    "slideshow": "Projects",
     "previous": "Previous",
     "next": "Next",
     "pause": "Pause",
@@ -53,7 +53,7 @@
     "company": "Our Company",
     "values": "Our Values",
     "designers": "Our Principal Designers",
-    "valuesArt": "Art, Technology, Lighting: the letters A, T and L",
+    "valuesArt": "Art, Technology, Lighting",
     "positions": "Appointments",
     "ledBy": "Led by",
     "tiles": {

@@ -75,6 +75,10 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
   color: var(--hi);
 }
 
+.back:focus-visible {
+  outline-offset: 4px;
+}
+
 .back i {
   width: 8px;
   height: 8px;
@@ -98,10 +102,6 @@ h1 {
 header .date {
   margin-top: 12px;
   padding-bottom: var(--s4);
-}
-
-.story :deep(.viewer) {
-  margin-top: var(--s5);
 }
 
 .body {
@@ -158,10 +158,6 @@ header .date {
 @media (max-width: 760px) {
   .story {
     padding-top: 64px;
-  }
-
-  .story :deep(.viewer) {
-    margin-top: var(--s3);
   }
 
   .body {

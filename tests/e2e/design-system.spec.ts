@@ -278,7 +278,7 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('fonts come from our own site and Chinese uses the system fonts', async ({ page }) => {
+  test('fonts come from our own site, Chinese included', async ({ page }) => {
     const outside: string[] = []
     page.on('request', (request) => {
       if (!request.url().startsWith(PREVIEW)) outside.push(request.url())
@@ -286,11 +286,12 @@ test.describe('built site', () => {
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.fonts.check('15px Commissioner'))).toBe(true)
-    expect(outside).toEqual([])
     await page.goto('/cn')
-    const family = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--f-display'),
+    await page.evaluate(() => document.fonts.ready)
+    const loaded = await page.evaluate(() =>
+      [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
     )
-    expect(family).toMatch(/Songti SC/)
+    expect(loaded).toEqual(expect.arrayContaining(['Noto Serif SC', 'Noto Sans SC']))
+    expect(outside).toEqual([])
   })
 })

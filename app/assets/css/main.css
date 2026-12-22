@@ -12,11 +12,8 @@
   --hi: #fff;
   --red: #d91214;
 
-  --f-display:
-    Marcellus, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, serif;
-  --f-text:
-    Commissioner, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    'Source Han Sans SC', system-ui, sans-serif;
+  --f-display: Marcellus, 'Noto Serif SC', 'Songti SC', STSong, SimSun, serif;
+  --f-text: Commissioner, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
   --fs-label: 12px;
   --fs-small: 15px;

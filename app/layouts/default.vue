@@ -12,7 +12,10 @@ const year = useState('build-year', () => new Date().getFullYear())
 usePageChange()
 
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
-useHead({ title: () => t('site.name') })
+useHead({
+  title: () => t('site.name'),
+  htmlAttrs: { 'data-header': () => header.value.visibility },
+})
 
 const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : 'page'))
 </script>

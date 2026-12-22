@@ -30,13 +30,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
           >
         </span>
         <span v-if="item.image" class="photo" data-reveal-photo data-lift="photo">
-          <AppImage
-            :image="item.image"
-            :alt="item.title"
-            :sizes="SIZES"
-            :priority="item.priority"
-            fill
-          />
+          <AppImage :image="item.image" alt="" :sizes="SIZES" :priority="item.priority" fill />
         </span>
       </component>
     </div>
@@ -53,7 +47,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 .year {
   position: sticky;
-  top: 0;
+  top: 64px;
   align-self: start;
   padding: var(--s4) 0;
   font-size: clamp(30px, 2.5vw, 36px);
@@ -76,6 +70,10 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 a.entry:hover {
   color: inherit;
+}
+
+a.entry:focus-visible {
+  outline-offset: 4px;
 }
 
 a.entry:is(:hover, :focus-visible) .name {
@@ -128,7 +126,7 @@ a.entry:is(:hover, :focus-visible) .name {
   width: clamp(240px, 25vw, 360px);
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: var(--surface);
+  background: #151518;
 }
 
 @media (max-width: 1000px) {
@@ -139,6 +137,7 @@ a.entry:is(:hover, :focus-visible) .name {
   .year {
     position: static;
     padding: var(--s4) 0 var(--s3);
+    color: var(--ink-3);
     font-size: 28px;
   }
 
@@ -181,10 +180,11 @@ a.entry:is(:hover, :focus-visible) .name {
     margin: 0 calc(var(--pad) * -1);
     padding: var(--s3) var(--pad) 12px;
     background: var(--bg);
+    color: var(--ink);
     transition: top var(--change) var(--soft);
   }
 
-  :root:has(.site-header.shown.over) .year {
+  :root[data-header='shown'] .year {
     top: 56px;
   }
 
