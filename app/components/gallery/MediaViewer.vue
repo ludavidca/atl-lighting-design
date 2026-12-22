@@ -74,6 +74,16 @@ function onKey(event: KeyboardEvent) {
 
 const full = ref(false)
 const settled = ref(false)
+const CENTRE_AFTER = 40
+watch(index, () => {
+  setTimeout(() => {
+    const row = root.value?.querySelector<HTMLElement>('.thumbs')
+    const current = row?.querySelector<HTMLElement>('.current')
+    if (row && current)
+      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+  }, CENTRE_AFTER)
+})
+
 let entry = false
 function onPop() {
   if (!entry || !full.value || (history.state as { fullScreen?: boolean } | null)?.fullScreen)
