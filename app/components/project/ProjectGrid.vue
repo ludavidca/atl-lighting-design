@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { FIRST_SCREEN, TILE_SIZES, tileSizes, type Tile } from '~/composables/useProjects'
+import {
+  FIRST_SCREEN,
+  TILE_SIZES,
+  tileEdges,
+  tileSizes,
+  type Tile,
+} from '~/composables/useProjects'
 
 const props = defineProps<{ tiles: Tile[] }>()
 
 const sizes = computed(() => tileSizes(props.tiles.length))
+const edges = computed(() => tileEdges(props.tiles.length))
 const firstScreen = computed(
   () => new Set(props.tiles.slice(0, FIRST_SCREEN).map((tile) => tile.slug)),
 )
@@ -20,6 +27,7 @@ const firstScreen = computed(
       :cover="tile.cover"
       :size="sizes[i]!"
       :sizes="TILE_SIZES[sizes[i]!]"
+      :edge="edges[i]!"
       :priority="firstScreen.has(tile.slug)"
     />
   </div>

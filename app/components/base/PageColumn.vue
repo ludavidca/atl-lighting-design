@@ -58,7 +58,7 @@ withDefaults(defineProps<{ measure?: 'project' | 'article' }>(), { measure: 'pro
 }
 
 .facts :deep(dd) {
-  margin: 0;
+  margin-inline: 0;
   font-size: var(--fs-small);
   line-height: 1.55;
   text-wrap: pretty;

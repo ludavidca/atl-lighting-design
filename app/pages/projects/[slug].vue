@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { PagerLink, ProjectSummary } from '~/composables/useProjects'
+import type { Origin, PagerLink, ProjectSummary } from '~/composables/useProjects'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const localePath = useLocalePath()
+const nuxtApp = useNuxtApp()
 const data = await useProject(String(route.params.slug))
 
 const page = data.value
@@ -13,7 +15,19 @@ const title = computed(() => project.title[locale.value])
 
 useHead({ title: () => `${title.value} · ${t('site.name')}` })
 
+const origin = useState<Origin>('projects:origin', () => 'projects')
+if (import.meta.client && !nuxtApp.isHydrating) {
+  origin.value = arrivedFrom(router.options.history.state.back, origin.value)
+}
+const remembered = useCategoryMemory()
+
+const back = computed(() =>
+  origin.value === 'awards'
+    ? { to: localePath('/awards'), label: t('nav.awards') }
+    : { to: localePath('/projects'), label: t('nav.projects') },
+)
 const awards = computed(() => page.awards[locale.value])
+const near = computed(() => pagerNeighbours(page, origin.value, remembered.value))
 
 const link = (item: ProjectSummary | undefined, label: string): PagerLink | undefined =>
   item && {
@@ -22,8 +36,8 @@ const link = (item: ProjectSummary | undefined, label: string): PagerLink | unde
     cover: item.cover,
     label,
   }
-const previous = computed(() => link(page.previous, t('projects.previous')))
-const next = computed(() => link(page.next, t('projects.next')))
+const previous = computed(() => link(near.value.previous, t('projects.previous')))
+const next = computed(() => link(near.value.next, t('projects.next')))
 </script>
 
 <template>
@@ -31,7 +45,8 @@ const next = computed(() => link(page.next, t('projects.next')))
     :project="project"
     :category="page.category"
     :awards="awards"
-    :back-to="localePath('/projects')"
+    :back-to="back.to"
+    :back-label="back.label"
     :previous="previous"
     :next="next"
   />

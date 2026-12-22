@@ -302,7 +302,9 @@ test.describe('without JavaScript', () => {
   test('T008-8 titles, text and photos are in the built pages', async ({ page }) => {
     await page.goto(`${DEV}/cn/projects`)
     await expect(tiles(page)).toHaveCount(VISIBLE.length)
-    await expect(tiles(page).first()).toContainText('亳都东巷老街')
+    await expect
+      .poll(async () => (await tiles(page).first().textContent())?.replaceAll('\u2060', ''))
+      .toContain('亳都东巷老街')
     await expect(tiles(page).first().locator('img')).toHaveAttribute('srcset', /\.webp/)
     await page.goto(`${DEV}/projects/fangxia-hotel`)
     await expect(page.locator('h1')).toHaveText('Fangxia Hotel')

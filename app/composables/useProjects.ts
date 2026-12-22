@@ -42,10 +42,13 @@ export interface AwardLine {
   note: string
 }
 
+export type Origin = 'projects' | 'awards'
+
 export interface ProjectPage<P> {
   project: P
   previous: ProjectSummary | undefined
   next: ProjectSummary | undefined
+  sameCategory: Neighbours<ProjectSummary> | undefined
   category: Categories[number]['name'] | undefined
   awards: Record<Locale, AwardLine[]>
 }
@@ -120,6 +123,49 @@ export function tileSizes(count: number): TileSize[] {
   return [...groups, ...(TAILS[count % GROUP] ?? [])]
 }
 
+const LEFT_IN_PAIR = [0, 6, 8]
+
+export function tileEdges(count: number): boolean[] {
+  const whole = count - (count % GROUP)
+  return Array.from({ length: count }, (_, i) =>
+    i < whole ? LEFT_IN_PAIR.includes(i % (GROUP * 2)) : i === whole,
+  )
+}
+
+const NUMERAL = / (I{1,3}|IV|V|\d)$/
+const BRACKETED = /(《[^》]{1,8}》|『[^』]{1,8}』|“[^”]{1,8}”)/
+const JOINER = '\u2060'
+
+function joinWords(text: string): string {
+  const letters = new Intl.Segmenter('zh', { granularity: 'grapheme' })
+  const words = new Intl.Segmenter('zh', { granularity: 'word' })
+  const glue = (word: string) =>
+    Array.from(letters.segment(word), (letter) => letter.segment).join(JOINER)
+  return text
+    .split(BRACKETED)
+    .map((part, i) =>
+      i % 2
+        ? glue(part)
+        : [...words.segment(part)]
+            .map((word) => (word.isWordLike ? glue(word.segment) : word.segment))
+            .join(''),
+    )
+    .join('')
+}
+
+export function tileTitle(title: string, locale: Locale): string {
+  const kept = title.replace(NUMERAL, '\u00a0$1')
+  return locale === 'cn' ? joinWords(kept) : kept
+}
+
+export function tilePlace(parts: (string | number | undefined)[]): string {
+  return parts.filter(Boolean).join('\u00a0· ')
+}
+
+export function categoryButtonName(label: string, current: string, locale: Locale): string {
+  return `${label}${locale === 'cn' ? '：' : ': '}${current}`
+}
+
 export function projectAwards(awards: Public<Awards>, slug: string, locale: Locale): AwardLine[] {
   return awards.awards
     .filter((award) => award.projects.includes(slug))
@@ -127,11 +173,11 @@ export function projectAwards(awards: Public<Awards>, slug: string, locale: Loca
     .map((award) => {
       const name = award.name[locale]
       const body = awards.bodies.find((item) => item.id === award.body)?.name[locale]
-      const year = String(award.year)
+      const year = locale === 'cn' ? `${String(award.year)}年` : String(award.year)
       return {
         id: award.id,
         name,
-        note: body && !name.includes(body) ? `${body} · ${year}` : year,
+        note: locale === 'en' && body && !name.includes(body) ? `${body} · ${year}` : year,
       }
     })
 }
@@ -157,14 +203,35 @@ export function projectPage<P extends ProjectSummary>(
 ): ProjectPage<P> | null {
   const project = ordered.find((item) => item.slug === slug)
   if (!project) return null
-  const near = neighbours(ordered.map(summary), slug)
+  const list = ordered.map(summary)
+  const near = neighbours(list, slug)
   return {
     project,
     previous: near?.previous,
     next: near?.next,
+    sameCategory: neighbours(inCategory(list, project.category), slug),
     category: categories.find((item) => item.id === project.category)?.name,
     awards: Object.fromEntries(
       LOCALES.map((locale) => [locale, awards ? projectAwards(awards, slug, locale) : []]),
     ) as Record<Locale, AwardLine[]>,
   }
+}
+
+export function arrivedFrom(back: unknown, before: Origin): Origin {
+  const path = typeof back === 'string' ? back.split(/[?#]/)[0] : undefined
+  if (path?.match(/\/awards\/?$/)) return 'awards'
+  if (path?.match(/\/projects\/[^/]+\/?$/)) return before
+  return 'projects'
+}
+
+export function pagerNeighbours(
+  page: Pick<
+    ProjectPage<Pick<Project, 'category'>>,
+    'project' | 'previous' | 'next' | 'sameCategory'
+  >,
+  origin: Origin,
+  remembered: string | null,
+): Partial<Neighbours<ProjectSummary>> {
+  const within = origin === 'projects' && remembered === page.project.category
+  return within ? (page.sameCategory ?? {}) : { previous: page.previous, next: page.next }
 }

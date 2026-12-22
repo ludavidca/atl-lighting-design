@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FilterItem } from '~/composables/useProjects'
 
-const props = defineProps<{ items: FilterItem[]; label: string }>()
+const props = defineProps<{ items: FilterItem[]; label: string; buttonName: string }>()
 const emit = defineEmits<{ choose: [id: string | null] }>()
 
 const open = ref(false)
@@ -37,9 +37,10 @@ watch(
       class="toggle"
       :aria-expanded="open"
       aria-controls="category-sheet"
+      :aria-label="buttonName"
       @click="open = !open"
     >
-      <span class="sr-only">{{ label }}:</span> {{ current?.name }}
+      {{ current?.name }}
       <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" :class="{ up: open }">
         <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
       </svg>
@@ -140,23 +141,24 @@ a.on:hover {
     background: var(--bg);
   }
 
-  .sheet li {
-    border-top: 1px solid var(--line);
-  }
-
-  .sheet li:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
   .sheet a {
     display: flex;
     align-items: center;
+    box-sizing: border-box;
     min-height: 48px;
+    border-top: 1px solid var(--line);
     color: var(--ink-2);
+    font-size: var(--fs-body);
+    line-height: 1.3;
+  }
+
+  .sheet li:last-child a {
+    border-bottom: 1px solid var(--line);
   }
 
   .sheet a.on {
     color: var(--red);
+    font-weight: 500;
   }
 }
 

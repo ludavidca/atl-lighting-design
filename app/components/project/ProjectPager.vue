@@ -31,7 +31,7 @@ const SIZES = '(max-width: 760px) 50vw, 144px'
   grid-template-columns: 1fr 1fr;
   gap: var(--s5);
   padding-top: var(--s5);
-  border-top: 1px solid var(--line);
+  box-shadow: inset 0 1px var(--line);
 }
 
 a {
