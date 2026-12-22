@@ -144,6 +144,7 @@ watch(
   width: 44px;
   height: 44px;
   margin-right: -13px;
+  transition: color 200ms var(--soft);
 }
 
 .cross::before,

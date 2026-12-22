@@ -82,6 +82,12 @@ async function toggleSideways() {
   }
   sideways.value = sidewaysAfterToggle(sideways.value, locked)
   busy = false
+  await nextTick()
+  if (!motionOff())
+    dialog.value?.querySelector('.shot.current img')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 320,
+      easing: 'cubic-bezier(.4,0,.2,1)',
+    })
 }
 
 function onKey(event: KeyboardEvent) {
@@ -91,7 +97,10 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
+const settled = ref(false)
+
 onMounted(() => {
+  requestAnimationFrame(() => (settled.value = true))
   measure()
   dialog.value?.showModal()
   closeButton.value?.focus()
@@ -110,6 +119,7 @@ onBeforeUnmount(() => {
     ref="dialog"
     class="full"
     :aria-label="label(index)"
+    :data-settled="settled || undefined"
     :data-turn="sideways === 'turned' || undefined"
     :data-wide="view.wide || undefined"
     :data-near="thumbs.near.value || undefined"
@@ -231,11 +241,16 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
+.shot:not(.current) {
+  mix-blend-mode: plus-lighter;
+}
+
 button {
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink);
+  transition: color 200ms var(--soft);
 }
 
 .close {

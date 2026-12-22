@@ -33,8 +33,8 @@ export function scrollPlan(move: {
   hash: string
   history: boolean
 }): ScrollPlan {
-  if (isLanguageSwitch(move.from, move.to)) return 'keep'
   if (move.history || move.hash || samePage(move.from, move.to)) return 'router'
+  if (isLanguageSwitch(move.from, move.to)) return 'keep'
   if (isBack(move.from, move.to)) return 'list'
   return 'top-early'
 }

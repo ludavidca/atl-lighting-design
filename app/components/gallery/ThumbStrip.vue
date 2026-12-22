@@ -1,20 +1,30 @@
 <script setup lang="ts">
 import type { Image } from '~~/shared/schema/content'
 
-defineProps<{
-  photos: Image[]
-  index: number
-  label: (n: number) => string
-  sizes: string
-  loaded: boolean
-}>()
+withDefaults(
+  defineProps<{
+    photos: Image[]
+    index: number
+    label: (n: number) => string
+    sizes: string
+    loaded: boolean
+    brighten?: boolean
+  }>(),
+  { brighten: true },
+)
 const emit = defineEmits<{ pick: [n: number]; want: [] }>()
 
 const { t } = useI18n()
 </script>
 
 <template>
-  <div class="thumbs" role="group" :aria-label="t('gallery.thumbnails')" @focusin="emit('want')">
+  <div
+    class="thumbs"
+    :class="{ brighten }"
+    role="group"
+    :aria-label="t('gallery.thumbnails')"
+    @focusin="emit('want')"
+  >
     <button
       v-for="(photo, n) in photos"
       :key="n"
@@ -41,11 +51,12 @@ button {
   position: relative;
   aspect-ratio: 3 / 2;
   opacity: 0.6;
-  transition: opacity var(--quick) var(--soft);
+  transition: opacity var(--change) var(--soft);
 }
 
-button:hover {
+.brighten button:hover {
   opacity: 0.85;
+  transition-duration: var(--quick);
 }
 
 button.current,

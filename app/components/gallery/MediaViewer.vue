@@ -71,6 +71,8 @@ function onKey(event: KeyboardEvent) {
 }
 
 const full = ref(false)
+const settled = ref(false)
+onMounted(() => requestAnimationFrame(() => (settled.value = true)))
 let opener: HTMLElement | null = null
 
 const shotIn = (scope: string) =>
@@ -131,6 +133,7 @@ async function closeFull() {
   <div
     ref="root"
     class="viewer"
+    :data-settled="settled || undefined"
     :data-near="thumbs.near.value || undefined"
     :style="{ '--ratio': ratio }"
     @keydown="onKey"
@@ -218,6 +221,7 @@ async function closeFull() {
       :label="label"
       :loaded="thumbs.wanted.value"
       sizes="88px"
+      :brighten="false"
       @pick="index = $event"
       @want="thumbs.want"
     />
@@ -442,6 +446,13 @@ async function closeFull() {
 </style>
 
 <style>
+@starting-style {
+  .viewer[data-settled] .frame .shot.current,
+  .full[data-settled] .shot.current {
+    opacity: 0;
+  }
+}
+
 :root:has(dialog.full[open]) {
   overflow: hidden;
 }

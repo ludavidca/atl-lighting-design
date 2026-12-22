@@ -93,18 +93,20 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('before scripts run, the Awards title, each year and its entries start in low light', async ({
+test('before scripts run, the Awards title and entries start in low light; the years do not', async ({
   page,
 }) => {
   await page.route('**/_nuxt/*.js', (route) => route.abort())
   for (const prefix of ['', '/cn']) {
     await page.goto(`${DEV}${prefix}/awards`)
-    const opacities = await page.evaluate(() =>
+    const [title, year, entry] = await page.evaluate(() =>
       ['h1', '.award-year .year', '.award-year .entry > .words'].map((selector) =>
         Number(getComputedStyle(document.querySelector(selector) ?? document.body).opacity),
       ),
     )
-    for (const opacity of opacities) expect(opacity, prefix).toBeLessThan(0.5)
+    expect(title, prefix).toBeLessThan(0.5)
+    expect(entry, prefix).toBeLessThan(0.5)
+    expect(year, prefix).toBe(1)
   }
 })
 
