@@ -1,5 +1,7 @@
 import type { RouteLocationNormalized } from 'vue-router'
 import { carryPhoto, canCarry, motionOff } from './carry'
+import { photoId } from './motionRules'
+import { keepPlace } from './places'
 import { DEFAULT_LOCALE, LOCALES } from '../../shared/schema/locales'
 import { isLanguageSwitch, pathWithoutLocale } from './useSiteNav'
 
@@ -71,6 +73,7 @@ export function usePageChange() {
   let headStart: { path: string } | undefined
   let abandon: ReturnType<typeof setTimeout> | undefined
   let latest: RouteLocationNormalized | undefined
+  let turn = 0
 
   const pageShown = () =>
     Promise.race([
@@ -118,6 +121,7 @@ export function usePageChange() {
     root().classList.remove('leaving', 'relanging', 'relang')
   }
   function restore() {
+    turn++
     clearTimeout(timer)
     clearTimeout(abandon)
     headStart = undefined
@@ -153,15 +157,15 @@ export function usePageChange() {
     const html = root()
     clearTimeout(timer)
     html.classList.add('leaving')
+    const mine = ++turn
     return fadeOf('.site-main').then(() => {
-      void pageShown().then(() => {
+      void Promise.all([pageShown(), wait(SETTLE)]).then(() => {
+        if (mine !== turn) return
         if (direct) html.classList.add('direct')
+        html.classList.remove('leaving')
         timer = setTimeout(() => {
-          html.classList.remove('leaving')
-          timer = setTimeout(() => {
-            html.classList.remove('direct')
-          }, DIRECT_AFTER)
-        }, SETTLE)
+          html.classList.remove('direct')
+        }, DIRECT_AFTER)
       })
     })
   }
@@ -170,14 +174,14 @@ export function usePageChange() {
     const html = root()
     clearTimeout(timer)
     html.classList.add('relanging', 'relang')
+    const mine = ++turn
     return fadeOf('.site').then(() => {
-      void pageShown().then(() => {
+      void Promise.all([pageShown(), wait(SETTLE)]).then(() => {
+        if (mine !== turn) return
+        html.classList.remove('relang')
         timer = setTimeout(() => {
-          html.classList.remove('relang')
-          timer = setTimeout(() => {
-            html.classList.remove('relanging')
-          }, RELANG_AFTER)
-        }, SETTLE)
+          html.classList.remove('relanging')
+        }, RELANG_AFTER)
       })
     })
   }
@@ -212,6 +216,7 @@ export function usePageChange() {
     const photo = back ? viewerPhoto() : clickedPhoto
     if (!canCarry(photo)) return leave(['news', 'awards'].includes(kindOf(to.path)))
     if (!back) {
+      keepPlace('opensOn', pathWithoutLocale(to.path), photoId(photo.currentSrc))
       const link = photo.closest('a')
       opened = link ? { list: from.path, index: listItems().indexOf(link) } : undefined
     }
@@ -249,7 +254,7 @@ export function usePageChange() {
     if (wanted !== nuxtApp.$i18n.locale.value) return nuxtApp.$i18n.finalizePendingLocaleChange()
   }
 
-  const stopMotion = router.beforeResolve(async (to, from) => {
+  async function motionGuard(to: RouteLocationNormalized, from: RouteLocationNormalized) {
     const came = arrival
     arrival = 'click'
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
@@ -268,7 +273,8 @@ export function usePageChange() {
     await settleLocale(to)
     if (motion === 'carry') return carry(to, from, photo)
     if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
-  })
+  }
+  const stopMotion = router.beforeResolve(motionGuard)
 
   const stopScroll = router.afterEach((to, _from, failure) => {
     if (failure) {

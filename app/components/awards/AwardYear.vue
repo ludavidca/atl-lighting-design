@@ -187,7 +187,7 @@ a.entry:is(:hover, :focus-visible) .name {
     transition: top var(--change) var(--soft);
   }
 
-  :root[data-header='shown'] .year {
+  :root[data-header='shown'][data-header-shade='over'] .year {
     top: 56px;
   }
 

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { viewportWidth } from './support/layout'
 import { find, OUT, recordMotion, settled, SOFT, type Motion } from './support/motion'
@@ -112,6 +113,7 @@ test.describe('page changes', () => {
       await expect(page).toHaveURL(/\/projects$/)
       await idle(page)
     })
+    console.log('BACK', JSON.stringify(back.map((m) => [m.target, m.pseudo, m.property, m.start])))
     expect(pseudo(back, 'group(carry)')).toEqual([expect.objectContaining(travel)])
     expect(fades(back)).toEqual([])
   })
@@ -163,6 +165,42 @@ test.describe('page changes', () => {
       await expect(page.locator('.site-header')).toHaveCSS('opacity', '0')
     },
   )
+
+  test("an award opens its project on the award's own photo", async ({ page }) => {
+    const { awards } = JSON.parse(readFileSync('content/awards.json', 'utf8')) as {
+      awards: { image?: { id: string }; projects?: string[] }[]
+    }
+    const candidates = awards.flatMap(({ image, projects = [] }) =>
+      projects.flatMap((slug) => {
+        const file = `content/projects/${slug}.json`
+        if (!image || !existsSync(file)) return []
+        const project = JSON.parse(readFileSync(file, 'utf8')) as {
+          hidden?: boolean
+          images: { id: string }[]
+        }
+        const at = project.images.findIndex((photo) => photo.id === image.id)
+        return !project.hidden && at > 0 ? [{ id: image.id, at, total: project.images.length }] : []
+      }),
+    )
+    await open(page, '/awards')
+    const entryWith = (id: string) =>
+      page.locator(`a.entry:has(img[srcset*="${id}"], img[src*="${id}"])`).first()
+    let picked: (typeof candidates)[number] | undefined
+    for (const candidate of candidates)
+      if ((await entryWith(candidate.id).count()) > 0) {
+        picked = candidate
+        break
+      }
+    test.skip(!picked, 'no award on the page uses a later photo of its project')
+    if (!picked) return
+    const entry = entryWith(picked.id)
+    await entry.scrollIntoViewIfNeeded()
+    await entry.click()
+    await expect(page).toHaveURL(/\/projects\/.+/)
+    await expect(page.locator('.viewer .bar .count')).toHaveText(
+      `${picked.at + 1} / ${picked.total}`,
+    )
+  })
 
   test('a link to the page already open scrolls to the top without a fade', async ({ page }) => {
     await open(page, '/news')

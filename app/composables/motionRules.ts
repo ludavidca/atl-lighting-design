@@ -25,7 +25,7 @@ export function paintedBox(box: Size, natural: Size, at: [number, number]): Pain
   }
 }
 
-const photoId = (src: string) => /\/photos\/([^/]+)\//.exec(src)?.[1] ?? src
+export const photoId = (src: string) => /\/photos\/([^/]+)\//.exec(src)?.[1] ?? src
 
 export function samePhoto(a: string, b: string) {
   return photoId(a) === photoId(b)

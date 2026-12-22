@@ -16,6 +16,7 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
   alias: { '#content': resolve(process.env.ATL_CONTENT ?? 'content') },
   css: ['~/assets/css/main.css'],
+  experimental: { navigationRepaint: false },
   app: {
     head: {
       link: [

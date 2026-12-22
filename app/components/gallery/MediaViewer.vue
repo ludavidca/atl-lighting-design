@@ -2,6 +2,8 @@
 import { nextTick } from 'vue'
 import type { Image } from '~~/shared/schema/content'
 import { editedSize } from '~~/shared/schema/photos'
+import { keepPlace, keptPlace, takePlace } from '~/composables/places'
+import { pathWithoutLocale } from '~/composables/useSiteNav'
 
 const props = withDefaults(
   defineProps<{
@@ -20,6 +22,24 @@ const props = withDefaults(
   },
 )
 const index = defineModel<number>('index', { default: 0 })
+const route = useRoute()
+const where = pathWithoutLocale(route.path)
+const firstPhoto = props.photos[0]?.id ?? ''
+if (import.meta.client) {
+  const opensOn = takePlace('opensOn', where)
+  const at = opensOn ? props.photos.findIndex((photo) => photo.id === opensOn) : -1
+  const relanging = document.documentElement.classList.contains('relanging')
+  const before = relanging ? keptPlace('photo', firstPhoto) : undefined
+  if (at >= 0) index.value = at
+  else if (before !== undefined && before < props.photos.length) index.value = before
+}
+watch(
+  index,
+  (at) => {
+    keepPlace('photo', firstPhoto, at)
+  },
+  { immediate: true },
+)
 
 const { t } = useI18n()
 const root = useTemplateRef<HTMLElement>('root')

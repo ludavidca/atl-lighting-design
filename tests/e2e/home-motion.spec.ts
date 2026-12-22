@@ -282,3 +282,23 @@ test('with reduced motion Home and Our Company show without any motion or pause 
   expect(await motions(page)).toEqual([])
   await expect(page.locator('.slideshow .pause')).toHaveCount(0)
 })
+
+test('a language switch keeps the photo and the pause, and coming back to Home returns to the photo left', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.slideshow')).not.toHaveClass(/arriving/)
+  await page.locator('.slideshow .next').click()
+  await page.locator('.slideshow .next').click()
+  await page.locator('.slideshow .pause').click()
+  const left = await currentSlide(page)
+  await page.locator('.site > .site-header .language-switch').first().click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  expect(await currentSlide(page)).toBe(left)
+  await expect(page.locator('.slideshow .pause i')).toHaveClass(/play/)
+  await page.locator('.site-header a[href$="/projects"]').first().click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await page.locator('.site-header .logo').click()
+  await expect(page.locator('.slideshow .slide.current')).toBeVisible()
+  expect(await currentSlide(page)).toBe(left)
+})

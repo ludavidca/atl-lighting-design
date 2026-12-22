@@ -13,7 +13,10 @@ usePageChange()
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
 useHead({
   title: () => t('site.name'),
-  htmlAttrs: { 'data-header': () => header.value.visibility },
+  htmlAttrs: {
+    'data-header': () => header.value.visibility,
+    'data-header-shade': () => header.value.shade,
+  },
 })
 
 const FIRST_PHOTO_CAP = 2000

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Image } from '~~/shared/schema/content'
+import { keepPlace, keptPlace } from '~/composables/places'
 
 export interface Slide {
   image: Image
@@ -13,8 +14,14 @@ const HOLD = 9000
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()
-const index = ref(0)
-const paused = ref(false)
+const index = ref(keptPlace('slide', '/') ?? 0)
+const paused = ref(keptPlace('paused', '/') ?? false)
+watch(index, (at) => {
+  keepPlace('slide', '/', at)
+})
+watch(paused, (now) => {
+  keepPlace('paused', '/', now)
+})
 const pace = ref<'auto' | 'asked'>('auto')
 const motion = ref<'full' | 'still'>('full')
 const stage = useTemplateRef<HTMLElement>('stage')
@@ -26,9 +33,10 @@ const AFTER_PAGE = 40
 
 const total = computed(() => props.slides.length)
 const many = computed(() => total.value > 1)
+if (index.value >= total.value) index.value = 0
 const current = computed(() => props.slides[index.value] ?? props.slides[0])
 
-const kept = ref(new Set<number>([0]))
+const kept = ref(new Set<number>([0, index.value]))
 watch(index, (at) => {
   for (const step of [0, 1]) kept.value.add(stepIndex(at, step, total.value))
 })
@@ -102,7 +110,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 onMounted(() => {
   still = window.matchMedia('(prefers-reduced-motion: reduce)')
   still.addEventListener('change', restart)
-  kept.value.add(stepIndex(0, 1, total.value))
+  kept.value.add(stepIndex(index.value, 1, total.value))
   restart()
   if (arriving.value) void lightUp()
 })
