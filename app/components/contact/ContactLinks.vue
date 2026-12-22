@@ -28,8 +28,19 @@ a {
   align-items: center;
   min-height: 44px;
   overflow-wrap: anywhere;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 6px;
   transition:
     color 200ms var(--soft),
     text-decoration-color 200ms var(--soft);
+}
+
+a:is(:hover, :focus-visible) {
+  color: var(--hi);
+  text-decoration-color: currentcolor;
+}
+
+a:hover {
+  transition-duration: var(--quick);
 }
 </style>

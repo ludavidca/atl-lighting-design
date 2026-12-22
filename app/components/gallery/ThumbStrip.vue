@@ -54,9 +54,16 @@ button {
   transition: opacity var(--change) var(--soft);
 }
 
+button:hover {
+  transition-duration: var(--quick);
+}
+
+.brighten button {
+  transition-duration: var(--quick);
+}
+
 .brighten button:hover {
   opacity: 0.85;
-  transition-duration: var(--quick);
 }
 
 button.current,

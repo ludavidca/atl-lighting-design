@@ -226,6 +226,7 @@ onBeforeUnmount(() => {
 
 .stage {
   position: relative;
+  isolation: isolate;
   grid-column: 2;
   grid-row: 2;
   width: 100%;
@@ -241,7 +242,7 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-.shot:not(.current) {
+.stage:has(.shot:not(.current)) .shot {
   mix-blend-mode: plus-lighter;
 }
 
@@ -367,7 +368,7 @@ button {
 }
 
 @media (hover: hover) {
-  button:hover,
+  .close:hover,
   .turn:hover {
     color: var(--hi);
   }

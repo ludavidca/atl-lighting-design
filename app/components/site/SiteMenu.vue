@@ -179,10 +179,6 @@ watch(
   transition: color 0.2s var(--soft);
 }
 
-.links a:hover {
-  color: var(--hi);
-}
-
 .links a.on {
   color: var(--red);
 }

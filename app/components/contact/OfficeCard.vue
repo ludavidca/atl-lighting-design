@@ -65,7 +65,10 @@ h2 {
   display: block;
   margin-top: var(--s3);
   color: var(--ink-2);
-  transition: color 200ms var(--soft);
+}
+
+.address:is(:hover, :focus-visible) {
+  color: var(--hi);
 }
 
 address {
