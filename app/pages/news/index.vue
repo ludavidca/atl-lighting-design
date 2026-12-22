@@ -22,7 +22,7 @@ useHead({ title: () => `${t('nav.news')} · ${t('site.name')}` })
 
 const card = (item: NewsSummary) => ({
   to: localePath(`/news/${item.slug}`),
-  title: item.title[lang.value],
+  title: unbrokenTitle(item.title[lang.value], lang.value),
   excerpt: item.excerpt?.[lang.value],
   date: newsDate(item.date, lang.value),
   image: item.image,
@@ -71,12 +71,6 @@ const card = (item: NewsSummary) => ({
 .rows > :last-child {
   padding-bottom: 0;
   border-bottom: 0;
-}
-
-@media (max-width: 1000px) and (min-width: 761px) {
-  .news-page :deep(.page-title) {
-    padding-bottom: var(--s4);
-  }
 }
 
 @media (max-width: 760px) {

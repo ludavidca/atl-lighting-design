@@ -87,17 +87,17 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
 }
 
 .careers h2 {
-  margin-bottom: var(--s4);
   font-size: var(--fs-head);
 }
 
 .careers p {
   max-width: 34ch;
+  margin-top: var(--s4);
   color: var(--ink-2);
 }
 
 .careers .reach {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
 }
 
 @media (min-width: 761px) {
@@ -140,7 +140,6 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
 
   .careers {
     display: block;
-    margin-top: var(--s8);
   }
 
   .careers .photo {

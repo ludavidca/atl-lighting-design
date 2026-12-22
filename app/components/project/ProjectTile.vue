@@ -131,9 +131,14 @@ html[data-names='in'] .label {
   box-shadow: inset 0 0 0 2px var(--bg);
 }
 
-.tile:hover .name,
 .tile:focus-visible .name {
   color: var(--hi);
+}
+
+@media (hover: hover) {
+  .tile:hover .name {
+    color: var(--hi);
+  }
 }
 
 .tile :deep(img) {

@@ -136,7 +136,7 @@ const NUMERAL = / (I{1,3}|IV|V|\d)$/
 const BRACKETED = /(《[^》]{1,8}》|『[^』]{1,8}』|“[^”]{1,8}”)/
 const JOINER = '\u2060'
 
-function joinWords(text: string): string {
+export function joinWords(text: string): string {
   const letters = new Intl.Segmenter('zh', { granularity: 'grapheme' })
   const words = new Intl.Segmenter('zh', { granularity: 'word' })
   const glue = (word: string) =>

@@ -76,9 +76,14 @@ small {
   font-weight: 500;
 }
 
-a:hover .name,
 a:focus-visible .name {
   color: var(--hi);
+}
+
+@media (hover: hover) {
+  a:hover .name {
+    color: var(--hi);
+  }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {

@@ -23,14 +23,15 @@ useHead({ title: () => `${t('nav.awards')} · ${t('site.name')}` })
 
 const prize = (line: AwardPrize) => {
   const name = line.name[lang.value]
-  return line.result === 'shortlisted' ? t('awards.shortlisted', { name }) : name
+  const text = line.result === 'shortlisted' ? t('awards.shortlisted', { name }) : name
+  return unbrokenTitle(text, lang.value)
 }
 
 const first = computed(() => firstScreenPhotos(years.value, FIRST_SCREEN))
 
 const item = (entry: AwardEntry): AwardItem => ({
   key: entry.key,
-  title: entry.title[lang.value],
+  title: unbrokenTitle(entry.title[lang.value], lang.value),
   lines: entry.lines.map(prize),
   bodies: lang.value === 'en' ? entry.bodies.map((body) => body.en).join(' · ') : '',
   to: entry.project && localePath(`/projects/${entry.project.slug}`),

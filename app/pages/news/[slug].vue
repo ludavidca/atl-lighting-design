@@ -20,7 +20,7 @@ const links = computed(() =>
     (item) =>
       item && {
         to: localePath(`/news/${item.slug}`),
-        title: item.title[lang.value],
+        title: unbrokenTitle(item.title[lang.value], lang.value),
         date: newsDate(item.date, lang.value),
       },
   ),
@@ -33,7 +33,7 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
     <PageColumn>
       <header>
         <NuxtLink :to="localePath('/news')" class="back"><i />{{ t('nav.news') }}</NuxtLink>
-        <h1>{{ title }}</h1>
+        <h1>{{ unbrokenTitle(title, lang) }}</h1>
         <p class="date">{{ newsDate(found.story.date, lang) }}</p>
       </header>
       <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority strip="row" />
@@ -119,7 +119,6 @@ header .date {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 17em));
   margin-top: var(--s7);
-  font-size: var(--fs-lead);
 }
 
 .more > div {
@@ -136,6 +135,10 @@ header .date {
   text-align: right;
 }
 
+.more > div:nth-child(2) h2 {
+  margin-left: auto;
+}
+
 .more a {
   display: block;
 }
@@ -146,6 +149,8 @@ header .date {
 }
 
 .more h2 {
+  width: fit-content;
+  max-width: 100%;
   font-size: var(--fs-name);
   line-height: 1.3;
   transition: color 200ms var(--soft);
@@ -153,6 +158,12 @@ header .date {
 
 .more .date {
   margin-top: var(--s2);
+}
+
+@media (min-width: 761px) {
+  .more {
+    font-size: var(--fs-lead);
+  }
 }
 
 @media (max-width: 760px) {
@@ -166,6 +177,10 @@ header .date {
 
   .more {
     display: block;
+  }
+
+  .more > div:nth-child(2) h2 {
+    margin-left: 0;
   }
 
   .more > div:first-child {
