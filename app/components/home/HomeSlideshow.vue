@@ -214,7 +214,7 @@ function toAbout(event: MouseEvent) {
   overflow: hidden;
   background: var(--bg);
   touch-action: pan-y;
-  outline-offset: -4px;
+  outline-offset: -2px;
 }
 
 .slide {
@@ -331,6 +331,16 @@ function toAbout(event: MouseEvent) {
   transform: translateX(-2px) rotate(45deg);
 }
 
+.steps .pause {
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .steps button:hover {
+    color: var(--hi);
+  }
+}
+
 .pause i {
   box-sizing: border-box;
 }
@@ -358,8 +368,12 @@ function toAbout(event: MouseEvent) {
 }
 
 .down::after {
-  content: '↓' / '';
-  margin-left: 0.3em;
+  content: '\a0↓' / '';
+}
+
+:lang(zh) .caption .title {
+  font-weight: 500;
+  text-wrap: balance;
 }
 
 @media (max-width: 760px) {
@@ -378,7 +392,7 @@ function toAbout(event: MouseEvent) {
   }
 
   .steps {
-    margin-left: -12px;
+    margin-left: -17px;
   }
 
   .down {
