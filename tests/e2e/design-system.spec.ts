@@ -204,11 +204,11 @@ test.describe('built site', () => {
 
   test('the favicon is the single A and is linked', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+    await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute(
       'href',
-      '/favicon.svg',
+      '/favicon.png',
     )
-    for (const path of ['/favicon.svg', '/favicon.ico'])
+    for (const path of ['/favicon.png', '/favicon.ico', '/apple-touch-icon.png'])
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
