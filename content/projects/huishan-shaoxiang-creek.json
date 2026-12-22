@@ -1,0 +1,53 @@
+{
+  "slug": "huishan-shaoxiang-creek",
+  "category": "city-and-landscape",
+  "year": 2025,
+  "title": {
+    "en": "Huishan Shaoxiang Creek",
+    "cn": "惠山烧香浜"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "无锡"
+  },
+  "description": {
+    "en": "Shaoxiang Creek, part of the Huishan Ancient Town project, lies in Liangxi District, Wuxi, between Huishan Mountain and the canal, embraced by hills and water. Located in the Huishan core area next to the Huishan Ancient Town historic and cultural district, and surrounded by mostly warm nighttime lighting, it forms a complete commercial quarter of the old town. Bordering the Clay Figurine Museum to the north, it has a site area of 11,163 m² and a floor area of 10,321 m²; its massing is large and its form distinctive.\n\nShaoxiang Creek gathers all of Huishan’s signature culture, such as Huishan clay figurines, Huishan embroidery and Huishan bamboo carving, creating a new Wuxi way of life within traditional culture, with a fashionable, chic lifestyle.\n\nThe lighting design keeps the nighttime brightness and lighting colors of the whole area at a measured level, follows the overall nightscape master plan, responds to the surrounding nightscape, and is coordinated with and suited to the architecture and landscape themselves. Specially designed floodlights are integrated seamlessly with the building walls, celebrating local culture, standing as an emblem of the place, and showing a distinctive character at night.",
+    "cn": "惠山古镇项目烧香浜位于无锡市梁溪区，处于惠山、运河之间，山水环抱，在惠山核心片区，紧邻惠山古镇历史文化街区，周边夜景灯光以暖光为主，形成一个完整的古镇商业片区。北临泥人博物馆，占地面积11163㎡，建筑面积10321㎡，其体量巨大，造型独特。\n\n烧香浜收纳了所有惠山的特色文化，惠山泥人、惠山刺绣、惠山竹刻等，营造在传统文化里新的锡式生活，时尚、小资的生活情调。\n\n照明设计考虑整体区域的夜景亮度以及灯光色彩把握适度，遵守整体夜景整体规划，与周边的夜景能够响应，与建筑景观本身的协调性和适配性。特殊设计的泛光照明灯具与建筑墙体结构完美结合，充分发扬地域文化，突出形象的代言，在夜间展现独特的气质。"
+  },
+  "cover": {
+    "id": "df8d5ee6f64c0397",
+    "width": 1067,
+    "height": 720
+  },
+  "images": [
+    {
+      "id": "df8d5ee6f64c0397",
+      "width": 1067,
+      "height": 720
+    },
+    {
+      "id": "243fec93a0fdd3ab",
+      "width": 959,
+      "height": 719
+    },
+    {
+      "id": "81fb7bacce21e09e",
+      "width": 1067,
+      "height": 720
+    },
+    {
+      "id": "188f35bf69b8ab61",
+      "width": 1067,
+      "height": 503
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "drive"
+  ]
+}

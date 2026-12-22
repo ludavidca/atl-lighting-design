@@ -1,0 +1,68 @@
+{
+  "slug": "kunlundi-senior-living",
+  "category": "commercial",
+  "year": 2024,
+  "title": {
+    "en": "Yangjing Senior Living: Kunlundi",
+    "cn": "洋泾养老 昆仑邸"
+  },
+  "location": {
+    "en": "Shanghai, China",
+    "cn": "上海"
+  },
+  "description": {
+    "en": "The Yangjing Community Care Home is located in the Yangjing community of Pudong New Area, with a total floor area of 46,995.5 m² across five buildings.\n\nBuilt around a design philosophy of putting older people first, the project draws on good transport and landscape resources to integrate the architecture organically with the natural environment. It brings together living, activity, rest, wellness and recreation for older people, aiming to create an organic, ecological, multi-level garden community for them.\n\nThe project keeps refining age-friendly details to precisely match older people’s individual needs, aiming to be a high-quality care home. It provides 538 beds, including 180 basic care beds, which will further help meet the care needs of older people in the area and provide them with comprehensive, high-quality services and facilities.\n\nThe designers zoned the lighting according to the needs of each area, with different dimming scene modes for practicality, individuality and personal comfort settings. Dynamic lighting or lighting installations in the nursing bed spaces improve residents’ perception of their surroundings while bedridden and ease negative emotions.",
+    "cn": "洋泾社区养老院项目位于浦东新区洋泾社区，总建筑面积46995.5m²，共包含5幢单体建筑。\n\n项目紧紧围绕“以老年人为本”的设计理念，融合良好的交通与景观资源，实现建筑与自然环境有机结合。同时将老年人的居住、活动、休憩、养生、娱乐等功能融为一体，致力于为老人营造有机、生态的立体花园社区。\n\n该项目不断打磨适老细节，精准匹配老年人个性化需求，致力于打造高品质养老院。养老院可提供538个床位，其中基本养老床位180床，将进一步助力解决区域内老年人群的养老需求，为老年人提供全方位高品质的服务配套功能。\n\n设计师根据不同区域的照明需求进行分区设计，设置不同调光场景模式，满足适用性，个性及个人设置舒适性；在护理床位空间设置动态照明，或照明装置，改善老人卧床期间的信息感知，改善负面情绪。"
+  },
+  "cover": {
+    "id": "153fe72f9889b748",
+    "width": 6048,
+    "height": 4032
+  },
+  "images": [
+    {
+      "id": "153fe72f9889b748",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "f8ce9ba148aef67d",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "4404291f4758ca5d",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "26976ff338b24240",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "3c71d8d8ceab732a",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "dd71774bb6ce7d52",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "id": "480287d5a1ab3cb6",
+      "width": 6048,
+      "height": 4032
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "drive"
+  ]
+}

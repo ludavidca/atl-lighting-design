@@ -8,11 +8,11 @@
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
-    "en": "There are twenty-five different themed guesthouses in Nian Hua Bay. Each guesthouse had a unique Zen theme expressing varying regional and architectural characteristics.         \n\nThe overall lighting design for these rooms was to create a bright, cozy, and comfortable atmosphere. A variety of lighting forms and installation methods were used to complement each of the different interior design theme elements. In the hallways, dining room and other public spaces, functional lighting was the primary consideration, giving guests a warm homey feel. Based on the different architectural layouts, sub-loop and centralized lighting control systems were used to manage the public corridors. These systems could control both the semi-outdoor and the fully enclosed indoor corridor space, maximizing the usage of natural light, saving on operation costs, and offering ease of maintenance.          \n\nThe overall lighting design of the guesthouses created a comfortable atmosphere through efficient lamp layout design, classic lamp selection and convenient operation and management.",
-    "cn": "拈花湾共有二十五家不同主题的客栈。每家客栈都有独特的禅意主题，表现出各异的地域与建筑特色。\n\n这些客房的整体灯光设计旨在营造明亮、温馨、舒适的氛围。设计采用多种照明形式和安装方式，与各不相同的室内设计主题元素相得益彰。在走廊、餐厅等公共空间，以功能照明为首要考虑，给宾客以温暖的家的感觉。根据不同的建筑布局，公共走廊采用分回路和集中式照明控制系统进行管理。这些系统可同时控制半室外和全封闭的室内走廊空间，最大限度地利用自然光，节省运营成本，并便于维护。\n\n客栈的整体灯光设计通过高效的灯具布置、经典的灯具选型以及便捷的运营管理，营造出舒适的氛围。"
+    "en": "There are twenty-five different themed guesthouses in Nian Hua Bay. Each guesthouse had a unique Zen theme expressing varying regional and architectural characteristics.\n\nThe overall lighting design for these rooms was to create a bright, cozy, and comfortable atmosphere. A variety of lighting forms and installation methods were used to complement each of the different interior design theme elements. In the hallways, dining room and other public spaces, functional lighting was the primary consideration, giving guests a warm homey feel. Based on the different architectural layouts, sub-loop and centralized lighting control systems were used to manage the public corridors. These systems could control both the semi-outdoor and the fully enclosed indoor corridor space, maximizing the usage of natural light, saving on operation costs, and offering ease of maintenance.\n\nThe overall lighting design of the guesthouses created a comfortable atmosphere through efficient lamp layout design, classic lamp selection and convenient operation and management.",
+    "cn": "拈花湾拥有二十五家不同主题的客栈，每一家都以独特的禅意主题呈现不同的地域与建筑特色。\n\n客房照明旨在营造明亮、温馨、舒适的氛围，采用多种照明形式与安装方式，呼应各自的室内设计主题。走廊、餐厅等公共空间以功能照明为先，给客人温暖的居家感。根据不同建筑布局，公共走廊采用分回路与集中照明控制系统，可分别控制半室外和全封闭的室内走廊，充分利用自然光，节约运营成本，便于维护。\n\n通过高效的布灯设计、经典的灯具选型和便捷的运行管理，客栈整体照明营造出舒适的氛围。"
   },
   "cover": {
     "id": "f3d20ad585e3e88c",
@@ -68,7 +68,6 @@
   ],
   "hidden": false,
   "machineTranslated": [
-    "title.cn",
     "location.cn",
     "description.cn"
   ],

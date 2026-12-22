@@ -8,11 +8,11 @@
   },
   "location": {
     "en": "Shanghai, China",
-    "cn": "中国上海"
+    "cn": "上海"
   },
   "description": {
     "en": "The Green Wave Gallery in Shanghai Old Town is a restaurant famous for hosting state banquet receptions. In addition to the cuisine, guests are attracted to the restaurant due to the interior design and dining experience.\n\nIn order to upgrade the interior environment, Green Wave Gallery designated Club 7, a 400 square meter two-story building as fine dining space. Without changing the original layout and form of space, the interior renovation added silk screens and throw pillows with a soft and light color scheme.\n\nTo create a bright and comfortable environment for fine dining experience, energy-saving, efficient LED lamps were installed.  While the original decorative pendant lamps were remained, LED spotlights with a wider beam were added to illuminate the dishes and create an intimate atmosphere for the patrons.",
-    "cn": "绿波廊位于上海老城厢，是一家以承办国宴接待而闻名的餐厅。除了菜肴之外，餐厅的室内设计和用餐体验也吸引着宾客。\n\n为提升室内环境，绿波廊将7号会所——一栋400平方米的两层建筑——定为高级餐饮空间。在不改变原有空间布局和形式的前提下，室内改造增添了丝绸屏风和抱枕，采用柔和淡雅的配色。\n\n为营造明亮舒适的高级用餐环境，餐厅安装了节能高效的LED灯具。在保留原有装饰吊灯的同时，增设了光束较宽的LED射灯，用以照亮菜品，为食客营造亲密的氛围。"
+    "cn": "上海老城厢的绿波廊是以承办国宴接待而闻名的餐厅。除菜品外，室内设计与用餐体验也吸引着宾客。\n\n为提升室内环境，绿波廊将面积400平方米的两层小楼“7号会所”打造为精品餐饮空间。在不改变原有空间布局与形式的前提下，室内改造增添了丝质屏风和色调柔和淡雅的抱枕。\n\n为营造明亮舒适的用餐环境，项目采用节能高效的LED灯具。在保留原有装饰吊灯的同时，增加光束角更宽的LED射灯照亮菜品，为客人营造亲切的氛围。"
   },
   "cover": {
     "id": "989013d109899853",
@@ -63,7 +63,6 @@
   ],
   "hidden": false,
   "machineTranslated": [
-    "title.cn",
     "location.cn",
     "description.cn"
   ],

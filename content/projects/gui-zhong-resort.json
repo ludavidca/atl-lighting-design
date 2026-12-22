@@ -4,15 +4,15 @@
   "year": 2016,
   "title": {
     "en": "Gui Zong Resort",
-    "cn": "归宗度假村"
+    "cn": "庐山归宗度假村"
   },
   "location": {
     "en": "Lushan, China",
-    "cn": "中国庐山"
+    "cn": "庐山"
   },
   "description": {
     "en": "Gui Zong Resort is located at the foothills of Lushan Mountain, a famous scenic hot spring spot in Jiangxi Province.\n\nConsidering the dark surroundings, architectural lighting focused on creating a safe, warm and comfortable environment. LED strips were hidden under the façade, illuminating the eaves so that the perimeter of the building is lit by the reflection of light.  A warm and serene atmosphere was created through bamboo lanterns hung around the building, as well as lights on the lawn, garden and trees.",
-    "cn": "归宗度假村位于江西省著名温泉风景区庐山脚下。\n\n考虑到周边环境较暗，建筑照明着重营造安全、温暖、舒适的环境。LED灯带隐藏于立面之下，照亮屋檐，使建筑轮廓借由反射光得以呈现。建筑四周悬挂的竹灯笼，以及草坪、庭院和树木上的灯光，共同营造出温馨宁静的氛围。"
+    "cn": "归宗度假村位于江西庐山山麓，那里是著名的温泉胜地。\n\n考虑到周边环境较暗，建筑照明着重营造安全、温暖、舒适的氛围。LED灯带隐藏于立面之下照亮屋檐，以反射光勾勒建筑轮廓。建筑四周悬挂的竹灯笼，以及草坪、花园和树木间的灯光，共同营造温暖宁静的氛围。"
   },
   "cover": {
     "id": "94307e1f74e21290",
@@ -43,7 +43,6 @@
   ],
   "hidden": false,
   "machineTranslated": [
-    "title.cn",
     "location.cn",
     "description.cn"
   ],

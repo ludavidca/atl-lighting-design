@@ -3,7 +3,7 @@
     {
       "id": "ies",
       "name": {
-        "en": "IES Illumination Awards",
+        "en": "IES",
         "cn": "IES照明大奖"
       },
       "international": true
@@ -11,7 +11,7 @@
     {
       "id": "iald",
       "name": {
-        "en": "IALD International Lighting Design Awards",
+        "en": "IALD",
         "cn": "IALD国际照明设计奖"
       },
       "international": true
@@ -19,7 +19,7 @@
     {
       "id": "aald",
       "name": {
-        "en": "AALD Asia Lighting Design Awards",
+        "en": "AALD",
         "cn": "亚洲照明设计奖"
       },
       "international": true
@@ -27,7 +27,7 @@
     {
       "id": "darc",
       "name": {
-        "en": "[d]arc awards",
+        "en": "[d]arc",
         "cn": "[d]arc照明设计大奖"
       },
       "international": true
@@ -35,7 +35,7 @@
     {
       "id": "cies",
       "name": {
-        "en": "CIES China Lighting Awards",
+        "en": "CIES",
         "cn": "中照照明奖"
       },
       "international": false
@@ -43,7 +43,7 @@
     {
       "id": "magnolia",
       "name": {
-        "en": "Shanghai Magnolia Lighting Awards",
+        "en": "CIES Shanghai",
         "cn": "白玉兰照明奖"
       },
       "international": false
@@ -51,7 +51,7 @@
     {
       "id": "clad",
       "name": {
-        "en": "China Lighting Application Design Competition",
+        "en": "Lighting Application Design Competition",
         "cn": "中国照明应用设计大赛"
       },
       "international": false
@@ -59,7 +59,7 @@
     {
       "id": "green-lighting",
       "name": {
-        "en": "China Green Lighting Project Awards",
+        "en": "China Green Lighting",
         "cn": "中国绿色照明工程奖"
       },
       "international": false
@@ -75,7 +75,7 @@
     {
       "id": "aladdin",
       "name": {
-        "en": "Aladdin Lamp Awards",
+        "en": "Aladdin Awards",
         "cn": "阿拉丁神灯奖"
       },
       "international": false
@@ -83,7 +83,7 @@
     {
       "id": "beijing-lighting",
       "name": {
-        "en": "Beijing Lighting Awards",
+        "en": "Beijing Lighting Award",
         "cn": "北京照明奖"
       },
       "international": false
@@ -94,8 +94,8 @@
       "id": "cies-2009-lingshan-buddhist-palace",
       "year": 2009,
       "name": {
-        "en": "Indoor Lighting Design, First Prize",
-        "cn": "室内照明设计一等奖"
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中国照明学会主办的中照奖室内照明设计一等奖"
       },
       "body": "cies",
       "result": "won",
@@ -116,8 +116,8 @@
       "id": "cies-2013-five-seal-mandala",
       "year": 2013,
       "name": {
-        "en": "Indoor Lighting Design, First Prize",
-        "cn": "室内照明设计一等奖"
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中照奖室内一等奖"
       },
       "body": "cies",
       "result": "won",
@@ -138,8 +138,8 @@
       "id": "cies-2014-wang-xiaohui-art-museum",
       "year": 2014,
       "name": {
-        "en": "Indoor Lighting Design, Second Prize",
-        "cn": "室内照明设计二等奖"
+        "en": "2nd Prize of Indoor Lighting Design",
+        "cn": "中照奖室内二等奖"
       },
       "body": "cies",
       "result": "won",
@@ -160,7 +160,7 @@
       "id": "clad-2014-gushui-bay",
       "year": 2014,
       "name": {
-        "en": "6th Competition (Zhaoxin · Lighting Weekly Award), Winning Prize",
+        "en": "Merit Award, 6th China Lighting Application Design Competition",
         "cn": "“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
       },
       "body": "clad",
@@ -181,8 +181,8 @@
       "id": "green-lighting-2014-five-seal-mandala",
       "year": 2014,
       "name": {
-        "en": "Indoor Lighting Project, Excellence Award",
-        "cn": "室内照明工程优秀奖"
+        "en": "Merit Award, China Green Lighting Project",
+        "cn": "中国绿色照明工程优秀奖"
       },
       "body": "green-lighting",
       "result": "won",
@@ -202,8 +202,8 @@
       "id": "aald-2016-boromedo-hotel",
       "year": 2016,
       "name": {
-        "en": "Bronze Award",
-        "cn": "铜奖"
+        "en": "Bronze, Asia Lighting Design Awards",
+        "cn": "亚洲照明设计奖铜奖"
       },
       "body": "aald",
       "result": "won",
@@ -223,7 +223,7 @@
       "id": "aald-2016-nianhua-bay",
       "year": 2016,
       "name": {
-        "en": "Bronze Award",
+        "en": "Bronze of Lighting Design",
         "cn": "铜奖"
       },
       "body": "aald",
@@ -245,8 +245,8 @@
       "id": "cies-2017-usnisa-palace",
       "year": 2017,
       "name": {
-        "en": "Indoor Lighting Design, First Prize",
-        "cn": "室内照明设计一等奖"
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中照奖室内一等奖"
       },
       "body": "cies",
       "result": "won",
@@ -267,7 +267,7 @@
       "id": "clad-2017-gou-shan-li",
       "year": 2017,
       "name": {
-        "en": "9th Competition, Honourable Mention",
+        "en": "Merit Award, 9th China Lighting Application Design Competition",
         "cn": "第九届中国照明应用设计大赛佳作奖"
       },
       "body": "clad",
@@ -288,8 +288,8 @@
       "id": "magnolia-2018-nianhua-bay",
       "year": 2018,
       "name": {
-        "en": "Outdoor Lighting Project Design, Second Prize",
-        "cn": "室外照明工程设计二等奖"
+        "en": "2nd Prize of Outdoor Lighting",
+        "cn": "白玉兰奖室外照明工程设计二等奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -310,7 +310,7 @@
       "id": "clad-2018-lingshan-buddhist-palace",
       "year": 2018,
       "name": {
-        "en": "10th Competition National Final, Public Space, Bronze",
+        "en": "Bronze, Public Space, National Final, 10th China Lighting Application Design Competition",
         "cn": "第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
       },
       "body": "clad",
@@ -331,7 +331,7 @@
       "id": "cies-2019-confucian-palace",
       "year": 2019,
       "name": {
-        "en": "Indoor Lighting Design, First Prize",
+        "en": "1st Prize of Indoor Lighting Design",
         "cn": "第十四届中照照明工程设计奖一等奖"
       },
       "body": "cies",
@@ -353,7 +353,7 @@
       "id": "golden-finger-2019-yuan-jia-village",
       "year": 2019,
       "name": {
-        "en": "9th Awards, Outdoor Lighting Project, First Prize",
+        "en": "First Prize, Outdoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室外照明工程一等奖"
       },
       "body": "golden-finger",
@@ -374,7 +374,7 @@
       "id": "golden-finger-2019-junkang",
       "year": 2019,
       "name": {
-        "en": "9th Awards, Indoor Lighting Project, Third Prize",
+        "en": "Third Prize, Indoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室内照明工程三等奖"
       },
       "body": "golden-finger",
@@ -395,7 +395,7 @@
       "id": "ies-2020-confucian-palace",
       "year": 2020,
       "name": {
-        "en": "Illumination Award of Excellence, Interior",
+        "en": "IES Illumination Award of Excellence",
         "cn": "第47届IES奖室内照明卓越奖"
       },
       "body": "ies",
@@ -459,8 +459,8 @@
       "id": "magnolia-2021-nishan-auditorium",
       "year": 2021,
       "name": {
-        "en": "Indoor Project Design, Excellence Award",
-        "cn": "室内工程设计优秀奖"
+        "en": "Merit Award, Indoor Engineering Design, Magnolia Lighting Awards",
+        "cn": "白玉兰奖室内工程设计优秀奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -480,8 +480,8 @@
       "id": "magnolia-2021-yan-ji-li",
       "year": 2021,
       "name": {
-        "en": "Outdoor Project Design, Silver",
-        "cn": "室外工程设计银奖"
+        "en": "Silver, Outdoor Engineering Design, Magnolia Lighting Awards",
+        "cn": "白玉兰奖室外工程设计银奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -520,7 +520,7 @@
       "id": "aladdin-2021-starry-sky-restaurant",
       "year": 2021,
       "name": {
-        "en": "9th Awards, Excellence Award",
+        "en": "Merit Award, 9th Aladdin Magic Lamp Awards",
         "cn": "第九届阿拉丁神灯奖优秀奖"
       },
       "body": "aladdin",
@@ -541,8 +541,8 @@
       "id": "iald-2022-guanyin-altar",
       "year": 2022,
       "name": {
-        "en": "39th Awards, Award of Excellence",
-        "cn": "第39届IALD卓越设计奖"
+        "en": "Award of Excellence",
+        "cn": "第39届IALD Award of Excellence国际照明设计师协会卓越设计奖"
       },
       "body": "iald",
       "result": "won",
@@ -563,7 +563,7 @@
       "id": "cies-2022-jinling-town",
       "year": 2022,
       "name": {
-        "en": "Outdoor Lighting Design, First Prize",
+        "en": "1st Prize of Outdoor Lighting Design",
         "cn": "第十七届中照照明奖一等奖"
       },
       "body": "cies",
@@ -585,7 +585,7 @@
       "id": "cies-2022-nishan-auditorium",
       "year": 2022,
       "name": {
-        "en": "Indoor Lighting Design, Second Prize",
+        "en": "2nd Prize of Indoor Lighting Design",
         "cn": "第十七届中照照明奖二等奖"
       },
       "body": "cies",
@@ -607,7 +607,7 @@
       "id": "cies-2022-wuxiang-water-town",
       "year": 2022,
       "name": {
-        "en": "17th Awards, Second Prize",
+        "en": "Second Prize, 17th CIES Lighting Award",
         "cn": "第十七届中照照明奖二等奖"
       },
       "body": "cies",
@@ -628,8 +628,8 @@
       "id": "beijing-lighting-2022-garden-expo-park",
       "year": 2022,
       "name": {
-        "en": "Second Prize",
-        "cn": "二等奖"
+        "en": "Second Prize, Beijing Lighting Award",
+        "cn": "北京照明奖二等奖"
       },
       "body": "beijing-lighting",
       "result": "won",
@@ -649,8 +649,8 @@
       "id": "darc-2022-nianhuacang",
       "year": 2022,
       "name": {
-        "en": "Low Budget Structures",
-        "cn": "低预算建筑类"
+        "en": "Shortlisted, Low Budget Structures",
+        "cn": "入围2022年[d]arc awards“低预算建筑”类别短名单"
       },
       "body": "darc",
       "result": "shortlisted",
@@ -670,8 +670,8 @@
       "id": "darc-2022-fangxia-hotel",
       "year": 2022,
       "name": {
-        "en": "High Budget Places",
-        "cn": "高预算空间类"
+        "en": "Shortlisted, High Budget Places (Fangxia and Yunshu)",
+        "cn": "入围2022年[d]arc awards“高预算场所”类别短名单"
       },
       "body": "darc",
       "result": "shortlisted",
@@ -691,8 +691,8 @@
       "id": "darc-2022-yunshu-therapy-house",
       "year": 2022,
       "name": {
-        "en": "High Budget Places",
-        "cn": "高预算空间类"
+        "en": "Shortlisted, High Budget Places (Fangxia and Yunshu)",
+        "cn": "入围2022年[d]arc awards“高预算场所”类别短名单"
       },
       "body": "darc",
       "result": "shortlisted",
@@ -712,8 +712,8 @@
       "id": "aald-2023-fangxia-hotel",
       "year": 2023,
       "name": {
-        "en": "Special Light Award",
-        "cn": "特别之光"
+        "en": "Special Light, Asia International Lighting Design Awards",
+        "cn": "AALD奖亚洲国际照明设计奖特别之光"
       },
       "body": "aald",
       "result": "won",
@@ -733,7 +733,7 @@
       "id": "ies-2023-nianhuacang",
       "year": 2023,
       "name": {
-        "en": "Illumination Award, Outdoor Lighting Design",
+        "en": "Illumination Award for Outdoor Lighting Design",
         "cn": "照明大奖 · 户外照明设计"
       },
       "body": "ies",
@@ -755,7 +755,7 @@
       "id": "ies-2023-yan-ji-li",
       "year": 2023,
       "name": {
-        "en": "Illumination Award, Interior Lighting Design",
+        "en": "Illumination Award for Interior Lighting Design",
         "cn": "照明大奖 · 室内照明设计"
       },
       "body": "ies",
@@ -777,7 +777,7 @@
       "id": "ies-2023-fangxia-hotel",
       "year": 2023,
       "name": {
-        "en": "Illumination Award, Interior Lighting Design",
+        "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)",
         "cn": "照明大奖 · 室内照明设计"
       },
       "body": "ies",
@@ -798,7 +798,7 @@
       "id": "ies-2023-yunshu-therapy-house",
       "year": 2023,
       "name": {
-        "en": "Illumination Award, Interior Lighting Design",
+        "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)",
         "cn": "照明大奖 · 室内照明设计"
       },
       "body": "ies",
@@ -819,7 +819,7 @@
       "id": "magnolia-2024-xirang-hotel-interior",
       "year": 2024,
       "name": {
-        "en": "5th Awards, Indoor Lighting Project Design, Silver",
+        "en": "Silver, Indoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室内照明工程设计银奖"
       },
       "body": "magnolia",
@@ -840,7 +840,7 @@
       "id": "magnolia-2024-xirang-hotel-exterior",
       "year": 2024,
       "name": {
-        "en": "5th Awards, Outdoor Lighting Project Design, Gold",
+        "en": "Gold, Outdoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室外照明工程设计金奖"
       },
       "body": "magnolia",
@@ -861,7 +861,7 @@
       "id": "magnolia-2026-bodu-new-vision",
       "year": 2026,
       "name": {
-        "en": "6th Awards, Outdoor Lighting Design, Gold",
+        "en": "Gold, Outdoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室外照明设计金奖"
       },
       "body": "magnolia",
@@ -883,7 +883,7 @@
       "year": 2026,
       "name": {
         "en": "Award of Merit, Outdoor Lighting Design",
-        "cn": "户外照明设计类优秀奖"
+        "cn": "2026年IES照明大奖户外照明设计类优秀奖"
       },
       "body": "ies",
       "result": "won",
@@ -891,9 +891,9 @@
         "bodu-new-vision"
       ],
       "image": {
-        "id": "b8e09030f48dd1be",
-        "width": 4096,
-        "height": 3072
+        "id": "e062f3cdd3471f89",
+        "width": 5984,
+        "height": 4038
       },
       "source": [
         "cn-site"
@@ -903,7 +903,7 @@
       "id": "magnolia-2026-minnan-time-and-light",
       "year": 2026,
       "name": {
-        "en": "6th Awards, Indoor Lighting Design, Silver",
+        "en": "Silver, Indoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室内照明设计银奖"
       },
       "body": "magnolia",
@@ -925,7 +925,7 @@
       "year": 2026,
       "name": {
         "en": "Award of Merit, Experiential Lighting Design",
-        "cn": "体验灯光设计类优秀奖"
+        "cn": "2026年IES照明大奖体验灯光设计类优秀奖"
       },
       "body": "ies",
       "result": "won",
@@ -933,9 +933,9 @@
         "minnan-time-and-light"
       ],
       "image": {
-        "id": "c42cca9f1abe9a8a",
-        "width": 3200,
-        "height": 2133
+        "id": "1f3924d079f4d706",
+        "width": 11547,
+        "height": 8660
       },
       "source": [
         "cn-site"
@@ -946,7 +946,7 @@
       "year": 2026,
       "name": {
         "en": "Award of Merit, Outdoor Lighting Design",
-        "cn": "户外照明设计类优秀奖"
+        "cn": "2026年IES照明大奖户外照明设计类优秀奖"
       },
       "body": "ies",
       "result": "won",

@@ -10,7 +10,7 @@
       "type": "paragraph",
       "text": {
         "en": "To pursue the design excellence, ATL continuously cultivates the design team to be a learning organization. In the beginning of every year, ATL sets up the annual learning plan, and the 2019 theme is “Learning Never Stops”. ATL annual learning scheme has been formed with designated subject in a bi-weekly basis. The 1st session was facilitated by technical director Steve Zhang with the topic of “New State Lighting Regulation and the Impact to Design Process” on February 18th, 2019.",
-        "cn": "为追求卓越设计，艾特持续将设计团队打造为学习型组织。每年年初，艾特都会制定年度学习计划，2019年的主题是“学无止境”。艾特年度学习计划已形成每两周一次、每次设定专题的形式。2019年2月18日，第一期由技术总监Steve Zhang主持，主题为“国家照明新规范及其对设计流程的影响”。"
+        "cn": "为追求卓越设计，ATL持续培养设计团队，打造学习型组织。每年年初制定年度学习计划，2019年的主题是“学无止境”。年度学习计划按指定课题每两周开展一次。首期课程于2019年2月18日由技术总监Steve Zhang主讲，题为“国家照明新规范及其对设计流程的影响”。"
       }
     },
     {
@@ -37,8 +37,7 @@
   },
   "hidden": false,
   "machineTranslated": [
-    "title.cn",
-    "body.0.text.cn"
+    "title.cn"
   ],
   "source": [
     "en-site"

@@ -4,15 +4,15 @@
   "year": 2016,
   "title": {
     "en": "Zen State Scenery – Usnisa Palace",
-    "cn": "牛首山佛顶宫 · 禅境大观"
+    "cn": "佛顶宫·禅境大观"
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
     "en": "To create a large-scale comprehensive tourist space, Zen State Scenery takes the concept of “human landscape” to integrate natural landscape, Buddhist holy land and humanistic landscape.\n\nIn the center of the hall, a white marble statue of Sakyamuni is lying on a lotus base. ATL consultants considered two main aspects for the lighting design of Zen landscape, one was to meet the functional lighting for the tourist space, the other was to provide a phenomenal effect for Buddhist rituals and performances. ATL consultants developed a solution, a combination of artificial and natural lighting, a changeable divine sky on the top of the hall. It is a daylighting dome, to provide natural sunshine in sunny days, and meanwhile, energy-saving and long lifetime LED high-power spotlights are used to provide comfortable and safe basic lighting for the space under gloomy days and evening. During performance time, dome luminous film can simulate the morning and dusk in a short time to restore the sky at different times. The LED can change color and color temperature, showing a fresh and bright morning, or to simulate the blue sky and white clouds at noon. In Buddhist ritual moments, it can simulate the scene of Buddha Star Nirvana as well.\n\nDALI control technology is used in the solution, which guarantees the stability of lighting fixtures in large space. It enhances lifetime, implements the monitoring of the operation status and reduces the maintenance cost. The lighting management system combines centralized master control with scene and timing control. It is integrated with stage and sound management system to create a real “Human Landscape”.",
-    "cn": "为打造大型综合旅游空间，禅境大观以“人间胜境”为理念，融合自然景观、佛教圣地与人文景观。\n\n大殿中央，一尊汉白玉释迦牟尼卧佛安卧于莲花座上。ATL顾问在禅境大观的灯光设计中主要考虑两个方面：一是满足旅游空间的功能照明，二是为佛事仪式和演出提供震撼的效果。ATL顾问提出了一套自然光与人工光相结合的解决方案，在大殿顶部打造可变幻的天幕。这是一个采光穹顶，晴天时引入自然阳光；同时，在阴天和夜晚采用节能、长寿命的LED大功率射灯，为空间提供舒适安全的基础照明。演出时，穹顶透光膜可在短时间内模拟清晨与黄昏，再现不同时段的天空。LED可变换颜色和色温，呈现清新明亮的早晨，或模拟正午的蓝天白云。在佛事仪式时刻，还可模拟佛陀星空涅槃的场景。\n\n方案采用DALI控制技术，保证了大空间内灯具的稳定性，延长使用寿命，实现运行状态监控，并降低维护成本。灯光管理系统将集中总控与场景控制、定时控制相结合，并与舞台及音响管理系统联动，打造真正的“人间胜境”。"
+    "cn": "禅境大观以“人间山水”为理念，融合自然景观、佛法圣境与人文景观，打造大型综合游览空间。\n\n大厅中央，汉白玉释迦牟尼卧像安放于莲花座上。照明设计主要考虑两方面：一是满足游览空间的功能照明，二是为佛教仪式和演出提供震撼效果。顾问团队采用人工照明与自然采光相结合的方案，在大厅顶部打造可变幻的天穹：晴天由采光穹顶引入自然光，阴天和夜间则以节能长寿的大功率LED射灯提供舒适安全的基础照明。演出时，穹顶发光膜可在短时间内模拟清晨与黄昏，还原不同时刻的天空；LED可变换色彩与色温，呈现清新的早晨或正午的蓝天白云，在佛教仪式时刻还能模拟佛陀涅槃的星空场景。\n\n方案采用DALI控制技术，保证大空间灯具的稳定运行，延长寿命，实现运行状态监测并降低维护成本。照明管理系统结合集中总控与场景、定时控制，并与舞台和音响系统联动，呈现真正的“人间山水”。"
   },
   "cover": {
     "id": "d8cfd486b64acaaa",
@@ -33,7 +33,6 @@
   ],
   "hidden": false,
   "machineTranslated": [
-    "title.cn",
     "location.cn",
     "description.cn"
   ],

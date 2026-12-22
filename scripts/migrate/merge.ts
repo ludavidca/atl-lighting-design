@@ -11,7 +11,13 @@ import {
   type Shot,
 } from './photos.ts'
 import { redirects, type Redirect } from './redirects.ts'
-import { PHOTO_SOURCES, type Matches, type Pages, type Translations } from './schema.ts'
+import {
+  PHOTO_SOURCES,
+  type Matches,
+  type Pages,
+  type Prototype,
+  type Translations,
+} from './schema.ts'
 import type { Sources } from './sources.ts'
 
 type Source = (typeof SOURCES)[number]
@@ -99,7 +105,10 @@ export function merge(
   pages: Pages,
   translations: Translations,
   shots: ReadonlyMap<string, Shot> = new Map(),
+  prototype: Prototype = { projects: [], awards: [], bodies: {}, news: [] },
 ): Merged {
+  const approved = new Map(prototype.projects.map((project) => [project.slug, project]))
+  const stories = new Map(prototype.news.map((story) => [story.slug, story]))
   const wanted: Wanted[] = []
   const items: Item[] = []
   const lowResolution: Merged['lowResolution'] = []
@@ -236,15 +245,19 @@ export function merge(
     const machine: string[] = []
     const notes: string[] = []
 
-    const title: Text = {
+    const shown = approved.get(match.slug)
+    const title: Text = shown?.title ?? {
       en: match.title.en ?? '',
       cn: match.title.cn ?? cn?.title.replace(CITY_PREFIX, '') ?? honorList.at(0)?.title ?? '',
     }
     if (!v1) machine.push('title.en')
-    if (!cn && !honorList.length) machine.push('title.cn')
+    if (!cn && !honorList.length && !shown) machine.push('title.cn')
 
     const city = matches.places[match.place]
-    const location: Text = { en: `${match.place}, China`, cn: `中国${city ?? ''}` }
+    const location: Text = shown?.location ?? {
+      en: `${match.place}, China`,
+      cn: `中国${city ?? ''}`,
+    }
     machine.push(v1 ? 'location.cn' : 'location.en')
     if (match.placeNote) notes.push(`Location: ${match.placeNote}`)
 
@@ -261,15 +274,26 @@ export function merge(
       if (text) description = { en: text, cn: zh }
       if (text) machine.push('description.en')
     }
+    if (shown?.description.en.length) {
+      description = {
+        en: shown.description.en.join('\n\n'),
+        cn: shown.description.cn.length
+          ? shown.description.cn.join('\n\n')
+          : (description?.cn ?? ''),
+      }
+      if (!v1 && !machine.includes('description.en')) machine.push('description.en')
+    }
     if (!description) notes.push('No description')
 
-    const year = v1?.year ?? match.year
+    const year = shown?.year ?? v1?.year ?? match.year
     if (match.yearNote) notes.push(`Year: ${match.yearNote}`)
     if (year === undefined) notes.push('No year')
     if (match.match) notes.push(`Match: ${match.match}`)
     if (match.categoryNote) notes.push(`Category: ${match.categoryNote}`)
 
-    const urls = projectUrls.get(match.slug) ?? []
+    const urls = [...(shown?.photos ?? []), ...(projectUrls.get(match.slug) ?? [])].filter(
+      (url, index, all) => all.indexOf(url) === index,
+    )
     const gallery = images(urls, match.slug)
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),
@@ -282,7 +306,7 @@ export function merge(
     if (!cover) throw new Error(`Project ${match.slug} has no photos`)
     const record: Project = {
       slug: match.slug,
-      category: match.category,
+      category: shown?.category ?? match.category,
       ...(year === undefined ? {} : { year }),
       title,
       location,
@@ -311,13 +335,17 @@ export function merge(
     const key = `news:${match.slug}`
     const machine: string[] = []
     const notes = match.note ? [match.note] : []
-    const en = v1?.article
-    const zh = cn?.body
-      .flatMap((block) => (block.type === 'paragraph' ? [block.text] : []))
-      .join('\n\n')
+    const told = stories.get(match.slug)
+    const en = told ? told.paragraphs.en.join('\n\n') : v1?.article
+    const zh =
+      told?.paragraphs.cn?.join('\n\n') ??
+      cn?.body.flatMap((block) => (block.type === 'paragraph' ? [block.text] : [])).join('\n\n')
     const titleEn =
-      match.title?.en ?? (cn ? translate(`${key}:title.en`, 'cn', cn.title) : undefined)
+      told?.title.en ??
+      match.title?.en ??
+      (cn ? translate(`${key}:title.en`, 'cn', cn.title) : undefined)
     const titleCn =
+      told?.title.cn ??
       cn?.title ??
       (match.title?.en ? translate(`${key}:title.cn`, 'en', match.title.en) : undefined)
     if (!v1) machine.push('title.en')
@@ -349,7 +377,7 @@ export function merge(
       ...(v1 ? (['en-site'] as const) : []),
       ...(cn ? (['cn-site'] as const) : []),
     ]
-    const date = v1?.date ?? cn?.date
+    const date = told?.date ?? v1?.date ?? cn?.date
     if (!date) throw new Error(`News ${match.slug} has no date`)
     news.push({
       slug: match.slug,
@@ -407,6 +435,23 @@ export function merge(
     pictures.set(match.id, picture)
     if (picture) shown.push(...match.projects.map((project) => ({ project, image: picture })))
   }
+  const renamed = new Map<string, Prototype['awards'][number]['name']>()
+  for (const shown of prototype.awards) {
+    const projects = [shown.project, ...(shown.also ?? [])].filter((slug) => slug !== null)
+    const found = matches.awards.filter(
+      (award) =>
+        award.year === shown.year &&
+        award.body === shown.body &&
+        (projects.length
+          ? award.projects.some((slug) => projects.includes(slug))
+          : !award.projects.length),
+    )
+    const chosen =
+      found.length > projects.length
+        ? found.filter((award) => award.name.cn === shown.name.cn)
+        : found
+    for (const award of chosen) renamed.set(award.id, shown.name)
+  }
   const awards: Awards['awards'] = matches.awards.map((match) => {
     const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
     const honor = match.honor ? honors.get(match.honor) : undefined
@@ -428,7 +473,7 @@ export function merge(
     return {
       id: match.id,
       year: match.year,
-      name: match.name,
+      name: { ...match.name, ...renamed.get(match.id) },
       body: match.body,
       result: match.result ?? 'won',
       projects: match.projects,
@@ -438,7 +483,13 @@ export function merge(
   })
 
   const order: Record<string, string[]> = {}
-  for (const project of [...projects].sort((a, b) => (a.slug < b.slug ? -1 : 1))) {
+  const rank = (slug: string) => {
+    const index = prototype.projects.findIndex((project) => project.slug === slug)
+    return index < 0 ? Infinity : index
+  }
+  for (const project of [...projects].sort(
+    (a, b) => rank(a.slug) - rank(b.slug) || a.title.en.localeCompare(b.title.en),
+  )) {
     ;(order[String(project.year ?? 'none')] ??= []).push(project.slug)
   }
 
@@ -455,7 +506,13 @@ export function merge(
       }),
     ),
     'order.json': json(order),
-    'awards.json': json({ bodies: matches.bodies, awards }),
+    'awards.json': json({
+      bodies: matches.bodies.map((body) => {
+        const label = prototype.bodies[body.id]
+        return label ? { ...body, name: { ...body.name, en: label } } : body
+      }),
+      awards,
+    }),
     'pages/home.json': json({
       slides: slides.map((slide) => ({ image: slide })),
       ...pages.home,

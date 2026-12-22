@@ -1,0 +1,73 @@
+{
+  "slug": "guolian-office",
+  "category": "commercial",
+  "year": 2024,
+  "title": {
+    "en": "Guolian Office",
+    "cn": "国联办公"
+  },
+  "location": {
+    "en": "Shanghai, China",
+    "cn": "上海"
+  },
+  "description": {
+    "en": "The Guolian office interior project is located in the Xinglifang Building on Yangshupu Road, Hongkou District, Shanghai, with a design area of about 5,106.19 m². The project is positioned as international while also reflecting cultural depth.\n\nLighting design concerns not only people’s visual function but also their emotions and physiology. The lighting effect of an interior depends on a sensible distribution of light and on the choice and contrast of light colors.\n\nThe lighting design follows the functional zones, combining different color temperatures to bring out spatial layers:\n\nThe elevator lobby lighting is bright and mainly guides the way, with dual-color-temperature fixtures: white light by day and warm light at night.\n\nThe lobby lighting creates a bright, comfortable, people-oriented and energy-efficient atmosphere.\n\nThe office areas are highly functional, so the lighting emphasizes a bright, even and people-oriented atmosphere.\n\nOn 11F and in the outdoor landscape areas, distinctive atmospheric lighting scenes enhance the interior atmosphere and meet the needs of different people and times.",
+    "cn": "国联办公室内项目位于上海市虹口区杨树浦路星立方大厦，设计面积约5106.19㎡。项目定位国际化，同时兼顾文化底蕴。\n\n灯光设计不仅关乎人的视觉功能，还关乎人的情绪和生理。室内空间的照明效果取决于空间合理的光分布及光色的选择及对比。\n\n照明设计根据功能分区，不同色温组合，突出空间层次：\n\n电梯厅照明设计明亮、以引导为主，灯具采用双色温，白天为白光，夜晚为暖光。\n\n大堂灯光设计则是凸显明亮、舒适、人性化、节能的光氛围。\n\n办公区域空间业态使用功能强，灯光设计突出明亮、均匀、人性化的光氛围。\n\n11F及户外景观区域营造独特氛围灯光场景，烘托室内氛围，满足不同人群、时间需要。"
+  },
+  "cover": {
+    "id": "9a76c8aa4209e6d0",
+    "width": 3888,
+    "height": 2607
+  },
+  "images": [
+    {
+      "id": "9a76c8aa4209e6d0",
+      "width": 3888,
+      "height": 2607
+    },
+    {
+      "id": "d93074a403f57155",
+      "width": 3022,
+      "height": 3743
+    },
+    {
+      "id": "45c708076c3c7c4e",
+      "width": 2839,
+      "height": 2906
+    },
+    {
+      "id": "3bda1205181d4b51",
+      "width": 2048,
+      "height": 1365
+    },
+    {
+      "id": "3e122dbaf907db95",
+      "width": 2757,
+      "height": 3676
+    },
+    {
+      "id": "1a5530bc70a3d34f",
+      "width": 4007,
+      "height": 3005
+    },
+    {
+      "id": "349986c70cd3dc11",
+      "width": 1365,
+      "height": 2048
+    },
+    {
+      "id": "e6e7621c5c6fbf92",
+      "width": 2924,
+      "height": 3899
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "drive"
+  ]
+}

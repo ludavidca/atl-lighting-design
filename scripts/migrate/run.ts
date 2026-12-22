@@ -22,6 +22,7 @@ import { report } from './report.ts'
 import {
   matches,
   pages,
+  prototype,
   readJson,
   shots as shotsFile,
   shrunkPhotos,
@@ -64,6 +65,7 @@ const merged = merge(
   text,
   readJson('scripts/migrate/translations.json', translations),
   shots,
+  readJson('scripts/migrate/prototype.json', prototype),
 )
 
 const gaps = [...unaccounted(sources, table), ...unredirected(sources.cn.links, merged.redirects)]

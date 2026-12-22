@@ -624,6 +624,70 @@
       "yearNote": "From its 2024 Magnolia awards",
       "match": "high: Drive folders name 息壤酒店",
       "categoryNote": "Proposed: a hotel."
+    },
+    {
+      "slug": "huishan-shaoxiang-creek",
+      "drive": ["2025/01 项目/03-惠山烧香浜"],
+      "category": "city-and-landscape",
+      "title": {},
+      "place": "Wuxi",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "kongdong-xianju-hotel",
+      "drive": ["2025/01 项目/05-崆峒仙居酒店部分公区样板"],
+      "category": "hospitality",
+      "title": {},
+      "place": "Yantai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "municipal-council-building",
+      "drive": ["2025/01 项目/06-工部局一期样板"],
+      "category": "commercial",
+      "title": {},
+      "place": "Shanghai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "guolian-office",
+      "drive": ["2024/01 项目/05-国联办公"],
+      "category": "commercial",
+      "title": {},
+      "place": "Shanghai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "kunlundi-senior-living",
+      "drive": ["2024/01 项目/06-洋泾养老 昆仑邸"],
+      "category": "commercial",
+      "title": {},
+      "place": "Shanghai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "kongdong-wonderland",
+      "drive": ["2024/01 项目/03-崆峒胜境"],
+      "category": "city-and-landscape",
+      "title": {},
+      "place": "Yantai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "zhangjiang-shang",
+      "drive": ["2024/01 项目/04-张江之尚"],
+      "category": "arts-and-culture",
+      "title": {},
+      "place": "Shanghai",
+      "match": "The approved prototype shows this project"
+    },
+    {
+      "slug": "taibai-valley",
+      "drive": ["2023/01 项目/01-太白溪谷"],
+      "category": "commercial",
+      "title": {},
+      "place": "Taibai Mountain",
+      "match": "The approved prototype shows this project"
     }
   ],
   "news": [
@@ -1412,46 +1476,6 @@
       "kind": "news",
       "ref": "v1:museum-lighting-workshop",
       "reason": "Its text is a copy of the LED Technology Workshop article; the right text is missing (dad's question 18)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2025/01 项目/06-工部局一期样板",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2024/01 项目/05-国联办公",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2024/01 项目/06-洋泾养老 昆仑邸",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2024/01 项目/03-崆峒胜境",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2025/01 项目/05-崆峒仙居酒店部分公区样板",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2024/01 项目/04-张江之尚",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2023/01 项目/01-太白溪谷",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
-    },
-    {
-      "kind": "project",
-      "ref": "drive:2025/01 项目/03-惠山烧香浜",
-      "reason": "On neither website; awaiting David's decision (dad's question 15)"
     },
     {
       "kind": "project",

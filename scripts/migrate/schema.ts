@@ -67,6 +67,42 @@ const partial = bilingual.partial()
 
 const chosen = z.strictObject({ url: z.string(), reason: z.string() })
 
+const paragraphs = z.strictObject({ en: z.array(z.string()), cn: z.array(z.string()) })
+
+export const prototype = z.strictObject({
+  projects: z.array(
+    z.strictObject({
+      slug: z.string(),
+      title: bilingual,
+      location: bilingual,
+      year: z.number().optional(),
+      category: z.string(),
+      description: paragraphs,
+      photos: z.array(z.string()),
+    }),
+  ),
+  awards: z.array(
+    z.strictObject({
+      project: z.string().nullable(),
+      also: z.array(z.string()).optional(),
+      year: z.number(),
+      body: z.string(),
+      name: partial.extend({ en: z.string() }),
+      cnCandidates: z.array(z.string()).optional(),
+    }),
+  ),
+  bodies: z.record(z.string(), z.string()),
+  news: z.array(
+    z.strictObject({
+      slug: z.string(),
+      date: z.iso.date(),
+      title: partial.extend({ en: z.string() }),
+      paragraphs: paragraphs.partial().extend({ en: z.array(z.string()) }),
+    }),
+  ),
+})
+export type Prototype = z.infer<typeof prototype>
+
 export const matches = z.strictObject({
   places: z.partialRecord(z.string(), z.string()),
   projects: z.array(

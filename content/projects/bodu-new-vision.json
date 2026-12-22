@@ -3,23 +3,82 @@
   "category": "city-and-landscape",
   "year": 2025,
   "title": {
-    "en": "Bodu: New Vision",
-    "cn": "亳都 · 新象"
+    "en": "Bodu East Lane Old Street",
+    "cn": "亳都东巷老街"
   },
   "location": {
     "en": "Zhengzhou, China",
-    "cn": "中国郑州"
+    "cn": "郑州"
+  },
+  "description": {
+    "en": "The project is located in the southern part of the Shang Dynasty royal city ruins, near the eastern city wall, in the area of the Confucian Temple and the City God Temple. It lies south of Shangcheng Road, west of Chengdong Road, north of Dong Street and east of Zijingshan Road, and consists of two plots, F-15-08 and F-15-09: F-15-08 covers about 3,910 m² and F-15-09 about 30,473 m², for a total of about 34,383 m².\n\nThe Bodu East Lane Cultural Center is among the first areas to be built in the core zone of the Shang Dynasty royal city ruins. It adjoins the Tawan block on Plot 5; the two form a cluster while complementing each other in positioning: “one quiet (Bodu), one lively (Tawan); one refined (Bodu), one popular (Tawan).”\n\nBoth are included in the lighting plan, with overall consideration of the relationship between the plots and the heritage-protected buildings.\n\nFiner decoration, higher-grade materials and more elegant landscaping raise the construction quality of the old lanes across the board.\n\nThrough an integrated lighting design, modern lighting techniques express the building clusters and key local features, forming a complete, rhythmic nightscape in keeping with the local cultural character that radiates across the Central Plains. The aim is to make it an internet-famous local landmark and a cultural district that shows the city’s cultural depth: a “Central Plains City Living Room.”\n\nCarrying on Shang culture, light creates a uniquely charming historic and cultural shopping street of the Central Plains.",
+    "cn": "本项目位于商代王城遗址南部靠东侧城墙位置，属于文庙、城隍庙区域，位于商城路以南、城东路以西、东大街以北、紫荆山路以东。由F-15-08和F-15-09两个地块组成。其中F-15-08占地约3910平方米，F-15-09占地约30473平方米，总占地约34383平方米。\n\n亳都东巷文化中心是商代王城遗址核心区首批启动建设区，与5#地块塔湾街区相邻，在相互聚合组团的同时，定位上差异互补，形成“一静（亳都）一动（塔湾），一雅（亳都）一俗（塔湾）”。\n\n灯光规划上一并纳入，整体考虑地块与文保建筑的关系。\n\n通过选用更精细的装饰、更高级的材料、更雅致的景观，全面提升古巷建造品质。\n\n通过灯光整体设计，运用现代化的照明技法对建筑群落及局部节点等重点部位加以表现，形成完整的、有韵律的、符合当地人文气质的灯光夜景，辐射中原，打造成当地网红IP地标，彰显城市文化内涵的文化街区，打造“中原城市会客厅”。\n\n传承商文化，以灯光营造独具魅力的中原历史文化商街。"
   },
   "cover": {
-    "id": "4003d37e6409cff7",
-    "width": 8169,
-    "height": 6127
+    "id": "e062f3cdd3471f89",
+    "width": 5984,
+    "height": 4038
   },
   "images": [
+    {
+      "id": "e062f3cdd3471f89",
+      "width": 5984,
+      "height": 4038
+    },
+    {
+      "id": "573b672ae5fb5855",
+      "width": 8166,
+      "height": 6125
+    },
+    {
+      "id": "cedc79c4df924006",
+      "width": 8161,
+      "height": 6121
+    },
+    {
+      "id": "c8726fa148e9c61d",
+      "width": 5272,
+      "height": 2962
+    },
     {
       "id": "4003d37e6409cff7",
       "width": 8169,
       "height": 6127
+    },
+    {
+      "id": "636918cb2d89d2ee",
+      "width": 8256,
+      "height": 6192
+    },
+    {
+      "id": "cc58c3b4ec583465",
+      "width": 6054,
+      "height": 4041
+    },
+    {
+      "id": "38993cf17148b8f4",
+      "width": 9445,
+      "height": 5976
+    },
+    {
+      "id": "aab0982d406434c1",
+      "width": 5063,
+      "height": 3364
+    },
+    {
+      "id": "046337194a40d851",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "56db42b6b720f3b5",
+      "width": 6074,
+      "height": 9110
+    },
+    {
+      "id": "5ce14e37decdf3c3",
+      "width": 6368,
+      "height": 9552
     },
     {
       "id": "a2db0f75a837b247",
@@ -57,34 +116,9 @@
       "height": 2962
     },
     {
-      "id": "c8726fa148e9c61d",
-      "width": 5272,
-      "height": 2962
-    },
-    {
-      "id": "e062f3cdd3471f89",
-      "width": 5984,
-      "height": 4038
-    },
-    {
       "id": "fbfc813db88f464c",
       "width": 5984,
       "height": 4038
-    },
-    {
-      "id": "cc58c3b4ec583465",
-      "width": 6054,
-      "height": 4041
-    },
-    {
-      "id": "56db42b6b720f3b5",
-      "width": 6074,
-      "height": 9110
-    },
-    {
-      "id": "5ce14e37decdf3c3",
-      "width": 6368,
-      "height": 9552
     },
     {
       "id": "6dd845ca7f439c6c",
@@ -92,44 +126,14 @@
       "height": 6149
     },
     {
-      "id": "573b672ae5fb5855",
-      "width": 8166,
-      "height": 6125
-    },
-    {
-      "id": "cedc79c4df924006",
-      "width": 8161,
-      "height": 6121
-    },
-    {
-      "id": "38993cf17148b8f4",
-      "width": 9445,
-      "height": 5976
-    },
-    {
       "id": "e91aa56b29ac3a78",
       "width": 8183,
       "height": 6098
     },
     {
-      "id": "636918cb2d89d2ee",
-      "width": 8256,
-      "height": 6192
-    },
-    {
       "id": "9b474d62f8096d35",
       "width": 5088,
       "height": 3392
-    },
-    {
-      "id": "aab0982d406434c1",
-      "width": 5063,
-      "height": 3364
-    },
-    {
-      "id": "046337194a40d851",
-      "width": 8192,
-      "height": 5464
     },
     {
       "id": "725a9275fe381976",
@@ -140,7 +144,8 @@
   "hidden": false,
   "machineTranslated": [
     "title.en",
-    "location.en"
+    "location.en",
+    "description.en"
   ],
   "source": [
     "cn-site",

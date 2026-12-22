@@ -23,8 +23,8 @@
     "lingshan-town-nianhua-bay"
   ],
   "2016": [
-    "boromedo-hotel",
     "gui-zhong-resort",
+    "boromedo-hotel",
     "thousand-buddha-hall-usnisa-palace",
     "usnisa-palace",
     "zen-state-scenery-usnisa-palace"
@@ -53,30 +53,38 @@
     "nishan-binshe-hotel"
   ],
   "2021": [
-    "garden-expo-park",
     "starry-sky-restaurant"
   ],
   "2022": [
+    "garden-expo-park",
     "wuxiang-water-town",
     "zhoutie-granary-exterior",
     "zhoutie-granary-interior"
   ],
   "2023": [
     "fangxia-hotel",
+    "taibai-valley",
     "yunshu-therapy-house"
   ],
   "2024": [
-    "xirang-hotel"
+    "guolian-office",
+    "xirang-hotel",
+    "kunlundi-senior-living",
+    "kongdong-wonderland",
+    "zhangjiang-shang"
   ],
   "2025": [
     "bodu-new-vision",
+    "huishan-yingyue-li",
+    "huishan-shaoxiang-creek",
+    "kongdong-xianju-hotel",
+    "municipal-council-building",
     "minnan-time-and-light"
   ],
   "none": [
     "han-culture-museum",
     "han-street-inn",
     "hkg-office-building",
-    "huishan-yingyue-li",
     "jiazhi-old-street",
     "lingshan-retreat",
     "mantingfang-inn",

@@ -380,6 +380,63 @@ describe('migration', () => {
     ).toThrow('mistyped')
   })
 
+  it('T007-18 takes titles, places, years, text, photo order, project order and award names from the approved prototype', () => {
+    const [first, second] = matches.projects
+    const [award] = matches.awards
+    const urls = sourceUrls(sources, matches).get(first.slug) ?? []
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const last = urls.findLast((url) => byUrl.has(url)) ?? ''
+    const photo = byUrl.get(last)
+    const shown = {
+      slug: first.slug,
+      title: { en: 'Approved', cn: '定稿' },
+      location: { en: 'Wuxi, China', cn: '无锡' },
+      year: 2001,
+      category: 'hospitality',
+      description: { en: ['One.', 'Two.'], cn: ['一。', '二。'] },
+      photos: [last],
+    }
+    const result = merge(
+      sources,
+      { ...matches, projects: matches.projects.map((project) => ({ ...project, year: 2001 })) },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+      new Map(),
+      {
+        projects: [{ ...shown, slug: second.slug, photos: [] }, shown],
+        awards: [
+          {
+            project: award.projects[0] ?? null,
+            year: award.year,
+            body: award.body,
+            name: { en: 'Prize', cn: '奖' },
+          },
+        ],
+        bodies: { [award.body]: 'Short' },
+        news: [],
+      },
+    ).files
+    const project = JSON.parse(result[`projects/${first.slug}.json`] ?? '{}') as Project
+    const prizes = JSON.parse(result['awards.json'] ?? '{}') as Awards
+    expect(project).toMatchObject({
+      cover: { id: photo && photoId(photo) },
+      title: shown.title,
+      location: shown.location,
+      year: 2001,
+      category: 'hospitality',
+      description: { en: 'One.\n\nTwo.', cn: '一。\n\n二。' },
+    })
+    expect(
+      (JSON.parse(result['order.json'] ?? '{}') as Partial<Record<string, string[]>>)[
+        '2001'
+      ]?.slice(0, 2),
+    ).toEqual([second.slug, first.slug])
+    expect([
+      prizes.awards[0]?.name,
+      prizes.bodies.find(({ id }) => id === award.body)?.name.en,
+    ]).toEqual([{ en: 'Prize', cn: '奖' }, 'Short'])
+  })
+
   it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {
     const [award] = matches.awards
     const again = { ...award, id: `${award.id}-again`, year: award.year - 1 }
