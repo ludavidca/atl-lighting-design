@@ -130,6 +130,7 @@ export const pages = z.strictObject({
   designerPhoto: z.string(),
   designerPhotoFocus: image.shape.focus,
   officePhotos: z.record(z.string(), z.string()),
+  careersPhoto: z.string().optional(),
   home: z.looseObject({ designer: z.record(z.string(), z.unknown()) }),
   contact: page,
   site: page,

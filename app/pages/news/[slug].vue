@@ -13,8 +13,7 @@ if (!data.value) throw createError({ status: 404, fatal: true })
 const found = data.value
 
 const title = computed(() => found.story.title[lang.value])
-const own = newsPhotos(found.story)
-const photos = own.length || !found.stand ? own : [found.stand]
+const photos = newsPhotos(found.story, found.stand)
 const links = computed(() =>
   [found.newer, found.older].map(
     (item) =>

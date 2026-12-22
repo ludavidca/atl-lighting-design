@@ -29,10 +29,13 @@ export function newsLayout<T extends { image?: unknown }>(
   }
 }
 
-export function newsPhotos(item: Story): Image[] {
+export function newsPhotos(item: Story, stand?: Image): Image[] {
   const inText = item.body.flatMap((block) => (block.type === 'image' ? [block.image] : []))
   const all = item.cover ? [item.cover, ...inText] : inText
-  return all.filter((image, index) => all.findIndex((other) => other.id === image.id) === index)
+  const own = all.filter(
+    (image, index) => all.findIndex((other) => other.id === image.id) === index,
+  )
+  return own.length || !stand ? own : [stand]
 }
 
 export function newsSummary(item: Story, stand?: Image): NewsSummary {
@@ -42,7 +45,7 @@ export function newsSummary(item: Story, stand?: Image): NewsSummary {
     date: item.date,
     title: item.title,
     excerpt: first?.text,
-    image: newsPhotos(item)[0] ?? stand,
+    image: newsPhotos(item, stand)[0],
   }
 }
 

@@ -36,9 +36,7 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
       </div>
       <div class="words">
         <h2>{{ t('contact.careers') }}</h2>
-        <p v-if="!data.contact.careers.email && !data.contact.careers.phone">
-          {{ say(data.contact.careers.body) }}
-        </p>
+        <p>{{ say(data.contact.careers.body) }}</p>
         <ContactLinks
           class="reach"
           :email="data.contact.careers.email"
