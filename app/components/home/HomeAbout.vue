@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { Home } from '~~/shared/schema/content'
 
-defineProps<{ home: Omit<Home, 'slides'> }>()
+const props = defineProps<{ home: Omit<Home, 'slides'> }>()
 
 const { t, locale } = useI18n()
+const positions = computed(() =>
+  locale.value === 'cn' ? (props.home.designer.positions?.cn ?? []) : [],
+)
 const say = useLocalText()
 const root = useTemplateRef<HTMLElement>('root')
 useArrivals(root)
@@ -56,13 +59,14 @@ useArrivals(root)
       <h2 data-arrive="rise">{{ t('home.designers') }}</h2>
       <div class="split" :class="{ alone: !home.designer.photo }">
         <figure v-if="home.designer.photo">
-          <AppImage
-            :image="home.designer.photo"
-            :alt="home.designer.caption ? say(home.designer.caption) : say(home.designer.name)"
-            sizes="(max-width: 760px) 100vw, 66vw"
-            data-arrive="dim"
-            data-arrive-line="0.9"
-          />
+          <div class="frame" data-arrive="dim" data-arrive-line="0.9">
+            <AppImage
+              :image="home.designer.photo"
+              :alt="t('home.designers')"
+              sizes="(max-width: 760px) 100vw, 1000px"
+              fill
+            />
+          </div>
           <figcaption v-if="home.designer.caption">{{ say(home.designer.caption) }}</figcaption>
         </figure>
         <div class="lead">
@@ -78,10 +82,25 @@ useArrivals(root)
           >
             {{ say(home.designer.role) }}
           </p>
-          <p class="bio" data-arrive="rise" data-arrive-stagger="80">
-            {{ say(home.designer.bio) }}
+          <p
+            v-for="(line, n) in home.designer.bio[locale]"
+            :key="n"
+            class="bio"
+            data-arrive="rise"
+            data-arrive-stagger="80"
+          >
+            {{ line }}
           </p>
         </div>
+      </div>
+      <div v-if="positions.length" class="positions">
+        <h3 class="kicker">{{ t('home.positions') }}</h3>
+        <ul>
+          <li v-for="(position, n) in positions" :key="n">
+            <span>{{ position.organisation }}</span>
+            <span class="title">{{ position.title }}</span>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -164,15 +183,24 @@ li h3 {
   font-size: var(--fs-name);
 }
 
-li p,
-.bio {
+li p {
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
 
 .designers .split {
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1000px) minmax(300px, 1fr);
   align-items: start;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 1000 / 405;
+  filter: grayscale(1) brightness(0.72) contrast(1.06);
+}
+
+.bio {
+  color: var(--ink-2);
 }
 
 .designers .split.alone {
@@ -186,16 +214,50 @@ figure {
 figcaption {
   margin-top: var(--s3);
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.lead > .kicker:first-child {
+  margin-bottom: var(--s2);
 }
 
 .lead h3 {
-  margin-top: var(--s2);
   font-size: var(--fs-head);
 }
 
 .role {
-  margin: var(--s2) 0 var(--s4);
+  margin: var(--s2) 0 var(--s3);
+}
+
+.positions {
+  margin-top: var(--s7);
+}
+
+.positions h3 {
+  margin-bottom: var(--s3);
+}
+
+.positions ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s7);
+  border-top: 1px solid var(--line);
+}
+
+.positions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.positions .title {
+  flex: none;
+  color: var(--ink-3);
 }
 
 .figures {
@@ -248,6 +310,10 @@ figcaption {
 
   h2 {
     margin-bottom: var(--s5);
+  }
+
+  .positions ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .figures dd {
