@@ -191,6 +191,12 @@ html.relang .site * {
   transition-duration: var(--quick) !important;
 }
 
+html.relanging body :is(.site-header a, .site-menu a, .site-menu button) {
+  transition:
+    color var(--change) var(--out),
+    text-shadow var(--change) var(--out) !important;
+}
+
 ::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
