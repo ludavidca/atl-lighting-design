@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const HOSTING = 'http://127.0.0.1:5050'
+const HOSTING = process.env.ATL_HOSTING_URL ?? 'http://127.0.0.1:5050'
 
 export default defineConfig({
   testDir: '.',

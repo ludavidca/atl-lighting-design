@@ -1,0 +1,23 @@
+{
+  "slug": "unpublished-draft",
+  "date": "2024-06-01",
+  "title": {
+    "en": "An Unpublished Draft",
+    "cn": "未发布的草稿"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "This story is hidden.",
+        "cn": "这篇新闻已隐藏。"
+      }
+    }
+  ],
+  "cover": {
+    "id": "ab4e8f2a6c7d5913",
+    "width": 2400,
+    "height": 1600
+  },
+  "hidden": true
+}

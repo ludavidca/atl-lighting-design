@@ -6,11 +6,9 @@ import {
   confirmTranslation,
   deleteProject,
   findProject,
-  isPublished,
   moveProject,
   movePhoto,
   removePhoto,
-  renameProject,
   setCover,
   setText,
   updateProject,
@@ -18,8 +16,9 @@ import {
 } from '../../../logic/editing'
 import { fieldProblems, problemFor } from '../../../logic/publishing'
 import type { Refusal } from '../../../logic/uploads'
+import { steppedYear, typedYear, yearBounds } from '../../../logic/years'
 import { useEditorPage } from '../../../services/page'
-import { words, type WordKey } from '../../../words'
+import { fill, words, type WordKey } from '../../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
@@ -64,37 +63,30 @@ function change(update: (item: ProjectFile) => ProjectFile) {
 }
 
 function settleName() {
-  const draft = editor.draft.value
-  const name = project.value?.title.en
-  if (!draft || name === undefined || isPublished(draft, slug.value)) return
-  const renamed = renameProject(draft, slug.value, name)
-  editor.draft.value = renamed.draft
-  if (renamed.slug !== slug.value)
-    void navigateTo(`/admin/projects/${renamed.slug}`, { replace: true })
+  const renamed = editor.rename(slug.value)
+  if (renamed !== slug.value) void navigateTo(`/admin/projects/${renamed}`, { replace: true })
 }
 
 const yearText = ref('')
 watchEffect(() => {
   yearText.value = project.value?.year === undefined ? '' : String(project.value.year)
 })
-const MIN_YEAR = 1990
-const maxYear = () => new Date().getFullYear() + 1
+const thisYear = new Date().getFullYear()
+const bounds = yearBounds(thisYear)
 
 function setYear(year: number | null) {
-  if (year !== null && (year < MIN_YEAR || year > maxYear())) return
   if (year === (project.value?.year ?? null)) return
   editor.edit((draft) => moveProject(draft, slug.value, year, 0))
 }
 
-function typedYear() {
-  const text = yearText.value.trim()
-  if (!text) setYear(null)
-  else if (/^\d{4}$/.test(text)) setYear(Number(text))
+function typed() {
+  const year = typedYear(yearText.value, bounds)
+  if (year !== 'invalid') setYear(year)
   yearText.value = project.value?.year === undefined ? '' : String(project.value.year)
 }
 
 function stepYear(step: number) {
-  setYear((project.value?.year ?? new Date().getFullYear() - step) + step)
+  setYear(steppedYear(project.value?.year, step, bounds, thisYear))
 }
 
 const refused = ref<Refusal[]>([])
@@ -103,16 +95,36 @@ function addFiles(files: File[]) {
 }
 const refusalText = (refusal: Refusal) => MESSAGES[refusal.problem][editor.lang.value]
 
-const cropping = ref<Image>()
-const cropSaving = ref(false)
-const cropProblem = ref<string>()
+type Cropping =
+  | { kind: 'closed' }
+  | { kind: 'editing'; photo: Image }
+  | { kind: 'saving'; photo: Image }
+  | { kind: 'failed'; photo: Image; problem: Text }
+const cropping = ref<Cropping>({ kind: 'closed' })
 async function saveCrop(image: Image) {
-  cropSaving.value = true
-  cropProblem.value = undefined
+  if (cropping.value.kind === 'closed') return
+  const photo = cropping.value.photo
+  cropping.value = { kind: 'saving', photo }
   const problem = await editor.editPhoto(slug.value, image)
-  cropSaving.value = false
-  if (problem) cropProblem.value = problem[editor.lang.value]
-  else cropping.value = undefined
+  cropping.value = problem ? { kind: 'failed', photo, problem } : { kind: 'closed' }
+}
+
+const sheet = ref<number>()
+const sheetPhoto = computed(() =>
+  sheet.value === undefined ? undefined : project.value?.images[sheet.value],
+)
+function openSheet(id: string) {
+  const index = project.value?.images.findIndex((image) => image.id === id) ?? -1
+  sheet.value = index === -1 ? undefined : index
+}
+function moveInSheet(from: number, to: number) {
+  change((item) => movePhoto(item, from, to))
+  sheet.value = to
+}
+function removeInSheet() {
+  const photo = sheetPhoto.value
+  sheet.value = undefined
+  if (photo) change((item) => removePhoto(item, photo.id))
 }
 
 const asking = ref(false)
@@ -162,7 +174,7 @@ function hideInstead() {
           @move="(from, to) => change((item) => movePhoto(item, from, to))"
           @cover="(id) => change((item) => setCover(item, id))"
           @remove="(id) => change((item) => removePhoto(item, id))"
-          @crop="(id) => (cropping = project?.images.find((image) => image.id === id))"
+          @open="openSheet"
           @retry="(key) => editor.retry(key)"
           @dismiss="(key) => editor.removeJob(key)"
         />
@@ -171,17 +183,6 @@ function hideInstead() {
             >{{ w('photos') }}{{ w('colon') }}{{ w('addOnePhoto') }}</span
           >
         </p>
-        <div v-if="refused.length" class="note bad" role="alert">
-          <EditorIcon name="alert" />
-          <div>
-            <span>{{ w('notAdded') }}</span>
-            <ul class="refused">
-              <li v-for="item in refused" :key="item.name">
-                {{ item.name }}{{ w('colon') }}{{ refusalText(item) }}
-              </li>
-            </ul>
-          </div>
-        </div>
       </section>
 
       <section class="sec">
@@ -229,7 +230,7 @@ function hideInstead() {
               inputmode="numeric"
               :aria-label="w('year')"
               :placeholder="w('none')"
-              @change="typedYear"
+              @change="typed"
             />
             <button class="iconbtn" type="button" :aria-label="w('yearLater')" @click="stepYear(1)">
               <EditorIcon name="up" />
@@ -313,31 +314,69 @@ function hideInstead() {
     </main>
     <ConfirmDialog
       v-if="asking && project"
-      :title="w('deleteProjectTitle')"
-      :body="w('deleteProjectBody')"
-      :ok="w('delete')"
+      :title="
+        fill(w('deleteProjectTitle'), { name: project.title[frame.lang] || w('untitledProject') })
+      "
+      :body="fill(w('deleteProjectBody'), { count: project.images.length })"
+      :ok="w('deleteProjectOk')"
       :cancel="w('cancel')"
+      :close="w('close')"
       :alternative="project.hidden ? undefined : w('hideInstead')"
       danger
       @ok="remove"
       @cancel="asking = false"
       @alternative="hideInstead"
     />
+    <EditorDialog
+      v-if="refused.length"
+      :close="w('close')"
+      labelledby="refused-title"
+      @close="refused = []"
+    >
+      <h2 id="refused-title">{{ w('notAdded') }}</h2>
+      <div class="body">
+        <div v-for="item in refused" :key="item.name" class="row">
+          <span class="warn"><EditorIcon name="warn" /></span>
+          <div class="txt">
+            <b>{{ item.name }}</b><span>{{ refusalText(item) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <button class="btn primary" type="button" autofocus @click="refused = []">
+          {{ w('gotIt') }}
+        </button>
+      </div>
+    </EditorDialog>
+    <PhotoSheet
+      v-if="sheet !== undefined && sheetPhoto && cropping.kind === 'closed'"
+      :photos="project?.images ?? []"
+      :index="sheet"
+      :cover-id="project?.cover?.id"
+      :url="editor.photoUrl(sheetPhoto, 'large')"
+      :lang="frame.lang"
+      @show="(index: number) => (sheet = index)"
+      @move="moveInSheet"
+      @crop="cropping = { kind: 'editing', photo: sheetPhoto }"
+      @cover="change((item) => setCover(item, sheetPhoto?.id ?? ''))"
+      @remove="removeInSheet"
+      @close="sheet = undefined"
+    />
     <CropDialog
-      v-if="cropping"
-      :photo="cropping"
+      v-if="cropping.kind !== 'closed'"
+      :photo="cropping.photo"
       :original="
         editor.photoUrl(
-          { id: cropping.id, width: cropping.width, height: cropping.height },
+          { id: cropping.photo.id, width: cropping.photo.width, height: cropping.photo.height },
           'large',
         )
       "
-      :edited="editor.photoUrl(cropping, 'large')"
+      :edited="editor.photoUrl(cropping.photo, 'large')"
       :lang="frame.lang"
-      :saving="cropSaving"
-      :problem="cropProblem"
+      :saving="cropping.kind === 'saving'"
+      :problem="cropping.kind === 'failed' ? cropping.problem[frame.lang] : undefined"
       @save="saveCrop"
-      @close="cropping = undefined"
+      @close="cropping = { kind: 'closed' }"
     />
   </EditorFrame>
 </template>

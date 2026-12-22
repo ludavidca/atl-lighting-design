@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const PROJECT_ID = 'demo-atl-lighting-design'
-const AUTH = 'http://127.0.0.1:9099'
+const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}`
 const FAKE_GITHUB = `http://127.0.0.1:${process.env.FAKE_GITHUB_PORT ?? '9290'}`
 const PHOTOS = ['bridge', 'hall'].map((name) => ({
   name: `${name}.jpg`,
@@ -155,4 +155,17 @@ test('help opens from sign-in, the sidebar and the offline banner, with the edit
     '/admin/help',
   )
   await context.setOffline(false)
+})
+
+test('the preview shows the draft in Chinese with the website labels', async ({ page }) => {
+  await editor('preview@example.com')
+  await signIn(page, 'preview@example.com')
+  await page.getByRole('button', { name: '预览' }).click()
+  const site = page.frameLocator('iframe[title="预览"]')
+  await expect(site.getByRole('heading', { name: '案例' })).toBeVisible()
+  await page.getByRole('button', { name: '返回编辑' }).click()
+
+  await page.getByRole('link', { name: '亳都东巷老街' }).click()
+  await page.getByRole('button', { name: '预览' }).click()
+  await expect(site.getByText('地点', { exact: true })).toBeVisible()
 })

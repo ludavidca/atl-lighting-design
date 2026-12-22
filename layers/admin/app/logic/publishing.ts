@@ -1,7 +1,7 @@
 import type { Text } from '../../../../shared/schema/content'
 import type { PublishResult, PublishStatus } from '../../../../shared/schema/publish'
 import { validateContent, type Problem } from '../../../../shared/schema/validate'
-import { changes, draftTexts, type Draft } from './draft'
+import { changes, draftTexts, readContentFile, serialise, startDraft, type Draft } from './draft'
 
 export type Publishing =
   | { kind: 'idle' }
@@ -61,10 +61,44 @@ export interface ChangeLine {
 
 const PROJECT_FILE = /^projects\/([^/]+)\.json$/
 
+const ORDER_FILE = 'order.json'
+
 export function changeLines(draft: Draft): ChangeLine[] {
-  return changes(draft).map(({ path, version, text }) => {
+  const lines = changes(draft).map(({ path, version, text }): ChangeLine => {
     const kind = text === null ? 'deleted' : version === null ? 'added' : 'edited'
     const project = PROJECT_FILE.exec(path)?.[1]
     return project ? { path, kind, project } : { path, kind }
+  })
+  const comesAndGoes = new Set(
+    lines.flatMap((line) => (line.project && line.kind !== 'edited' ? [line.project] : [])),
+  )
+  const rest = (from: Draft) =>
+    serialise(
+      Object.entries(readContentFile(from, ORDER_FILE) ?? {}).flatMap(([year, slugs]) => {
+        const kept = slugs.filter((slug) => !comesAndGoes.has(slug))
+        return kept.length ? [[year, kept]] : []
+      }),
+    )
+  const onlyThem = comesAndGoes.size > 0 && rest(draft) === rest(startDraft(draft.base))
+  return onlyThem ? lines.filter((line) => line.path !== ORDER_FILE) : lines
+}
+
+const SIDES = ['cn', 'en']
+const sideOf = (field: string) => SIDES.findIndex((side) => field.split('.').includes(side))
+const baseOf = (field: string) =>
+  field
+    .split('.')
+    .filter((part) => !SIDES.includes(part))
+    .join('.')
+
+export function missingByFile(all: readonly Problem[]): { file: string; fields: string[] }[] {
+  const files = [...new Set(all.map((problem) => problem.file))]
+  return files.map((file) => {
+    const fields = [...new Set(all.filter((problem) => problem.file === file).map((p) => p.field))]
+    const bases = [...new Set(fields.map(baseOf))]
+    const sorted = fields.toSorted(
+      (a, b) => bases.indexOf(baseOf(a)) - bases.indexOf(baseOf(b)) || sideOf(a) - sideOf(b),
+    )
+    return { file, fields: sorted }
   })
 }

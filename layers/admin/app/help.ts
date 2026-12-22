@@ -94,8 +94,8 @@ export const HELP: HelpTopic[] = [
     steps: [
       { cn: '还没发布的：直接改回来。', en: 'Not published yet: change it back.' },
       {
-        cn: '已经发布了：告诉 David，他可以把网站恢复到之前的样子。',
-        en: 'Already published: tell David. He can put the site back as it was.',
+        cn: '已经发布了：告诉 David，网站可以恢复到之前的样子。',
+        en: 'Already published: tell David, who can put the site back as it was.',
       },
     ],
   },

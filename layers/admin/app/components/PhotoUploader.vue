@@ -17,7 +17,7 @@ const emit = defineEmits<{
   move: [from: number, to: number]
   cover: [id: string]
   remove: [id: string]
-  crop: [id: string]
+  open: [id: string]
   retry: [key: string]
   dismiss: [key: string]
 }>()
@@ -77,8 +77,8 @@ const stageText = (job: Job) => {
       <button
         class="shot"
         type="button"
-        :aria-label="`${w('cropPhoto')} ${String(index + 1)}`"
-        @click="emit('crop', photo.id)"
+        :aria-label="`${w('openPhoto')} ${String(index + 1)}`"
+        @click="emit('open', photo.id)"
       >
         <img v-if="urls[photo.id]" :src="urls[photo.id]" alt="" loading="lazy" draggable="false" />
         <span v-if="coverId === photo.id" class="badge"
@@ -92,14 +92,6 @@ const stageText = (job: Job) => {
           {{ w('makeCover') }}
         </button>
         <span class="tile-tools">
-          <button
-            class="iconbtn"
-            type="button"
-            :aria-label="w('crop')"
-            @click="emit('crop', photo.id)"
-          >
-            <EditorIcon name="crop" />
-          </button>
           <button
             class="grip"
             type="button"

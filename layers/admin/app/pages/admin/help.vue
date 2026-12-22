@@ -56,7 +56,7 @@ function print() {
       <div class="head">
         <h1>{{ w('help') }}</h1>
       </div>
-      <HelpGuide :lang="frame.lang" :address="address" />
+      <HelpGuide :lang="frame.lang" :address="address" :email="email" />
       <p class="love">
         {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
       </p>

@@ -17,7 +17,7 @@ What is kept where:
 | Thing | Where | How it comes back |
 |---|---|---|
 | Text, order, categories | `content/` in git | every publish is a commit; revert it |
-| Original photos | `originals/` in the photo bucket | 30-day soft delete, then the local backup |
+| Original photos | `originals/` in the photo bucket | an older version for 30 days, soft delete for 30 more, then the local backup |
 | Resized photos | `derived/` in the photo bucket | made again from the original |
 | The live site | Firebase Hosting, last 5 releases | roll back a release |
 | Unpublished edits | the editor's browser on that computer | nowhere else |
@@ -48,14 +48,21 @@ The push runs the content check, build and deploy (a few minutes). The editor sh
 
 Originals are never changed or deleted by the editor, so a missing original means someone deleted it in the console. Find its id in the project's file under `content/` (`"id"` inside the image).
 
-Within 30 days, from soft delete:
+Deleted in the last 30 days, it is still there as an older version. List the versions, then copy the newest one back:
+
+```bash
+gcloud storage ls --all-versions "gs://$PHOTO_BUCKET/originals/<id>"
+gcloud storage cp "gs://$PHOTO_BUCKET/originals/<id>#<generation>" "gs://$PHOTO_BUCKET/originals/<id>"
+```
+
+If nothing is listed, soft delete keeps it for 30 days more:
 
 ```bash
 gcloud storage ls --soft-deleted "gs://$PHOTO_BUCKET/originals/<id>"
 gcloud storage restore "gs://$PHOTO_BUCKET/originals/<id>#<generation>"
 ```
 
-Later, from the local backup:
+After that, from the local backup:
 
 ```bash
 npm run backup -- /Volumes/<drive>/atl-photos --restore <id>
@@ -100,7 +107,7 @@ They sign out and in again to start editing. A removed editor is signed out ever
 ## Alerts
 
 - **Uptime:** a free monitor (UptimeRobot or Better Stack) checks `/` and `/cn/` every 5 minutes and emails when either fails. To test it, add a third check on a page that does not exist, wait for the email, then delete that check.
-- **Budget:** Google Cloud console › Billing › Budgets has a $5 alert that emails at 50%, 90% and 100%. It warns; it does not stop charges.
+- **Budget:** Google Cloud console › Billing › Budgets should list a $5 budget with email alerts turned on. It warns; it does not stop charges.
 - **Deploys:** GitHub emails whoever triggered a failed run. The editor shows "not live yet".
 
 ## Storage protection (set up once)
@@ -114,7 +121,7 @@ gcloud storage buckets update "gs://$PHOTO_BUCKET" --lifecycle-file=/tmp/lifecyc
 gcloud storage buckets describe "gs://$PHOTO_BUCKET" --format="yaml(versioning,soft_delete_policy,lifecycle)"
 ```
 
-Old versions are deleted 30 days after they are replaced, so storage cost stays close to the live photos.
+A deleted photo stays as an older version for 30 days, then in soft delete for 30 more. Both are billed as storage until they go.
 
 ## Every month
 

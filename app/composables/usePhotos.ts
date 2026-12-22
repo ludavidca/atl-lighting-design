@@ -1,10 +1,21 @@
 import type { Ref } from 'vue'
 import type { Image } from '../../shared/schema/content'
 import { photoFolder } from '../../shared/schema/photos'
-import { nearBottom, photoSources, swipeStep, type Frame, type Step } from './photos'
+import {
+  nearBottom,
+  photoSources,
+  swipeStep,
+  type Frame,
+  type PhotoSources,
+  type Step,
+} from './photos'
 
-export function preparePhoto(image: Image, sizes: string): Promise<void> {
-  const { avif, webp, fallback } = photoSources(image)
+export function preparePhoto(
+  image: Image,
+  sizes: string,
+  sources: PhotoSources = photoSources(image),
+): Promise<void> {
+  const { avif, webp, fallback } = sources
   const picture = document.createElement('picture')
   const source = document.createElement('source')
   source.type = 'image/avif'

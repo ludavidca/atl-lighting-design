@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { readFile } from '../../logic/draft'
-import type { ProjectFile } from '../../logic/editing'
-import { canPublish, changeLines, type ChangeLine } from '../../logic/publishing'
+import { readProject, startDraft } from '../../logic/draft'
+import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
-import { words, type WordKey } from '../../words'
+import { fill, words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
@@ -29,9 +28,7 @@ function projectName(slug: string): string {
   const draft = editor.draft.value
   if (!draft) return slug
   const path = `projects/${slug}.json`
-  const current = readFile(draft, path) as ProjectFile | null
-  const old = draft.base.files[path]
-  const project = current ?? (old ? (JSON.parse(old.text) as ProjectFile) : undefined)
+  const project = readProject(draft, path) ?? readProject(startDraft(draft.base), path)
   return project?.title[editor.lang.value] || project?.title.en || w('untitledProject')
 }
 
@@ -53,6 +50,12 @@ function fieldName(field: string): string {
   return `${w(FIELDS[key] ?? 'fieldName')}${side}`
 }
 
+const discarding = ref(false)
+async function discard() {
+  discarding.value = false
+  await editor.discardAndReload()
+}
+
 function lineTitle(line: ChangeLine): string {
   if (line.project) return projectName(line.project)
   const key = FILE_NAMES[line.path]
@@ -66,15 +69,18 @@ const KIND: Record<ChangeLine['kind'], WordKey> = {
 }
 
 const blockers = computed(() =>
-  editor.found.value.map((problem) => {
-    const slug = /^projects\/([^/]+)\.json$/.exec(problem.file)?.[1]
+  missingByFile(editor.found.value).map(({ file, fields }) => {
+    const slug = /^projects\/([^/]+)\.json$/.exec(file)?.[1]
+    const name = slug ? projectName(slug) : lineTitle({ path: file, kind: 'edited' })
     return {
-      key: `${problem.file}:${problem.field}`,
-      title: slug ? projectName(slug) : lineTitle({ path: problem.file, kind: 'edited' }),
-      text: `${fieldName(problem.field)}${w('colon')}${problem.message[editor.lang.value]}`,
+      key: file,
+      text: fill(w('stillNeeds'), {
+        name,
+        fields: [...new Set(fields.map(fieldName))].join(w('listSeparator')),
+      }),
       to: slug
         ? `/admin/projects/${slug}`
-        : problem.file === 'categories.json'
+        : file === 'categories.json'
           ? '/admin/categories'
           : undefined,
     }
@@ -137,6 +143,9 @@ const inProgress = computed(() =>
       </div>
       <div v-else-if="state.kind === 'conflict'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ w('conflict') }}</span>
+        <button class="btn" type="button" @click="discarding = true">
+          {{ w('discardMine') }}
+        </button>
       </div>
       <div v-else-if="state.kind === 'unreachable'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ state.message[frame.lang] }}</span>
@@ -171,16 +180,14 @@ const inProgress = computed(() =>
             <NuxtLink v-if="item.to" class="row" :to="item.to">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
               {{ w('fix') }}<EditorIcon name="right" />
             </NuxtLink>
             <div v-else class="row">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
             </div>
           </template>
@@ -199,5 +206,16 @@ const inProgress = computed(() =>
         <p>{{ w('changesListedHere') }}</p>
       </div>
     </main>
+    <ConfirmDialog
+      v-if="discarding"
+      :title="w('discardTitle')"
+      :body="w('discardBody')"
+      :ok="w('discard')"
+      :cancel="w('cancel')"
+      :close="w('close')"
+      danger
+      @ok="discard"
+      @cancel="discarding = false"
+    />
   </EditorFrame>
 </template>

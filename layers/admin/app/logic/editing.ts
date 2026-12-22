@@ -1,15 +1,15 @@
-import type { Image, Order, Project } from '../../../../shared/schema/content'
-import { readFile, serialise, writeFile, type Draft } from './draft'
+import { orderProjects } from '../../../../app/composables/useProjects'
+import type { Image as Photo, Order as OrderFile } from '../../../../shared/schema/content'
+import {
+  readContentFile,
+  readProject,
+  serialise,
+  writeFile,
+  type Draft,
+  type ProjectFile,
+} from './draft'
 
-type Photo = Image
-export type ProjectFile = Omit<Project, 'cover' | 'hidden' | 'machineTranslated'> & {
-  cover?: Photo
-  hidden?: boolean
-  machineTranslated?: string[]
-}
-type AwardsFile = { awards: { projects?: string[] }[] }
-type OrderFile = Order
-type HomeFile = { slides: { project?: string }[] }
+export type { ProjectFile } from './draft'
 
 export interface YearGroup {
   year: number | null
@@ -26,29 +26,28 @@ const yearKey = (year: number | null) => (year === null ? NO_YEAR : String(year)
 export function listProjects(draft: Draft): ProjectFile[] {
   return [...Object.keys(draft.base.files), ...Object.keys(draft.edits)]
     .filter((path, index, all) => PROJECTS.test(path) && all.indexOf(path) === index)
-    .map((path) => readFile(draft, path) as ProjectFile | null)
+    .map((path) => readProject(draft, path))
     .filter((project): project is ProjectFile => project !== null)
 }
 
 export function findProject(draft: Draft, slug: string): ProjectFile | undefined {
-  return (readFile(draft, projectPath(slug)) as ProjectFile | null) ?? undefined
+  return readProject(draft, projectPath(slug)) ?? undefined
 }
 
-const readOrder = (draft: Draft) => readFile(draft, 'order.json') as OrderFile
+const readOrder = (draft: Draft) => readContentFile(draft, 'order.json') ?? {}
 
 export function yearGroups(projects: ProjectFile[], order: OrderFile): YearGroup[] {
-  const years = [...new Set(projects.map((project) => project.year ?? null))].sort(
-    (a, b) => (b ?? Infinity) - (a ?? Infinity),
-  )
-  return years.map((year) => {
-    const ranked = order[yearKey(year)] ?? []
-    return {
-      year,
-      projects: projects
-        .filter((project) => (project.year ?? null) === year)
-        .sort((a, b) => ranked.indexOf(a.slug) - ranked.indexOf(b.slug)),
-    }
-  })
+  const groups: YearGroup[] = []
+  for (const project of orderProjects(projects, order)) {
+    const year = project.year ?? null
+    const last = groups.at(-1)
+    if (last?.year === year) last.projects.push(project)
+    else groups.push({ year, projects: [project] })
+  }
+  return [
+    ...groups.filter(({ year }) => year === null),
+    ...groups.filter(({ year }) => year !== null),
+  ]
 }
 
 export function groupsOf(draft: Draft): YearGroup[] {
@@ -111,7 +110,7 @@ export function addProject(draft: Draft, category: string): { draft: Draft; slug
   return { draft: moveProject(added, slug, null, 0), slug }
 }
 
-export const isPublished = (draft: Draft, slug: string) =>
+const isPublished = (draft: Draft, slug: string) =>
   draft.base.files[projectPath(slug)] !== undefined
 
 function forget(draft: Draft, path: string): Draft {
@@ -150,7 +149,7 @@ export function deleteProject(draft: Draft, slug: string): Draft {
     'order.json',
     withoutSlug(readOrder(draft), slug),
   )
-  const awards = readFile(next, 'awards.json') as AwardsFile | null
+  const awards = readContentFile(next, 'awards.json')
   if (awards?.awards.some((award) => award.projects?.includes(slug))) {
     next = writeFile(next, 'awards.json', {
       ...awards,
@@ -161,7 +160,7 @@ export function deleteProject(draft: Draft, slug: string): Draft {
       ),
     })
   }
-  const home = readFile(next, 'pages/home.json') as HomeFile | null
+  const home = readContentFile(next, 'pages/home.json')
   if (home?.slides.some((slide) => slide.project === slug)) {
     next = writeFile(next, 'pages/home.json', {
       ...home,
