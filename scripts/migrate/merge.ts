@@ -318,18 +318,44 @@ export function merge(
   const v1Awards = new Map(
     sources.v1.awards.flatMap((award) => award.names.map((name) => [name, award])),
   )
-  const awards: Awards['awards'] = matches.awards.map((match) => {
+  const shown: { project: string; image: Image }[] = []
+  const pictures = new Map<string, Image | undefined>()
+  const newestFirst = matches.awards.toSorted((a, b) => b.year - a.year)
+  for (const match of newestFirst) {
     const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
     const honor = match.honor ? honors.get(match.honor) : undefined
     const shared = v1 !== undefined && v1.names.length > 1
     const v1Image = v1 ? [v1.image] : []
     const honorImages = honor?.images ?? []
+    const own = images(
+      shared ? [...honorImages, ...v1Image] : [...v1Image, ...honorImages],
+      match.id,
+      match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
+    )
+    const gallery = projects
+      .filter((project) => match.projects.includes(project.slug))
+      .flatMap((project) => project.images)
+    const same = (a: Image, b: Image) => {
+      const [first, second] = [used.get(a.id), used.get(b.id)]
+      return a.id === b.id || (first !== undefined && second !== undefined && sameAs(first, second))
+    }
+    const unseen = (candidate: Image) =>
+      !shown.some((seen) => match.projects.includes(seen.project) && same(seen.image, candidate))
+    const fine = (candidate: Image) => {
+      const photo = used.get(candidate.id)
+      return photo !== undefined && photo.width > photo.height && longSide(photo) >= LOW_RESOLUTION
+    }
     const picture =
-      images(
-        shared ? [...honorImages, ...v1Image] : [...v1Image, ...honorImages],
-        match.id,
-        match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
-      ).at(0) ?? projects.find((project) => match.projects.includes(project.slug))?.cover
+      [...own.filter(fine), ...gallery.filter(fine), ...own, ...gallery].find(unseen) ??
+      own.at(0) ??
+      gallery.at(0)
+    pictures.set(match.id, picture)
+    if (picture) shown.push(...match.projects.map((project) => ({ project, image: picture })))
+  }
+  const awards: Awards['awards'] = matches.awards.map((match) => {
+    const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
+    const honor = match.honor ? honors.get(match.honor) : undefined
+    const picture = pictures.get(match.id)
     const source: Source[] = [
       ...(v1 || match.v1News ? (['en-site'] as const) : []),
       ...(honor ? (['cn-site'] as const) : []),

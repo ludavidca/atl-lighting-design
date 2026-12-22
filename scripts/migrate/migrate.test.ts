@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import type { News, Project } from '../../shared/schema/content.ts'
+import type { Awards, News, Project } from '../../shared/schema/content.ts'
 import { referencedImages } from '../../shared/schema/photos.ts'
 import { uploadPhotos } from './bucket.ts'
 import type { UploadStore } from './upload-store.ts'
@@ -207,6 +207,25 @@ describe('migration', () => {
         .filter((id) => id !== photoId(large))
         .map((id) => (id === photoId(small) ? photoId(large) : id)),
     )
+  })
+
+  it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {
+    const [award] = matches.awards
+    const again = { ...award, id: `${award.id}-again`, year: award.year - 1 }
+    const result = merge(
+      sources,
+      { ...matches, awards: [...matches.awards, again] },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+    )
+    const shown = (JSON.parse(result.files['awards.json'] ?? '{}') as Awards).awards.filter(
+      ({ projects }) => projects.includes(award.projects[0] ?? ''),
+    )
+    const original = (JSON.parse(files['awards.json'] ?? '{}') as Awards).awards.find(
+      ({ id }) => id === award.id,
+    )
+    expect(shown.find(({ id }) => id === award.id)?.image).toEqual(original?.image)
+    expect(new Set(shown.map(({ image }) => image?.id)).size).toBe(shown.length)
   })
 
   it('T007-7 uploads only valid photo files, only after --apply, without replacing what is there', async () => {
