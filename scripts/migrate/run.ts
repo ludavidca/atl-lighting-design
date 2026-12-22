@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import sharp from 'sharp'
 import { render } from '../../functions/src/photos/resize.ts'
-import { MAX_PHOTO_BYTES, photoWidths } from '../../shared/schema/photos.ts'
+import { MAX_DERIVED_BYTES, MAX_PHOTO_BYTES, photoWidths } from '../../shared/schema/photos.ts'
 import { CACHE } from './cache.ts'
 import { readContent } from '../lib/content-files.ts'
 import { fitted, merge, photoId } from './merge.ts'
@@ -110,12 +110,36 @@ async function underLimit(id: string, original: Buffer): Promise<Buffer> {
   throw new Error(`Photo ${id} stays over the upload limit even as a quality 60 JPEG`)
 }
 
+async function underCap(original: Buffer, file: { name: string; data: Buffer }) {
+  if (file.data.length <= MAX_DERIVED_BYTES) return file
+  const [width, format] = file.name.split('.')
+  const resized = sharp(original, { limitInputPixels: false })
+    .autoOrient()
+    .toColourspace('srgb')
+    .resize({ width: Number(width) })
+  for (const quality of [60, 50, 40, 30]) {
+    const data = await (
+      format === 'avif' ? resized.clone().avif({ quality }) : resized.clone().webp({ quality })
+    ).toBuffer()
+    if (data.length <= MAX_DERIVED_BYTES) {
+      recompressed.push(`${file.name} at quality ${String(quality)}`)
+      return { ...file, data }
+    }
+  }
+  throw new Error(`${file.name} stays over ${String(MAX_DERIVED_BYTES)} bytes at quality 30`)
+}
+
+const recompressed: string[] = []
+const overCap = (folder: string) =>
+  readdirSync(folder).some((name) => statSync(join(folder, name)).size > MAX_DERIVED_BYTES)
+
 async function prepare(photo: Downloaded) {
   const id = photoId(photo)
   const folder = join(upload, 'derived', id)
   const stored = join(upload, 'originals', id)
   if (
     existsSync(join(folder, 'meta.json')) &&
+    !overCap(folder) &&
     existsSync(stored) &&
     statSync(stored).size <= MAX_PHOTO_BYTES
   )
@@ -130,7 +154,9 @@ async function prepare(photo: Downloaded) {
       .toBuffer()
   }
   original = await underLimit(id, original)
-  const { files, meta } = await render(original)
+  const output = await render(original)
+  const meta = output.meta
+  const files = await Promise.all(output.files.map((file) => underCap(original, file)))
   const expected = photoWidths(meta).length * 2
   if (meta.width !== size.width || meta.height !== size.height || files.length !== expected)
     throw new Error(`Photo ${id} rendered ${String(files.length)} of ${String(expected)} sizes`)
@@ -171,6 +197,7 @@ if (values.report) {
   )
 }
 
+for (const line of recompressed) console.log(`re-encoded under the cap: ${line}`)
 console.log(
   `${String(Object.keys(merged.files).length)} content files, ${String(merged.photos.length)} photos (${String(rendered)} rendered now, in ${upload})`,
 )
