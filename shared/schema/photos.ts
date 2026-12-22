@@ -8,6 +8,7 @@ export type PhotoFormat = (typeof PHOTO_FORMATS)[number]
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff'] as const
 export const MAX_PHOTO_BYTES = 30 * 1024 * 1024
+export const MAX_DERIVED_BYTES = 800 * 1024
 
 export type Edit = Pick<Image, 'rotate' | 'crop'>
 type Shape = Pick<Image, 'width' | 'height' | 'rotate' | 'crop'>

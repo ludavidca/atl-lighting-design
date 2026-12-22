@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -19,7 +19,9 @@ function fakeStore(ids: string[]) {
   const store: PhotoStore = {
     read: (path) => {
       reads.push(path)
-      return Promise.resolve(ids.includes(path.split('/')[1]) ? Buffer.from('x') : undefined)
+      if (!ids.includes(path.split('/')[1])) return Promise.resolve(undefined)
+      const meta = { width: 1200, height: 800, placeholder: 'p', source: 'hash' }
+      return Promise.resolve(Buffer.from(path.endsWith('meta.json') ? JSON.stringify(meta) : 'x'))
     },
     write: () => Promise.resolve(),
     remove: () => Promise.resolve(),
@@ -38,7 +40,7 @@ describe('build photo fetch', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('downloads only referenced photos, and nothing on the next build', async () => {
+  it('downloads only referenced photos, and nothing on the next build; meta leaves out the editor-only source', async () => {
     const { store, reads } = fakeStore(['used', 'unused'])
     const { cache, out } = folders()
     const references = referencedImages(content)
@@ -53,6 +55,11 @@ describe('build photo fetch', () => {
     expect(reads).toEqual([])
     expect(readdirSync(join(out, 'used'))).toContain('1200.avif')
     expect(readdirSync(join(out, 'used/90-0-0-800-1200'))).toContain('800.webp')
+    expect(JSON.parse(readFileSync(join(out, 'used/meta.json'), 'utf8'))).toEqual({
+      width: 1200,
+      height: 800,
+      placeholder: 'p',
+    })
   })
 
   it('reports a referenced photo that was never resized', async () => {

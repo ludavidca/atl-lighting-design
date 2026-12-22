@@ -1,3 +1,5 @@
+import { MAX_DERIVED_BYTES } from '../../shared/schema/photos.ts'
+
 const BLOCKED_DOMAINS = [
   'googleapis.com',
   'gstatic.com',
@@ -7,8 +9,6 @@ const BLOCKED_DOMAINS = [
   'google.com/maps/embed',
   'firebaseio.com',
 ]
-
-const MAX_IMAGE_BYTES = 800 * 1024
 
 export interface OutputFile {
   path: string
@@ -55,7 +55,7 @@ export function findEditorFields(files: OutputFile[], editorFiles: ReadonlySet<s
 
 export function findOversizedImages(files: OutputFile[]) {
   return files
-    .filter((file) => IMAGE.test(file.path) && file.size > MAX_IMAGE_BYTES)
+    .filter((file) => IMAGE.test(file.path) && file.size > MAX_DERIVED_BYTES)
     .map((file) => `${file.path} is ${Math.round(file.size / 1024)} KB`)
 }
 

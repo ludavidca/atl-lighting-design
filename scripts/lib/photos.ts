@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
+import { z } from 'zod'
 import { rotatedSize, type Image } from '../../shared/schema/content.ts'
 import {
   photoFolder,
@@ -52,32 +53,53 @@ export async function fetchPhotos(
     )
   }
 
+  const missing = new Set<string>()
+  if (source.kind === 'store') {
+    const queue = [...folders].filter(([folder, { image }]) => !isCached(folder, image))
+    await Promise.all(
+      Array.from({ length: DOWNLOADS }, async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          const [folder, { image }] = next
+          const files = await download(source.store, folder, photoFiles(image))
+          if (!files) missing.add(folder)
+          for (const [name, data] of files ?? []) save(join(cache, folder, name), data)
+          result.downloaded += files?.length ?? 0
+        }
+      }),
+    )
+  }
+
   for (const [folder, reference] of folders) {
     const names = photoFiles(reference.image)
     const cached = join(cache, folder)
-    if (source.kind === 'store' && !isCached(folder, reference.image)) {
-      const files = await download(source.store, folder, names)
-      if (!files) {
-        result.missing.push(reference)
-        continue
-      }
-      for (const [name, data] of files) save(join(cached, name), data)
-      result.downloaded += files.length
+    if (missing.has(folder)) {
+      result.missing.push(reference)
+      continue
     }
     mkdirSync(join(out, folder), { recursive: true })
-    for (const name of names) copyFileSync(join(cached, name), join(out, folder, name))
+    for (const name of names) {
+      const [from, to] = [join(cached, name), join(out, folder, name)]
+      if (name === 'meta.json') writeFileSync(to, publicMeta(readFileSync(from, 'utf8')))
+      else copyFileSync(from, to)
+    }
   }
   return result
 }
 
+const storedMeta = z.record(z.string(), z.unknown())
+
+function publicMeta(text: string) {
+  const { source: _, ...meta } = storedMeta.parse(JSON.parse(text))
+  return JSON.stringify(meta)
+}
+
+const DOWNLOADS = 16
+
 async function download(store: PhotoStore, folder: string, names: string[]) {
-  const files: [string, Buffer][] = []
-  for (const name of names) {
-    const data = await store.read(`derived/${folder}/${name}`)
-    if (!data) return undefined
-    files.push([name, data])
-  }
-  return files
+  const files = await Promise.all(
+    names.map(async (name) => [name, await store.read(`derived/${folder}/${name}`)] as const),
+  )
+  return files.every((file): file is [string, Buffer] => file[1] !== undefined) ? files : undefined
 }
 
 export async function sample(image: Image): Promise<[string, Buffer][]> {
