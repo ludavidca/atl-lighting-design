@@ -317,6 +317,56 @@ html.vt-close::view-transition-new(root) {
   }
 }
 
+[data-lift] img {
+  transition:
+    transform 1.4s var(--soft),
+    clip-path 1.4s var(--soft),
+    filter 1.4s var(--soft);
+}
+
+[data-lift='framed'] img {
+  clip-path: inset(0);
+}
+
+@media (hover: hover) {
+  [data-lift]:hover img {
+    filter: brightness(1.08);
+  }
+
+  [data-lift='tile']:hover img {
+    transition:
+      transform 2.4s cubic-bezier(0.33, 0, 0.2, 1) 0.15s,
+      filter 2.4s cubic-bezier(0.33, 0, 0.2, 1) 0.15s;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-lift]:hover img {
+    transform: scale(1.03);
+  }
+
+  [data-lift='framed']:hover img {
+    clip-path: inset(1.456%);
+  }
+
+  [data-lift='tile']:hover img {
+    transform: scale(1.04);
+  }
+}
+
+[data-lift='tile']:focus-visible img {
+  filter: brightness(1.08);
+  transition:
+    transform 2.4s cubic-bezier(0.33, 0, 0.2, 1) 0.15s,
+    filter 2.4s cubic-bezier(0.33, 0, 0.2, 1) 0.15s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lift='tile']:focus-visible img {
+    transform: scale(1.04);
+  }
+}
+
 @keyframes lift {
   to {
     opacity: 1;

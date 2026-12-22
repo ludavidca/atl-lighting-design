@@ -24,7 +24,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
           <span v-for="(line, n) in item.lines" :key="n" class="prize">{{ line }}</span>
           <span v-if="item.bodies" class="kicker">{{ item.bodies }}</span>
         </span>
-        <span v-if="item.image" class="photo" data-reveal-photo>
+        <span v-if="item.image" class="photo" data-reveal-photo data-lift="photo">
           <AppImage
             :image="item.image"
             :alt="item.title"

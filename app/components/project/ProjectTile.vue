@@ -14,7 +14,7 @@ defineProps<{
 </script>
 
 <template>
-  <NuxtLink :to="to" class="tile" :class="size">
+  <NuxtLink :to="to" class="tile" :class="size" data-lift="tile">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
     <span class="label" data-carry-cap>
       <span class="name">{{ title }}</span>
@@ -97,14 +97,6 @@ defineProps<{
 .tile:hover .name,
 .tile:focus-visible .name {
   color: var(--hi);
-}
-
-.tile :deep(img) {
-  transition: transform 1.4s var(--soft);
-}
-
-.tile:hover :deep(img) {
-  transform: scale(1.02);
 }
 
 @media (max-width: 760px) {

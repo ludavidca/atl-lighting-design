@@ -26,7 +26,12 @@ const SIZES: Record<Variant, string> = {
 <template>
   <NuxtLink :to="to" class="news-card" :class="variant" data-reveal>
     <span v-if="variant === 'row'" class="date">{{ date }}</span>
-    <span class="photo" :class="{ placeholder: !image }" data-reveal-photo>
+    <span
+      class="photo"
+      :class="{ placeholder: !image }"
+      data-reveal-photo
+      :data-lift="image ? 'framed' : undefined"
+    >
       <AppImage
         v-if="image"
         :image="image"

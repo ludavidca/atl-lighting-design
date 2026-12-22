@@ -14,7 +14,9 @@ const SIZES = '(max-width: 760px) 50vw, 144px'
       :to="link.to"
       :class="i ? 'next' : 'previous'"
     >
-      <span class="photo"><AppImage :image="link.cover" alt="" :sizes="SIZES" fill /></span>
+      <span class="photo" data-lift="framed"
+        ><AppImage :image="link.cover" alt="" :sizes="SIZES" fill
+      /></span>
       <span class="words">
         <small class="kicker">{{ link.label }}</small>
         <span class="name">{{ link.title }}</span>

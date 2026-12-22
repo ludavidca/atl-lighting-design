@@ -28,5 +28,8 @@ a {
   align-items: center;
   min-height: 44px;
   overflow-wrap: anywhere;
+  transition:
+    color 200ms var(--soft),
+    text-decoration-color 200ms var(--soft);
 }
 </style>
