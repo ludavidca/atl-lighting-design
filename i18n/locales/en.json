@@ -101,5 +101,12 @@
       "body": "Body text sits at seventeen pixels with generous line height.",
       "label": "Small label"
     }
+  },
+  "news": {
+    "more": "More news",
+    "placeholder": "ATL"
+  },
+  "awards": {
+    "shortlisted": "Shortlisted, {name}"
   }
 }

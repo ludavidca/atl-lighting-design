@@ -43,25 +43,25 @@ export class ServiceError extends Error {
 }
 
 const HOSTING_CONFIG = '/__/firebase/init.json'
-const EMULATOR_CONFIG: FirebaseOptions = {
-  projectId: 'demo-atl-lighting-design',
-  apiKey: 'demo-key',
-  authDomain: '127.0.0.1',
-  storageBucket: 'demo-atl-lighting-design.appspot.com',
-}
+const EMULATOR_PROJECT = import.meta.env.ATL_EMULATOR_PROJECT
+const [AUTH_PORT, FUNCTIONS_PORT, STORAGE_PORT] = import.meta.env.ATL_EMULATOR_PORTS.split(',').map(
+  Number,
+)
 const EMULATOR_HOST = '127.0.0.1'
 const EMAIL_KEY = 'atl-editor-sign-in-email'
 export type PhotoSize = 'thumb' | 'large'
 const WIDTHS: Record<PhotoSize, number> = { thumb: 480, large: 1600 }
 
 async function config(): Promise<FirebaseOptions> {
-  try {
-    const response = await fetch(HOSTING_CONFIG)
-    if (response.ok) return (await response.json()) as FirebaseOptions
-  } catch {
-    return EMULATOR_CONFIG
+  const response = await fetch(HOSTING_CONFIG).catch(() => undefined)
+  if (response?.ok) return (await response.json()) as FirebaseOptions
+  if (!EMULATOR_PROJECT) throw new Error('no Firebase configuration')
+  return {
+    projectId: EMULATOR_PROJECT,
+    apiKey: 'demo-key',
+    authDomain: EMULATOR_HOST,
+    storageBucket: `${EMULATOR_PROJECT}.appspot.com`,
   }
-  return EMULATOR_CONFIG
 }
 
 const isText = (value: unknown): value is Text =>
@@ -78,10 +78,12 @@ export async function connect() {
   const auth = getAuth(app)
   const functions = getFunctions(app)
   const storage = getStorage(app)
-  if (options.projectId?.startsWith('demo-')) {
-    connectAuthEmulator(auth, `http://${EMULATOR_HOST}:9099`, { disableWarnings: true })
-    connectFunctionsEmulator(functions, EMULATOR_HOST, 5001)
-    connectStorageEmulator(storage, EMULATOR_HOST, 9199)
+  if (EMULATOR_PROJECT) {
+    connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${String(AUTH_PORT)}`, {
+      disableWarnings: true,
+    })
+    connectFunctionsEmulator(functions, EMULATOR_HOST, FUNCTIONS_PORT ?? 0)
+    connectStorageEmulator(storage, EMULATOR_HOST, STORAGE_PORT ?? 0)
   }
 
   const call = async <T>(name: string, data: unknown): Promise<T> => {

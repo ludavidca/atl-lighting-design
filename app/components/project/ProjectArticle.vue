@@ -1,0 +1,145 @@
+<script setup lang="ts">
+import './project-transitions.css'
+import type { Project, Text } from '~~/shared/schema/content'
+import type { AwardLine, PagerLink } from '~/composables/useProjects'
+import type { Public } from '~/composables/usePublicContent'
+
+const props = defineProps<{
+  project: Pick<Public<Project>, 'slug' | 'title' | 'location' | 'year' | 'images' | 'description'>
+  category: Text | undefined
+  awards: AwardLine[]
+  backTo: string
+  previous: PagerLink | undefined
+  next: PagerLink | undefined
+}>()
+
+const { t, locale } = useI18n()
+const title = computed(() => props.project.title[locale.value])
+const paragraphs = computed(
+  () =>
+    props.project.description?.[locale.value]
+      .split(/\n\s*\n/)
+      .map((text) => text.trim())
+      .filter(Boolean) ?? [],
+)
+</script>
+
+<template>
+  <article class="project-page">
+    <PageColumn>
+      <NuxtLink class="back" :to="backTo">
+        <i aria-hidden="true" />{{ t('nav.projects') }}
+      </NuxtLink>
+      <h1>{{ title }}</h1>
+      <MediaViewer
+        :key="project.slug"
+        class="viewer"
+        :photos="project.images"
+        :title="title"
+        full-screen
+        priority
+      />
+      <template #facts>
+        <div>
+          <dt class="kicker">{{ t('projects.location') }}</dt>
+          <dd>{{ project.location[locale] }}</dd>
+        </div>
+        <div v-if="project.year">
+          <dt class="kicker">{{ t('projects.year') }}</dt>
+          <dd>{{ project.year }}</dd>
+        </div>
+        <div v-if="category">
+          <dt class="kicker">{{ t('projects.category') }}</dt>
+          <dd>{{ category[locale] }}</dd>
+        </div>
+        <div v-if="awards.length" class="wide">
+          <dt class="kicker">{{ t('projects.awards') }}</dt>
+          <dd v-for="award in awards" :key="award.id" class="award">
+            {{ award.name }}<small>{{ award.note }}</small>
+          </dd>
+        </div>
+      </template>
+      <template v-if="paragraphs.length" #body>
+        <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
+      </template>
+    </PageColumn>
+    <PageColumn v-if="previous && next" class="pager">
+      <ProjectPager :label="t('nav.projects')" :previous="previous" :next="next" />
+    </PageColumn>
+  </article>
+</template>
+
+<style scoped>
+.project-page {
+  padding-top: 80px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  transition: color 200ms var(--soft);
+}
+
+.back:hover {
+  color: var(--hi);
+}
+
+.back i {
+  width: 8px;
+  height: 8px;
+  border-bottom: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+h1 {
+  margin-bottom: var(--s3);
+  font-size: var(--fs-page);
+  line-height: 1.15;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.viewer :deep(.frame) {
+  view-transition-name: project-photo;
+}
+
+.award {
+  margin-bottom: var(--s3);
+}
+
+.award small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  margin-top: var(--s6);
+}
+
+@media (max-width: 760px) {
+  .project-page {
+    padding-top: var(--s7);
+  }
+
+  .back {
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    margin-bottom: var(--s3);
+    font-size: var(--fs-head);
+  }
+
+  .pager {
+    margin-top: var(--s7);
+  }
+}
+</style>

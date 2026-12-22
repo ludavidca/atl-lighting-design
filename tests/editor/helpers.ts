@@ -1,29 +1,7 @@
-import { test as base, expect, type Page } from '@playwright/test'
-
-const OFFSET = Number(process.env.EDITOR_PORT_OFFSET ?? '0')
-const EMULATOR_PORTS = [9099, 5001, 9199]
-const shifted = (port: number) => String(port + OFFSET)
-
-export const test = base.extend({
-  context: async ({ context }, use) => {
-    if (OFFSET) {
-      for (const port of EMULATOR_PORTS) {
-        await context.route(`http://127.0.0.1:${String(port)}/**`, (route) =>
-          route.continue({
-            url: route
-              .request()
-              .url()
-              .replace(`:${String(port)}/`, `:${shifted(port)}/`),
-          }),
-        )
-      }
-    }
-    await use(context)
-  },
-})
+import { expect, type Page } from '@playwright/test'
 
 const PROJECT_ID = 'demo-atl-lighting-design'
-const AUTH = `http://127.0.0.1:${shifted(9099)}`
+const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}`
 const FAKE_GITHUB = `http://127.0.0.1:${process.env.FAKE_GITHUB_PORT ?? '9290'}`
 
 async function identity(path: string, body: object) {

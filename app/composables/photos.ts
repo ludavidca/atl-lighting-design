@@ -1,3 +1,4 @@
+import type { InjectionKey } from 'vue'
 import type { Image } from '../../shared/schema/content'
 import { editedSize, photoPath, photoWidths, type PhotoFormat } from '../../shared/schema/photos'
 
@@ -13,6 +14,8 @@ export interface PhotoSources {
   webp: string
   fallback: string
 }
+
+export const PHOTO_SOURCES: InjectionKey<(image: Image) => PhotoSources> = Symbol('photo-sources')
 
 export function photoSources(image: Image): PhotoSources {
   const widths = photoWidths(image)

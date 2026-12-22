@@ -101,5 +101,12 @@
       "body": "正文使用十七像素字号和舒展的行距。",
       "label": "小标签"
     }
+  },
+  "news": {
+    "more": "更多新闻",
+    "placeholder": "ATL"
+  },
+  "awards": {
+    "shortlisted": "入围：{name}"
   }
 }

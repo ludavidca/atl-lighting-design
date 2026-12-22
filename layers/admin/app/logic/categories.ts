@@ -1,20 +1,18 @@
 import type { Categories } from '../../../../shared/schema/content'
-import { readFile, writeFile, type Draft } from './draft'
+import { readContentFile, startDraft, writeFile, type Draft } from './draft'
 import { listProjects, slugFromName } from './editing'
 
-export type Category = Categories[number]
+type Category = Categories[number]
 
 const PATH = 'categories.json'
 const NEW_CATEGORY = 'new-category'
 
-export const listCategories = (draft: Draft) => readFile(draft, PATH) as Category[]
+export const listCategories = (draft: Draft) => readContentFile(draft, PATH) ?? []
 
 const save = (draft: Draft, list: Category[]) => writeFile(draft, PATH, list)
 
-const isPublished = (draft: Draft, id: string) => {
-  const base = draft.base.files[PATH]
-  return base !== undefined && (JSON.parse(base.text) as Category[]).some((item) => item.id === id)
-}
+const isPublished = (draft: Draft, id: string) =>
+  (readContentFile(startDraft(draft.base), PATH) ?? []).some((item) => item.id === id)
 
 export function projectCount(draft: Draft, id: string): number {
   return listProjects(draft).filter((project) => project.category === id).length

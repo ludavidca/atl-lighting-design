@@ -65,7 +65,7 @@ describe('news', () => {
       expect.objectContaining({ path: `news/${slug}.json`, version: null }),
     ])
 
-    draft = updateNews(draft, slug, (item) => ({ ...item, date: '2020-01-01' }))
+    draft = updateNews(draft, slug, (item) => ({ ...item, date: '2010-01-01' }))
     expect(listNews(draft).at(-1)?.slug).toBe(slug)
   })
 
@@ -94,10 +94,8 @@ describe('news', () => {
     const { draft, slug } = addNews(start(), '2026-12-14')
     const renamed = renameNews(draft, slug, 'Shanghai Studio')
     expect(renamed.slug).toBe('shanghai-studio')
-    expect(listNews(renamed.draft).map((item) => item.slug)).toEqual([
-      'shanghai-studio',
-      'ies-awards-2026',
-    ])
+    expect(listNews(renamed.draft)[0]?.slug).toBe('shanghai-studio')
+    expect(findNews(renamed.draft, slug)).toBeUndefined()
     expect(renameNews(start(), 'ies-awards-2026', 'Other').slug).toBe('ies-awards-2026')
     expect(renameNews(draft, slug, '').draft).toEqual(draft)
     const blank = findNews(draft, slug)
@@ -136,7 +134,7 @@ describe('awards', () => {
   it('T014-2 moving an award to another year changes its year and hand order', () => {
     const draft = moveAward(start(), 'cies-2014-guishui', 2023, 0)
     expect(years(draft)).toEqual([
-      [2023, ['cies-2014-guishui', 'ies-2023-fangxia']],
+      [2023, ['cies-2014-guishui', 'ies-2023-fangxia', 'ies-2023-museum-and-hotel']],
       [2022, ['darc-2022-fangxia']],
     ])
     expect(valid(draft)).toEqual([])

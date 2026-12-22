@@ -239,6 +239,7 @@ const refusalText = (problem: keyof typeof MESSAGES) => MESSAGES[problem][editor
       :body="w('deleteArticleBody')"
       :ok="w('delete')"
       :cancel="w('cancel')"
+      :close="w('close')"
       :alternative="article.hidden ? undefined : w('hideInstead')"
       danger
       @ok="remove"

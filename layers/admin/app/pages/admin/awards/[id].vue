@@ -281,6 +281,7 @@ async function remove() {
       :body="w('deleteAwardBody')"
       :ok="w('delete')"
       :cancel="w('cancel')"
+      :close="w('close')"
       danger
       @ok="remove"
       @cancel="asking = false"

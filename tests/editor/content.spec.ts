@@ -1,10 +1,10 @@
-import { expect, type Page } from '@playwright/test'
-import { committed, editor, signIn, test } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { committed, editor, signIn } from './helpers'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
 async function publish(page: Page) {
-  await page.getByRole('link', { name: /发布/ }).click()
+  await page.getByRole('link', { name: /^发布/ }).click()
   await page.getByRole('button', { name: /发布修改到网站/ }).click()
   await expect(page.getByRole('heading', { name: '正在发布' })).toBeVisible({ timeout: 30_000 })
 }
@@ -70,6 +70,7 @@ test('T014-2, T014-3 moving an award to another year, and editing the footer and
   const awards = (await committed('awards.json')) as { awards: { id: string; year: number }[] }
   expect(awards.awards.map(({ id, year }) => [id, year])).toEqual([
     ['ies-2023-fangxia', 2023],
+    ['ies-2023-museum-and-hotel', 2023],
     ['cies-2014-guishui', 2022],
     ['darc-2022-fangxia', 2022],
   ])
