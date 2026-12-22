@@ -54,7 +54,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "firebase": "^13.5.0",
-    "firebase-tools": "15.24.0",
+    "firebase-tools": "15.39.0",
     "happy-dom": "^21.0.4",
     "jpeg-js": "^0.4.4",
     "knip": "^6.56.0",
