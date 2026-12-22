@@ -74,7 +74,9 @@ const say = useLocalText()
 
     <dl v-if="home.figures.length" class="figures">
       <div v-for="(figure, n) in home.figures" :key="n">
-        <dt class="kicker">{{ say(figure.label) }}</dt>
+        <dt>
+          <span class="kicker">{{ say(figure.label) }}</span>
+        </dt>
         <dd>{{ figure.value }}</dd>
       </div>
     </dl>
@@ -90,7 +92,7 @@ const say = useLocalText()
 .values,
 .designers,
 .figures {
-  width: min(1344px, 100% - 2 * var(--pad));
+  width: calc(100% - 2 * var(--pad));
   margin-inline: auto;
 }
 
@@ -119,6 +121,12 @@ h2 {
   font-size: var(--fs-lead);
 }
 
+:lang(zh-Hans) .intro p:last-child:not(:first-child) {
+  margin-top: calc(var(--s4) - 1em);
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+}
+
 .band-frame {
   position: relative;
   height: min(86vh, 63.1vw);
@@ -127,7 +135,7 @@ h2 {
 
 .values,
 .designers {
-  padding-top: var(--s8);
+  padding-top: var(--s7);
 }
 
 .split {
@@ -290,11 +298,6 @@ figcaption {
     height: auto;
     aspect-ratio: var(--band-ratio);
     margin: var(--s5) var(--pad) 0;
-  }
-
-  .values,
-  .designers {
-    padding-top: var(--s7);
   }
 
   h2 {

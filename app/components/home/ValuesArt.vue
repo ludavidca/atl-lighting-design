@@ -1,9 +1,17 @@
 <script setup lang="ts">
+const ART = { width: 2200, height: 1662 }
 const TILES = [
-  { tile: 'peopleCentric', word: 'art' },
-  { tile: 'purposeDriven', word: 'technology' },
-  { tile: 'sustainability', word: 'lighting' },
+  { tile: 'peopleCentric', word: 'art', box: [640, 114, 1571, 802] },
+  { tile: 'purposeDriven', word: 'technology', box: [135, 841, 1064, 1529] },
+  { tile: 'sustainability', word: 'lighting', box: [1093, 843, 2072, 1532] },
 ] as const
+
+const place = ([left, top, right, bottom]: readonly number[]) => ({
+  left: `${String(((left ?? 0) / ART.width) * 100)}%`,
+  top: `${String(((top ?? 0) / ART.height) * 100)}%`,
+  width: `${String((((right ?? 0) - (left ?? 0)) / ART.width) * 100)}%`,
+  height: `${String((((bottom ?? 0) - (top ?? 0)) / ART.height) * 100)}%`,
+})
 
 const files = import.meta.glob<string>('~/assets/images/values/*/*.{avif,webp}', {
   eager: true,
@@ -22,9 +30,10 @@ const srcset = (tile: string, format: 'avif' | 'webp') =>
     .map(({ width, url }) => `${url} ${String(width)}w`)
     .join(', ')
 
-const tiles = TILES.map(({ tile, word }) => ({
+const tiles = TILES.map(({ tile, word, box }) => ({
   tile,
   word,
+  style: place(box),
   avif: srcset(tile, 'avif'),
   webp: srcset(tile, 'webp'),
 }))
@@ -48,7 +57,10 @@ function hold(n: number) {
 }
 function release(event: Event) {
   if (held.value < 0) return
-  if (event instanceof KeyboardEvent && event.key !== 'Escape') return
+  if (event instanceof KeyboardEvent) {
+    if (event.key === 'Escape') hold(-1)
+    return
+  }
   if (event.target instanceof Element && event.target.closest('.tile')) return
   hold(-1)
 }
@@ -66,11 +78,11 @@ onBeforeUnmount(() => {
 <template>
   <div class="values-art" role="group" :aria-label="t('home.valuesArt')">
     <button
-      v-for="({ tile, word, avif, webp }, n) in tiles"
+      v-for="({ tile, word, style, avif, webp }, n) in tiles"
       :key="tile"
       type="button"
       class="tile"
-      :class="tile"
+      :style="style"
       :aria-label="t(`home.tiles.${word}`)"
       :aria-pressed="held === n"
       @pointerenter="hover($event, n)"
@@ -80,10 +92,10 @@ onBeforeUnmount(() => {
       @click="hold(held === n ? -1 : n)"
     >
       <picture>
-        <source type="image/avif" :srcset="avif" sizes="(max-width: 760px) 50vw, 25vw" />
+        <source type="image/avif" :srcset="avif" sizes="(max-width: 760px) 48vw, 24vw" />
         <img
           :srcset="webp"
-          sizes="(max-width: 760px) 50vw, 25vw"
+          sizes="(max-width: 760px) 48vw, 24vw"
           alt=""
           width="1100"
           height="800"
@@ -96,15 +108,17 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .values-art {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
+  width: 113.6%;
+  max-width: none;
+  margin-left: -6.97%;
+  aspect-ratio: 2200 / 1662;
 }
 
 .tile {
-  position: relative;
+  position: absolute;
   display: block;
-  grid-column: span 2;
-  min-height: 0;
+  padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -117,15 +131,11 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-.peopleCentric {
-  grid-column: 2 / span 2;
-}
-
 img {
   display: block;
   width: 100%;
-  height: auto;
-  mix-blend-mode: lighten;
+  height: 100%;
+  object-fit: cover;
 }
 
 [data-shade] {
