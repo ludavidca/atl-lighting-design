@@ -491,6 +491,14 @@ describe('migration', () => {
         readJson('scripts/migrate/translations.json', translations),
       ),
     ).toThrow('mistyped')
+    expect(() =>
+      merge(
+        sources,
+        { ...matches, trimmed: ['drive:_trimmed/gone-trimmed.jpg'] },
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+      ),
+    ).toThrow('gone-trimmed')
     const snapshot = (changes: Partial<Prototype>) => () =>
       merge(
         sources,
@@ -650,12 +658,19 @@ describe('migration', () => {
         readJson(join(FIXTURE, 'pages.json'), pages),
         readJson('scripts/migrate/translations.json', translations),
         new Map(),
-        { projects: [], awards: [], bodies: {}, news: [told(site.map(() => '讲述。'))], exact: [] },
+        {
+          projects: [],
+          awards: [],
+          bodies: {},
+          news: [told(site.map((line) => line.slice(0, Math.ceil(line.length / 2))))],
+          exact: [],
+        },
       ).files,
       story.slug,
     )
+    const half = site[0]?.slice(0, Math.ceil(site[0].length / 2))
     expect([unlike.body[0], unlike.machineTranslated.includes('body.0.text.cn')]).toEqual([
-      { type: 'paragraph', text: { en: 'Told.', cn: '讲述。' } },
+      { type: 'paragraph', text: { en: 'Told.', cn: half } },
       true,
     ])
     expect([

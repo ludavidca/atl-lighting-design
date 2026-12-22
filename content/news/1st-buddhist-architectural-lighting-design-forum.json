@@ -36,7 +36,9 @@
     "height": 667
   },
   "hidden": false,
-  "machineTranslated": [],
+  "machineTranslated": [
+    "body.0.text.cn"
+  ],
   "source": [
     "en-site",
     "cn-site"

@@ -109,6 +109,7 @@ export type Prototype = z.infer<typeof prototype>
 
 export const matches = z.strictObject({
   places: z.partialRecord(z.string(), z.string()),
+  trimmed: z.array(z.string()).default([]),
   projects: z.array(
     z.strictObject({
       slug: z.string(),
