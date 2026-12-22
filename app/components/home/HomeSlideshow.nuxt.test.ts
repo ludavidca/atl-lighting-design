@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { keepPlace } from '~/composables/places'
 import HomeSlideshow, { type Slide } from './HomeSlideshow.vue'
 
 const slide = (id: string): Slide => ({ image: { id, width: 3000, height: 2000 } })
@@ -26,6 +27,10 @@ afterEach(() => {
 })
 
 describe('HomeSlideshow', () => {
+  beforeEach(() => {
+    keepPlace('slide', '/', 0)
+    keepPlace('paused', '/', false)
+  })
   it('T010-1 moves on every six seconds, steps both ways and wraps around', async () => {
     vi.useFakeTimers()
     reduceMotion(false)
