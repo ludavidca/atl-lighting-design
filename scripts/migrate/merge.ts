@@ -106,6 +106,16 @@ export function merge(
   const used = new Map<string, Downloaded>()
   const downloaded = sources.photos.filter(isDownloaded)
   const byUrl = new Map(sources.photos.map((photo) => [photo.url, photo]))
+  const chosen = [
+    ...matches.projects.flatMap((match) => [
+      ...(match.drop ?? []),
+      ...(match.first ? [match.first] : []),
+    ]),
+    ...matches.awards.flatMap((match) => (match.photo ? [match.photo] : [])),
+  ]
+  const unknown = chosen.filter(({ url }) => !byUrl.has(url)).map(({ url }) => url)
+  if (unknown.length)
+    throw new Error(`matches.json names photos no source has: ${unknown.join(', ')}`)
 
   const translate = (key: string, from: 'en' | 'cn', text: string): string | undefined => {
     const done = translations[key]

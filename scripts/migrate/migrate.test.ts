@@ -9,7 +9,7 @@ import { referencedImages } from '../../shared/schema/photos.ts'
 import { uploadPhotos } from './bucket.ts'
 import type { UploadStore } from './upload-store.ts'
 import { fitted, merge, photoId, sourceUrls } from './merge.ts'
-import { isDownloaded, sameShot, shot } from './photos.ts'
+import { isDownloaded, sameShot, shot, shows } from './photos.ts'
 import { matches as matchesSchema, pages, readJson, translations } from './schema.ts'
 import { readSources } from './sources.ts'
 import { unaccounted, unredirected } from './audit.ts'
@@ -132,7 +132,7 @@ describe('migration', () => {
     }
   })
 
-  it('T007-11 finds the same shot without its bars, cropped or shrunk, and not a nearby view, a relit one or a strip of it', async () => {
+  it('T007-11 finds the same shot without its bars, cropped or shrunk, and not a nearby view, a relit one or a strip of it, and counts a dark sky as picture', async () => {
     const photo = (name: string) => readFileSync(join(FIXTURE, 'photos', `${name}.jpg`))
     const hall = await shot(photo('hall-warm'))
     const { width, height } = await sharp(photo('hall-warm')).metadata()
@@ -156,6 +156,12 @@ describe('migration', () => {
       false,
     )
     expect(sameShot(base, await variant(sharp(courtyard).linear(0.4, 0)))).toBe(false)
+    const sky = sharp(courtyard).extend({ top: 100, background: { r: 25, g: 25, b: 25 } })
+    const [night, lighter] = await Promise.all([
+      variant(sky.clone()),
+      variant(sky.clone().linear(1.8, 0)),
+    ])
+    expect([night.bars, shows(night, lighter)]).toEqual([false, 1])
     const strip = sharp(courtyard).extract({ left: 0, top: 210, width: 800, height: 80 })
     expect(sameShot(base, await variant(strip))).toBe(false)
   })
@@ -244,7 +250,7 @@ describe('migration', () => {
     )
   })
 
-  it('T007-17 looks among unlinked photos for a bar-free copy of a large barred photo', async () => {
+  it('T007-17 looks among unlinked photos for a bar-free copy of a large barred or banner-shaped photo', async () => {
     const { slug } = matches.projects[0]
     const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
     const [first] = (sourceUrls(sources, matches).get(slug) ?? []).flatMap(
@@ -270,6 +276,44 @@ describe('migration', () => {
     expect((JSON.parse(result.files[`projects/${slug}.json`] ?? '{}') as Project).cover.id).toBe(
       spare && photoId(spare),
     )
+    const courtyard = sharp(readFileSync(join(FIXTURE, 'photos', 'courtyard.jpg')))
+    const [wide, project] = matches.projects.flatMap(({ slug: owner }) =>
+      (sourceUrls(sources, matches).get(owner) ?? [])
+        .flatMap((url) => byUrl.get(url) ?? [])
+        .filter((photo) => photo.width > photo.height * 2)
+        .map((photo) => [photo, owner] as const),
+    )[0] ?? [first, slug]
+    const banner = await courtyard
+      .clone()
+      .extract({ left: 0, top: 110, width: 800, height: 380 })
+      .resize({ width: 1920 })
+      .toBuffer()
+    const widened = merge(
+      sources,
+      matches,
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+      new Map([
+        [wide.sha256, await shot(banner)],
+        [
+          spare?.sha256 ?? '',
+          await shot(
+            await courtyard
+              .clone()
+              .extract({ left: 0, top: 50, width: 800, height: 500 })
+              .resize({ width: 2000 })
+              .toBuffer(),
+          ),
+        ],
+      ]),
+    )
+    const ids = (
+      JSON.parse(widened.files[`projects/${project}.json`] ?? '{}') as Project
+    ).images.map(({ id }) => id)
+    expect([ids.includes(photoId(wide)), spare && ids.includes(photoId(spare))]).toEqual([
+      false,
+      true,
+    ])
   })
 
   it('T007-15 keeps two matching photos from one source at one size, and leaves out dropped ones', async () => {
@@ -303,7 +347,7 @@ describe('migration', () => {
     expect(Object.values(without).some((text) => text.includes(photoId(dropped)))).toBe(false)
   })
 
-  it('T007-16 opens a gallery on its chosen first photo and gives an award its chosen photo', () => {
+  it('T007-16 opens a gallery on its chosen first photo, gives an award its chosen photo, and refuses a chosen photo no source has', () => {
     const [project] = matches.projects
     const [award] = matches.awards
     const urls = sourceUrls(sources, matches).get(project.slug) ?? []
@@ -326,6 +370,14 @@ describe('migration', () => {
       Array(3).fill(gallery.images[0]?.id),
     )
     expect(gallery.images[0]?.id).not.toBe(records<Project>('projects')[0]?.images[0]?.id)
+    expect(() =>
+      merge(
+        sources,
+        { ...matches, projects: [{ ...project, first: { url: 'mistyped', reason: 'test' } }] },
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+      ),
+    ).toThrow('mistyped')
   })
 
   it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {
