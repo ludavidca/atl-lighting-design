@@ -70,7 +70,7 @@ async function step(by: number) {
   if (!kept.value.has(to)) {
     kept.value.add(to)
     await nextTick()
-    await new Promise(requestAnimationFrame)
+    stage.value?.querySelectorAll('.slide').forEach((slide) => getComputedStyle(slide).opacity)
   }
   index.value = to
 }

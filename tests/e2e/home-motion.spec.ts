@@ -170,7 +170,8 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
         (n) => `${n.tagName.toLowerCase()}${[...n.classList].map((c) => `.${c}`).join('')}`,
       ),
     )
-  const rise = (target: string, delay = 0) => [
+  const staggered = 'a step of 80ms'
+  const rise = (target: string, delay: number | string = 0) => [
     target,
     'transform,opacity',
     'translateY(14px)',
@@ -191,27 +192,28 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
   const draw = (target: string) => [target, 'transform', 'scaleX(0)', 'scaleX(1)', 900, 0, SOFT]
   expect(down[0]).toBe(0)
   expect(down.some((n) => n > 0)).toBe(true)
-  expect(
-    list
-      .filter((m) => !/^(header|span)/.test(m.target))
-      .map((m) => [
-        `${m.target}${m.pseudo ?? ''}`,
-        m.property,
-        m.from,
-        m.to,
-        m.duration,
-        m.delay,
-        m.easing,
-      ]),
-  ).toEqual([
+  const seen = list
+    .filter((m) => !/^(header|span)/.test(m.target))
+    .map((m) => [
+      `${m.target}${m.pseudo ?? ''}`,
+      m.property,
+      m.from,
+      m.to,
+      m.duration,
+      lead.includes(m.target) && m.delay % 80 === 0 && m.delay <= 300 ? staggered : m.delay,
+      m.easing,
+    ])
+  expect(seen.filter(([target]) => target === 'i')).toEqual([
+    fade('i', '1', '0', 900),
+    fade('i', '1', '0', 900, 260),
+    fade('i', '1', '0', 900, 520),
+  ])
+  expect(seen.filter(([target]) => target !== 'i')).toEqual([
     rise('h1'),
     rise('p', 90),
     rise('p', 180),
     fade('img', '1', '0', 1600, 160),
     rise('h2'),
-    fade('picture.peopleCentric::after', '1', '0', 900),
-    fade('picture.purposeDriven::after', '1', '0', 900, 260),
-    fade('picture.sustainability::after', '1', '0', 900, 520),
     ...Array.from({ length: values }, () => [
       draw('li::before'),
       rise('h3', 120),
@@ -219,7 +221,7 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
     ]).flat(),
     rise('h2'),
     fade('div.frame', '0.12', '1', 1200),
-    ...lead.map((target) => rise(target)),
+    ...lead.map((target) => rise(target, staggered)),
     draw('dl.figures::before'),
     rise('div', 120),
     rise('div', 240),
@@ -236,11 +238,9 @@ test('hovering a values tile dims the other two', async ({ page }) => {
   await watchMotion(page)
   await page.locator('.values-art .purposeDriven').hover()
   await calm(page)
-  const dim = find(await motions(page), /^picture.*::after$/, 'opacity')
-  expect(dim.map((m) => [m.target.split('.')[1], m.to])).toEqual([
-    ['peopleCentric', '0.68'],
-    ['sustainability', '0.68'],
-  ])
+  const dim = find(await motions(page), /^i\b/, 'opacity')
+  expect(dim.map((m) => m.to)).toEqual(['0.68', '0.68'])
+  await expect(page.locator('.values-art .purposeDriven [data-shade]')).not.toHaveClass(/dim/)
   expect(timing(dim)).toEqual([
     [320, 0, SOFT],
     [320, 0, SOFT],
@@ -249,7 +249,7 @@ test('hovering a values tile dims the other two', async ({ page }) => {
   await watchMotion(page)
   await page.mouse.move(0, 0)
   await calm(page)
-  const back = find(await motions(page), /^picture.*::after$/, 'opacity')
+  const back = find(await motions(page), /^i\b/, 'opacity')
   expect(back.map((m) => m.to)).toEqual(['0', '0'])
   expect(timing(back)).toEqual([
     [640, 0, SOFT],
