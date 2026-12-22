@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import '../assets/editor.css'
 import '../assets/content.css'
+import type { NotAdded } from '../logic/uploads'
 import type { Device, PreviewView, Screen, Section, SiteStatus } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 import type { IconName } from './EditorIcon.vue'
@@ -15,6 +16,7 @@ const props = defineProps<{
   online: boolean
   loadFailed: boolean
   preview: PreviewView | null
+  notAdded: NotAdded[]
 }>()
 
 const emit = defineEmits<{
@@ -25,6 +27,7 @@ const emit = defineEmits<{
   previewLanguage: [lang: Lang]
   previewDevice: [device: Device]
   closePreview: []
+  closeNotAdded: []
 }>()
 
 const w = (key: WordKey) => words[key][props.lang]
@@ -149,6 +152,12 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot />
       </div>
+      <NotAddedDialog
+        v-if="notAdded.length"
+        :files="notAdded"
+        :lang="lang"
+        @close="emit('closeNotAdded')"
+      />
       <PreviewPanel
         v-if="preview"
         :lang="lang"

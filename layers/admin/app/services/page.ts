@@ -16,7 +16,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
   const router = useRouter()
   const route = useRoute()
   const previewPage = (): PreviewPage =>
-    typeof route.params.slug === 'string'
+    section === 'projects' && typeof route.params.slug === 'string'
       ? { kind: 'project', slug: route.params.slug }
       : { kind: 'projects' }
   watchEffect(() => {
@@ -81,6 +81,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       online: editor.online.value,
       loadFailed: editor.loading.value === 'failed',
       preview: editor.preview.value?.view ?? null,
+      notAdded: editor.notAdded.value,
     })),
     signInStep,
     onFrame: {
@@ -107,6 +108,9 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       },
       closePreview: () => {
         editor.setPreviewView(null)
+      },
+      closeNotAdded: () => {
+        editor.notAdded.value = []
       },
     },
     onSignIn: {

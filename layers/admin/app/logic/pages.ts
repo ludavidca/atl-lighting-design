@@ -3,6 +3,8 @@ import { updateAward } from './awards'
 import { readFile, writeFile, type Draft } from './draft'
 import { addPhotos, slugFromName, updateProject } from './editing'
 import { addNewsPhoto, updateNews } from './news'
+import { replaceAt } from './lists'
+import { blank, typed, type Side } from './text'
 
 export interface PageFiles {
   'pages/home.json': Home
@@ -33,8 +35,30 @@ export function addOffice(offices: Offices): Offices {
     offices.map((office) => office.id),
     'office',
   )
-  const blank = { en: '', cn: '' }
-  return [...offices, { id, name: blank, address: blank, map: 'amap', phone: '', email: '' }]
+  return [...offices, { id, name: blank(), address: blank(), map: 'amap', phone: '', email: '' }]
+}
+
+export type DesignerText = 'name' | 'role' | 'bio' | 'caption'
+const REQUIRED: DesignerText[] = ['name', 'bio']
+
+export function setDesigner(home: Home, field: DesignerText, side: Side, value: string): Home {
+  const text = typed(home.designer[field], side, value)
+  const { [field]: _old, ...rest } = home.designer
+  const kept = REQUIRED.includes(field) || text.en.trim() || text.cn.trim()
+  return { ...home, designer: { ...rest, ...(kept && { [field]: text }) } as Home['designer'] }
+}
+
+export function toggleSlideProject(home: Home, at: number, slug: string): Home {
+  const slide = home.slides[at]
+  if (!slide) return home
+  const { project, ...rest } = slide
+  const next = project === slug ? rest : { ...rest, project: slug }
+  return { ...home, slides: replaceAt(home.slides, at, next) }
+}
+
+export function setCareers(page: Contact, field: 'email' | 'phone', value: string): Contact {
+  const { [field]: _old, ...careers } = page.careers
+  return { ...page, careers: value.trim() ? { ...careers, [field]: value } : careers }
 }
 
 type Attach = (draft: Draft, image: Image) => Draft
@@ -55,9 +79,11 @@ const TARGETS: Record<string, (rest: string) => Attach> = {
       designer: { ...home.designer, photo: image },
     })),
   office: (id) => (draft, image) =>
-    updatePage(draft, 'offices.json', (offices) =>
-      offices.map((office) => (office.id === id ? { ...office, photo: image } : office)),
-    ),
+    readPage(draft, 'offices.json')?.some((office) => office.id === id)
+      ? updatePage(draft, 'offices.json', (offices) =>
+          offices.map((office) => (office.id === id ? { ...office, photo: image } : office)),
+        )
+      : draft,
   careers: () => (draft, image) =>
     updatePage(draft, 'pages/contact.json', (contact) => ({
       ...contact,
@@ -65,11 +91,13 @@ const TARGETS: Record<string, (rest: string) => Attach> = {
     })),
 }
 
-export function attachPhoto(draft: Draft, target: string, image: Image): Draft {
-  const at = target.indexOf(':')
-  if (at === -1) return updateProject(draft, target, (item) => addPhotos(item, [image]))
-  const attach = TARGETS[target.slice(0, at)]
-  return attach ? attach(target.slice(at + 1))(draft, image) : draft
+export function attachPhoto(draft: Draft, target: string, image: Image): Draft | 'gone' {
+  const [kind = '', rest] = target.split(':')
+  const next =
+    rest === undefined
+      ? updateProject(draft, target, (item) => addPhotos(item, [image]))
+      : TARGETS[kind]?.(rest)(draft, image)
+  return !next || next === draft ? 'gone' : next
 }
 
 function swap(value: unknown, image: Image): unknown {

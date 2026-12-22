@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LANGUAGE_TAGS } from '~~/shared/schema/locales'
 import type { Version } from '~~/shared/schema/publish'
 import { publishedBy } from '../logic/restore'
 import { words, type Lang, type WordKey } from '../words'
@@ -17,7 +18,7 @@ const shown = computed(() =>
   Array.isArray(props.versions) ? props.versions.slice(0, all.value ? undefined : SHOWN) : [],
 )
 const when = (at: string) =>
-  new Date(at).toLocaleString(props.lang === 'cn' ? 'zh-CN' : 'en-GB', {
+  new Date(at).toLocaleString(LANGUAGE_TAGS[props.lang], {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

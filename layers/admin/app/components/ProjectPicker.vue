@@ -12,9 +12,9 @@ const emit = defineEmits<{ toggle: [slug: string]; close: [] }>()
 const w = (key: WordKey) => words[key][props.lang]
 const query = ref('')
 const shown = computed(() => {
-  const words = query.value.trim().toLowerCase()
-  return words
-    ? props.projects.filter((project) => project.name.toLowerCase().includes(words))
+  const wanted = query.value.trim().toLowerCase()
+  return wanted
+    ? props.projects.filter((project) => project.name.toLowerCase().includes(wanted))
     : props.projects
 })
 </script>

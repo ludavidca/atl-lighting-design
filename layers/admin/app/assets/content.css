@@ -44,7 +44,17 @@
   object-fit: cover;
   display: block;
 }
-.editor .photo-one .acts {
+.editor .photo-one .tile {
+  width: min(300px, 100%);
+}
+.editor .photo-one .tile,
+.editor .photo-one .frame {
+  align-self: flex-start;
+}
+.editor .sec > .listedit {
+  margin-bottom: var(--s3);
+}
+.editor .photo-one > .acts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

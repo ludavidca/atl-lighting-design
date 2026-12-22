@@ -81,7 +81,7 @@ const FIELDS: Record<string, WordKey> = {
   bio: 'biography',
   role: 'role',
   caption: 'caption',
-  about: 'aboutParagraph',
+  about: 'paragraph',
 }
 
 function fieldName(field: string): string {

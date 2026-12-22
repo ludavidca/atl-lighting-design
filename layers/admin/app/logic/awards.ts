@@ -1,8 +1,11 @@
 import type { Awards, Text } from '../../../../shared/schema/content'
 import { readFile, writeFile, type Draft } from './draft'
 import { slugFromName } from './editing'
+import { fieldProblems, problemFor, problems } from './publishing'
+import { blank, type Side } from './text'
 
 export type Award = Omit<Awards['awards'][number], 'projects'> & { projects?: string[] }
+type AwardBody = Awards['bodies'][number]
 export type AwardsFile = Omit<Awards, 'awards'> & { awards: Award[] }
 
 const AWARDS = 'awards.json'
@@ -13,7 +16,7 @@ export const readAwards = (draft: Draft): AwardsFile =>
 
 const writeAwards = (draft: Draft, file: AwardsFile) => writeFile(draft, AWARDS, file)
 
-export function awardYears(awards: readonly Award[]): { year: number; items: Award[] }[] {
+export function awardsByYear(awards: readonly Award[]): { year: number; items: Award[] }[] {
   return [...new Set(awards.map((award) => award.year))]
     .sort((a, b) => b - a)
     .map((year) => ({ year, items: awards.filter((award) => award.year === year) }))
@@ -60,7 +63,7 @@ export function addAward(draft: Draft, year: number): { draft: Draft; id: string
   const award: Award = {
     id,
     year,
-    name: { en: '', cn: '' },
+    name: blank(),
     body: file.bodies[0]?.id ?? '',
     result: 'won',
     projects: [],
@@ -86,26 +89,42 @@ export function toggleProject(award: Award, slug: string): Award {
   }
 }
 
-export function setInternational(draft: Draft, id: string, international: boolean): Draft {
+export function updateBody(
+  draft: Draft,
+  id: string,
+  change: (body: AwardBody) => AwardBody,
+): Draft {
   const file = readAwards(draft)
   return writeAwards(draft, {
     ...file,
-    bodies: file.bodies.map((body) => (body.id === id ? { ...body, international } : body)),
+    bodies: file.bodies.map((body) => (body.id === id ? change(body) : body)),
   })
 }
 
-export function addBody(draft: Draft, name: Text): { draft: Draft; id: string } {
+export function deleteBody(draft: Draft, id: string): Draft | 'in-use' {
+  const file = readAwards(draft)
+  if (file.awards.some((award) => award.body === id)) return 'in-use'
+  return writeAwards(draft, { ...file, bodies: file.bodies.filter((body) => body.id !== id) })
+}
+
+function addBody(draft: Draft, name: Text): { draft: Draft; id: string } {
   const file = readAwards(draft)
   const id = slugFromName(
     name.en,
     file.bodies.map((body) => body.id),
     'body',
   )
-  return {
-    draft: writeAwards(draft, {
-      ...file,
-      bodies: [...file.bodies, { id, name, international: false }],
-    }),
-    id,
-  }
+  const body = { id, name, international: false }
+  return { draft: writeAwards(draft, { ...file, bodies: [...file.bodies, body] }), id }
+}
+
+export function giveNewBody(draft: Draft, award: string, name: Text): Draft {
+  const added = addBody(draft, name)
+  return updateAward(added.draft, award, (item) => ({ ...item, body: added.id }))
+}
+
+export function newBodyProblems(draft: Draft, name: Text): Partial<Record<Side, Text>> {
+  const found = fieldProblems(problems(addBody(draft, name).draft), AWARDS)
+  const field = `bodies.${String(readAwards(draft).bodies.length)}.name`
+  return { en: problemFor(found, `${field}.en`), cn: problemFor(found, `${field}.cn`) }
 }

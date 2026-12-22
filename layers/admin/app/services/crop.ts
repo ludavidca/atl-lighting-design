@@ -1,38 +1,59 @@
-import type { Image } from '../../../../shared/schema/content'
-import type { Refusal } from '../logic/uploads'
+import type { Image, Text } from '../../../../shared/schema/content'
 import type { useEditor } from './editor'
 
-export function usePhotoTools(editor: ReturnType<typeof useEditor>) {
-  const cropping = ref<Image>()
-  const saving = ref(false)
-  const problem = ref<string>()
-  const refused = ref<Refusal[]>([])
+type Cropping =
+  | { kind: 'closed' }
+  | { kind: 'editing' | 'saving'; photo: Image }
+  | { kind: 'failed'; photo: Image; problem: Text }
 
-  async function save(image: Image) {
-    saving.value = true
-    problem.value = undefined
-    const found = await editor.editSharedPhoto(image)
-    saving.value = false
-    if (found) problem.value = found[editor.lang.value]
-    else cropping.value = undefined
+export function usePhotoTools(editor: ReturnType<typeof useEditor>) {
+  const cropping = ref<Cropping>({ kind: 'closed' })
+
+  const close = () => {
+    cropping.value = { kind: 'closed' }
   }
 
   return {
-    cropping,
-    saving,
-    problem,
-    refused,
-    save,
-    add(target: string, files: File[]) {
-      refused.value = editor.addFiles(target, files.slice(0, 1))
+    crop(photo: Image | undefined) {
+      if (photo) cropping.value = { kind: 'editing', photo }
     },
-    addMany(target: string, files: File[]) {
-      refused.value = editor.addFiles(target, files)
+    cropDialog: computed(() => {
+      const now = cropping.value
+      if (now.kind === 'closed') return undefined
+      const { id, width, height } = now.photo
+      return {
+        photo: now.photo,
+        original: editor.photoUrl({ id, width, height }, 'large'),
+        edited: editor.photoUrl(now.photo, 'large'),
+        lang: editor.lang.value,
+        saving: now.kind === 'saving',
+        problem: now.kind === 'failed' ? now.problem[editor.lang.value] : undefined,
+      }
+    }),
+    onCrop: {
+      close,
+      async save(image: Image) {
+        if (cropping.value.kind === 'closed') return
+        const { photo } = cropping.value
+        cropping.value = { kind: 'saving', photo }
+        const problem = await editor.editSharedPhoto(image)
+        if (problem) cropping.value = { kind: 'failed', photo, problem }
+        else close()
+      },
     },
-    job: (target: string) => editor.jobs.value.find((job) => job.project === target),
+    uploads(target: string) {
+      const jobs = editor.jobs.value.filter((job) => job.project === target)
+      const retryable = jobs.filter((job) => editor.canRetry(job.key)).map((job) => job.key)
+      return { jobs, retryable }
+    },
+    onUploads: {
+      retry: (key: string) => {
+        void editor.retry(key)
+      },
+      dismiss: (key: string) => {
+        editor.removeJob(key)
+      },
+    },
     url: (image: Image | undefined) => (image ? editor.photoUrl(image) : undefined),
-    original: (image: Image) =>
-      editor.photoUrl({ id: image.id, width: image.width, height: image.height }, 'large'),
-    edited: (image: Image) => editor.photoUrl(image, 'large'),
   }
 }

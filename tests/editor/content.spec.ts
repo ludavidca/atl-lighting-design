@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { committed, editor, fake, signIn } from './helpers'
 
-const today = () => new Date().toISOString().slice(0, 10)
+const timezoneId = 'Asia/Shanghai'
+test.use({ timezoneId })
+const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: timezoneId }).format()
 
 async function publish(page: Page) {
   await page.getByRole('link', { name: /^发布/ }).click()
@@ -87,8 +89,11 @@ test('T014-2, T014-3 moving an award to another year, and editing the footer and
   await page.getByRole('link', { name: '联系' }).click()
   await page.getByLabel('页面底部文字（英文）').fill('© ATL Lighting Design 2027')
   await page.getByLabel('电话').nth(1).fill('+86 29 1234 5678')
-  await page.getByRole('button', { name: '去掉照片' }).first().click()
-  await page.getByRole('button', { name: '去掉照片' }).first().click()
+  await page.getByLabel('招聘电话').clear()
+  await page.getByLabel('招聘电话').pressSequentially('+86 21 5555 0000')
+  await expect(page.getByLabel('招聘电话')).toHaveValue('+86 21 5555 0000')
+  for (let photos = 3; photos > 0; photos--)
+    await page.getByRole('button', { name: '去掉照片' }).first().click()
 
   await publish(page)
   await expect
