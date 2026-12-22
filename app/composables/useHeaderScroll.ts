@@ -41,12 +41,18 @@ export function useHeaderScroll() {
     clearTimeout(timer)
     timer = setTimeout(() => (state.value = settledHeader(window.scrollY)), SETTLE)
   })
+  const ownScroll = () => {
+    clearTimeout(timer)
+  }
+  const INPUTS = ['wheel', 'touchmove', 'keydown'] as const
   onMounted(() => {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+    for (const input of INPUTS) window.addEventListener(input, ownScroll, { passive: true })
   })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll)
+    for (const input of INPUTS) window.removeEventListener(input, ownScroll)
     stopSettle()
     clearTimeout(timer)
   })

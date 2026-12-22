@@ -78,7 +78,6 @@ export function usePageChange() {
   let timers: ReturnType<typeof setTimeout>[] = []
   let headStart: { path: string } | undefined
   let abandon: ReturnType<typeof setTimeout> | undefined
-  let latest: RouteLocationNormalized | undefined
   const inFlight = new Set<RouteLocationNormalized>()
   let turn = 0
 
@@ -196,23 +195,18 @@ export function usePageChange() {
     return recent?.pathname === to.path ? recent.querySelector('img') : null
   }
 
-  function leave(direct: boolean) {
+  function leave() {
     clearTimers()
+    turn++
     root().classList.add('leaving')
-    const mine = ++turn
-    return fadeOf('.site-main').then(() => {
-      reveal(mine, direct)
-    })
+    return fadeOf('.site-main')
   }
 
   function relang() {
     clearTimers()
+    turn++
     root().classList.add('relanging', 'relang')
-    const mine = ++turn
-    const langChanged = langChange()
-    return fadeOf('.site').then(() => {
-      reveal(mine, false, langChanged)
-    })
+    return fadeOf('.site')
   }
 
   const listItems = () => [...document.querySelectorAll<HTMLAnchorElement>('.site-main a')]
@@ -243,7 +237,7 @@ export function usePageChange() {
   ) {
     const back = isBack(from.path, to.path)
     const photo = back ? viewerPhoto() : clickedPhoto
-    if (!canCarry(photo)) return leave(['news', 'awards'].includes(kindOf(to.path)))
+    if (!canCarry(photo)) return leave()
     if (!back) {
       const link = photo.closest('a')
       opened = link ? { list: from.path, index: listItems().indexOf(link) } : undefined
@@ -263,7 +257,6 @@ export function usePageChange() {
   }
 
   const stopGuard = router.beforeEach((to, from) => {
-    latest = to
     inFlight.add(to)
     const plan = scrollPlan({
       from: from.path,
@@ -277,10 +270,32 @@ export function usePageChange() {
     if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
   })
 
-  const settleLocale = (to: RouteLocationNormalized) => {
-    const [first] = to.path.split('/').filter(Boolean)
-    const wanted = (LOCALES as readonly string[]).includes(first ?? '') ? first : DEFAULT_LOCALE
-    if (wanted !== nuxtApp.$i18n.locale.value) return nuxtApp.$i18n.finalizePendingLocaleChange()
+  const localeOf = (path: string) => {
+    const [first = ''] = path.split('/').filter(Boolean)
+    return LOCALES.find((code) => code === first) ?? DEFAULT_LOCALE
+  }
+  let localeWork = Promise.resolve()
+  function settleLocale() {
+    localeWork = localeWork.then(async () => {
+      const i18n = nuxtApp.$i18n
+      const wanted = localeOf(router.currentRoute.value.path)
+      if (wanted === i18n.locale.value) return
+      await i18n.finalizePendingLocaleChange()
+      if (wanted === i18n.locale.value) return
+      await i18n.loadLocaleMessages(wanted)
+      i18n.locale.value = wanted
+    }, noop)
+  }
+
+  function land(to: RouteLocationNormalized) {
+    inFlight.clear()
+    const html = root()
+    const after = localeOf(to.path) === nuxtApp.$i18n.locale.value ? undefined : langChange()
+    settleLocale()
+    if (!html.matches('.leaving, .relang, .relanging, .direct')) return
+    const direct =
+      html.classList.contains('leaving') && ['news', 'awards'].includes(kindOf(to.path))
+    reveal(++turn, direct, after)
   }
 
   async function motionGuard(to: RouteLocationNormalized, from: RouteLocationNormalized) {
@@ -297,13 +312,15 @@ export function usePageChange() {
       reduced: motionOff(),
       clickedPhoto: !!photo,
     })
-    if (motion === 'relang') await relang()
-    if (latest !== to) return
-    if (motion === 'carry' || motion === 'none') root().classList.remove('relang', 'relanging')
+    if (motion === 'relang') return relang()
     if (motion === 'carry') return carry(to, from, photo)
-    if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
+    if (motion === 'fade' || motion === 'direct') return leave()
   }
   const stopMotion = router.beforeResolve(motionGuard)
+  const stopErrors = router.onError(() => {
+    inFlight.clear()
+    restore()
+  })
 
   const stopScroll = router.afterEach((to, _from, failure) => {
     inFlight.delete(to)
@@ -311,7 +328,7 @@ export function usePageChange() {
       if (!inFlight.size) restore()
       return
     }
-    void settleLocale(to)
+    land(to)
     const plan = plans.get(to)
     if (plan === 'top-early') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     if (plan === 'list') {
@@ -324,6 +341,7 @@ export function usePageChange() {
   onBeforeUnmount(() => {
     stopGuard()
     stopMotion()
+    stopErrors()
     stopScroll()
     clearTimers()
     clearTimeout(abandon)

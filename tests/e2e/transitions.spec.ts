@@ -114,7 +114,6 @@ test.describe('page changes', () => {
       await expect(page.locator('main#main .grid > a').first()).toBeVisible()
       await idle(page)
     })
-    console.log('BACK', JSON.stringify(back.map((m) => [m.target, m.pseudo, m.property, m.start])))
     expect(pseudo(back, 'group(carry)')).toEqual([expect.objectContaining(travel)])
     expect(fades(back)).toEqual([])
   })
@@ -166,6 +165,7 @@ test.describe('page changes', () => {
       await idle(page)
       for (const y of [100, 200, 300]) {
         await page.evaluate((top) => {
+          window.dispatchEvent(new Event('touchmove'))
           window.scrollTo({ top, behavior: 'instant' })
         }, y)
         await page.waitForFunction((top) => window.scrollY === top, y)
@@ -259,6 +259,10 @@ test.describe('page changes', () => {
       }) => {
         test.skip(isPhone(page), 'the language switch sits in the phone menu')
         await open(page, start)
+        await page.route('**/_i18n/**/messages.json', async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, 600))
+          await route.continue()
+        })
         await page.locator('.site > .site-header .language-switch').first().click()
         await page.waitForFunction(() => document.documentElement.classList.contains('relang'))
         await page.locator(`.site > .site-header .nav a[href="${link}"]`).click()
@@ -267,7 +271,7 @@ test.describe('page changes', () => {
             !document.documentElement.matches('.leaving, .direct, .relanging, .relang, .vt-page'),
         )
         await settled(page)
-        await expect(page).toHaveURL(new RegExp(`${link}$`))
+        expect(new URL(page.url()).pathname).toBe(link)
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
         await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
         await headerLink(page, '/contact').click()
@@ -277,6 +281,42 @@ test.describe('page changes', () => {
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
         await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
       })
+
+  for (const order of ['switch first', 'link first'] as const)
+    test(`on a slow connection, a page link and a language switch (${order}) end on the last one, fully shown`, async ({
+      page,
+    }) => {
+      test.skip(isPhone(page), 'the language switch sits in the phone menu')
+      await open(page, '/news')
+      const late = (pattern: string, ms: number) =>
+        page.route(pattern, async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, ms))
+          await route.continue()
+        })
+      await late('**/_i18n/**/cn/messages.json', 900)
+      await late('**/projects/_payload.json*', 2000)
+      const language = page.locator('.site > .site-header .language-switch').first()
+      const projects = headerLink(page, '/projects')
+      if (order === 'switch first') {
+        await language.click()
+        await page.waitForFunction(() => document.documentElement.classList.contains('relang'))
+        await projects.click()
+      } else {
+        await projects.click()
+        await page.waitForFunction(() => document.documentElement.classList.contains('leaving'))
+        await language.click()
+      }
+      const [path, lang] = order === 'switch first' ? ['/projects', 'en'] : ['/cn/news', 'zh-Hans']
+      await expect.poll(() => new URL(page.url()).pathname).toBe(path)
+      await page.waitForFunction(
+        () => !document.documentElement.matches('.leaving, .direct, .relanging, .relang, .vt-page'),
+      )
+      await settled(page)
+      expect(new URL(page.url()).pathname).toBe(path)
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+      await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+    })
 
   test('two quick clicks end on the page asked for, at the top and fully shown', async ({
     page,
