@@ -11,6 +11,7 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
+  plainClick,
   returnsByHistory,
   shownCategories,
   categoryButtonName,
@@ -130,6 +131,15 @@ describe('pager and back link', () => {
     expect(returnsByHistory('/projects/b', 'projects')).toBe(false)
     expect(returnsByHistory('/awards', 'projects')).toBe(false)
     expect(returnsByHistory(null, 'awards')).toBe(false)
+  })
+
+  it('leaves clicks that open a new tab or window to the browser', () => {
+    const click = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }
+    expect(plainClick(click)).toBe(true)
+    expect(plainClick({ ...click, metaKey: true })).toBe(false)
+    expect(plainClick({ ...click, ctrlKey: true })).toBe(false)
+    expect(plainClick({ ...click, shiftKey: true })).toBe(false)
+    expect(plainClick({ ...click, button: 1 })).toBe(false)
   })
 })
 

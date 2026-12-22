@@ -49,6 +49,11 @@ export default defineNuxtModule({
     const key = createHash('sha256')
       .update(characters)
       .update(FACES.map(({ source }) => source).join())
+      .update(
+        ['@expo-google-fonts/noto-sans-sc', '@expo-google-fonts/noto-serif-sc', 'subset-font']
+          .map((name) => readFileSync(require.resolve(`${name}/package.json`), 'utf8'))
+          .join(),
+      )
       .digest('hex')
       .slice(0, 16)
     const cache = join(root, 'node_modules/.cache/cn-fonts')
