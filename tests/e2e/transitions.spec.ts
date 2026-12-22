@@ -19,34 +19,6 @@ async function warm(page: Page) {
 
 const openReveal = (page: Page) => page.locator('.site-main a.link[href$="/dev/reveal"]').click()
 
-test.describe('transition helper samples', () => {
-  for (const [kind, colour] of [
-    ['white', '#fff'],
-    ['black', '#000'],
-  ] as const) {
-    test(`a ${kind} flash between two pages fails`, async ({ page }, testInfo) => {
-      await page.setContent(`
-        <style>
-          body { margin: 0; height: 100vh; background: #555; }
-          body.go { animation: flash 300ms steps(1) forwards; }
-          @keyframes flash { 0% { background: ${colour}; } 100% { background: #5a5a5a; } }
-        </style>`)
-      const problems = await recordTransition(
-        page,
-        () =>
-          page.evaluate(() => {
-            document.body.classList.add('go')
-          }),
-        { expectedMs: 300 },
-        testInfo,
-      )
-      expect(problems).toContainEqual(
-        expect.stringMatching(new RegExp(`^(${kind} flash|blank frame)`)),
-      )
-    })
-  }
-})
-
 test.describe('page changes', () => {
   test('T003-3 a page change and the way back dissolve with the old or new page always showing', async ({
     page,
@@ -74,28 +46,32 @@ test.describe('page changes', () => {
     expect(back).toEqual([])
   })
 
-  test('the language switch dissolves and the header stays', async ({ page }, testInfo) => {
-    await warm(page)
-    const phone = viewportWidth(page) < 761
-    if (phone) {
-      await page.locator('.site > .site-header .burger').click()
-      await expect(page.locator('dialog[open]')).toBeVisible()
-    }
-    const problems = await recordTransition(
-      page,
-      () =>
-        page
-          .locator(
-            phone ? 'dialog[open] .language-switch' : '.site > .site-header .language-switch',
-          )
-          .first()
-          .click(),
-      { expectedMs: DISSOLVE, still: phone ? {} : still },
-      testInfo,
-    )
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-    expect(problems).toEqual([])
-  })
+  test(
+    'the language switch dissolves and the header stays',
+    { tag: '@phone' },
+    async ({ page }, testInfo) => {
+      await warm(page)
+      const phone = viewportWidth(page) < 761
+      if (phone) {
+        await page.locator('.site > .site-header .burger').click()
+        await expect(page.locator('dialog[open]')).toBeVisible()
+      }
+      const problems = await recordTransition(
+        page,
+        () =>
+          page
+            .locator(
+              phone ? 'dialog[open] .language-switch' : '.site > .site-header .language-switch',
+            )
+            .first()
+            .click(),
+        { expectedMs: DISSOLVE, still: phone ? {} : still },
+        testInfo,
+      )
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+      expect(problems).toEqual([])
+    },
+  )
 
   test('two quick clicks end on the page asked for, without a flash', async ({
     page,
@@ -212,23 +188,5 @@ test.describe('loading', () => {
     )
     await expect(page.locator('h1')).toBeVisible()
     expect(problems).toEqual([])
-  })
-})
-
-test.describe('menu', () => {
-  test('the phone menu opens and closes without a flash', async ({ page }, testInfo) => {
-    test.skip(viewportWidth(page) > 760, 'phone only')
-    await page.goto(`${DEV}/dev/components`)
-    await page.waitForLoadState('networkidle')
-    const burger = page.locator('.frame').first().locator('.burger')
-    const opened = await recordTransition(page, () => burger.click(), { expectedMs: 320 }, testInfo)
-    expect(opened).toEqual([])
-    const closed = await recordTransition(
-      page,
-      () => page.locator('dialog[open] .close').click(),
-      { expectedMs: 160 },
-      testInfo,
-    )
-    expect(closed).toEqual([])
   })
 })

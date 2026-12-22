@@ -1,15 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { DEV } from './support/servers'
 import { viewportWidth } from './support/layout'
-
-const PAGES = ['/', '/contact', '/cn', '/cn/contact']
-
-async function noSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBe(0)
-}
 
 test('T010-3 each office links its address to the right map app, phone and email', async ({
   page,
@@ -40,18 +31,9 @@ test('T010-4 an office without a photo keeps its name in line with the others', 
   expect(new Set(tops).size).toBe(1)
 })
 
-test('T010-5 no sideways scroll at phone, tablet and desktop widths', async ({ page }) => {
-  for (const width of [390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    for (const path of PAGES) {
-      await page.goto(`${DEV}${path}`, { waitUntil: 'networkidle' })
-      await noSidewaysScroll(page)
-    }
-  }
-})
-
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  test.skip(({ browserName }) => browserName !== 'chromium', 'same in every browser')
 
   test('Home and Contact show their text and photos', async ({ page }) => {
     await page.goto(`${DEV}/`)

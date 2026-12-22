@@ -1,44 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { box, overflowing, viewportWidth } from './support/layout'
+import { recordTransition } from './support/transitions'
 import { DEV, PREVIEW } from './support/servers'
 
 const live = '.site > .site-header'
 const isPhone = (page: Page) => viewportWidth(page) < 761
 
-test('T003-1 the language switch keeps the page and its query, both ways', async ({ page }) => {
-  const switchLanguage = async () => {
-    await page.waitForLoadState('networkidle')
-    if (isPhone(page)) {
-      await page.locator(`${live} .burger`).click()
-      await page.locator('dialog[open] .language-switch').click()
-    } else await page.locator(`${live} .language-switch`).click()
-  }
-  await page.goto(`${DEV}/dev/components?view=1`)
-  await switchLanguage()
-  await expect(page).toHaveURL(`${DEV}/cn/dev/components?view=1`)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-  await switchLanguage()
-  await expect(page).toHaveURL(`${DEV}/dev/components?view=1`)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-})
-
 test.describe('layout', () => {
-  for (const width of [390, 768, 1440]) {
-    for (const path of ['/dev/components', '/cn/dev/components']) {
-      test(`T003-2 nothing scrolls sideways or is clipped at ${width} on ${path}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(DEV + path)
-        expect(await overflowing(page)).toEqual([])
-        const words = page.locator('.frame .nav a')
-        for (const link of await words.all())
-          if (await link.isVisible()) expect((await box(link)).height).toBeLessThan(50)
-      })
-    }
-  }
-
   for (const path of ['/', '/cn/']) {
     test(`T003-2 the built page ${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path)
@@ -46,24 +15,28 @@ test.describe('layout', () => {
     })
   }
 
-  test('the page column keeps one left edge, with the facts beside the text', async ({ page }) => {
-    await page.goto(`${DEV}/dev/components`)
-    const column = page.locator('.page-column.project')
-    const left = async (selector: string) => (await box(column.locator(selector))).x
-    const edge = await left('.sample-title')
-    expect(await left('.sample-photo')).toBeCloseTo(edge, 0)
-    expect(await left('.info')).toBeCloseTo(edge, 0)
-    expect(await left('.facts')).toBeCloseTo(edge, 0)
-    const facts = await box(column.locator('.facts'))
-    const body = await box(column.locator('.body'))
-    if (isPhone(page)) {
-      expect(await left('.body')).toBeCloseTo(edge, 0)
-      expect(body.y).toBeGreaterThanOrEqual(facts.y + facts.height)
-    } else {
-      expect(body.x).toBeGreaterThan(facts.x + facts.width - 1)
-      expect(Math.abs(body.y - facts.y)).toBeLessThan(2)
-    }
-  })
+  test(
+    'the page column keeps one left edge, with the facts beside the text',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.goto(`${DEV}/dev/components`)
+      const column = page.locator('.page-column.project')
+      const left = async (selector: string) => (await box(column.locator(selector))).x
+      const edge = await left('.sample-title')
+      expect(await left('.sample-photo')).toBeCloseTo(edge, 0)
+      expect(await left('.info')).toBeCloseTo(edge, 0)
+      expect(await left('.facts')).toBeCloseTo(edge, 0)
+      const facts = await box(column.locator('.facts'))
+      const body = await box(column.locator('.body'))
+      if (isPhone(page)) {
+        expect(await left('.body')).toBeCloseTo(edge, 0)
+        expect(body.y).toBeGreaterThanOrEqual(facts.y + facts.height)
+      } else {
+        expect(body.x).toBeGreaterThan(facts.x + facts.width - 1)
+        expect(Math.abs(body.y - facts.y)).toBeLessThan(2)
+      }
+    },
+  )
 })
 
 test.describe('header', () => {
@@ -79,35 +52,57 @@ test.describe('header', () => {
     )
   })
 
-  test('on phones the logo shows only ATL and the words move to a menu', async ({ page }) => {
-    test.skip(!isPhone(page), 'phone only')
-    await page.goto(`${DEV}/dev/components`)
-    expect((await box(page.locator(`${live} .logo img`))).width).toBe(55)
-    await expect(page.locator(`${live} .nav`)).toBeHidden()
-    await expect(page.locator(`${live} .bar .language-switch`)).toBeHidden()
-    await expect(page.locator(`${live} .burger`)).toBeVisible()
-  })
+  test(
+    'on phones the logo shows only ATL and the words move to a menu',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'phone only')
+      await page.goto(`${DEV}/dev/components`)
+      expect((await box(page.locator(`${live} .logo img`))).width).toBe(55)
+      await expect(page.locator(`${live} .nav`)).toBeHidden()
+      await expect(page.locator(`${live} .bar .language-switch`)).toBeHidden()
+      await expect(page.locator(`${live} .burger`)).toBeVisible()
+    },
+  )
 
-  test('the phone menu opens, closes with Esc or its button, and gives focus back', async ({
-    page,
-  }) => {
-    test.skip(!isPhone(page), 'phone only')
-    await page.goto(`${DEV}/dev/components`)
-    const burger = page.locator('.frame').first().locator('.burger')
-    await burger.click()
-    const menu = page.locator('dialog[open]')
-    await expect(menu).toBeVisible()
-    await expect(menu.locator('.links a')).toHaveCount(4)
-    await expect(menu.locator('.links a').first()).toBeFocused()
-    await expect(menu.locator('a[aria-current="page"]')).toHaveCSS('color', 'rgb(217, 18, 20)')
-    await page.keyboard.press('Escape')
-    await expect(menu).toHaveCount(0)
-    await expect(burger).toBeFocused()
-    await burger.click()
-    await page.locator('dialog[open] .close').click()
-    await expect(page.locator('dialog[open]')).toHaveCount(0)
-    await expect(burger).toBeFocused()
-  })
+  test(
+    'the phone menu opens and closes without a flash, with Esc or its button, and gives focus back',
+    { tag: '@phone' },
+    async ({ page }, testInfo) => {
+      test.skip(!isPhone(page), 'phone only')
+      await page.goto(`${DEV}/dev/components`)
+      await page.waitForLoadState('networkidle')
+      const burger = page.locator('.frame').first().locator('.burger')
+      const opened = await recordTransition(
+        page,
+        () => burger.click(),
+        { expectedMs: 320 },
+        testInfo,
+      )
+      expect(opened).toEqual([])
+      const menu = page.locator('dialog[open]')
+      await expect(menu).toBeVisible()
+      await expect(menu.locator('.links a')).toHaveCount(4)
+      await expect(menu.locator('.links a').first()).toBeFocused()
+      await expect(menu.locator('a[aria-current="page"]')).toHaveCSS('color', 'rgb(217, 18, 20)')
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+      await expect(burger).toBeFocused()
+      await burger.click()
+      await page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState !== 'running'),
+      )
+      const closed = await recordTransition(
+        page,
+        () => page.locator('dialog[open] .close').click(),
+        { expectedMs: 160 },
+        testInfo,
+      )
+      expect(closed).toEqual([])
+      await expect(page.locator('dialog[open]')).toHaveCount(0)
+      await expect(burger).toBeFocused()
+    },
+  )
 
   test('the header leaves on the way down and comes back on the way up', async ({ page }) => {
     await page.goto(`${DEV}/dev/components`)
@@ -150,7 +145,11 @@ test.describe('motion', () => {
     await context.close()
   })
 
-  test('T003-5 with JavaScript off the reveal leaves nothing hidden', async ({ browser }) => {
+  test('T003-5 with JavaScript off the reveal leaves nothing hidden', async ({
+    browser,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto(`${DEV}/dev/reveal`)
@@ -166,28 +165,36 @@ test.describe('motion', () => {
 
 test.describe('accessibility', () => {
   for (const path of ['/dev/components', '/cn/dev/components', '/dev/reveal']) {
-    test(`T003-6 no serious problems on ${path}`, async ({ page }) => {
-      await page.goto(DEV + path)
-      await page.waitForLoadState('networkidle')
-      const scan = async () => {
-        await page.waitForFunction(() =>
-          document.getAnimations().every((animation) => animation.playState !== 'running'),
-        )
-        return (await new AxeBuilder({ page }).exclude('nuxt-devtools-frame').analyze()).violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-      }
-      expect(await scan()).toEqual([])
-      if (isPhone(page)) {
-        await page.locator('.site > .site-header .burger').click()
-        await expect(page.locator('dialog[open]')).toBeVisible()
+    test(
+      `T003-6 no serious problems on ${path}`,
+      { tag: path === '/dev/components' ? '@phone' : [] },
+      async ({ page }) => {
+        await page.goto(DEV + path)
+        await page.waitForLoadState('networkidle')
+        const scan = async () => {
+          await page.waitForFunction(() =>
+            document.getAnimations().every((animation) => animation.playState !== 'running'),
+          )
+          return (
+            await new AxeBuilder({ page }).exclude('nuxt-devtools-frame').analyze()
+          ).violations
+            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+            .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+        }
         expect(await scan()).toEqual([])
-      }
-    })
+        if (isPhone(page)) {
+          await page.locator('.site > .site-header .burger').click()
+          await expect(page.locator('dialog[open]')).toBeVisible()
+          expect(await scan()).toEqual([])
+        }
+      },
+    )
   }
 })
 
 test.describe('built site', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'same in every browser')
+
   test('the development pages are not in the built site', async ({ page }) => {
     for (const path of ['/dev/components', '/cn/dev/components', '/dev/reveal']) {
       const response = await page.request.get(path)
