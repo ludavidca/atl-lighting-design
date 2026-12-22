@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import type { News, Project } from '../../shared/schema/content.ts'
+import type { Awards, News, Project } from '../../shared/schema/content.ts'
 import { referencedImages } from '../../shared/schema/photos.ts'
 import { uploadPhotos } from './bucket.ts'
 import type { UploadStore } from './upload-store.ts'
 import { fitted, merge, photoId, sourceUrls } from './merge.ts'
-import { isDownloaded } from './photos.ts'
+import { isDownloaded, sameShot, shot } from './photos.ts'
 import { matches as matchesSchema, pages, readJson, translations } from './schema.ts'
 import { readSources } from './sources.ts'
 import { unaccounted, unredirected } from './audit.ts'
@@ -130,6 +130,102 @@ describe('migration', () => {
         expect.arrayContaining(['en-site', 'cn-site']),
       )
     }
+  })
+
+  it('T007-11 finds the same shot letterboxed, cropped or shrunk, and not a different one or a relit one', async () => {
+    const scene = (shapes: string, background = '#203050') =>
+      sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="${background}"/>${shapes}</svg>`,
+        ),
+      )
+        .jpeg()
+        .toBuffer()
+    const hall =
+      '<circle cx="300" cy="300" r="180" fill="#f0c060"/><rect x="650" y="150" width="380" height="520" fill="#a04020"/><polygon points="100,780 600,500 1100,780" fill="#e8e8e8"/>'
+    const original = await scene(hall)
+    const letterboxed = await sharp({
+      create: { width: 1920, height: 937, channels: 3, background: '#000' },
+    })
+      .composite([{ input: await sharp(original).resize({ height: 937 }).toBuffer() }])
+      .jpeg()
+      .toBuffer()
+    const cropped = await sharp(original)
+      .extract({ left: 60, top: 40, width: 1080, height: 600 })
+      .resize(480)
+      .jpeg()
+      .toBuffer()
+    const other = await scene(
+      '<rect x="80" y="80" width="300" height="640" fill="#40a0e0"/><circle cx="850" cy="420" r="260" fill="#f8f8f8"/>',
+    )
+    const relit = await scene(hall.replace('#f0c060', '#202020').replace('#a04020', '#f0f0a0'))
+
+    const base = await shot(original)
+    const inner = await shot(letterboxed)
+    expect(Math.abs(inner.width - 1405) <= 2 && Math.abs(inner.height - 937) <= 2).toBe(true)
+    expect(sameShot(base, await shot(letterboxed))).toBe(true)
+    expect(sameShot(base, await shot(cropped))).toBe(true)
+    expect(sameShot(base, await shot(other))).toBe(false)
+    expect(sameShot(base, await shot(relit))).toBe(false)
+  })
+
+  it('T007-12 keeps one copy of a repeated shot, the largest, where the first copy stood', async () => {
+    const { slug } = matches.projects[0]
+    const urls = sourceUrls(sources, matches).get(slug) ?? []
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const [small, , large] = urls.flatMap((url) => byUrl.get(url) ?? [])
+    const picture = await sharp({
+      create: { width: 900, height: 600, channels: 3, background: '#000' },
+    })
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#304060"/><circle cx="250" cy="250" r="150" fill="#f0c060"/><rect x="520" y="120" width="260" height="400" fill="#a04020"/></svg>',
+          ),
+        },
+      ])
+      .jpeg()
+      .toBuffer()
+    const shots = new Map([
+      [small.sha256, await shot(await sharp(picture).resize(300).toBuffer())],
+      [large.sha256, await shot(picture)],
+    ])
+    const before = records<Project>('projects')[0]?.images.map(({ id }) => id) ?? []
+    const deduped = merge(
+      sources,
+      matches,
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+      shots,
+    )
+    const after = (
+      JSON.parse(deduped.files[`projects/${slug}.json`] ?? '{}') as Project
+    ).images.map(({ id }) => id)
+    expect(before).toEqual(expect.arrayContaining([photoId(small), photoId(large)]))
+    expect(after).toEqual(
+      before
+        .filter((id) => id !== photoId(large))
+        .map((id) => (id === photoId(small) ? photoId(large) : id)),
+    )
+  })
+
+  it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {
+    const [award] = matches.awards
+    const again = { ...award, id: `${award.id}-again`, year: award.year - 1 }
+    const result = merge(
+      sources,
+      { ...matches, awards: [...matches.awards, again] },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+    )
+    const shown = (JSON.parse(result.files['awards.json'] ?? '{}') as Awards).awards.filter(
+      ({ projects }) => projects.includes(award.projects[0] ?? ''),
+    )
+    const original = (JSON.parse(files['awards.json'] ?? '{}') as Awards).awards.find(
+      ({ id }) => id === award.id,
+    )
+    expect(shown.find(({ id }) => id === award.id)?.image).toEqual(original?.image)
+    expect(new Set(shown.map(({ image }) => image?.id)).size).toBe(shown.length)
   })
 
   it('T007-7 uploads only valid photo files, only after --apply, without replacing what is there', async () => {

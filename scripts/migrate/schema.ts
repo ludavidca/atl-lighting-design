@@ -84,6 +84,7 @@ export const matches = z.strictObject({
       yearNote: z.string().optional(),
       match: z.string().optional(),
       categoryNote: z.string().optional(),
+      drop: z.array(z.strictObject({ url: z.string(), reason: z.string() })).optional(),
     }),
   ),
   news: z.array(
@@ -150,6 +151,15 @@ export const shrunkPhotos = z.record(
   z.strictObject({ from: z.number(), to: z.number(), quality: z.number() }),
 )
 export type Shrunk = z.infer<typeof shrunkPhotos>[string]
+
+export const shots = z.record(
+  z.string(),
+  z.strictObject({
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    grey: z.base64(),
+  }),
+)
 
 export const readJson = <T>(path: string, schema: z.ZodType<T>): T =>
   schema.parse(JSON.parse(readFileSync(path, 'utf8')))

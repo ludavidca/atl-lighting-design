@@ -11,20 +11,15 @@
     "cn": "中国郑州"
   },
   "cover": {
-    "id": "6e4cbce86e4d1da1",
-    "width": 487,
-    "height": 302
+    "id": "4003d37e6409cff7",
+    "width": 8169,
+    "height": 6127
   },
   "images": [
     {
-      "id": "6e4cbce86e4d1da1",
-      "width": 487,
-      "height": 302
-    },
-    {
-      "id": "8ab9c47ab809ff3e",
-      "width": 1920,
-      "height": 1246
+      "id": "4003d37e6409cff7",
+      "width": 8169,
+      "height": 6127
     },
     {
       "id": "a2db0f75a837b247",
@@ -90,11 +85,6 @@
       "id": "5ce14e37decdf3c3",
       "width": 6368,
       "height": 9552
-    },
-    {
-      "id": "4003d37e6409cff7",
-      "width": 8169,
-      "height": 6127
     },
     {
       "id": "6dd845ca7f439c6c",
