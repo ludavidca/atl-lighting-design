@@ -138,11 +138,83 @@
         "en": "6. Technical innovation: the Hills of Light module has been granted a utility model patent and a design patent, with certificate numbers 15647794 and 7145061 respectively.",
         "cn": "6、技术创新：光之山丘模组已经申请并获得实用新型专利和外观设计专利，专利证书号分别为第15647794号和第7145061号。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a6cdf1c83c3cf05a",
+        "width": 3800,
+        "height": 2533
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "c49a0c0b5ee2be18",
+        "width": 1702,
+        "height": 1276
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "8c16572366dd99dd",
+        "width": 1702,
+        "height": 1276
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "0d1e0ccee3197017",
+        "width": 1702,
+        "height": 1112
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "0a42d9e2765a07dd",
+        "width": 1544,
+        "height": 1126
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "02dfca7085365fa3",
+        "width": 1993,
+        "height": 973
+      }
     }
   ],
+  "cover": {
+    "id": "a6cdf1c83c3cf05a",
+    "width": 3800,
+    "height": 2533
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en",
+    "body.9.text.en",
+    "body.10.text.en",
+    "body.11.text.en",
+    "body.12.text.en",
+    "body.13.text.en",
+    "body.14.text.en",
+    "body.15.text.en",
+    "body.16.text.en",
+    "body.17.text.en",
+    "body.18.text.en"
   ],
   "source": [
     "cn-site"

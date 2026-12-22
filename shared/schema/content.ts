@@ -101,6 +101,7 @@ export const project = z.strictObject({
   year: year.optional(),
   title: text,
   location: text,
+  address: address.optional(),
   description: prose.optional(),
   cover: image,
   images: list(image, 200).min(1),

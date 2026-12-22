@@ -75,11 +75,42 @@
         "en": "In addition, some light poles and bollards made of natural timber, and some bollards and wall lights made with a process resembling fair-faced concrete, were memorable for their simple forms and fine craftsmanship.",
         "cn": "此外，本次照明展还有一些采用原木的灯杆和草坪灯及一些类似用清水混凝土工艺的草坪灯、壁灯造型简洁、工艺精美，让人难忘。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "43036b534178d9ce",
+        "width": 3072,
+        "height": 4096
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "21eae17a35fd6205",
+        "width": 3072,
+        "height": 4096
+      }
     }
   ],
+  "cover": {
+    "id": "43036b534178d9ce",
+    "width": 3072,
+    "height": 4096
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en",
+    "body.9.text.en"
   ],
   "source": [
     "cn-site"

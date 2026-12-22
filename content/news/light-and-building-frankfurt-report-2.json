@@ -33,11 +33,52 @@
         "en": "The indoor lighting at this fair can be summed up in three words: elegant, miniature and smart. Most European brands’ designs continue the tradition of European industrial design while matching trends in modern architecture; the products have simple, graceful forms, and calling them exquisite is no exaggeration.",
         "cn": "此次照明展可以用精elegant，微miniature和智smart，三个词来概括室内照明部分。大多数欧洲品牌的设计都延续欧洲工业设计的传统，又与现代建筑的发展趋势相吻合，产品拥有简洁优美的外观，用精美来形容毫不为过。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "472ffe6c42e5d475",
+        "width": 4096,
+        "height": 3072
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "f27aacb9771198e5",
+        "width": 4096,
+        "height": 3072
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "90d88d63f9a2d6e1",
+        "width": 3072,
+        "height": 4096
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "1a3c0da627497955",
+        "width": 2268,
+        "height": 4032
+      }
     }
   ],
+  "cover": {
+    "id": "472ffe6c42e5d475",
+    "width": 4096,
+    "height": 3072
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en"
   ],
   "source": [
     "cn-site"

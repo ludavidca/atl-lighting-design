@@ -89,11 +89,76 @@
         "en": "Base lighting in the guest rooms comes from 2700K 8W LED downlights with dark-light reflectors, warmer than the corridor facade lighting, while adjustable LED spotlights with extendable heads light the artworks. LED strips concealed in ceiling and wall coves give the rooms soft ambient light. The SPA area is the focus of the interior lighting design: since the building has natural skylights, a dimmable lighting system was designed so that illuminance matches daylight during the day and is lower at night. The SPA’s salt cave, where guests can look up at the starry sky, uses 2300K backlighting with IP66 outdoor fixtures resistant to salt-spray corrosion. Youqiu Hall is an art-themed exhibition space where natural light is brought in and combined with artificial light, and light sensors provide the space with constant illumination. Making the most of the building’s natural daylight, the interior lighting design aims to use as few fixtures as possible and to keep glare low, so that guests feel more comfortable. Following the principles of healthy lighting, an intelligent control system was designed and linked with curtain control so that guests have a suitable visual experience whatever time they check in, and a dedicated sleep mode was set up: on a voice command or from the bedside panel, the lights dim overall and switch off in stages.",
         "cn": "室内客房照明采用比楼道外立面照明色温更暖的2700K暗光反射器8W LED筒灯提供基础照明，并通过可拉伸灯头调角LED射灯照亮艺术品。另外顶面和立面灯槽内暗藏的LED灯带为客房提供了柔和的环境光。SPA区是室内照明设计的重点，考虑到建筑有自然的采光洞，照明设计了可调光的照明系统，确保白天可以有匹配天光的照度，而夜晚为更低的照度。可抬头仰望星空的SPA区盐洞区采用2300K色温的背光照明，灯具采用防盐雾腐蚀的IP66户外灯具。有秋馆是一个艺术主题展示空间，自然光线的引入和人工光的结合，并通过光感探头的设置，为空间提供恒定的光照环境。结合最大建筑的自然采光，整个室内照明设计以采用最少的灯具为目标，并确保照明的低眩光，以让住客有更舒适的感受。另外根据健康照明的原则，设计了智能控制系统，并结合窗帘控制，以确保住客在不同时间入住时有相应的视觉体验，并特别设置了助眠模式，在语音或床头面板指令下，灯光会整体渐暗并分步关闭。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "09e0697842c61cd3",
+        "width": 5263,
+        "height": 3941
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "52e999ea17c58c67",
+        "width": 1280,
+        "height": 959
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "3df04d042524c36f",
+        "width": 1218,
+        "height": 960
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "d516eca0d9c225f7",
+        "width": 4960,
+        "height": 3507
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "26a370b709fb3e0b",
+        "width": 2200,
+        "height": 1555
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "d2c2daf96d019b19",
+        "width": 8174,
+        "height": 6131
+      }
     }
   ],
+  "cover": {
+    "id": "09e0697842c61cd3",
+    "width": 5263,
+    "height": 3941
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en",
+    "body.9.text.en",
+    "body.10.text.en",
+    "body.11.text.en"
   ],
   "source": [
     "cn-site"

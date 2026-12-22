@@ -68,11 +68,65 @@
         "en": "At the first Wuxi Craftsmen’s Day light show, lighting professionals offered light art as a tribute to the occasion! ATL’s work “Dance of Light: Tribute to Craftsmen” used the Jiulao Pavilion as its canvas, presenting and recreating the pavilion artistically with light, in celebration of Wuxi, a city of deep cultural heritage and a strong spirit of innovation and pioneering!",
         "cn": "在首个无锡工匠日主题灯光秀活动中，照明人以灯光艺术为此次活动献礼！艾特照明的作品“光之舞─致敬工匠”，以九老阁为载体，用灯光对九老阁作艺术呈现和还原，为无锡这座人文底蕴深厚，有强烈创新和开拓精神的城市喝彩！"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a78e9ec5c7c63e47",
+        "width": 1706,
+        "height": 1280
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "69e33999c35ba67e",
+        "width": 1619,
+        "height": 1080
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "f56c9dd856cc983f",
+        "width": 1661,
+        "height": 1080
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "910b320aa7b9d376",
+        "width": 1619,
+        "height": 1080
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "65c5e88847f0cc55",
+        "width": 1280,
+        "height": 1706
+      }
     }
   ],
+  "cover": {
+    "id": "a78e9ec5c7c63e47",
+    "width": 1706,
+    "height": 1280
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en"
   ],
   "source": [
     "cn-site"

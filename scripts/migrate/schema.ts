@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { awards, image } from '../../shared/schema/content.ts'
+import { awards, image, slug } from '../../shared/schema/content.ts'
 
 const bilingual = z.strictObject({ en: z.string(), cn: z.string() })
 
@@ -75,8 +75,9 @@ export const prototype = z.strictObject({
       slug: z.string(),
       title: bilingual,
       location: bilingual,
+      address: bilingual.optional(),
       year: z.number().optional(),
-      category: z.string(),
+      category: slug,
       description: paragraphs,
       photos: z.array(z.string()),
     }),
@@ -88,7 +89,7 @@ export const prototype = z.strictObject({
       year: z.number(),
       body: z.string(),
       name: partial.extend({ en: z.string() }),
-      cnCandidates: z.array(z.string()).optional(),
+      picture: z.string().optional(),
     }),
   ),
   bodies: z.record(z.string(), z.string()),
@@ -96,6 +97,7 @@ export const prototype = z.strictObject({
     z.strictObject({
       slug: z.string(),
       date: z.iso.date(),
+      photos: z.array(z.string()),
       title: partial.extend({ en: z.string() }),
       paragraphs: paragraphs.partial().extend({ en: z.array(z.string()) }),
     }),

@@ -10,6 +10,10 @@
         "en": "Zhengzhou, China",
         "cn": "郑州"
       },
+      "address": {
+        "en": "Southern part of the Shang Dynasty royal city ruins",
+        "cn": "商代王城遗址南部"
+      },
       "year": 2025,
       "category": "city-and-landscape",
       "description": {
@@ -33,16 +37,16 @@
       "photos": [
         "drive:2025/01 项目/04-亳都东巷老街/精修图/DJI_20250531045710_0968_D.jpg",
         "drive:2025/01 项目/04-亳都东巷老街/精修图/YJSY3259.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/YJSY3289.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/DJI_0517.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-3.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-4.jpg",
         "drive:2025/01 项目/04-亳都东巷老街/精修图/YJSY3220.jpg",
         "drive:2025/01 项目/04-亳都东巷老街/精修图/YJSY3352.jpg",
         "drive:2025/01 项目/04-亳都东巷老街/精修图/DJI_20250601044154_0069_D.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/YJSY3322-Pano..jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/_MG_3034.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/_MG_3074.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/LHY01274.jpg",
-        "drive:2025/01 项目/04-亳都东巷老街/精修图/LHY01312.jpg"
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-8.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-9.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-10.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-11.jpg",
+        "drive:_canvas-preview-images/nw-bodu-dongxiang-12.jpg"
       ]
     },
     {
@@ -54,6 +58,10 @@
       "location": {
         "en": "Wuxi, China",
         "cn": "无锡"
+      },
+      "address": {
+        "en": "Liangxi District",
+        "cn": "梁溪区"
       },
       "year": 2025,
       "category": "city-and-landscape",
@@ -81,6 +89,10 @@
         "en": "Wuxi, China",
         "cn": "无锡"
       },
+      "address": {
+        "en": "Liangxi District",
+        "cn": "梁溪区"
+      },
       "year": 2025,
       "category": "city-and-landscape",
       "description": {
@@ -96,10 +108,10 @@
         ]
       },
       "photos": [
-        "drive:2025/01 项目/03-惠山烧香浜/1737531743417.jpg",
-        "drive:2025/01 项目/03-惠山烧香浜/1737531763435.jpg",
-        "drive:2025/01 项目/03-惠山烧香浜/1737531778703.jpg",
-        "drive:2025/01 项目/03-惠山烧香浜/1737531721702.jpg"
+        "drive:_canvas-preview-images/nw-huishan-shaoxiang-1.jpg",
+        "drive:_canvas-preview-images/nw-huishan-shaoxiang-2.jpg",
+        "drive:_canvas-preview-images/nw-huishan-shaoxiang-3.jpg",
+        "drive:_canvas-preview-images/nw-huishan-shaoxiang-4.jpg"
       ]
     },
     {
@@ -111,6 +123,10 @@
       "location": {
         "en": "Yantai, China",
         "cn": "烟台"
+      },
+      "address": {
+        "en": "Kongdong Island",
+        "cn": "崆峒岛"
       },
       "year": 2025,
       "category": "hospitality",
@@ -127,9 +143,9 @@
         ]
       },
       "photos": [
-        "drive:2025/01 项目/05-崆峒仙居酒店部分公区样板/1737526238500.jpg",
-        "drive:2025/01 项目/05-崆峒仙居酒店部分公区样板/1737526096964.jpg",
-        "drive:2025/01 项目/05-崆峒仙居酒店部分公区样板/1737526253095.jpg"
+        "drive:_canvas-preview-images/nw-kongdong-xianju-hotel-1.jpg",
+        "drive:_canvas-preview-images/nw-kongdong-xianju-hotel-2.jpg",
+        "drive:_canvas-preview-images/nw-kongdong-xianju-hotel-3.jpg"
       ]
     },
     {
@@ -141,6 +157,10 @@
       "location": {
         "en": "Shanghai, China",
         "cn": "上海"
+      },
+      "address": {
+        "en": "Huangpu District",
+        "cn": "黄浦区"
       },
       "year": 2025,
       "category": "commercial",
@@ -157,10 +177,10 @@
         ]
       },
       "photos": [
-        "drive:2025/01 项目/06-工部局一期样板/微信图片_20250116093331.jpg",
-        "drive:2025/01 项目/06-工部局一期样板/微信图片_20250116093348.jpg",
-        "drive:2025/01 项目/06-工部局一期样板/微信图片_20250116093512.jpg",
-        "drive:2025/01 项目/06-工部局一期样板/微信图片_20250116093432.jpg"
+        "drive:_canvas-preview-images/nw-gongbuju-1.jpg",
+        "drive:_canvas-preview-images/nw-gongbuju-2.jpg",
+        "drive:_canvas-preview-images/nw-gongbuju-3.jpg",
+        "drive:_canvas-preview-images/nw-gongbuju-4.jpg"
       ]
     },
     {
@@ -172,6 +192,10 @@
       "location": {
         "en": "Xiamen, China",
         "cn": "厦门"
+      },
+      "address": {
+        "en": "Cruise City area, west side of Xiamen Island",
+        "cn": "厦门岛西侧邮轮城片区"
       },
       "year": 2025,
       "category": "commercial",
@@ -192,29 +216,33 @@
         ]
       },
       "photos": [
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/千番市中庭 (2).jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/光辉径空间.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/千灯巷.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-1.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-2.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-3.jpg",
         "drive:2025/01 项目/01-厦门屿见时光/精修图/千番市中庭.jpg",
         "drive:2025/01 项目/01-厦门屿见时光/精修图/福熹坊中庭.jpg",
         "drive:2025/01 项目/01-厦门屿见时光/精修图/烟火巷.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/年味展厅.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-7.jpg",
         "drive:2025/01 项目/01-厦门屿见时光/精修图/繁华境.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/百草巷.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/邯歌巷（琉璃巷）.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/邯歌巷.jpg",
-        "drive:2025/01 项目/01-厦门屿见时光/精修图/幽林竹径.jpg"
+        "drive:_canvas-preview-images/nw-xiamen-yujian-9.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-10.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-11.jpg",
+        "drive:_canvas-preview-images/nw-xiamen-yujian-12.jpg"
       ]
     },
     {
       "slug": "guolian-office",
       "title": {
         "en": "Guolian Office",
-        "cn": "国联办公"
+        "cn": "国联办��"
       },
       "location": {
         "en": "Shanghai, China",
         "cn": "上海"
+      },
+      "address": {
+        "en": "Xinglifang Building, Yangshupu Road, Hongkou District",
+        "cn": "虹口区杨树浦路星立方大厦"
       },
       "year": 2024,
       "category": "commercial",
@@ -243,8 +271,8 @@
         "drive:2024/01 项目/05-国联办公/11-6F露台（夜景）.jpg",
         "drive:2024/01 项目/05-国联办公/02-1F大堂前台接待.jpg",
         "drive:2024/01 项目/05-国联办公/微信图片_20250116110738.jpg",
-        "drive:2024/01 项目/05-国联办公/03-1F大堂休息区近景.jpg",
-        "drive:2024/01 项目/05-国联办公/07-6F用餐区.jpg",
+        "drive:_canvas-preview-images/nw-guolian-office-5.jpg",
+        "drive:_canvas-preview-images/nw-guolian-office-6.jpg",
         "drive:2024/01 项目/05-国联办公/微信图片_20250116110801.jpg"
       ]
     },
@@ -257,6 +285,10 @@
       "location": {
         "en": "Lake Tai, China",
         "cn": "太湖"
+      },
+      "address": {
+        "en": "Shore of Lake Tai",
+        "cn": "太湖之滨"
       },
       "year": 2024,
       "category": "hospitality",
@@ -277,15 +309,15 @@
       "photos": [
         "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/DJI_0969.jpg",
         "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1907.jpg",
-        "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1612.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-3.jpg",
         "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY2109.jpg",
-        "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1646.jpg",
-        "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1580.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-5.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-6.jpg",
         "drive:2024/01 项目/02-竺山息壤酒店（室内）/YJSY2142.jpg",
-        "drive:2024/01 项目/02-竺山息壤酒店（室内）/微信图片_20241113141613.jpg",
-        "drive:2024/01 项目/02-竺山息壤酒店（室内）/YJSY1703-Pano.jpg",
-        "drive:2024/01 项目/02-竺山息壤酒店（室内）/YJSY1727.jpg",
-        "drive:2024/01 项目/02-竺山息壤酒店（室内）/YJSY1511.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-8.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-9.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-10.jpg",
+        "drive:_canvas-preview-images/nw-xirang-hotel-11.jpg",
         "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1628.jpg"
       ]
     },
@@ -298,6 +330,10 @@
       "location": {
         "en": "Shanghai, China",
         "cn": "上海"
+      },
+      "address": {
+        "en": "Yangjing Community, Pudong New Area",
+        "cn": "浦东新区洋泾社区"
       },
       "year": 2024,
       "category": "commercial",
@@ -316,13 +352,13 @@
         ]
       },
       "photos": [
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (43).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (10).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (48).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (86).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (2).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (62).jpg",
-        "drive:2024/01 项目/06-洋泾养老 昆仑邸/AT (70).jpg"
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-1.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-2.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-3.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-4.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-5.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-6.jpg",
+        "drive:_canvas-preview-images/nw-kunlundi-senior-living-7.jpg"
       ]
     },
     {
@@ -334,6 +370,10 @@
       "location": {
         "en": "Yantai, China",
         "cn": "烟台"
+      },
+      "address": {
+        "en": "Kongdong Island, Zhifu District",
+        "cn": "芝罘区崆峒岛"
       },
       "year": 2024,
       "category": "city-and-landscape",
@@ -354,9 +394,9 @@
         ]
       },
       "photos": [
-        "drive:2024/01 项目/03-崆峒胜境/微信图片_20241204102014.jpg",
-        "drive:2024/01 项目/03-崆峒胜境/微信图片_20241204110718.jpg",
-        "drive:2024/01 项目/03-崆峒胜境/微信图片_20241204102058.jpg"
+        "drive:_canvas-preview-images/nw-kongdong-island-1.jpg",
+        "drive:_canvas-preview-images/nw-kongdong-island-2.jpg",
+        "drive:_canvas-preview-images/nw-kongdong-island-3.jpg"
       ]
     },
     {
@@ -368,6 +408,10 @@
       "location": {
         "en": "Shanghai, China",
         "cn": "上海"
+      },
+      "address": {
+        "en": "Lane 1406, Zhangjiang Road, Pudong New Area",
+        "cn": "浦东新区张江路1406弄"
       },
       "year": 2024,
       "category": "arts-and-culture",
@@ -388,12 +432,12 @@
         ]
       },
       "photos": [
-        "drive:2024/01 项目/04-张江之尚/微信图片_20240725102610.jpg",
-        "drive:2024/01 项目/04-张江之尚/微信图片_20240725102600.jpg",
+        "drive:_canvas-preview-images/nw-zhangjiang-shang-1.jpg",
+        "drive:_canvas-preview-images/nw-zhangjiang-shang-2.jpg",
         "drive:2024/01 项目/04-张江之尚/微信图片_20240725102702.jpg",
         "drive:2024/01 项目/04-张江之尚/微信图片_20240725102633.jpg",
-        "drive:2024/01 项目/04-张江之尚/微信图片_20240725102555.jpg",
-        "drive:2024/01 项目/04-张江之尚/微信图片_20240725102645.jpg"
+        "drive:_canvas-preview-images/nw-zhangjiang-shang-5.jpg",
+        "drive:_canvas-preview-images/nw-zhangjiang-shang-6.jpg"
       ]
     },
     {
@@ -421,7 +465,7 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/2022-darc-awards-shortlist-2.jpg",
+        "drive:_canvas-preview-images/fangxia-hotel-5.jpg",
         "drive:_canvas-preview-images/fangxia-hotel-1.jpg",
         "https://atllightingdesign.com/wp-content/uploads/2022/12/086A0452-拷贝.jpg",
         "drive:_canvas-preview-images/fangxia-hotel-3.jpg",
@@ -438,6 +482,10 @@
       "location": {
         "en": "Taibai Mountain, China",
         "cn": "太白山"
+      },
+      "address": {
+        "en": "Taibai Mountain Tourist Resort",
+        "cn": "太白山旅游度假区"
       },
       "year": 2023,
       "category": "commercial",
@@ -490,8 +538,8 @@
         "drive:_canvas-preview-images/yunshu-therapy-house-1.jpg",
         "drive:_canvas-preview-images/yunshu-therapy-house-2.jpg",
         "drive:_canvas-preview-images/yunshu-therapy-house-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2022/12/10-Yoga-Room.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2022/12/9-Sound-Therapy-Room.jpg"
+        "drive:_canvas-preview-images/yunshu-therapy-house-4.jpg",
+        "drive:_canvas-preview-images/yunshu-therapy-house-6.jpg"
       ]
     },
     {
@@ -517,12 +565,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525143900_64266.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525143901_68348.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115206_65178.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115211_48952.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115215_77406.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115219_83775.jpg"
+        "drive:_canvas-preview-images/prototype-crop-340-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-341-c.jpg",
+        "drive:_canvas-preview-images/zh09-3.jpg",
+        "drive:_canvas-preview-images/zh09-4.jpg",
+        "drive:_canvas-preview-images/prototype-crop-344-c.jpg",
+        "drive:_canvas-preview-images/zh09-6.jpg"
       ]
     },
     {
@@ -550,10 +598,10 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202603/20260331183448_66041.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144130_53582.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144130_26413.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144130_93899.jpg"
+        "drive:_canvas-preview-images/prototype-crop-352-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-353-c.jpg",
+        "drive:_canvas-preview-images/zh14-4.jpg",
+        "drive:_canvas-preview-images/prototype-crop-356-c.jpg"
       ]
     },
     {
@@ -583,12 +631,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202603/20260331185008_40956.jpg",
+        "drive:_canvas-preview-images/prototype-crop-363-c.jpg",
         "drive:_canvas-preview-images/zh19-2.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131656_97363.jpg",
-        "drive:_canvas-preview-images/new-car1.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131710_47109.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131726_13249.jpg"
+        "drive:_canvas-preview-images/prototype-crop-365-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-366-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-367-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-368-c.jpg"
       ]
     },
     {
@@ -618,12 +666,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144441_76873.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144441_74525.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131519_59389.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131537_89519.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131537_51649.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131559_45386.jpg"
+        "drive:_canvas-preview-images/prototype-crop-357-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-358-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-359-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-360-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-361-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-362-c.jpg"
       ]
     },
     {
@@ -649,12 +697,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145202_92987.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145202_89700.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145202_14825.jpg",
-        "http://www.atl-design.com/uploadpic/image/202603/20260331183159_94814.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145203_24482.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133359_90716.jpg"
+        "drive:_canvas-preview-images/prototype-crop-392-c.jpg",
+        "drive:_canvas-preview-images/zh32-2.jpg",
+        "drive:_canvas-preview-images/prototype-crop-394-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-395-c.jpg",
+        "drive:_canvas-preview-images/zh32-5.jpg",
+        "drive:_canvas-preview-images/prototype-crop-397-c.jpg"
       ]
     },
     {
@@ -680,11 +728,11 @@
         ]
       },
       "photos": [
-        "drive:_canvas-preview-images/company.jpg",
-        "drive:_canvas-preview-images/new-car10.jpg",
+        "drive:_canvas-preview-images/jinling-town-1.jpg",
+        "drive:_canvas-preview-images/jinling-town-2.jpg",
         "drive:_canvas-preview-images/jinling-town-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2023/05/YJL-4.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2023/05/YJL-5.jpg"
+        "drive:_canvas-preview-images/jinling-town-4.jpg",
+        "drive:_canvas-preview-images/jinling-town-5.jpg"
       ]
     },
     {
@@ -773,7 +821,7 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/LBL1.jpg",
+        "drive:_canvas-preview-images/club-house-of-green-wave-gallery-1.jpg",
         "drive:_canvas-preview-images/club-house-of-green-wave-gallery-2.jpg",
         "drive:_canvas-preview-images/club-house-of-green-wave-gallery-3.jpg",
         "drive:_canvas-preview-images/club-house-of-green-wave-gallery-4.jpg",
@@ -809,12 +857,12 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-7.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-3.jpg",
-        "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/CarouselImages%2F7.jpg?alt=media",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-6.jpg"
+        "http://www.atl-design.com/uploadpic/image/202305/20230525141808_12106.jpg",
+        "drive:_canvas-preview-images/confucian-palace-1.jpg",
+        "drive:_canvas-preview-images/confucian-palace-2.jpg",
+        "drive:_canvas-preview-images/confucian-palace-3.jpg",
+        "drive:_canvas-preview-images/confucian-palace-4.jpg",
+        "drive:_canvas-preview-images/confucian-palace-6.jpg"
       ]
     },
     {
@@ -870,11 +918,11 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/guanyin-altar-1.jpg",
+        "drive:_canvas-preview-images/new-aw-guanyin-altar.jpg",
         "drive:_canvas-preview-images/guanyin-altar-2.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2022/01/Guanyin_04.jpg",
+        "drive:_canvas-preview-images/guanyin-altar-3.jpg",
         "drive:_canvas-preview-images/guanyin-altar-4.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2022/01/Guanyin_07.jpg",
+        "drive:_canvas-preview-images/guanyin-altar-5.jpg",
         "drive:_canvas-preview-images/guanyin-altar-6.jpg",
         "drive:_canvas-preview-images/guanyin-altar-7.jpg",
         "drive:_canvas-preview-images/guanyin-altar-8.jpg",
@@ -905,7 +953,7 @@
       },
       "photos": [
         "drive:_canvas-preview-images/junkang-spring-experience-centre-2.jpg",
-        "drive:_canvas-preview-images/junkang-spring-experience-centre-1.jpg",
+        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/junkang-spring-experience-centre-1.jpg",
         "drive:_canvas-preview-images/junkang-spring-experience-centre-3.jpg",
         "drive:_canvas-preview-images/junkang-spring-experience-centre-4.jpg",
         "drive:_canvas-preview-images/junkang-spring-experience-centre-5.jpg",
@@ -938,7 +986,7 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/nishan-auditorium-1.jpg",
+        "drive:_canvas-preview-images/nishan-auditorium-1.jpg",
         "drive:_canvas-preview-images/nishan-auditorium-2.jpg",
         "drive:_canvas-preview-images/nishan-auditorium-3.jpg",
         "drive:_canvas-preview-images/nishan-auditorium-4.jpg"
@@ -969,11 +1017,11 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/yuan-jia-village-1.jpg",
+        "drive:_canvas-preview-images/yuan-jia-village-1-hd.jpg",
         "drive:_canvas-preview-images/yuan-jia-village-2.jpg",
         "drive:_canvas-preview-images/yuan-jia-village-3.jpg",
         "drive:_canvas-preview-images/yuan-jia-village-4.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/yuan-jia-village-5.jpg"
+        "drive:_canvas-preview-images/yuan-jia-village-5.jpg"
       ]
     },
     {
@@ -1001,15 +1049,15 @@
         ]
       },
       "photos": [
-        "drive:_canvas-preview-images/new-car8.jpg",
+        "drive:_canvas-preview-images/nianhua-bay-guesthouses-1.jpg",
         "drive:_canvas-preview-images/nianhua-bay-guesthouses-2.jpg",
         "drive:_canvas-preview-images/nianhua-bay-guesthouses-3.jpg",
-        "drive:_canvas-preview-images/nianhua-bay-guesthouses-4.jpg",
-        "drive:_canvas-preview-images/nianhua-bay-guesthouses-5.jpg",
+        "drive:_canvas-preview-images/prototype-crop-163-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-164-c.jpg",
         "drive:_canvas-preview-images/nianhua-bay-guesthouses-6.jpg",
         "drive:_canvas-preview-images/nianhua-bay-guesthouses-7.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/09-2.jpg",
-        "drive:_canvas-preview-images/nianhua-bay-guesthouses-9.jpg"
+        "drive:_canvas-preview-images/nianhua-bay-guesthouses-8.jpg",
+        "drive:_canvas-preview-images/prototype-crop-168-c.jpg"
       ]
     },
     {
@@ -1036,11 +1084,11 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/01-8.jpg",
-        "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-2.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/03-7.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/NHSL3.jpg",
-        "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-5.jpg"
+        "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-1.jpg",
+        "drive:_canvas-preview-images/prototype-crop-425-c.jpg",
+        "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-3.jpg",
+        "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-4.jpg",
+        "drive:_canvas-preview-images/prototype-crop-428-c.jpg"
       ]
     },
     {
@@ -1067,8 +1115,8 @@
       },
       "photos": [
         "drive:_canvas-preview-images/gui-zhong-resort-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/gui-zhong-resort-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/gui-zhong-resort-3.jpg",
+        "drive:_canvas-preview-images/gui-zhong-resort-2.jpg",
+        "drive:_canvas-preview-images/gui-zhong-resort-3.jpg",
         "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/gui-zhong-resort-4.jpg"
       ]
     },
@@ -1097,11 +1145,11 @@
       },
       "photos": [
         "drive:_canvas-preview-images/k2-pomegranate-club-1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/02-3.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/03-2.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/04-2.png",
-        "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/CarouselImages%2F5.jpg?alt=media",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/06-4.png"
+        "drive:_canvas-preview-images/k2-pomegranate-club-2.jpg",
+        "drive:_canvas-preview-images/k2-pomegranate-club-3.jpg",
+        "drive:_canvas-preview-images/k2-pomegranate-club-4.jpg",
+        "drive:_canvas-preview-images/k2-pomegranate-club-5.jpg",
+        "drive:_canvas-preview-images/k2-pomegranate-club-6.jpg"
       ]
     },
     {
@@ -1130,16 +1178,16 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Buddhist-Palace-9.jpg",
+        "http://www.atl-design.com/uploadpic/image/202305/20230525141709_91230.jpg",
         "drive:_canvas-preview-images/lingshan-buddhist-palace-1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/03/Home-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/lingshan-buddhist-palace-3.jpg",
+        "drive:_canvas-preview-images/new-car2.jpg",
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-3.jpg",
         "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Buddhist-Palace-3.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/lingshan-buddhist-palace-5.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/lingshan-buddhist-palace-6.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/lingshan-buddhist-palace-7.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Buddhist-Palace-7.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/lingshan-buddhist-palace-9.jpg"
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-5.jpg",
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-6.jpg",
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-7.jpg",
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-8.jpg",
+        "drive:_canvas-preview-images/lingshan-buddhist-palace-9.jpg"
       ]
     },
     {
@@ -1168,10 +1216,10 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202603/20260331180821_48520.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/1酒店外立面.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/BLM1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/5.jpg",
+        "drive:_canvas-preview-images/boromedo-hotel-1.jpg",
+        "drive:_canvas-preview-images/boromedo-hotel-2.jpg",
+        "drive:_canvas-preview-images/boromedo-hotel-3.jpg",
+        "drive:_canvas-preview-images/boromedo-hotel-4.jpg",
         "drive:_canvas-preview-images/boromedo-hotel-5.jpg",
         "drive:_canvas-preview-images/boromedo-hotel-6.jpg",
         "drive:_canvas-preview-images/boromedo-hotel-7.jpg",
@@ -1203,10 +1251,10 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/03/01.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/02-8.jpg",
-        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/04-7.jpg"
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-1.jpg",
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-2.jpg",
+        "drive:_canvas-preview-images/prototype-crop-315-c.jpg",
+        "drive:_canvas-preview-images/wutong-family-sales-center-and-showroom-4.jpg"
       ]
     },
     {
@@ -1233,9 +1281,9 @@
       },
       "photos": [
         "drive:_canvas-preview-images/thousand-buddha-hall-%E2%80%93-usnisa-palace-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-3.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-4.jpg"
+        "drive:_canvas-preview-images/thousand-buddha-hall-%E2%80%93-usnisa-palace-2.jpg",
+        "drive:_canvas-preview-images/thousand-buddha-hall-%E2%80%93-usnisa-palace-3.jpg",
+        "drive:_canvas-preview-images/thousand-buddha-hall-%E2%80%93-usnisa-palace-4.jpg"
       ]
     },
     {
@@ -1295,8 +1343,8 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-2.png"
+        "drive:_canvas-preview-images/zen-state-scenery-%E2%80%93-usnisa-palace-1.jpg",
+        "drive:_canvas-preview-images/zen-state-scenery-%E2%80%93-usnisa-palace-2.jpg"
       ]
     },
     {
@@ -1324,10 +1372,10 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/01-9.jpg",
-        "drive:_canvas-preview-images/jiangning-citizen-center-2.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/03-3.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/04-3.png"
+        "drive:_canvas-preview-images/jiangning-citizen-center-1.jpg",
+        "drive:_canvas-preview-images/prototype-crop-79-c.jpg",
+        "drive:_canvas-preview-images/jiangning-citizen-center-3.jpg",
+        "drive:_canvas-preview-images/jiangning-citizen-center-4.jpg"
       ]
     },
     {
@@ -1356,14 +1404,14 @@
         ]
       },
       "photos": [
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/lingshan-town-%C2%B7-nianhua-bay-1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Town-·-Nianhua-Bay-2.jpg",
+        "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-1.jpg",
+        "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-2.jpg",
         "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-3.jpg",
         "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-4.jpg",
         "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-5.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Town-·-Nianhua-Bay-6.jpg",
+        "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-6.jpg",
         "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-7.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/Lingshan-Town-·-Nianhua-Bay-8.jpg",
+        "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-8.jpg",
         "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-9.jpg"
       ]
     },
@@ -1394,12 +1442,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202603/20260331180701_86231.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145223_29695.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145223_81952.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145223_52813.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133455_72050.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133455_24010.jpg"
+        "drive:_canvas-preview-images/prototype-crop-398-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-399-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-400-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-401-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-402-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-403-c.jpg"
       ]
     },
     {
@@ -1427,10 +1475,10 @@
       "photos": [
         "drive:_canvas-preview-images/silk-road-street-1.jpg",
         "https://atllightingdesign.com/wp-content/uploads/2019/04/“Silk-Road”-Street-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/“Silk-Road”-Street-4.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-5.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/04/“Silk-Road”-Street-7.jpg"
+        "drive:_canvas-preview-images/silk-road-street-3.jpg",
+        "drive:_canvas-preview-images/silk-road-street-4.jpg",
+        "drive:_canvas-preview-images/silk-road-street-5.jpg",
+        "drive:_canvas-preview-images/silk-road-street-6.jpg"
       ]
     },
     {
@@ -1459,12 +1507,12 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/01-4-e1653680352738.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/five-seal-mandala-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/five-seal-mandala-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/04-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/five-seal-mandala-5.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/06-1.png"
+        "drive:_canvas-preview-images/five-seal-mandala-1.jpg",
+        "drive:_canvas-preview-images/five-seal-mandala-2.jpg",
+        "drive:_canvas-preview-images/five-seal-mandala-3.jpg",
+        "drive:_canvas-preview-images/five-seal-mandala-4.jpg",
+        "drive:_canvas-preview-images/five-seal-mandala-5.jpg",
+        "drive:_canvas-preview-images/five-seal-mandala-6.jpg"
       ]
     },
     {
@@ -1556,10 +1604,10 @@
       },
       "photos": [
         "drive:_canvas-preview-images/wang-xiaohui-art-museum-1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/02.png",
+        "drive:_canvas-preview-images/wang-xiaohui-art-museum-2.jpg",
         "drive:_canvas-preview-images/wang-xiaohui-art-museum-3.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/04.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/08/05.png"
+        "drive:_canvas-preview-images/wang-xiaohui-art-museum-4.jpg",
+        "drive:_canvas-preview-images/wang-xiaohui-art-museum-5.jpg"
       ]
     },
     {
@@ -1588,11 +1636,11 @@
       },
       "photos": [
         "drive:_canvas-preview-images/shanghai-land-group-headquarters-office-1.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/02-2.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/SF1.jpg",
+        "drive:_canvas-preview-images/shanghai-land-group-headquarters-office-2.jpg",
+        "drive:_canvas-preview-images/shanghai-land-group-headquarters-office-3.jpg",
         "https://atllightingdesign.com/wp-content/uploads/2019/10/04-1.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/05-3.png",
-        "https://atllightingdesign.com/wp-content/uploads/2019/10/06-3.png"
+        "drive:_canvas-preview-images/shanghai-land-group-headquarters-office-5.jpg",
+        "drive:_canvas-preview-images/shanghai-land-group-headquarters-office-6.jpg"
       ]
     },
     {
@@ -1621,12 +1669,12 @@
         ]
       },
       "photos": [
-        "https://atllightingdesign.com/wp-content/uploads/2019/01/HLW-1.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/huallywood-studio-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/huallywood-studio-3.jpg",
+        "http://www.atl-design.com/uploadpic/image/202305/20230525143936_35856.jpg",
+        "drive:_canvas-preview-images/huallywood-studio-2.jpg",
+        "drive:_canvas-preview-images/huallywood-studio-3.jpg",
         "https://atllightingdesign.com/wp-content/uploads/2019/10/06-2.jpg",
-        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/huallywood-studio-5.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2019/02/HLW-5.jpg"
+        "drive:_canvas-preview-images/huallywood-studio-5.jpg",
+        "drive:_canvas-preview-images/huallywood-studio-6.jpg"
       ]
     },
     {
@@ -1654,11 +1702,11 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202412/20241210113910_63083.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210113915_50602.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210113923_30003.jpg",
-        "drive:_canvas-preview-images/zh04-4.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210113930_89389.jpg"
+        "drive:_canvas-preview-images/prototype-crop-330-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-331-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-332-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-333-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-334-c.jpg"
       ]
     },
     {
@@ -1686,10 +1734,10 @@
       },
       "photos": [
         "drive:_canvas-preview-images/zh08-1.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525141604_11620.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525141604_67326.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525141604_33692.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525141606_61127.jpg"
+        "drive:_canvas-preview-images/prototype-crop-336-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-337-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-338-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-339-c.jpg"
       ]
     },
     {
@@ -1714,12 +1762,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144806_75522.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144808_87684.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132806_19602.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132807_11145.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132807_57298.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132816_41017.jpg"
+        "drive:_canvas-preview-images/prototype-crop-386-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-387-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-388-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-389-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-390-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-391-c.jpg"
       ]
     },
     {
@@ -1744,12 +1792,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145605_29695.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133912_64396.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133919_98948.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133931_85973.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133931_72877.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210133931_41291.jpg"
+        "drive:_canvas-preview-images/prototype-crop-409-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-410-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-411-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-412-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-413-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-414-c.jpg"
       ]
     },
     {
@@ -1774,12 +1822,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144007_31934.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115957_66486.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210115957_71603.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210120003_88332.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210120008_13570.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210120012_51550.jpg"
+        "drive:_canvas-preview-images/prototype-crop-346-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-347-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-348-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-349-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-350-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-351-c.jpg"
       ]
     },
     {
@@ -1806,12 +1854,12 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525144915_52371.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132352_36765.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132402_61383.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132407_96242.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132413_30769.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132417_49174.jpg"
+        "drive:_canvas-preview-images/zh23-1.jpg",
+        "drive:_canvas-preview-images/prototype-crop-375-c.jpg",
+        "drive:_canvas-preview-images/zh23-3.jpg",
+        "drive:_canvas-preview-images/prototype-crop-377-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-378-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-379-c.jpg"
       ]
     },
     {
@@ -1838,12 +1886,12 @@
         ]
       },
       "photos": [
-        "drive:_canvas-preview-images/jinling-town-3.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132510_37908.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132510_31437.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132510_78851.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210132518_64909.jpg",
-        "https://atllightingdesign.com/wp-content/uploads/2023/05/YJL-4.jpg"
+        "drive:_canvas-preview-images/prototype-crop-380-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-381-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-382-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-383-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-384-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-385-c.jpg"
       ]
     },
     {
@@ -1868,11 +1916,11 @@
         ]
       },
       "photos": [
-        "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/Contact%2Fshanghai.svg?alt=media",
-        "drive:_canvas-preview-images/new-c-careers.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145400_70671.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145402_99513.jpg",
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145402_44714.jpg"
+        "drive:_canvas-preview-images/prototype-crop-404-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-405-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-406-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-407-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-408-c.jpg"
       ]
     },
     {
@@ -1897,113 +1945,15 @@
         ]
       },
       "photos": [
-        "http://www.atl-design.com/uploadpic/image/202305/20230525145040_86195.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131801_73509.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131806_11411.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131810_68287.jpg",
-        "http://www.atl-design.com/uploadpic/image/202412/20241210131814_99533.jpg"
+        "drive:_canvas-preview-images/zh20-1.jpg",
+        "drive:_canvas-preview-images/prototype-crop-370-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-371-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-372-c.jpg",
+        "drive:_canvas-preview-images/prototype-crop-373-c.jpg"
       ]
     }
   ],
   "awards": [
-    {
-      "project": "guanyin-altar",
-      "year": 2022,
-      "body": "iald",
-      "name": {
-        "en": "Award of Excellence",
-        "cn": "第39届IALD Award of Excellence国际照明设计师协会卓越设计奖"
-      }
-    },
-    {
-      "project": "jinling-town",
-      "year": 2022,
-      "body": "cies",
-      "name": {
-        "en": "1st Prize of Outdoor Lighting Design",
-        "cn": "第十七届中照照明奖一等奖"
-      }
-    },
-    {
-      "project": "nishan-auditorium",
-      "year": 2022,
-      "body": "cies",
-      "name": {
-        "en": "2nd Prize of Indoor Lighting Design",
-        "cn": "第十七届中照照明奖二等奖"
-      }
-    },
-    {
-      "project": "confucian-palace",
-      "year": 2020,
-      "body": "ies",
-      "name": {
-        "en": "IES Illumination Award of Excellence",
-        "cn": "第47届IES奖室内照明卓越奖"
-      }
-    },
-    {
-      "project": "confucian-palace",
-      "year": 2019,
-      "body": "cies",
-      "name": {
-        "en": "1st Prize of Indoor Lighting Design",
-        "cn": "第十四届中照照明工程设计奖一等奖"
-      }
-    },
-    {
-      "project": "lingshan-town-nianhua-bay",
-      "year": 2018,
-      "body": "magnolia",
-      "name": {
-        "en": "2nd Prize of Outdoor Lighting",
-        "cn": "白玉兰奖室外照明工程设计二等奖"
-      }
-    },
-    {
-      "project": "usnisa-palace",
-      "year": 2017,
-      "body": "cies",
-      "name": {
-        "en": "1st Prize of Indoor Lighting Design",
-        "cn": "中照奖室内一等奖"
-      }
-    },
-    {
-      "project": "lingshan-town-nianhua-bay",
-      "year": 2016,
-      "body": "aald",
-      "name": {
-        "en": "Bronze of Lighting Design"
-      }
-    },
-    {
-      "project": "wang-xiaohui-art-museum",
-      "year": 2014,
-      "body": "cies",
-      "name": {
-        "en": "2nd Prize of Indoor Lighting Design",
-        "cn": "中照奖室内二等奖"
-      }
-    },
-    {
-      "project": "five-seal-mandala",
-      "year": 2013,
-      "body": "cies",
-      "name": {
-        "en": "1st Prize of Indoor Lighting Design",
-        "cn": "中照奖室内一等奖"
-      }
-    },
-    {
-      "project": "lingshan-buddhist-palace",
-      "year": 2009,
-      "body": "cies",
-      "name": {
-        "en": "1st Prize of Indoor Lighting Design",
-        "cn": "中国照明学会主办的中照奖室内照明设计一等奖"
-      }
-    },
     {
       "project": "huishan-yingyue-li",
       "year": 2026,
@@ -2011,7 +1961,8 @@
       "name": {
         "en": "Award of Merit, Outdoor Lighting Design",
         "cn": "2026年IES照明大奖户外照明设计类优秀奖"
-      }
+      },
+      "picture": "drive:2025/01 项目/02-惠山古镇一期/DJI_0478.jpg"
     },
     {
       "project": "minnan-time-and-light",
@@ -2020,7 +1971,8 @@
       "name": {
         "en": "Silver, Indoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室内照明设计银奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/nw-xiamen-yujian-1.jpg"
     },
     {
       "project": "minnan-time-and-light",
@@ -2029,7 +1981,8 @@
       "name": {
         "en": "Award of Merit, Experiential Lighting Design",
         "cn": "2026年IES照明大奖体验灯光设计类优秀奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/nw-xiamen-yujian-1.jpg"
     },
     {
       "project": "bodu-new-vision",
@@ -2038,7 +1991,8 @@
       "name": {
         "en": "Gold, Outdoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室外照明设计金奖"
-      }
+      },
+      "picture": "drive:2025/01 项目/04-亳都东巷老街/精修图/DJI_20250531045710_0968_D.jpg"
     },
     {
       "project": "bodu-new-vision",
@@ -2047,7 +2001,8 @@
       "name": {
         "en": "Award of Merit, Outdoor Lighting Design",
         "cn": "2026年IES照明大奖户外照明设计类优秀奖"
-      }
+      },
+      "picture": "drive:2025/01 项目/04-亳都东巷老街/精修图/DJI_20250531045710_0968_D.jpg"
     },
     {
       "project": "xirang-hotel",
@@ -2056,7 +2011,8 @@
       "name": {
         "en": "Gold, Outdoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室外照明工程设计金奖"
-      }
+      },
+      "picture": "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/DJI_0969.jpg"
     },
     {
       "project": "xirang-hotel",
@@ -2065,7 +2021,8 @@
       "name": {
         "en": "Silver, Indoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室内照明工程设计银奖"
-      }
+      },
+      "picture": "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/DJI_0969.jpg"
     },
     {
       "project": "jinling-town",
@@ -2073,7 +2030,8 @@
       "body": "ies",
       "name": {
         "en": "Illumination Award for Interior Lighting Design"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/jinling-town-2.jpg"
     },
     {
       "project": "zhoutie-granary-exterior",
@@ -2081,7 +2039,8 @@
       "body": "ies",
       "name": {
         "en": "Illumination Award for Outdoor Lighting Design"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-357-c.jpg"
     },
     {
       "project": "fangxia-hotel",
@@ -2090,7 +2049,18 @@
       "name": {
         "en": "Special Light, Asia International Lighting Design Awards",
         "cn": "AALD奖亚洲国际照明设计奖特别之光"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/fangxia-hotel-5.jpg"
+    },
+    {
+      "project": "fangxia-hotel",
+      "also": ["yunshu-therapy-house"],
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)"
+      },
+      "picture": "drive:_canvas-preview-images/fangxia-hotel-5.jpg"
     },
     {
       "project": "garden-expo-park",
@@ -2099,7 +2069,8 @@
       "name": {
         "en": "Second Prize, Beijing Lighting Award",
         "cn": "北京照明奖二等奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-340-c.jpg"
     },
     {
       "project": "wuxiang-water-town",
@@ -2108,7 +2079,59 @@
       "name": {
         "en": "Second Prize, 17th CIES Lighting Award",
         "cn": "第十七届中照照明奖二等奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-352-c.jpg"
+    },
+    {
+      "project": "nishan-auditorium",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "2nd Prize of Indoor Lighting Design",
+        "cn": "第十七届中照照明奖二等奖"
+      },
+      "picture": "drive:_canvas-preview-images/nishan-auditorium-1.jpg"
+    },
+    {
+      "project": "jinling-town",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "1st Prize of Outdoor Lighting Design",
+        "cn": "第十七届中照照明奖一等奖"
+      },
+      "picture": "drive:_canvas-preview-images/jinling-town-2.jpg"
+    },
+    {
+      "project": "guanyin-altar",
+      "year": 2022,
+      "body": "iald",
+      "name": {
+        "en": "Award of Excellence",
+        "cn": "第39届IALD Award of Excellence国际照明设计师协会卓越设计奖"
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-guanyin-altar.jpg"
+    },
+    {
+      "project": "zhoutie-granary-exterior",
+      "year": 2022,
+      "body": "darc",
+      "name": {
+        "en": "Low Budget Structures",
+        "cn": "2022年[d]arc awards“低预算建筑”类别短名单"
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-358-c.jpg"
+    },
+    {
+      "project": "fangxia-hotel",
+      "also": ["yunshu-therapy-house"],
+      "year": 2022,
+      "body": "darc",
+      "name": {
+        "en": "High Budget Places (Fangxia and Yunshu)",
+        "cn": "2022年[d]arc awards“高预算场所”类别短名单"
+      },
+      "picture": "https://atllightingdesign.com/wp-content/uploads/2022/12/086A0452-拷贝.jpg"
     },
     {
       "project": "starry-sky-restaurant",
@@ -2117,7 +2140,8 @@
       "name": {
         "en": "Merit Award, 9th Aladdin Magic Lamp Awards",
         "cn": "第九届阿拉丁神灯奖优秀奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-392-c.jpg"
     },
     {
       "project": null,
@@ -2135,7 +2159,8 @@
       "name": {
         "en": "Silver, Outdoor Engineering Design, Magnolia Lighting Awards",
         "cn": "白玉兰奖室外工程设计银奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/jinling-town-3.jpg"
     },
     {
       "project": "nishan-auditorium",
@@ -2144,7 +2169,8 @@
       "name": {
         "en": "Merit Award, Indoor Engineering Design, Magnolia Lighting Awards",
         "cn": "白玉兰奖室内工程设计优秀奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/nishan-auditorium-2.jpg"
     },
     {
       "project": "nishan-binshe-hotel",
@@ -2153,10 +2179,17 @@
       "name": {
         "en": "Second Prize and Silver, Hotel Space, 13th Lighting Application Design Competition"
       },
-      "cnCandidates": [
-        "第十三届照明应用设计大赛酒店空间二等奖",
-        "第十三届照明应用设计大赛酒店空间银奖"
-      ]
+      "picture": "drive:_canvas-preview-images/nishan-binshe-hotel-1.jpg"
+    },
+    {
+      "project": "confucian-palace",
+      "year": 2020,
+      "body": "ies",
+      "name": {
+        "en": "IES Illumination Award of Excellence",
+        "cn": "第47届IES奖室内照明卓越奖"
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-confucian-palace.jpg"
     },
     {
       "project": "junkang-spring-experience-centre",
@@ -2165,7 +2198,8 @@
       "name": {
         "en": "Third Prize, Indoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室内照明工程三等奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/junkang-spring-experience-centre-2.jpg"
     },
     {
       "project": "yuan-jia-village",
@@ -2174,7 +2208,18 @@
       "name": {
         "en": "First Prize, Outdoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室外照明工程一等奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/yuan-jia-village-1-hd.jpg"
+    },
+    {
+      "project": "confucian-palace",
+      "year": 2019,
+      "body": "cies",
+      "name": {
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "第十四届中照照明工程设计奖一等奖"
+      },
+      "picture": "drive:_canvas-preview-images/confucian-palace-1.jpg"
     },
     {
       "project": "lingshan-buddhist-palace",
@@ -2183,16 +2228,37 @@
       "name": {
         "en": "Bronze, Public Space, National Final, 10th China Lighting Application Design Competition",
         "cn": "第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-lingshan-buddhist-palace.jpg"
+    },
+    {
+      "project": "lingshan-town-nianhua-bay",
+      "year": 2018,
+      "body": "magnolia",
+      "name": {
+        "en": "2nd Prize of Outdoor Lighting",
+        "cn": "白玉兰奖室外照明工程设计二等奖"
+      },
+      "picture": "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-1.jpg"
     },
     {
       "project": "gou-shan-li",
       "year": 2017,
       "body": "clad",
       "name": {
-        "en": "Merit Award, 9th China Lighting Application Design Competition",
-        "cn": "第九届中国照明应用设计大赛佳作奖"
-      }
+        "en": "Merit Award, 9th China Lighting Application Design Competition"
+      },
+      "picture": "drive:_canvas-preview-images/gou-shan-li-1-hd.jpg"
+    },
+    {
+      "project": "usnisa-palace",
+      "year": 2017,
+      "body": "cies",
+      "name": {
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中照奖室内一等奖"
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-usnisa-palace.jpg"
     },
     {
       "project": "boromedo-hotel",
@@ -2201,7 +2267,17 @@
       "name": {
         "en": "Bronze, Asia Lighting Design Awards",
         "cn": "亚洲照明设计奖铜奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/boromedo-hotel-1.jpg"
+    },
+    {
+      "project": "lingshan-town-nianhua-bay",
+      "year": 2016,
+      "body": "aald",
+      "name": {
+        "en": "Bronze of Lighting Design"
+      },
+      "picture": "drive:_canvas-preview-images/lingshan-town-%C2%B7-nianhua-bay-1.jpg"
     },
     {
       "project": "five-seal-mandala",
@@ -2210,7 +2286,8 @@
       "name": {
         "en": "Merit Award, China Green Lighting Project",
         "cn": "中国绿色照明工程优秀奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-five-seal-mandala.jpg"
     },
     {
       "project": "gushui-bay",
@@ -2219,35 +2296,38 @@
       "name": {
         "en": "Merit Award, 6th China Lighting Application Design Competition",
         "cn": "“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
-      }
+      },
+      "picture": "drive:_canvas-preview-images/prototype-crop-398-c.jpg"
     },
     {
-      "project": "fangxia-hotel",
-      "also": ["yunshu-therapy-house"],
-      "year": 2023,
-      "body": "ies",
+      "project": "wang-xiaohui-art-museum",
+      "year": 2014,
+      "body": "cies",
       "name": {
-        "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)"
-      }
+        "en": "2nd Prize of Indoor Lighting Design",
+        "cn": "中照奖室内二等奖"
+      },
+      "picture": "drive:_canvas-preview-images/new-aw-wang-xiaohui-art-museum.jpg"
     },
     {
-      "project": "zhoutie-granary-exterior",
-      "year": 2022,
-      "body": "darc",
+      "project": "five-seal-mandala",
+      "year": 2013,
+      "body": "cies",
       "name": {
-        "en": "Shortlisted, Low Budget Structures",
-        "cn": "入围2022年[d]arc awards“低预算建筑”类别短名单"
-      }
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中照奖室内一等奖"
+      },
+      "picture": "drive:_canvas-preview-images/five-seal-mandala-2.jpg"
     },
     {
-      "project": "fangxia-hotel",
-      "also": ["yunshu-therapy-house"],
-      "year": 2022,
-      "body": "darc",
+      "project": "lingshan-buddhist-palace",
+      "year": 2009,
+      "body": "cies",
       "name": {
-        "en": "Shortlisted, High Budget Places (Fangxia and Yunshu)",
-        "cn": "入围2022年[d]arc awards“高预算场所”类别短名单"
-      }
+        "en": "1st Prize of Indoor Lighting Design",
+        "cn": "中国照明学会主办的中照奖室内照明设计一等奖"
+      },
+      "picture": "drive:_canvas-preview-images/lingshan-buddhist-palace-1.jpg"
     }
   ],
   "bodies": {
@@ -2257,16 +2337,17 @@
     "darc": "[d]arc",
     "cies": "CIES",
     "magnolia": "CIES Shanghai",
-    "beijing-lighting": "Beijing Lighting Award",
-    "aladdin": "Aladdin Awards",
+    "beijing-lighting": "Beijing Lighting",
+    "aladdin": "Aladdin",
     "clad": "Lighting Application Design Competition",
-    "golden-finger": "Golden Finger Awards",
+    "golden-finger": "Golden Finger",
     "green-lighting": "China Green Lighting"
   },
   "news": [
     {
       "slug": "course-at-ming-classroom",
       "date": "2025-07-18",
+      "photos": [],
       "title": {
         "en": "News Brief: ATL Lighting Design Shares a Course on Ming Ketang",
         "cn": "简讯：艾特照明设计在“明课堂”进行课程分享！"
@@ -2291,6 +2372,14 @@
     {
       "slug": "xirang-hotel-wins-5th-magnolia-award",
       "date": "2025-01-09",
+      "photos": [
+        "drive:2025/02 新闻/01 喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖/DJI_0045.jpg",
+        "drive:2025/02 新闻/01 喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖/8d58414bb34deeea35293732abe87fd0.jpg",
+        "drive:2025/02 新闻/01 喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖/c24dc1e61dc27a741e19bded07f8a455.jpg",
+        "drive:_canvas-preview-images/nw-xirang-magnolia-4.jpg",
+        "drive:_canvas-preview-images/nw-xirang-magnolia-5.jpg",
+        "drive:2025/02 新闻/01 喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖/YJSY1602.jpg"
+      ],
       "title": {
         "en": "Good News: Our Xirang Hotel Project Wins at the 5th Magnolia Lighting Awards",
         "cn": "喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖"
@@ -2329,6 +2418,10 @@
     {
       "slug": "light-and-building-frankfurt-report-3",
       "date": "2024-03-12",
+      "photos": [
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（三）/微信图片_20240312093930.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（三）/微信图片_20240312093952.jpg"
+      ],
       "title": {
         "en": "ATL’s On-Site Report from the Frankfurt Lighting Fair (Part 3)",
         "cn": "艾特照明关于法兰克福照明展的现场报道（三）"
@@ -2363,6 +2456,12 @@
     {
       "slug": "light-and-building-frankfurt-report-2",
       "date": "2024-03-08",
+      "photos": [
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（二）/微信图片_20240308093646.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（二）/微信图片_20240308093626.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（二）/微信图片_20240308093744.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道（二）/奥德堡吊灯.jpg"
+      ],
       "title": {
         "en": "ATL’s On-Site Report from the Frankfurt Lighting Fair (Part 2)",
         "cn": "艾特照明关于法兰克福照明展的现场报道（二）"
@@ -2385,6 +2484,12 @@
     {
       "slug": "light-and-building-frankfurt-report-1",
       "date": "2024-03-05",
+      "photos": [
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道/微信图片_20240305172827.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道/微信图片_20240305134922.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道/微信图片_20240305172948.jpg",
+        "drive:2024/02 新闻/艾特照明关于法兰克福照明展的现场报道/微信图片_20240305134759.jpg"
+      ],
       "title": {
         "en": "ATL’s On-Site Report from the Frankfurt Lighting Fair",
         "cn": "艾特照明关于法兰克福照明展的现场报道"
@@ -2411,6 +2516,13 @@
     {
       "slug": "founder-speaks-at-lightfair-new-york",
       "date": "2023-05-25",
+      "photos": [
+        "drive:2023/02 新闻/03 简讯！艾特照明创始人受邀在纽约国际照明展做主题报告/微信图片_20230526094507.jpg",
+        "drive:2023/02 新闻/03 简讯！艾特照明创始人受邀在纽约国际照明展做主题报告/9978855e40df14fd1c0b51db64df8212.jpg",
+        "drive:2023/02 新闻/03 简讯！艾特照明创始人受邀在纽约国际照明展做主题报告/cc16d907049ce85d545915886c52758e.jpg",
+        "drive:2023/02 新闻/03 简讯！艾特照明创始人受邀在纽约国际照明展做主题报告/微信图片_20230526094942.jpg",
+        "drive:2023/02 新闻/03 简讯！艾特照明创始人受邀在纽约国际照明展做主题报告/微信图片_20230526095011.jpg"
+      ],
       "title": {
         "en": "News Brief: ATL Founder Invited to Give a Keynote at LightFair in New York",
         "cn": "简讯！艾特照明创始人受邀在纽约国际照明展做主题报告"
@@ -2441,6 +2553,14 @@
     {
       "slug": "hill-of-light-first-light-artwork",
       "date": "2023-05-15",
+      "photos": [
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图1.jpg",
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图14.jpg",
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图13.jpg",
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图15.jpg",
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图11.jpg",
+        "drive:2023/02 新闻/02 我司首次推出光艺术作品――光之山丘/图8-灯具模组小样.jpg"
+      ],
       "title": {
         "en": "Our First Light Art Work: Hills of Light",
         "cn": "我司首次推出光艺术作品——光之山丘"
@@ -2493,6 +2613,13 @@
     {
       "slug": "city-glory-tribute-to-craftsmen",
       "date": "2023-04-27",
+      "photos": [
+        "drive:2023/02 新闻/01 城市荣光 致敬工匠/微信图片_20230509130814.jpg",
+        "drive:2023/02 新闻/01 城市荣光 致敬工匠/微信图片_20230504112202.jpg",
+        "drive:2023/02 新闻/01 城市荣光 致敬工匠/微信图片_20230504112157.jpg",
+        "drive:2023/02 新闻/01 城市荣光 致敬工匠/微信图片_20230504112141.jpg",
+        "drive:2023/02 新闻/01 城市荣光 致敬工匠/微信图片_20230509130808.jpg"
+      ],
       "title": {
         "en": "City Glory, Tribute to Craftsmen",
         "cn": "城市荣光 致敬工匠"
@@ -2525,6 +2652,10 @@
     {
       "slug": "2022-darc-awards-shortlist",
       "date": "2023-02-10",
+      "photos": [
+        "drive:_canvas-preview-images/new-car1.jpg",
+        "drive:_canvas-preview-images/fangxia-hotel-5.jpg"
+      ],
       "title": {
         "en": "2022 DARC Awards Shortlist",
         "cn": "2022 DARC Awards 入围"
@@ -2541,6 +2672,7 @@
     {
       "slug": "2022-iald-award-of-excellence",
       "date": "2022-06-09",
+      "photos": ["drive:_canvas-preview-images/news-2022-iald-award-of-excellence-1.jpg"],
       "title": {
         "en": "2022 IALD Award of Excellence",
         "cn": "荣获2022年IALD卓越设计奖"
@@ -2559,6 +2691,7 @@
     {
       "slug": "2020-ies-illumination-award-of-excellence",
       "date": "2020-08-24",
+      "photos": ["drive:_canvas-preview-images/confucian-palace-7-hd.jpg"],
       "title": {
         "en": "2020 IES Illumination Award of Excellence",
         "cn": "荣获2020年IES照明卓越奖"
@@ -2575,6 +2708,10 @@
     {
       "slug": "atl-shanghai-new-office",
       "date": "2020-06-28",
+      "photos": [
+        "drive:_canvas-preview-images/news-atl-shanghai-new-office-1.jpg",
+        "drive:_canvas-preview-images/news-atl-shanghai-new-office-2.jpg"
+      ],
       "title": {
         "en": "ATL Shanghai New Office",
         "cn": "ATL上海迁入新办公室"
@@ -2591,6 +2728,7 @@
     {
       "slug": "2019-company-outing",
       "date": "2019-09-09",
+      "photos": ["drive:_canvas-preview-images/news-2019-company-outing-1.jpg"],
       "title": {
         "en": "2019 Company Outing",
         "cn": "【不忘初心】儒宫考察路上的惊喜"
@@ -2607,6 +2745,10 @@
     {
       "slug": "new-technology-and-application-workshop",
       "date": "2019-07-19",
+      "photos": [
+        "drive:_canvas-preview-images/news-new-technology-and-application-workshop-1.jpg",
+        "drive:_canvas-preview-images/news-new-technology-and-application-workshop-2.jpg"
+      ],
       "title": {
         "en": "New Technology and Application Workshop",
         "cn": "新技术与应用研讨会"
@@ -2623,6 +2765,10 @@
     {
       "slug": "vivid-sydney-2019-field-trip",
       "date": "2019-06-21",
+      "photos": [
+        "drive:_canvas-preview-images/news-field-trip-vivid-sydney-2019-1.jpg",
+        "drive:_canvas-preview-images/news-field-trip-vivid-sydney-2019-2.jpg"
+      ],
       "title": {
         "en": "Field Trip: Vivid Sydney 2019",
         "cn": "2019悉尼灯光节考察"
@@ -2639,6 +2785,7 @@
     {
       "slug": "led-technology-workshop",
       "date": "2019-04-20",
+      "photos": ["drive:_canvas-preview-images/news-led-technology-workshop-1.jpg"],
       "title": {
         "en": "LED Technology Workshop",
         "cn": "LED技术研讨会"
@@ -2655,6 +2802,10 @@
     {
       "slug": "completion-of-the-confucian-palace",
       "date": "2019-03-01",
+      "photos": [
+        "drive:_canvas-preview-images/confucian-palace-1-hd.jpg",
+        "drive:_canvas-preview-images/confucian-palace-2.jpg"
+      ],
       "title": {
         "en": "Completion of the Confucian Palace",
         "cn": "尼山儒宫落成"
@@ -2671,6 +2822,10 @@
     {
       "slug": "learning-never-stops",
       "date": "2019-02-20",
+      "photos": [
+        "drive:_canvas-preview-images/news-learning-never-stops-1.jpg",
+        "drive:_canvas-preview-images/news-learning-never-stops-2.jpg"
+      ],
       "title": {
         "en": "Learning Never Stops",
         "cn": "学无止境"
@@ -2687,6 +2842,10 @@
     {
       "slug": "1st-buddhist-architectural-lighting-design-forum",
       "date": "2018-12-01",
+      "photos": [
+        "drive:_canvas-preview-images/news-1st-buddhist-architectural-lighting-design-forum-1.jpg",
+        "drive:_canvas-preview-images/news-1st-buddhist-architectural-lighting-design-forum-2.jpg"
+      ],
       "title": {
         "en": "1st Buddhist Architectural Lighting Design Forum",
         "cn": "首届佛教建筑照明设计论坛"

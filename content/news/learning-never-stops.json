@@ -37,7 +37,8 @@
   },
   "hidden": false,
   "machineTranslated": [
-    "title.cn"
+    "title.cn",
+    "body.0.text.cn"
   ],
   "source": [
     "en-site"

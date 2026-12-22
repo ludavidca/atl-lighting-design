@@ -47,11 +47,54 @@
         "en": "Through product exhibitions, keynote talks, expert-led tours and manufacturer demonstrations, the Frankfurt fair gave visitors deep engagement and experience. The professional delegation of the Designers Committee of the Shanghai Illuminating Engineering Society was warmly received by leading exhibitors such as Iguzzini, Erco, Targetti and Tridonic, as well as some Chinese exhibitors such as Xinlong Optoelectronics and Hangzhou Yongdian, which arranged specialists to give introductions.",
         "cn": "法兰克福照明展通过产品的展览，主题报告的分享，专家的带队参观及厂商的演示活动给观展者带来深入的参与和体验。上海市照明学会设计师专委会的专业参访团受到了参展的行业领导厂商如Iguzzini、Erco、Targetti、Tridonic等及部分中国参展商如芯龙光电、杭州勇电等的热情接待，并安排专业人员进行介绍。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "ddb501e597c119ee",
+        "width": 4032,
+        "height": 2268
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "9b559f22ba3c83c6",
+        "width": 4032,
+        "height": 3024
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "51bf0c560994db59",
+        "width": 4032,
+        "height": 2268
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "1b6168dc5d3e9af9",
+        "width": 4096,
+        "height": 3072
+      }
     }
   ],
+  "cover": {
+    "id": "ddb501e597c119ee",
+    "width": 4032,
+    "height": 2268
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en"
   ],
   "source": [
     "cn-site"

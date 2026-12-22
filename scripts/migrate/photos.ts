@@ -237,7 +237,7 @@ function similarity(a: Shot, b: Shot): number {
   return coarse < UNLIKE ? coarse : overlap(a, b, PROBE, CROPS).score
 }
 
-const relit = (a: Shot, b: Shot) => {
+export const relit = (a: Shot, b: Shot) => {
   const [first, second] = [a.colour, b.colour].map((colour) =>
     colour.reduce((sum, value) => sum + value, 1),
   ) as [number, number]

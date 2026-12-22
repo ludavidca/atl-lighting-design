@@ -61,11 +61,64 @@
         "en": "Alongside the keynote, Richard and Rodger also studied the interior lighting of St. Patrick’s Cathedral, the Apple Store on Fifth Avenue and the Solomon R. Guggenheim Museum in New York.",
         "cn": "报告之余，Richard和Rodger还考察了纽约St. Patrick's Cathedral（纽约圣帕特里克大教堂）、Apple Shop（第五大街苹果体验店）及Solomon R. Guggenheim Museum（纽约所罗门•R•古根海姆博物馆）的室内照明。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "8e2139255217ccf0",
+        "width": 4160,
+        "height": 3120
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "29c373c027eca94e",
+        "width": 1000,
+        "height": 1289
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "14975cfaf2c7802a",
+        "width": 863,
+        "height": 766
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "79a957e75edb1dec",
+        "width": 4160,
+        "height": 3120
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "f5d2a66cef04c059",
+        "width": 4096,
+        "height": 3072
+      }
     }
   ],
+  "cover": {
+    "id": "8e2139255217ccf0",
+    "width": 4160,
+    "height": 3120
+  },
   "hidden": false,
   "machineTranslated": [
-    "title.en"
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en"
   ],
   "source": [
     "cn-site"

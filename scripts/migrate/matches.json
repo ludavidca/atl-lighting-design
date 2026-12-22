@@ -1176,19 +1176,8 @@
       "year": 2021,
       "body": "clad",
       "name": {
-        "en": "13th Competition, Hotel Space, Second Prize",
-        "cn": "第十三届照明应用设计大赛酒店空间二等奖"
-      },
-      "projects": ["nishan-binshe-hotel"],
-      "honor": 43
-    },
-    {
-      "id": "clad-2021-nishan-binshe-silver",
-      "year": 2021,
-      "body": "clad",
-      "name": {
-        "en": "13th Competition, Hotel Space, Silver",
-        "cn": "第十三届照明应用设计大赛酒店空间银奖"
+        "en": "13th Competition, Hotel Space, Second Prize and Silver",
+        "cn": "第十三届照明应用设计大赛酒店空间二等奖、银奖"
       },
       "projects": ["nishan-binshe-hotel"],
       "honor": 43

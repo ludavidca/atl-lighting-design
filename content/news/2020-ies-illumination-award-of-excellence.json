@@ -3,7 +3,7 @@
   "date": "2020-08-24",
   "title": {
     "en": "2020 IES Illumination Award of Excellence",
-    "cn": "荣获2020年IES照明卓越奖"
+    "cn": "重磅喜讯！我们获奖了"
   },
   "body": [
     {
@@ -28,7 +28,9 @@
     "height": 1698
   },
   "hidden": false,
-  "machineTranslated": [],
+  "machineTranslated": [
+    "body.0.text.cn"
+  ],
   "source": [
     "en-site",
     "cn-site"

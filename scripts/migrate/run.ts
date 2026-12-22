@@ -19,6 +19,7 @@ import { readContent } from '../lib/content-files.ts'
 import { fitted, merge, photoId } from './merge.ts'
 import { isDownloaded, shot, type Downloaded, type Shot } from './photos.ts'
 import { report } from './report.ts'
+import { validateContent } from '../../shared/schema/validate.ts'
 import {
   matches,
   pages,
@@ -97,6 +98,15 @@ if (existsSync(values.out) && !values.force) {
     process.exit(1)
   }
 }
+
+const { errors } = validateContent(merged.files, { photos: 'skip' })
+if (errors.length) {
+  for (const { file, field, message } of errors)
+    console.error(`error  ${file}  ${field}  ${message.en}`)
+  console.error('The migrated content is invalid. Nothing was written.')
+  process.exit(1)
+}
+for (const entry of merged.unmatched) console.warn(`prototype.json: ${entry} matches nothing`)
 
 const staging = `${values.out}.migrating`
 const previous = `${values.out}.previous`
