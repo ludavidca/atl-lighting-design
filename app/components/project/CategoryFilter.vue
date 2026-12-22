@@ -133,8 +133,11 @@ a.on:hover {
   }
 
   .shade {
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 100vh;
     z-index: 3;
     background: var(--bg);
     cursor: default;
