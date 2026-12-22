@@ -1,4 +1,5 @@
 import { Storage } from '@google-cloud/storage'
+import { projectId } from '../lib/photo-source.ts'
 
 interface Listed {
   name: string
@@ -19,7 +20,7 @@ const preconditionFailed = (error: unknown) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 412
 
 export function bucketUploadStore(name: string): UploadStore {
-  const storage = new Storage()
+  const storage = new Storage({ projectId: projectId() })
   const bucket = storage.bucket(name)
   return {
     bucket: name,
