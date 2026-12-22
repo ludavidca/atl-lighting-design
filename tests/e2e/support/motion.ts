@@ -58,7 +58,9 @@ function install() {
         duration: Number(timing.duration) || 0,
         delay: timing.delay ?? 0,
         easing: tidy(easing),
-        start: performance.now() - state.origin,
+        start:
+          (typeof animation.startTime === 'number' ? animation.startTime : performance.now()) -
+          state.origin,
         from: value(frames[0]),
         to: value(frames.at(-1)),
       })

@@ -163,8 +163,7 @@ export function carryPhoto(
     name(from, '')
     name(capOf(from), '')
     unfit()
-    await change()
-    await new Promise((resolve) => setTimeout(resolve, SETTLE))
+    await Promise.all([change(), new Promise((resolve) => setTimeout(resolve, SETTLE))])
     if (finishLast !== end) return
     const found = await find()
     await decoded(found)

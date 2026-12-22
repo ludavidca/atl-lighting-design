@@ -120,11 +120,12 @@ export function usePageChange() {
   function fadeOf(selector: string) {
     clearTimeout(abandon)
     headStart = undefined
-    const fade = document
-      .querySelector(selector)
-      ?.getAnimations()
-      .find((a) => a.playState === 'running')
-    return fade ? fade.finished.then(noop, noop) : wait(QUICK)
+    const fades = (document.querySelector(selector)?.getAnimations() ?? []).filter(
+      (a) => a.playState === 'running',
+    )
+    return fades.length
+      ? Promise.all(fades.map((a) => a.finished.then(noop, noop))).then(noop)
+      : wait(QUICK)
   }
 
   onMounted(() => {
