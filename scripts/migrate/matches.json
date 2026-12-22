@@ -244,7 +244,13 @@
         "cn": "君康健康体验中心"
       },
       "place": "Beijing",
-      "categoryNote": "Kept Commercial: a retirement-community brand experience centre. Chinese site files it as elderly care."
+      "categoryNote": "Kept Commercial: a retirement-community brand experience centre. Chinese site files it as elderly care.",
+      "drop": [
+        {
+          "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/junkang-spring-experience-centre-1.jpg",
+          "reason": "A Bacheng Town courtyard photo the V1 page carried by mistake."
+        }
+      ]
     },
     {
       "slug": "k2-pomegranate-club",
