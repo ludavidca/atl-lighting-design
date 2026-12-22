@@ -137,6 +137,7 @@ const BRACKETED = /(《[^》]{1,8}》|『[^』]{1,8}』|“[^”]{1,8}”)/
 const JOINER = '\u2060'
 
 export function joinWords(text: string): string {
+  if (typeof Intl.Segmenter !== 'function') return text
   const letters = new Intl.Segmenter('zh', { granularity: 'grapheme' })
   const words = new Intl.Segmenter('zh', { granularity: 'word' })
   const glue = (word: string) =>
@@ -222,6 +223,11 @@ export function arrivedFrom(back: unknown, before: Origin): Origin {
   if (path?.match(/\/awards\/?$/)) return 'awards'
   if (path?.match(/\/projects\/[^/]+\/?$/)) return before
   return 'projects'
+}
+
+export function returnsByHistory(back: unknown, origin: Origin): boolean {
+  const path = typeof back === 'string' ? back.split(/[?#]/)[0] : undefined
+  return !!path && new RegExp(`/${origin}/?$`).test(path)
 }
 
 export function pagerNeighbours(

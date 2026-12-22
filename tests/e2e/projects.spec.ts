@@ -156,6 +156,24 @@ test.describe('projects', () => {
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(place)
   })
 
+  test('Back to Awards returns to the place on Awards', async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 1440, height: 420 })
+    await page.goto(`${DEV}/awards`)
+    await page.waitForLoadState('networkidle')
+    const award = page.locator('.awards-page a[href$="/projects/fangxia-hotel"]').last()
+    await award.scrollIntoViewIfNeeded()
+    const place = await page.evaluate(() => Math.round(window.scrollY))
+    expect(place).toBeGreaterThan(0)
+    await award.click()
+    await expect(page).toHaveURL(/\/projects\/fangxia-hotel$/)
+    await page.locator('.project-page .back').click()
+    await expect(page).toHaveURL(/\/awards$/)
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)))
+      .toBeGreaterThan(place - 4)
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBeLessThan(place + 4)
+  })
+
   test(
     'T008-5 the category survives the menu and a language switch',
     { tag: '@phone' },

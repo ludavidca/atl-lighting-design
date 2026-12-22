@@ -10,6 +10,7 @@ const positions = computed(() =>
 const say = useLocalText()
 const root = useTemplateRef<HTMLElement>('root')
 useArrivals(root)
+const intro = computed(() => props.home.about.flatMap((item) => paragraphs(say(item))))
 </script>
 
 <template>
@@ -18,12 +19,12 @@ useArrivals(root)
       <h1 data-arrive="rise">{{ t('home.company') }}</h1>
       <div class="intro">
         <p
-          v-for="(paragraph, n) in home.about"
+          v-for="(paragraph, n) in intro"
           :key="n"
           data-arrive="rise"
           :data-arrive-delay="(n + 1) * 90"
         >
-          {{ say(paragraph) }}
+          {{ paragraph }}
         </p>
       </div>
     </section>

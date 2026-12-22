@@ -9,9 +9,17 @@ const props = defineProps<{
   awards: AwardLine[]
   backTo: string
   backLabel?: string
+  historyBack?: boolean
   previous: PagerLink | undefined
   next: PagerLink | undefined
 }>()
+const emit = defineEmits<{ back: [] }>()
+
+function goBack(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
+  if (!props.historyBack) return navigate(event)
+  event.preventDefault()
+  emit('back')
+}
 
 const { t, locale } = useI18n()
 const title = computed(() => props.project.title[locale.value])
@@ -30,8 +38,10 @@ const missing = computed(
 <template>
   <article class="project-page">
     <PageColumn>
-      <NuxtLink class="back" :to="backTo">
-        <i aria-hidden="true" />{{ backLabel ?? t('nav.projects') }}
+      <NuxtLink v-slot="{ href, navigate }" :to="backTo" custom>
+        <a class="back" :href="href ?? backTo" @click="goBack($event, navigate)">
+          <i aria-hidden="true" />{{ backLabel ?? t('nav.projects') }}
+        </a>
       </NuxtLink>
       <h1>{{ title }}</h1>
       <MediaViewer
@@ -56,7 +66,9 @@ const missing = computed(
           <dd>{{ category[locale] }}</dd>
         </div>
         <div v-if="awards.length" class="wide">
-          <dt class="kicker">{{ t('projects.awards') }}</dt>
+          <dt class="kicker">
+            {{ awards.length === 1 ? t('projects.award') : t('projects.awards') }}
+          </dt>
           <dd v-for="award in awards" :key="award.id" class="award">
             {{ award.name }}<small>{{ award.note }}</small>
           </dd>

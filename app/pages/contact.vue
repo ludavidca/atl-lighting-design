@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { siteContent } from '~/composables/useSiteContent'
+import { careersText } from '~/composables/useContact'
 const { t } = useI18n()
 const say = useLocalText()
 
@@ -36,7 +37,7 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
       </div>
       <div class="words">
         <h2>{{ t('contact.careers') }}</h2>
-        <p>{{ say(data.contact.careers.body) }}</p>
+        <p v-if="careersText(data.contact.careers)">{{ say(data.contact.careers.body) }}</p>
         <ContactLinks
           class="reach"
           :email="data.contact.careers.email"

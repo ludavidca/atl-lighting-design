@@ -21,6 +21,7 @@
     "category": "Category",
     "location": "Location",
     "year": "Year",
+    "award": "Award",
     "awards": "Awards",
     "chineseToCome": "Chinese text to come",
     "previous": "Previous project",

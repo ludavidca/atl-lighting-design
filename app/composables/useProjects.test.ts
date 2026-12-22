@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { project as projectRule } from '../../shared/schema/content'
 import han from '../../tests/fixtures/content/projects/han-culture-museum.json'
 import {
@@ -11,6 +11,7 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
+  returnsByHistory,
   shownCategories,
   categoryButtonName,
   tileEdges,
@@ -122,6 +123,14 @@ describe('pager and back link', () => {
     expect(arrivedFrom('/projects?category=arts', 'awards')).toBe('projects')
     expect(arrivedFrom(null, 'awards')).toBe('projects')
   })
+
+  it('goes back through history only when the page before is the list the link names', () => {
+    expect(returnsByHistory('/awards', 'awards')).toBe(true)
+    expect(returnsByHistory('/cn/projects?category=arts', 'projects')).toBe(true)
+    expect(returnsByHistory('/projects/b', 'projects')).toBe(false)
+    expect(returnsByHistory('/awards', 'projects')).toBe(false)
+    expect(returnsByHistory(null, 'awards')).toBe(false)
+  })
 })
 
 describe('tile layout', () => {
@@ -163,6 +172,15 @@ describe('tile labels', () => {
     expect(tileTitle('厦门屿见时光', 'cn').replaceAll('\u2060', '')).toBe('厦门屿见时光')
     expect(tileTitle('厦门屿见时光', 'cn')).toContain('厦\u2060门')
     expect(tileTitle('《山水》展厅', 'cn')).toContain('《\u2060山\u2060水\u2060》')
+  })
+
+  it('leaves a Chinese title as written in a browser without word breaking', () => {
+    vi.stubGlobal('Intl', Object.assign(Object.create(Intl) as object, { Segmenter: undefined }))
+    try {
+      expect(tileTitle('厦门屿见时光', 'cn')).toBe('厦门屿见时光')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('joins place and year with a dot that stays with the place', () => {
