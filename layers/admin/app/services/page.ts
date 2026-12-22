@@ -1,8 +1,15 @@
-import { computed, onMounted, ref, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, ref, watchEffect } from 'vue'
 import type { PreviewPage } from '../logic/preview'
 import type { PreviewView, Screen, Section, SignInStep, SiteStatus } from '../screens'
 import type { WordKey } from '../words'
 import { startEditor, useEditor } from './editor'
+
+export async function focusNewest(section: string) {
+  await nextTick()
+  document
+    .querySelector<HTMLElement>(`#${section} .listitem:last-child :is(input, textarea)`)
+    ?.focus()
+}
 
 const HANDHELD = '(max-width: 599px), (hover: none) and (pointer: coarse) and (max-width: 1400px)'
 
@@ -82,6 +89,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       loadFailed: editor.loading.value === 'failed',
       preview: editor.preview.value?.view ?? null,
       notAdded: editor.notAdded.value,
+      canUndo: editor.canUndo.value,
     })),
     signInStep,
     onFrame: {
@@ -108,6 +116,9 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       },
       closePreview: () => {
         editor.setPreviewView(null)
+      },
+      undo: () => {
+        editor.undo()
       },
       closeNotAdded: () => {
         editor.notAdded.value = []

@@ -48,12 +48,15 @@ export function setDesigner(home: Home, field: DesignerText, side: Side, value: 
   return { ...home, designer: { ...rest, ...(kept && { [field]: text }) } as Home['designer'] }
 }
 
-export function toggleSlideProject(home: Home, at: number, slug: string): Home {
+export function linkSlide(home: Home, at: number, project: string | undefined): Home {
   const slide = home.slides[at]
   if (!slide) return home
-  const { project, ...rest } = slide
-  const next = project === slug ? rest : { ...rest, project: slug }
+  const next = { image: slide.image, ...(project && { project }) }
   return { ...home, slides: replaceAt(home.slides, at, next) }
+}
+
+export function addSlide(home: Home, image: Image, project?: string): Home {
+  return { ...home, slides: [...home.slides, { image, ...(project && { project }) }] }
 }
 
 export function setCareers(page: Contact, field: 'email' | 'phone', value: string): Contact {
@@ -67,10 +70,7 @@ const TARGETS: Record<string, (rest: string) => Attach> = {
   news: (slug) => (draft, image) => updateNews(draft, slug, (item) => addNewsPhoto(item, image)),
   award: (id) => (draft, image) => updateAward(draft, id, (award) => ({ ...award, image })),
   slide: () => (draft, image) =>
-    updatePage(draft, 'pages/home.json', (home) => ({
-      ...home,
-      slides: [...home.slides, { image }],
-    })),
+    updatePage(draft, 'pages/home.json', (home) => addSlide(home, image)),
   'home-photo': () => (draft, image) =>
     updatePage(draft, 'pages/home.json', (home) => ({ ...home, photo: image })),
   designer: () => (draft, image) =>

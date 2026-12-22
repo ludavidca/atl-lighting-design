@@ -199,6 +199,26 @@ describe('the editor', () => {
     expect(changes(draftOf(editor))).toMatchObject([{ path: `news/${slug}.json`, text: null }])
   })
 
+  it('offers to undo a removal for a few seconds, then stops', async () => {
+    const editor = await editorWith()
+    const before = draftOf(editor)
+    vi.useFakeTimers()
+    try {
+      editor.remove((draft) => deleteNews(draft, 'ies-awards-2026'))
+      expect(editor.canUndo.value).toBe(true)
+      editor.undo()
+      expect(changes(draftOf(editor))).toEqual(changes(before))
+      expect(editor.canUndo.value).toBe(false)
+
+      editor.remove((draft) => deleteNews(draft, 'ies-awards-2026'))
+      vi.advanceTimersByTime(10_000)
+      expect(editor.canUndo.value).toBe(false)
+      expect(changes(draftOf(editor))).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('keeps edits made while a publish is sending, and sends only once', async () => {
     const result = later<PublishResult>()
     const publish = vi.fn(() => result.promise)

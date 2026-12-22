@@ -9,6 +9,7 @@ import {
   keepLaterEdits,
   rebase,
   startDraft,
+  undoEdit,
   type Draft,
 } from '../logic/draft'
 import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
@@ -47,6 +48,7 @@ const POLL_MS = 15_000
 const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
 const SAVE_DELAY_MS = 300
+const UNDO_MS = 8_000
 
 function forget(key: string) {
   try {
@@ -221,6 +223,30 @@ function editWith<R extends { draft: Draft }>(change: (current: Draft) => R): R 
   return result
 }
 
+const removal = shallowRef<{ before: Draft; after: Draft }>()
+const undone = computed(() => {
+  if (!draft.value || !removal.value) return undefined
+  return undoEdit(removal.value.before, removal.value.after, draft.value)
+})
+
+function remove(change: (current: Draft) => Draft) {
+  const before = draft.value
+  if (!before) return
+  const after = change(before)
+  if (after === before) return
+  const latest = { before, after }
+  draft.value = after
+  removal.value = latest
+  setTimeout(() => {
+    if (removal.value === latest) removal.value = undefined
+  }, UNDO_MS)
+}
+
+function undo() {
+  if (undone.value) draft.value = undone.value
+  removal.value = undefined
+}
+
 async function pollStatus() {
   const api = services.value
   while (api && isWaiting(publishing.value)) {
@@ -336,6 +362,9 @@ export function useEditor() {
     changeCount,
     edit,
     editWith,
+    remove,
+    undo,
+    canUndo: computed(() => undone.value !== undefined),
     load,
     sendLink: (email: string) => services.value?.sendLink(email, lang.value),
     finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
@@ -344,6 +373,7 @@ export function useEditor() {
       preview.value = null
       for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
       draft.value = undefined
+      removal.value = undefined
       jobs.value = []
       notAdded.value = []
       publishing.value = { kind: 'idle' }

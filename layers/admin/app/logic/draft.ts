@@ -53,6 +53,14 @@ export function writeFile(draft: Draft, path: string, value: unknown): Draft {
   return { ...draft, edits: { ...draft.edits, [path]: value } }
 }
 
+export function undoEdit(before: Draft, after: Draft, now: Draft): Draft | undefined {
+  const paths = [...new Set([...Object.keys(before.edits), ...Object.keys(after.edits)])].filter(
+    (path) => before.edits[path] !== after.edits[path],
+  )
+  if (paths.some((path) => !alike(readFile(now, path), readFile(after, path)))) return undefined
+  return paths.reduce((draft, path) => writeFile(draft, path, readFile(before, path)), now)
+}
+
 function filePaths(draft: Draft): string[] {
   const paths = new Set([...Object.keys(draft.base.files), ...Object.keys(draft.edits)])
   return [...paths].filter((path) => readFile(draft, path) !== null).sort()

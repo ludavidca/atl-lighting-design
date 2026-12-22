@@ -114,3 +114,27 @@ test('T014-2, T014-3 moving an award to another year, and editing the footer and
     ['darc-2022-fangxia', 2022],
   ])
 })
+
+test('a slide is picked from a project, and a removed one comes back with Undo', async ({
+  page,
+}) => {
+  await editor('slides@example.com')
+  await signIn(page, 'slides@example.com')
+  await page.getByRole('link', { name: '首页' }).click()
+
+  const slides = page.locator('#h-slides .listitem')
+  await expect(slides.first()).toBeVisible()
+  const before = await slides.count()
+  await page.getByRole('button', { name: '添加照片' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('搜索案例').fill('放下')
+  await dialog.getByRole('button', { name: '放下酒店' }).first().click()
+  await expect(slides).toHaveCount(before + 1)
+  await expect(slides.last()).toContainText('放下酒店')
+
+  await slides.last().getByRole('button', { name: '删除' }).click()
+  await expect(slides).toHaveCount(before)
+  await page.getByRole('button', { name: '撤销' }).click()
+  await expect(slides).toHaveCount(before + 1)
+  await expect(slides.last()).toContainText('放下酒店')
+})

@@ -17,6 +17,7 @@ const props = defineProps<{
   loadFailed: boolean
   preview: PreviewView | null
   notAdded: NotAdded[]
+  canUndo: boolean
 }>()
 
 const emit = defineEmits<{
@@ -28,6 +29,7 @@ const emit = defineEmits<{
   previewDevice: [device: Device]
   closePreview: []
   closeNotAdded: []
+  undo: []
 }>()
 
 const w = (key: WordKey) => words[key][props.lang]
@@ -152,6 +154,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot />
       </div>
+      <UndoToast :shown="canUndo" :lang="lang" @undo="emit('undo')" />
       <NotAddedDialog
         v-if="notAdded.length"
         :files="notAdded"

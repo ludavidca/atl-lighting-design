@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { Version } from '~~/shared/schema/publish'
 import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
-import { summarise } from '../../logic/restore'
+import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
+import { summarise } from '../../logic/restore'
 import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
 import { fill, words, type WordKey } from '../../words'
@@ -61,35 +62,12 @@ function projectName(slug: string): string {
   return project?.title[editor.lang.value] || project?.title.en || w('untitledProject')
 }
 
-const FIELDS: Record<string, WordKey> = {
-  title: 'fieldName',
-  location: 'fieldPlace',
-  description: 'fieldDescription',
-  images: 'photos',
-  cover: 'cover',
-  category: 'categoryPickOne',
-  name: 'fieldName',
-  text: 'paragraph',
-  heading: 'pageHeading',
-  tabTitle: 'tabTitle',
-  footer: 'footer',
-  address: 'address',
-  email: 'email',
-  phone: 'telephone',
-  label: 'figureLabel',
-  value: 'figure',
-  bio: 'biography',
-  role: 'role',
-  caption: 'caption',
-  about: 'paragraph',
-}
-
-function fieldName(field: string): string {
-  const parts = field.split('.')
-  const key = parts.find((part) => part in FIELDS)
+function fieldName(file: string, field: string): string {
+  const key = fieldWord(file, field)
   if (!key) return field
+  const parts = field.split('.')
   const side = parts.includes('en') ? w('inEnglish') : parts.includes('cn') ? w('inChinese') : ''
-  return `${w(FIELDS[key] ?? 'fieldName')}${side}`
+  return `${w(key)}${side}`
 }
 
 const discarding = ref(false)
@@ -120,7 +98,9 @@ const blockers = computed(() =>
       key: file,
       text: fill(w('stillNeeds'), {
         name,
-        fields: [...new Set(fields.map(fieldName))].join(w('listSeparator')),
+        fields: [...new Set(fields.map((field) => fieldName(file, field)))].join(
+          w('listSeparator'),
+        ),
       }),
       to: slug ? `/admin/projects/${slug}` : pageFor(file),
     }

@@ -2,17 +2,19 @@
 import type { Home } from '~~/shared/schema/content'
 import { moveItem, removeAt, replaceAt } from '../../logic/lists'
 import {
+  addSlide,
+  linkSlide,
   readPage,
   setDesigner,
-  toggleSlideProject,
   updatePage,
   type DesignerText,
 } from '../../logic/pages'
+import { findProject } from '../../logic/editing'
 import { fieldProblems, problemFor } from '../../logic/publishing'
 import { blank, typed, type Side } from '../../logic/text'
-import { useProjectChoices } from '../../services/choices'
+import { usePhotoChoices, useProjectChoices, type Choice } from '../../services/choices'
 import { usePhotoTools } from '../../services/crop'
-import { useEditorPage } from '../../services/page'
+import { focusNewest, useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
@@ -28,8 +30,11 @@ const sides = (field: string) => ({
   en: problemFor(found.value, `${field}.en`),
   cn: problemFor(found.value, `${field}.cn`),
 })
-function change(update: (page: Home) => Home) {
-  editor.edit((draft) => updatePage(draft, 'pages/home.json', update))
+function change(update: (page: Home) => Home, run = editor.edit) {
+  run((draft) => updatePage(draft, 'pages/home.json', update))
+}
+const remove = (update: (page: Home) => Home) => {
+  change(update, editor.remove)
 }
 const changeDesigner = (field: DesignerText, side: Side, value: string) => {
   change((page) => setDesigner(page, field, side, value))
@@ -37,13 +42,40 @@ const changeDesigner = (field: DesignerText, side: Side, value: string) => {
 
 const projects = useProjectChoices(editor)
 const projectName = (slug: string | undefined) =>
-  projects.value.find((item) => item.slug === slug)?.name
+  projects.value.find((item) => item.id === slug)?.name
 
 const linking = ref<number>()
-function link(slug: string) {
+function link(project: string | undefined) {
   const at = linking.value
-  if (at !== undefined) change((page) => toggleSlideProject(page, at, slug))
+  if (at !== undefined) change((page) => linkSlide(page, at, project))
   linking.value = undefined
+}
+
+const allPhotos = usePhotoChoices(editor)
+const addingSlide = ref(false)
+const slideUploads = computed(() => photos.uploads('slide:'))
+function pickSlide({ photo, project }: Choice) {
+  addingSlide.value = false
+  if (!photo || !editor.draft.value) return
+  const hidden = findProject(editor.draft.value, project)?.hidden
+  change((page) => addSlide(page, photo, hidden ? undefined : project))
+}
+function uploadSlides(files: FileList | null | undefined) {
+  addingSlide.value = false
+  if (files?.length) editor.addFiles('slide:', [...files])
+}
+
+function addParagraph() {
+  change((page) => ({ ...page, about: [...page.about, blank()] }))
+  void focusNewest('h-company')
+}
+function addValue() {
+  change((page) => ({ ...page, values: [...page.values, { title: blank(), body: blank() }] }))
+  void focusNewest('h-values')
+}
+function addFigure() {
+  change((page) => ({ ...page, figures: [...page.figures, { value: '', label: blank() }] }))
+  void focusNewest('h-figures')
 }
 </script>
 
@@ -59,6 +91,16 @@ function link(slug: string) {
           <p class="lede">{{ w('homeHelp') }}</p>
         </div>
       </div>
+      <JumpBar
+        :label="w('onThisPage')"
+        :sections="[
+          { id: 'h-slides', label: w('slideshow') },
+          { id: 'h-company', label: w('company') },
+          { id: 'h-values', label: w('values') },
+          { id: 'h-designer', label: w('designerShort') },
+          { id: 'h-figures', label: w('figures') },
+        ]"
+      />
 
       <section id="h-slides" class="sec">
         <header>
@@ -67,47 +109,78 @@ function link(slug: string) {
         </header>
         <ListEditor
           :items="home.slides"
+          layout="tiles"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, slides: moveItem(page.slides, from, to) }))
           "
-          @remove="(index) => change((page) => ({ ...page, slides: removeAt(page.slides, index) }))"
+          @remove="(index) => remove((page) => ({ ...page, slides: removeAt(page.slides, index) }))"
         >
           <template #default="{ item: slide, index }">
-            <div class="slide-row">
-              <button
-                class="block-photo"
-                type="button"
-                :aria-label="w('crop')"
-                @click="photos.crop(slide.image)"
-              >
-                <img v-if="photos.url(slide.image)" :src="photos.url(slide.image)" alt="" />
-              </button>
-              <div>
-                <p class="small">
-                  {{ index + 1 }} · {{ projectName(slide.project) ?? w('noProjectLinked') }}
-                </p>
-                <button class="btn quiet" type="button" @click="linking = index">
-                  <EditorIcon name="edit" />{{ w('linkProject') }}
-                </button>
-              </div>
-            </div>
+            <button
+              class="shot"
+              type="button"
+              :aria-label="`${w('cropPhoto')} ${String(index + 1)}`"
+              @click="photos.crop(slide.image)"
+            >
+              <img
+                v-if="photos.url(slide.image)"
+                :src="photos.url(slide.image)"
+                alt=""
+                draggable="false"
+              />
+              <span class="num">{{ index + 1 }}</span>
+            </button>
+          </template>
+          <template #acts="{ item: slide, index }">
+            <button
+              class="btn quiet tile-name"
+              type="button"
+              :title="projectName(slide.project)"
+              @click="linking = index"
+            >
+              <span>{{ projectName(slide.project) ?? w('linkProject') }}</span>
+            </button>
+            <button
+              class="iconbtn"
+              type="button"
+              :aria-label="w('crop')"
+              @click="photos.crop(slide.image)"
+            >
+              <EditorIcon name="crop" />
+            </button>
+          </template>
+          <template #end>
+            <UploadTile
+              v-for="job in slideUploads.jobs"
+              :key="job.key"
+              :job="job"
+              :retryable="slideUploads.retryable.includes(job.key)"
+              :lang="frame.lang"
+              @retry="photos.onUploads.retry(job.key)"
+              @dismiss="photos.onUploads.dismiss(job.key)"
+            />
+            <button
+              class="drop"
+              type="button"
+              @click="addingSlide = true"
+              @dragover.prevent
+              @drop.prevent="uploadSlides($event.dataTransfer?.files)"
+            >
+              <EditorIcon name="plus" />
+              <b>{{ w('addSlide') }}</b>
+              <small>{{ w('fromProjectOrUpload') }}</small>
+            </button>
           </template>
         </ListEditor>
-        <PhotoUploader
-          :photos="[]"
-          :urls="{}"
-          :cover-id="undefined"
-          v-bind="photos.uploads('slide:')"
-          :lang="frame.lang"
-          @add="(files) => editor.addFiles('slide:', files)"
-          v-on="photos.onUploads"
-        />
       </section>
 
       <section id="h-company" class="sec">
         <header>
           <h2>{{ w('company') }}</h2>
+          <button class="btn quiet" type="button" @click="addParagraph">
+            <EditorIcon name="plus" />{{ w('addParagraph') }}
+          </button>
         </header>
         <ListEditor
           :items="home.about"
@@ -115,7 +188,7 @@ function link(slug: string) {
           @move="
             (from, to) => change((page) => ({ ...page, about: moveItem(page.about, from, to) }))
           "
-          @remove="(index) => change((page) => ({ ...page, about: removeAt(page.about, index) }))"
+          @remove="(index) => remove((page) => ({ ...page, about: removeAt(page.about, index) }))"
         >
           <template #default="{ item, index }">
             <BilingualField
@@ -135,15 +208,6 @@ function link(slug: string) {
             />
           </template>
         </ListEditor>
-        <p>
-          <button
-            class="btn quiet"
-            type="button"
-            @click="change((page) => ({ ...page, about: [...page.about, blank()] }))"
-          >
-            <EditorIcon name="plus" />{{ w('addParagraph') }}
-          </button>
-        </p>
         <SinglePhoto
           :label="w('companyPhoto')"
           :photo="home.photo"
@@ -153,7 +217,7 @@ function link(slug: string) {
           removable
           @add="(files) => editor.replaceFile('home-photo:', files)"
           @crop="photos.crop(home.photo)"
-          @remove="change(({ photo: _gone, ...page }) => page)"
+          @remove="remove(({ photo: _gone, ...page }) => page)"
           v-on="photos.onUploads"
         />
       </section>
@@ -161,7 +225,9 @@ function link(slug: string) {
       <section id="h-values" class="sec">
         <header>
           <h2>{{ w('values') }}</h2>
-          <p>{{ w('valuesHelp') }}</p>
+          <button class="btn quiet" type="button" @click="addValue">
+            <EditorIcon name="plus" />{{ w('addValue') }}
+          </button>
         </header>
         <ListEditor
           :items="home.values"
@@ -169,7 +235,7 @@ function link(slug: string) {
           @move="
             (from, to) => change((page) => ({ ...page, values: moveItem(page.values, from, to) }))
           "
-          @remove="(index) => change((page) => ({ ...page, values: removeAt(page.values, index) }))"
+          @remove="(index) => remove((page) => ({ ...page, values: removeAt(page.values, index) }))"
         >
           <template #default="{ item, index }">
             <BilingualField
@@ -209,20 +275,6 @@ function link(slug: string) {
             />
           </template>
         </ListEditor>
-        <p>
-          <button
-            class="btn quiet"
-            type="button"
-            @click="
-              change((page) => ({
-                ...page,
-                values: [...page.values, { title: blank(), body: blank() }],
-              }))
-            "
-          >
-            <EditorIcon name="plus" />{{ w('addValue') }}
-          </button>
-        </p>
       </section>
 
       <section id="h-designer" class="sec">
@@ -264,7 +316,7 @@ function link(slug: string) {
           @add="(files) => editor.replaceFile('designer:', files)"
           @crop="photos.crop(home.designer.photo)"
           @remove="
-            change((page) => {
+            remove((page) => {
               const { photo: _gone, ...designer } = page.designer
               return { ...page, designer }
             })
@@ -284,15 +336,19 @@ function link(slug: string) {
       <section id="h-figures" class="sec">
         <header>
           <h2>{{ w('figures') }}</h2>
+          <button class="btn quiet" type="button" @click="addFigure">
+            <EditorIcon name="plus" />{{ w('addFigure') }}
+          </button>
         </header>
         <ListEditor
           :items="home.figures"
+          layout="rows"
           :lang="frame.lang"
           @move="
             (from, to) => change((page) => ({ ...page, figures: moveItem(page.figures, from, to) }))
           "
           @remove="
-            (index) => change((page) => ({ ...page, figures: removeAt(page.figures, index) }))
+            (index) => remove((page) => ({ ...page, figures: removeAt(page.figures, index) }))
           "
         >
           <template #default="{ item, index }">
@@ -331,31 +387,47 @@ function link(slug: string) {
             </div>
           </template>
         </ListEditor>
-        <p>
-          <button
-            class="btn quiet"
-            type="button"
-            @click="
-              change((page) => ({
-                ...page,
-                figures: [...page.figures, { value: '', label: blank() }],
-              }))
-            "
-          >
-            <EditorIcon name="plus" />{{ w('addFigure') }}
-          </button>
-        </p>
       </section>
     </main>
-    <ProjectPicker
+    <PickDialog
       v-if="linking !== undefined && home"
-      :title="w('pickOneProject')"
-      :projects="projects"
-      :selected="home.slides[linking]?.project ? [home.slides[linking]?.project ?? ''] : []"
+      :title="w('pickSlideProject')"
+      :choices="projects"
+      :selected="[home.slides[linking]?.project ?? '']"
+      :url="photos.url"
       :lang="frame.lang"
-      @toggle="link"
+      @pick="({ id }) => link(id)"
       @close="linking = undefined"
-    />
+    >
+      <template #foot>
+        <button class="btn quiet left" type="button" @click="link(undefined)">
+          {{ w('noProjectLinked') }}
+        </button>
+        <button class="btn" type="button" @click="linking = undefined">{{ w('cancel') }}</button>
+      </template>
+    </PickDialog>
+    <PickDialog
+      v-if="addingSlide"
+      :title="w('addSlideTitle')"
+      :choices="allPhotos"
+      :url="photos.url"
+      :lang="frame.lang"
+      @pick="pickSlide"
+      @close="addingSlide = false"
+    >
+      <template #tools>
+        <label class="btn primary">
+          <EditorIcon name="upload" />{{ w('uploadNewPhoto') }}
+          <input
+            type="file"
+            class="sr"
+            accept="image/jpeg,image/png,image/webp,image/tiff"
+            multiple
+            @change="uploadSlides(($event.target as HTMLInputElement).files)"
+          />
+        </label>
+      </template>
+    </PickDialog>
     <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
 </template>

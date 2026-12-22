@@ -21,10 +21,12 @@ import {
   draftTexts,
   keepLaterEdits,
   startDraft,
+  undoEdit,
   writeFile,
   type Draft,
 } from './draft'
 import { addProject, deleteProject, findProject, renameProject } from './editing'
+import { fieldWord } from './field-names'
 import {
   addNews,
   addNewsPhoto,
@@ -43,15 +45,17 @@ import {
 } from './news'
 import {
   addOffice,
+  addSlide,
   attachPhoto,
   editPhotoEverywhere,
+  linkSlide,
   readPage,
   setCareers,
   setDesigner,
-  toggleSlideProject,
   updatePage,
 } from './pages'
 import { publishedBy, restoreDraft, summarise } from './restore'
+import { fieldProblems, problemFor, problems } from './publishing'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -300,15 +304,25 @@ describe('page text and offices', () => {
     const email = contact.careers.email ?? ''
 
     let draft = updatePage(start(), 'pages/home.json', (page) =>
-      setDesigner(toggleSlideProject(page, 0, project), 'name', 'en', 'Someone'),
+      setDesigner(linkSlide(page, 0, undefined), 'name', 'en', 'Someone'),
     )
     draft = updatePage(draft, 'pages/contact.json', (page) => setCareers(page, 'email', ''))
     expect(changes(draft)).toHaveLength(2)
     draft = updatePage(draft, 'pages/home.json', (page) =>
-      setDesigner(toggleSlideProject(page, 0, project), 'name', 'en', designer.name.en),
+      setDesigner(linkSlide(page, 0, project), 'name', 'en', designer.name.en),
     )
     draft = updatePage(draft, 'pages/contact.json', (page) => setCareers(page, 'email', email))
     expect(changes(draft)).toEqual([])
+  })
+
+  it('a slide picked from a project is added last with its project, which can be unlinked', () => {
+    const photo = { id: 'a'.repeat(64), width: 3000, height: 2000 }
+    const page = readPage(start(), 'pages/home.json')
+    if (!page) throw new Error('no home page')
+    const added = addSlide(page, photo, 'fangxia-hotel')
+    expect(added.slides.at(-1)).toEqual({ image: photo, project: 'fangxia-hotel' })
+    const unlinked = linkSlide(added, added.slides.length - 1, undefined)
+    expect(unlinked.slides.at(-1)).toEqual({ image: photo })
   })
 
   it('an optional designer text goes when both languages are emptied; a required one stays to be filled in', () => {
@@ -402,5 +416,62 @@ describe('restore', () => {
   it('reads who published from the commit message', () => {
     expect(publishedBy('Publish by dad@example.com: news/a.json')).toBe('dad@example.com')
     expect(publishedBy('Ticket 8: projects grid')).toBeUndefined()
+  })
+})
+
+describe('undoing a removal', () => {
+  const NEWS = 'ies-awards-2026'
+  const withoutSlide = (draft: Draft) =>
+    updatePage(draft, 'pages/home.json', (page) => ({ ...page, slides: page.slides.slice(1) }))
+
+  it('puts the removed thing back and keeps changes made since to other files', () => {
+    const before = start()
+    const after = withoutSlide(before)
+    const now = updatePage(after, 'pages/contact.json', (page) => setCareers(page, 'phone', '1'))
+    const undone = undoEdit(before, after, now)
+    expect(undone && changes(undone).map(({ path }) => path)).toEqual(['pages/contact.json'])
+  })
+
+  it('is no longer offered once the same page has changed again', () => {
+    const before = start()
+    const after = withoutSlide(before)
+    expect(undoEdit(before, after, withoutSlide(after))).toBeUndefined()
+  })
+
+  it('brings back a deleted article, even after the deletion was published', () => {
+    const before = start()
+    const after = deleteNews(before, NEWS)
+    const undone = undoEdit(before, after, startDraft(draftSnapshot(after)))
+    expect(undone && findNews(undone, NEWS)).toEqual(findNews(before, NEWS))
+  })
+})
+
+describe('what still has to be filled in', () => {
+  it('an empty email is required, not badly written', () => {
+    const draft = updatePage(start(), 'offices.json', addOffice)
+    const at = String((readPage(draft, 'offices.json')?.length ?? 0) - 1)
+    const found = fieldProblems(problems(draft), 'offices.json')
+    expect(found[`${at}.email`]?.cn).toBe('必填')
+  })
+
+  it('a required field that is missing altogether is reported too', () => {
+    const draft = writeFile(start(), 'pages/site.json', {})
+    const found = fieldProblems(problems(draft), 'pages/site.json')
+    expect(problemFor(found, 'footer')?.en).toBe('Required')
+  })
+
+  it.each([
+    ['news/opening.json', 'title.cn', 'headline'],
+    ['projects/opening.json', 'title.cn', 'fieldName'],
+    ['awards.json', 'awards.3.name.en', 'prize'],
+    ['pages/home.json', 'values.0.title.en', 'valueHeading'],
+    ['pages/home.json', 'about.2.en', 'paragraph'],
+    ['offices.json', '0.email', 'email'],
+  ])('%s %s is called by the label its page uses', (file, field, word) => {
+    expect(fieldWord(file, field)).toBe(word)
+  })
+
+  it('has no word for a field nobody can edit', () => {
+    expect(fieldWord('offices.json', '0.id')).toBeUndefined()
   })
 })

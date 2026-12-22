@@ -39,6 +39,8 @@ const PATHS = {
   landscape: 'M3 21h18M5 21V9h6v12M11 13h4v8M18 8l-3 7h6zM18 15v6M7.5 12h1M7.5 15h1',
   office: 'M6 21V4h8v17M14 10h4v11M3 21h18M9 8h2M9 12h2M9 16h2',
   hospitality: 'M3 19V6M3 15h18v4M21 15v-4H10v4M5 11h3',
+  photo:
+    'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3zM3.5 17l5-5 4 4 3-3 5 5M13.9 9a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z',
   phone:
     'M10 2.5h4a3 3 0 0 1 3 3v13a3 3 0 0 1 -3 3h-4a3 3 0 0 1 -3 -3v-13a3 3 0 0 1 3 -3zM11 18.5h2',
   laptop:
