@@ -2,9 +2,9 @@ import type { z } from 'zod'
 import type { awards, Categories, home, Order, Project } from '../../../../shared/schema/content'
 import type { ContentSnapshot, PublishRequest } from '../../../../shared/schema/publish'
 
-type Draftable<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
+export type Draftable<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 
-export type ProjectFile = Draftable<Project, 'cover' | 'hidden' | 'machineTranslated'>
+export type ProjectFile = Draftable<Project, 'cover' | 'hidden' | 'machineTranslated' | 'source'>
 
 interface ContentFiles {
   'categories.json': Categories

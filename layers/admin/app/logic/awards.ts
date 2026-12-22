@@ -1,10 +1,10 @@
 import type { Awards, Text } from '../../../../shared/schema/content'
-import { readFile, writeFile, type Draft } from './draft'
+import { readFile, writeFile, type Draft, type Draftable } from './draft'
 import { slugFromName } from './editing'
 import { fieldProblems, problemFor, problems } from './publishing'
 import { blank, type Side } from './text'
 
-export type Award = Omit<Awards['awards'][number], 'projects'> & { projects?: string[] }
+export type Award = Draftable<Awards['awards'][number], 'projects' | 'source'>
 type AwardBody = Awards['bodies'][number]
 export type AwardsFile = Omit<Awards, 'awards'> & { awards: Award[] }
 
