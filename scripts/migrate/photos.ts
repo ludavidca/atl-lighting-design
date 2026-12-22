@@ -79,6 +79,8 @@ export interface Shot {
   width: number
   height: number
   grey: string
+  bars: boolean
+  colour: [number, number, number]
 }
 
 const SHOT_SIDE = 128
@@ -89,6 +91,10 @@ const COARSE_CROPS = [1, 1.25, 1.5]
 const UNLIKE = 0.6
 const SHOT_ASPECT = 0.45
 const SAME_SHOT = 0.88
+const BLACK = 6
+const BARRED = 0.97
+const TINT = 0.06
+const DIMMED = 0.6
 
 export async function shot(data: Buffer): Promise<Shot> {
   const preview = await sharp(data, { limitInputPixels: false })
@@ -100,6 +106,15 @@ export async function shot(data: Buffer): Promise<Shot> {
     .trim({ background: '#000000', threshold: 40 })
     .toBuffer({ resolveWithObject: true })
     .catch(() => preview)
+  const bare = await sharp(preview.data)
+    .trim({ background: '#000000', threshold: BLACK })
+    .toBuffer({ resolveWithObject: true })
+    .catch(() => preview)
+  const bars =
+    bare.info.width * bare.info.height < preview.info.width * preview.info.height * BARRED
+  const [red, green, blue] = (await sharp(trimmed.data).removeAlpha().stats()).channels.map(
+    ({ mean }) => Math.round(mean * 10) / 10,
+  )
   const scale = width / preview.info.width
   const inner = {
     width: Math.min(width, Math.round(trimmed.info.width * scale)),
@@ -112,7 +127,12 @@ export async function shot(data: Buffer): Promise<Shot> {
     })
     .raw()
     .toBuffer()
-  return { ...inner, grey: grey.toString('base64') }
+  return {
+    ...inner,
+    grey: grey.toString('base64'),
+    bars,
+    colour: [red, green, blue],
+  }
 }
 
 interface Grid {
@@ -177,11 +197,16 @@ function bestOverlap(scene: Grid, probe: Grid): number {
   return best
 }
 
-function match(a: Shot, b: Shot, width: number, crops: readonly number[]): number {
-  let best = -1
-  for (const [outer, inner] of [
-    [gridOf(a), gridOf(b)],
-    [gridOf(b), gridOf(a)],
+interface Overlap {
+  score: number
+  shows: number
+}
+
+function overlap(a: Shot, b: Shot, width: number, crops: readonly number[]): Overlap {
+  let best: Overlap = { score: -1, shows: 1 }
+  for (const [outer, inner, flipped] of [
+    [gridOf(a), gridOf(b), false],
+    [gridOf(b), gridOf(a), true],
   ] as const) {
     const probe = scaled(
       inner,
@@ -195,18 +220,35 @@ function match(a: Shot, b: Shot, width: number, crops: readonly number[]): numbe
         Math.round(outer.width * cover * crop),
         Math.round(outer.height * cover * crop),
       )
-      if (scene.width >= probe.width && scene.height >= probe.height)
-        best = Math.max(best, bestOverlap(scene, probe))
+      if (scene.width < probe.width || scene.height < probe.height) continue
+      const score = bestOverlap(scene, probe)
+      const part = (probe.width * probe.height) / (scene.width * scene.height)
+      if (score > best.score) best = { score, shows: flipped ? 1 / part : part }
     }
   }
   return best
 }
 
 function similarity(a: Shot, b: Shot): number {
-  const coarse = match(a, b, COARSE_PROBE, COARSE_CROPS)
-  return coarse < UNLIKE ? coarse : match(a, b, PROBE, CROPS)
+  const coarse = overlap(a, b, COARSE_PROBE, COARSE_CROPS).score
+  return coarse < UNLIKE ? coarse : overlap(a, b, PROBE, CROPS).score
+}
+
+const relit = (a: Shot, b: Shot) => {
+  const [first, second] = [a.colour, b.colour].map((colour) =>
+    colour.reduce((sum, value) => sum + value, 1),
+  ) as [number, number]
+  const tint = Math.max(
+    ...a.colour.map((value, channel) =>
+      Math.abs(value / first - (b.colour[channel] ?? 0) / second),
+    ),
+  )
+  return tint > TINT || Math.min(first, second) / Math.max(first, second) < DIMMED
 }
 
 export const sameShot = (a: Shot, b: Shot) =>
   Math.abs(Math.log(a.width / a.height / (b.width / b.height))) <= SHOT_ASPECT &&
+  !relit(a, b) &&
   similarity(a, b) >= SAME_SHOT
+
+export const shows = (a: Shot, b: Shot) => overlap(a, b, PROBE, CROPS).shows

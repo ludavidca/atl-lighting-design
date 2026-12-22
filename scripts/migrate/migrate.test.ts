@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import sharp from 'sharp'
+import sharp, { type Sharp } from 'sharp'
 import { describe, expect, it } from 'vitest'
 import type { Awards, News, Project } from '../../shared/schema/content.ts'
 import { referencedImages } from '../../shared/schema/photos.ts'
@@ -132,41 +132,32 @@ describe('migration', () => {
     }
   })
 
-  it('T007-11 finds the same shot letterboxed, cropped or shrunk, and not a different one or a relit one', async () => {
-    const scene = (shapes: string, background = '#203050') =>
-      sharp(
-        Buffer.from(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="${background}"/>${shapes}</svg>`,
-        ),
-      )
-        .jpeg()
-        .toBuffer()
-    const hall =
-      '<circle cx="300" cy="300" r="180" fill="#f0c060"/><rect x="650" y="150" width="380" height="520" fill="#a04020"/><polygon points="100,780 600,500 1100,780" fill="#e8e8e8"/>'
-    const original = await scene(hall)
-    const letterboxed = await sharp({
-      create: { width: 1920, height: 937, channels: 3, background: '#000' },
-    })
-      .composite([{ input: await sharp(original).resize({ height: 937 }).toBuffer() }])
-      .jpeg()
+  it('T007-11 finds the same shot without its bars, cropped or shrunk, and not a nearby view, a relit one or a strip of it', async () => {
+    const photo = (name: string) => readFileSync(join(FIXTURE, 'photos', `${name}.jpg`))
+    const hall = await shot(photo('hall-warm'))
+    const { width, height } = await sharp(photo('hall-warm')).metadata()
+    const unbarred = await sharp(photo('hall-warm'))
+      .extract({ left: 128, top: 0, width: width - 256, height })
       .toBuffer()
-    const cropped = await sharp(original)
-      .extract({ left: 60, top: 40, width: 1080, height: 600 })
-      .resize(480)
-      .jpeg()
+    const courtyard = photo('courtyard')
+    const base = await shot(courtyard)
+    const cropped = await sharp(courtyard)
+      .extract({ left: 40, top: 30, width: 680, height: 450 })
       .toBuffer()
-    const other = await scene(
-      '<rect x="80" y="80" width="300" height="640" fill="#40a0e0"/><circle cx="850" cy="420" r="260" fill="#f8f8f8"/>',
-    )
-    const relit = await scene(hall.replace('#f0c060', '#202020').replace('#a04020', '#f0f0a0'))
+    const variant = (image: Sharp) => image.jpeg().toBuffer().then(shot)
 
-    const base = await shot(original)
-    const inner = await shot(letterboxed)
-    expect(Math.abs(inner.width - 1405) <= 2 && Math.abs(inner.height - 937) <= 2).toBe(true)
-    expect(sameShot(base, await shot(letterboxed))).toBe(true)
+    expect([hall.bars, (await shot(unbarred)).bars]).toEqual([true, false])
+    expect(sameShot(hall, await shot(unbarred))).toBe(true)
     expect(sameShot(base, await shot(cropped))).toBe(true)
-    expect(sameShot(base, await shot(other))).toBe(false)
-    expect(sameShot(base, await shot(relit))).toBe(false)
+    expect(sameShot(base, await variant(sharp(courtyard).resize(300)))).toBe(true)
+    expect(sameShot(base, await shot(photo('courtyard-nearby')))).toBe(false)
+    expect(sameShot(hall, await shot(photo('hall-cool')))).toBe(false)
+    expect(sameShot(base, await variant(sharp(courtyard).linear([1.25, 1, 0.7], [0, 0, 0])))).toBe(
+      false,
+    )
+    expect(sameShot(base, await variant(sharp(courtyard).linear(0.4, 0)))).toBe(false)
+    const strip = sharp(courtyard).extract({ left: 0, top: 210, width: 800, height: 80 })
+    expect(sameShot(base, await variant(strip))).toBe(false)
   })
 
   it('T007-12 keeps one copy of a repeated shot, the largest, where the first copy stood', async () => {
@@ -207,6 +198,79 @@ describe('migration', () => {
         .filter((id) => id !== photoId(large))
         .map((id) => (id === photoId(small) ? photoId(large) : id)),
     )
+  })
+
+  it('T007-14 keeps a copy without black bars, or one that shows more, over a larger copy', async () => {
+    const { slug } = matches.projects[0]
+    const urls = sourceUrls(sources, matches).get(slug) ?? []
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const [first, , third] = urls.flatMap((url) => byUrl.get(url) ?? [])
+    const photo = (name: string) => readFileSync(join(FIXTURE, 'photos', `${name}.jpg`))
+    const hall = photo('hall-warm')
+    const { width, height } = await sharp(hall).metadata()
+    const courtyard = sharp(photo('courtyard'))
+    const keeper = async (small: Buffer, large: Buffer) => {
+      const result = merge(
+        sources,
+        matches,
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+        new Map([
+          [first.sha256, await shot(small)],
+          [third.sha256, await shot(large)],
+        ]),
+      )
+      const ids = (JSON.parse(result.files[`projects/${slug}.json`] ?? '{}') as Project).images.map(
+        ({ id }) => id,
+      )
+      return [photoId(first), photoId(third)].filter((id) => ids.includes(id))
+    }
+
+    const bare = await sharp(hall)
+      .extract({ left: 128, top: 0, width: width - 256, height })
+      .resize({ width: 1200 })
+      .toBuffer()
+    expect(await keeper(bare, await sharp(hall).resize({ width: 1920 }).toBuffer())).toEqual([
+      photoId(first),
+    ])
+    const wide = await courtyard.clone().resize({ width: 1600 }).toBuffer()
+    const narrow = await courtyard
+      .clone()
+      .extract({ left: 0, top: 75, width: 800, height: 450 })
+      .resize({ width: 1920 })
+      .toBuffer()
+    expect(await keeper(wide, narrow)).toEqual([photoId(first)])
+  })
+
+  it('T007-15 keeps two matching photos from one source at one size, and leaves out dropped ones', async () => {
+    const project = matches.projects.find(({ slug }) => slug === 'silk-road-street')
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const twins = (sourceUrls(sources, matches).get('silk-road-street') ?? [])
+      .flatMap((url) => byUrl.get(url) ?? [])
+      .filter(({ source, width }) => source === 'v1' && width === 4592)
+      .slice(0, 2)
+    const same = await shot(readFileSync(join(FIXTURE, 'photos', 'courtyard.jpg')))
+    const run = (table: typeof matches) =>
+      merge(
+        sources,
+        table,
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+        new Map(twins.map(({ sha256 }) => [sha256, same])),
+      ).files
+    const ids = twins.map(photoId)
+    const kept = run(matches)
+    expect(ids).toHaveLength(2)
+    expect(ids.every((id) => kept['projects/silk-road-street.json'].includes(id))).toBe(true)
+
+    const [, dropped] = twins
+    const without = run({
+      ...matches,
+      projects: matches.projects.map((match) =>
+        match === project ? { ...match, drop: [{ url: dropped.url, reason: 'test' }] } : match,
+      ),
+    })
+    expect(Object.values(without).some((text) => text.includes(photoId(dropped)))).toBe(false)
   })
 
   it('T007-13 shows a different photo for each award of a project, the newest keeping its own', () => {

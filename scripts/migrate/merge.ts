@@ -1,7 +1,15 @@
 import { createHash } from 'node:crypto'
 import type { Awards, Image, News, Project, SOURCES, Text } from '../../shared/schema/content.ts'
 import type { CnProject, V1Project } from './parse.ts'
-import { best, copiesOf, isDownloaded, sameShot, type Downloaded, type Shot } from './photos.ts'
+import {
+  best,
+  copiesOf,
+  isDownloaded,
+  sameShot,
+  shows,
+  type Downloaded,
+  type Shot,
+} from './photos.ts'
 import { redirects, type Redirect } from './redirects.ts'
 import { PHOTO_SOURCES, type Matches, type Pages, type Translations } from './schema.ts'
 import type { Sources } from './sources.ts'
@@ -34,6 +42,8 @@ export interface Merged {
 
 const LOW_RESOLUTION = 1600
 const CLOSE_IN_SIZE = 1.2
+const BIG_ENOUGH = 0.6
+const WIDER = 1.08
 const MAX_PIXELS = 100_000_000
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
@@ -127,12 +137,34 @@ export function merge(
     const shot = shots.get(photo.sha256)
     return shot ? Math.max(shot.width, shot.height) : Math.max(photo.width, photo.height)
   }
-  const sharper = (other: Downloaded, kept: Downloaded) =>
-    area(other) > area(kept) * CLOSE_IN_SIZE ||
-    (area(other) * CLOSE_IN_SIZE >= area(kept) &&
-      PHOTO_SOURCES.indexOf(other.source) < PHOTO_SOURCES.indexOf(kept.source))
+  const sharper = (other: Downloaded, kept: Downloaded) => {
+    const [mine, theirs] = [shots.get(other.sha256), shots.get(kept.sha256)]
+    const bigEnough = (photo: Downloaded, than: Downloaded) =>
+      longSide(photo) >= longSide(than) * BIG_ENOUGH
+    if (mine && theirs) {
+      if (mine.bars !== theirs.bars)
+        return theirs.bars ? bigEnough(other, kept) : !bigEnough(kept, other)
+      const view = shows(theirs, mine)
+      if (view > WIDER) return bigEnough(other, kept)
+      if (view < 1 / WIDER) return !bigEnough(kept, other)
+    }
+    return (
+      area(other) > area(kept) * CLOSE_IN_SIZE ||
+      (area(other) * CLOSE_IN_SIZE >= area(kept) &&
+        PHOTO_SOURCES.indexOf(other.source) < PHOTO_SOURCES.indexOf(kept.source))
+    )
+  }
+  const publishers = new Map<string, Set<string>>()
+  for (const photo of downloaded)
+    (
+      publishers.get(photo.sha256) ?? publishers.set(photo.sha256, new Set()).get(photo.sha256)
+    )?.add(photo.source)
+  const sideBySide = (a: Downloaded, b: Downloaded) =>
+    a.width === b.width &&
+    a.height === b.height &&
+    [...(publishers.get(a.sha256) ?? [])].some((source) => publishers.get(b.sha256)?.has(source))
   const sameAs = (a: Downloaded, b: Downloaded) => {
-    if (a.source === b.source && a.width === b.width && a.height === b.height) return false
+    if (sideBySide(a, b)) return false
     const [first, second] = [shots.get(a.sha256), shots.get(b.sha256)]
     return first !== undefined && second !== undefined && sameShot(first, second)
   }

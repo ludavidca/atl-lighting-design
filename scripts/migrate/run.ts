@@ -45,9 +45,10 @@ const table = readJson('scripts/migrate/matches.json', matches)
 const text = readJson('scripts/migrate/pages.json', pages)
 
 const shotRecord = '.cache/migrate/shots.json'
-const shots = new Map<string, Shot>(
-  existsSync(shotRecord) ? Object.entries(readJson(shotRecord, shotsFile)) : [],
-)
+const saved = existsSync(shotRecord)
+  ? shotsFile.safeParse(JSON.parse(readFileSync(shotRecord, 'utf8')))
+  : undefined
+const shots = new Map<string, Shot>(saved?.success ? Object.entries(saved.data) : [])
 const unseen = sources.photos.filter(isDownloaded).filter((photo) => !shots.has(photo.sha256))
 await Promise.all(
   Array.from({ length: 4 }, async () => {

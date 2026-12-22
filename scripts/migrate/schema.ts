@@ -158,6 +158,8 @@ export const shots = z.record(
     width: z.number().int().positive(),
     height: z.number().int().positive(),
     grey: z.base64(),
+    bars: z.boolean(),
+    colour: z.tuple([z.number(), z.number(), z.number()]),
   }),
 )
 
