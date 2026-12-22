@@ -84,7 +84,13 @@ export PHOTO_BUCKET=$(gh variable get PHOTO_BUCKET)
 npm run backup -- /Volumes/<drive>/atl-photos
 ```
 
-It checks every photo already on the drive against `checksums.json` in the same folder, copies the ones that are missing or damaged, and lists any it could not copy (run it again for those). It also lists any damaged or missing copy of a photo that is no longer in Storage, and exits with 1 every time until a good copy is back in the folder under the same name. Take that copy from another backup. If there is none, the photo is lost: remove its entry from `checksums.json` to stop the report. Keep `checksums.json`: a restore needs it. Content needs no backup of its own: every clone of the repo has its whole history.
+It checks every photo already on the drive against `checksums.json` in the same folder, copies the ones that are missing or damaged, and lists any it could not copy (run it again for those). It also lists any damaged, missing or unreadable copy of a photo that is no longer in Storage, and exits with 1 every time until that is put right:
+
+1. Follow [Restore a photo](#restore-a-photo) up to the local backup step: Storage keeps a deleted photo for up to 60 days. Once it is back, run the backup again.
+2. If Storage no longer has it, put a good copy from another backup in the folder under the same name.
+3. If there is no other copy either, the photo is lost. Remove its entry from `checksums.json` to stop the report.
+
+Keep `checksums.json`: a restore needs it. Content needs no backup of its own: every clone of the repo has its whole history.
 
 ## Renew the GitHub token
 
