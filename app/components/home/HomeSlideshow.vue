@@ -160,6 +160,7 @@ function toAbout(event: MouseEvent) {
       :alt="n === index ? (slide.link?.title ?? '') : ''"
       :aria-hidden="n === index ? undefined : 'true'"
       :priority="n === 0"
+      sizes="max(100vw, 160vh)"
       fill
     />
     <div class="shade" />
@@ -293,7 +294,6 @@ function toAbout(event: MouseEvent) {
   align-items: center;
   gap: var(--s3);
   color: var(--ink-2);
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
 }
 
 .steps {
@@ -333,12 +333,11 @@ function toAbout(event: MouseEvent) {
 
 .pause i {
   box-sizing: border-box;
-  opacity: 0.8;
 }
 
 .bars {
   width: 8px;
-  height: 12px;
+  height: 13px;
   border-right: 1.5px solid;
   border-left: 1.5px solid;
 }
@@ -346,9 +345,9 @@ function toAbout(event: MouseEvent) {
 .play {
   width: 0;
   height: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 10px solid;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid;
 }
 
 .down {
