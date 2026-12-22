@@ -3,6 +3,7 @@ import type { Locale } from '../../shared/schema/locales'
 import { awardYears } from './useAwards'
 import { newestFirst } from './useNews'
 import { orderProjects, projectAwards } from './useProjects'
+import type { Public } from './usePublicContent'
 
 export interface SearchIndex {
   locale: Locale
@@ -54,7 +55,7 @@ export function buildIndex(input: {
   projects: IndexedProject[]
   order: Order
   categories: Categories
-  awards: Awards
+  awards: Public<Awards>
   news: IndexedNews[]
   locale: Locale
   shortlisted: (name: string) => string
