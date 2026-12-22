@@ -1,0 +1,98 @@
+{
+  "slug": "nishan-binshe-hotel",
+  "category": "hospitality",
+  "year": 2020,
+  "title": {
+    "en": "Nishan Binshe Hotel",
+    "cn": "尼山宾舍"
+  },
+  "location": {
+    "en": "Qufu, China",
+    "cn": "中国曲阜"
+  },
+  "description": {
+    "en": "Nishan Binshe Hotel is located in Qufu, Shandong, the birthplace of Confucius. The construction area of the hotel is 45,000 sqm, and includes more than 300 guest rooms, and other various facilities, such as restaurants, function rooms, banquet halls, a swimming pool, etc. It is a building compound for collective functions of accommodation, dining, conference, exhibition, cultural experience, and tourism.\n\nSurrounded by scenic lake and mountains in the Nishan Holy Land resort, the hotel interior is designed on the theme of “Farming-reading Culture”. A leisurely and quiet atmosphere is created by multi-level indirect lighting. The decorative materials and artworks are highlighted by accent lighting. Lighting accomplishes both functional requirements and decorative features.",
+    "cn": "酒店位于曲阜尼山，圣水湖畔，毗邻尼山圣境风景区。总建筑面积4.5万平方米，共配备客房300余间，可容纳360人用餐的餐厅，以及宴会厅、游泳池等各类生活设施，是集酒店餐饮、商业休闲、会务会展、研学培训、文化体验、旅游度假等综合性文化旅游项目。"
+  },
+  "cover": {
+    "id": "5707a73625455332",
+    "width": 1600,
+    "height": 1063
+  },
+  "images": [
+    {
+      "id": "5707a73625455332",
+      "width": 1600,
+      "height": 1063
+    },
+    {
+      "id": "b8553d45258b7332",
+      "width": 1600,
+      "height": 1150
+    },
+    {
+      "id": "8361c649ec06c559",
+      "width": 1600,
+      "height": 1201
+    },
+    {
+      "id": "1bea41a6e96a2a5b",
+      "width": 1600,
+      "height": 1091
+    },
+    {
+      "id": "238a39b697bf9c46",
+      "width": 1600,
+      "height": 1063
+    },
+    {
+      "id": "27b611ee13209c5b",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "490e477cf8440822",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "7b31e0ca38070343",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "caeec3601a165b45",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "01fcd1f06f437f0c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "b621e79f3dad1c12",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "3a4d73b728c40afa",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f6b2146a2cf9e5cd",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

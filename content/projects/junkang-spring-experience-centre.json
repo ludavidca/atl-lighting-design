@@ -1,0 +1,108 @@
+{
+  "slug": "junkang-spring-experience-centre",
+  "category": "commercial",
+  "year": 2019,
+  "title": {
+    "en": "Junkang Spring Experience Centre",
+    "cn": "君康健康体验中心"
+  },
+  "location": {
+    "en": "Beijing, China",
+    "cn": "中国北京"
+  },
+  "description": {
+    "en": "Junkang Spring is a large, multi-functional “Continuing Care Retirement Community” (CCRC). The experience center of Junkang Spring was built to encourage their customers to explore the community’s excellent facilities and personalized professional services, and to connect customers to the brand. The cultural life area is on the first floor, displaying cultural activities offered in the community that vary from energetic to peaceful, from the material to the spiritual. In addition to the functional experience areas, the professional physiotherapy area on the second floor also has an indoor Chinese garden. The lighting design of the experience center is different from conventional commercial displays. The visual and psychological factors of the elderly are addressed in the design to create a more comfortable and healthy lighting environment.",
+    "cn": "体验中心为君康人寿旗下高端康养品牌—“君康年华康养社区”的品牌宣传中心，提供中国首个定制化康养社区未来生活的沉浸式体验，展示一流的配套设施与高品质康养服务。体验中心位于北京朝阳区忠旺大厦，共分为两层，一层为宣传体验区，包含企业品牌展示、社区生活体验、餐饮体验；二层为医护体验区，包含健康管理体验、养老户型展示、记忆花园模拟。\n\n体验中心一层空间较高还原老年人的社交环境空间，灯光以暖白色调为主，注重空间均匀度，同时视觉水平操作空间，参考国内外较高标准。\n\n二层灯光以中性光色为主，更注重空间照明的均匀度、老年人的视觉特征、心理因素，保证老年人日常生活环境的安全性。在居住空间内局部加入冷色温及暖色温两种场景，根据使用需求进行场景切换。"
+  },
+  "cover": {
+    "id": "9d1bdaa107ca3d58",
+    "width": 1600,
+    "height": 1064
+  },
+  "images": [
+    {
+      "id": "9d1bdaa107ca3d58",
+      "width": 1600,
+      "height": 1064
+    },
+    {
+      "id": "aa457476addd7a66",
+      "width": 1065,
+      "height": 1600
+    },
+    {
+      "id": "2ff841ae678fc0bd",
+      "width": 1600,
+      "height": 944
+    },
+    {
+      "id": "23f577e9a928cdfa",
+      "width": 1600,
+      "height": 1062
+    },
+    {
+      "id": "69c4e1370edf5cee",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "id": "60ef5b212188d412",
+      "width": 1600,
+      "height": 889
+    },
+    {
+      "id": "eeec12ec65c02f2e",
+      "width": 1600,
+      "height": 963
+    },
+    {
+      "id": "da3eb63dd991721e",
+      "width": 1600,
+      "height": 694
+    },
+    {
+      "id": "d06dc8366e080619",
+      "width": 1600,
+      "height": 1093
+    },
+    {
+      "id": "e16776abbc6bc094",
+      "width": 1600,
+      "height": 753
+    },
+    {
+      "id": "44222e5d76b6979c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "c0bab81fbf5f1277",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "b17b1942b6bdd352",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "5ffac4d5623af3a0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "ec86a34437304c4d",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

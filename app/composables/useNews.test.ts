@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { News } from '~~/shared/schema/content'
+import type { Public } from './usePublicContent'
 import { newestFirst, newsDate, newsLayout, newsPhotos, newsStory, newsSummary } from './useNews'
 
 const photo = (id: string) => ({ id, width: 2400, height: 1600 })
-const story = (slug: string, date: string, extra: Partial<News> = {}): News => ({
+const story = (slug: string, date: string, extra: Partial<Public<News>> = {}): Public<News> => ({
   slug,
   date,
   title: { en: slug, cn: slug },
   body: [{ type: 'paragraph', text: { en: `${slug} text`, cn: `${slug} 正文` } }],
   hidden: false,
-  machineTranslated: [],
   ...extra,
 })
 

@@ -1,0 +1,46 @@
+{
+  "slug": "new-technology-and-application-workshop",
+  "date": "2019-07-19",
+  "title": {
+    "en": "New Technology and Application Workshop",
+    "cn": "新技术与应用研讨会"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "ATL is a professional architectural lighting design and consulting company.  As a learning organization, ATL continuously studies, explores and adopts leading-edge technology to create value for customers and the society.  To address the challenge in the most dynamic and fast growing China market, ATL Shanghai and Signify China organized a new technology and application workshop in ATL Shanghai Office on July 19, 2019.",
+        "cn": "艾特是一家专业的建筑照明设计与咨询公司。作为一个学习型组织，艾特不断学习、探索并采用前沿技术，为客户和社会创造价值。为应对充满活力、快速增长的中国市场所带来的挑战，艾特上海与昕诺飞中国于2019年7月19日在艾特上海办公室举办了一场新技术与应用研讨会。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "678b1c80f26d5fe6",
+        "width": 1400,
+        "height": 971
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "52d6893689fb544f",
+        "width": 1400,
+        "height": 788
+      }
+    }
+  ],
+  "cover": {
+    "id": "678b1c80f26d5fe6",
+    "width": 1400,
+    "height": 971
+  },
+  "hidden": false,
+  "machineTranslated": [
+    "title.cn",
+    "body.0.text.cn"
+  ],
+  "source": [
+    "en-site"
+  ]
+}

@@ -1,0 +1,359 @@
+import { createHash } from 'node:crypto'
+import type { Awards, Image, News, Project, SOURCES, Text } from '../../shared/schema/content.ts'
+import type { CnProject, V1Project } from './parse.ts'
+import { best, copiesOf, isDownloaded, type Downloaded } from './photos.ts'
+import { redirects, type Redirect } from './redirects.ts'
+import type { Matches, Pages, Translations } from './schema.ts'
+import type { Sources } from './sources.ts'
+
+type Source = (typeof SOURCES)[number]
+
+interface Wanted {
+  key: string
+  from: 'en' | 'cn'
+  text: string
+}
+
+export interface Item {
+  kind: 'project' | 'news' | 'award'
+  slug: string
+  title: Text
+  source: Source[]
+  machineTranslated: string[]
+  notes: string[]
+}
+
+export interface Merged {
+  files: Record<string, string>
+  photos: Downloaded[]
+  items: Item[]
+  wanted: Wanted[]
+  lowResolution: { item: string; url: string; width: number }[]
+  redirects: Redirect[]
+}
+
+const LOW_RESOLUTION = 1600
+const MAX_PIXELS = 100_000_000
+
+const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
+
+export const photoId = (photo: Downloaded) => photo.sha256.slice(0, 16)
+
+export function fitted({ width, height }: { width: number; height: number }) {
+  const pixels = width * height
+  if (pixels <= MAX_PIXELS) return { width, height }
+  const smaller = Math.floor(width * Math.sqrt(MAX_PIXELS / pixels))
+  return { width: smaller, height: Math.round((height * smaller) / width) }
+}
+
+const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+
+const CITY_PREFIX = /^(北京|上海|南京|苏州|无锡|郑州|西安|杭州)\s+/
+
+const paragraphsOf = (text: string | undefined) =>
+  (text ?? '')
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export function sourceUrls(sources: Sources, matches: Matches): Map<string, string[]> {
+  const v1 = new Map(sources.v1.projects.map((project) => [project.key, project.images]))
+  const cn = new Map(sources.cn.projects.map((project) => [project.id, project.images]))
+  const honors = new Map(sources.cn.honors.map((honor) => [honor.id, honor.images]))
+  return new Map(
+    matches.projects.map((match) => [
+      match.slug,
+      [
+        ...((match.v1 && v1.get(match.v1)) || []),
+        ...((match.cn && cn.get(match.cn)) || []),
+        ...(match.honors ?? []).flatMap((id) => honors.get(id) ?? []),
+        ...(match.drive ?? []).flatMap((folder) =>
+          sources.photos
+            .filter((photo) => photo.url.startsWith(`drive:${folder}/`))
+            .map((photo) => photo.url),
+        ),
+      ],
+    ]),
+  )
+}
+
+export function merge(
+  sources: Sources,
+  matches: Matches,
+  pages: Pages,
+  translations: Translations,
+): Merged {
+  const wanted: Wanted[] = []
+  const items: Item[] = []
+  const lowResolution: Merged['lowResolution'] = []
+  const used = new Map<string, Downloaded>()
+  const downloaded = sources.photos.filter(isDownloaded)
+  const byUrl = new Map(sources.photos.map((photo) => [photo.url, photo]))
+
+  const translate = (key: string, from: 'en' | 'cn', text: string): string | undefined => {
+    const done = translations[key]
+    if (done?.from === hash(text)) return done.text
+    wanted.push({ key, from, text })
+    return undefined
+  }
+
+  const projectUrls = sourceUrls(sources, matches)
+  const owned = new Set([...projectUrls.values()].flat())
+  const leftOut = matches.excluded.flatMap(({ ref }) =>
+    ref.startsWith('drive:') ? [`${ref}/`] : [],
+  )
+  const library = downloaded.filter(
+    (photo) => !owned.has(photo.url) && !leftOut.some((folder) => photo.url.startsWith(folder)),
+  )
+  const photosAt = (urls: string[]) =>
+    urls.flatMap((url) => {
+      const photo = byUrl.get(url)
+      return photo && isDownloaded(photo) ? [photo] : []
+    })
+
+  const image = (url: string, item: string, pool: Downloaded[]): Image | undefined => {
+    const photo = byUrl.get(url)
+    if (!photo || !isDownloaded(photo)) return undefined
+    const winner = best(copiesOf(photo, [...pool, ...library]))
+    used.set(photoId(winner), winner)
+    if (winner.width < LOW_RESOLUTION)
+      lowResolution.push({ item, url: winner.url, width: winner.width })
+    return { id: photoId(winner), ...fitted(winner) }
+  }
+
+  const images = (urls: string[], item: string, related: string[] = []) => {
+    const pool = photosAt([...urls, ...related])
+    const seen = new Set<string>()
+    return urls.flatMap((url) => {
+      const found = image(url, item, pool)
+      if (!found || seen.has(found.id)) return []
+      seen.add(found.id)
+      return [found]
+    })
+  }
+
+  const v1Projects = new Map(sources.v1.projects.map((project) => [project.key, project]))
+  const cnProjects = new Map(sources.cn.projects.map((project) => [project.id, project]))
+  const honors = new Map(sources.cn.honors.map((honor) => [honor.id, honor]))
+  const cnNews = new Map(sources.cn.news.map((news) => [news.id, news]))
+  const v1News = new Map(sources.v1.news.map((news) => [news.key, news]))
+  const projects: Project[] = []
+
+  for (const match of matches.projects) {
+    const v1: V1Project | undefined = match.v1 ? v1Projects.get(match.v1) : undefined
+    const cn: CnProject | undefined = match.cn ? cnProjects.get(match.cn) : undefined
+    const shared = match.cnShared ? cnProjects.get(match.cnShared) : undefined
+    const honorList = (match.honors ?? []).flatMap((id) => honors.get(id) ?? [])
+    const key = `project:${match.slug}`
+    const machine: string[] = []
+    const notes: string[] = []
+
+    const title: Text = {
+      en: match.title.en ?? '',
+      cn: match.title.cn ?? cn?.title.replace(CITY_PREFIX, '') ?? honorList.at(0)?.title ?? '',
+    }
+    if (!v1) machine.push('title.en')
+    if (!cn && !honorList.length) machine.push('title.cn')
+
+    const city = matches.places[match.place]
+    const location: Text = { en: `${match.place}, China`, cn: `中国${city ?? ''}` }
+    machine.push(v1 ? 'location.cn' : 'location.en')
+    if (match.placeNote) notes.push(`Location: ${match.placeNote}`)
+
+    const en = v1?.description
+    const zh = cn?.paragraphs.join('\n\n')
+    let description: Text | undefined
+    if (en && zh) description = { en, cn: zh }
+    else if (en) {
+      const text = translate(`${key}:description.cn`, 'en', en)
+      if (text) description = { en, cn: text }
+      if (text) machine.push('description.cn')
+    } else if (zh) {
+      const text = translate(`${key}:description.en`, 'cn', zh)
+      if (text) description = { en: text, cn: zh }
+      if (text) machine.push('description.en')
+    }
+    if (!description) notes.push('No description')
+
+    const year = v1?.year ?? match.year
+    if (match.yearNote) notes.push(`Year: ${match.yearNote}`)
+    if (year === undefined) notes.push('No year')
+    if (match.match) notes.push(`Match: ${match.match}`)
+    if (match.categoryNote) notes.push(`Category: ${match.categoryNote}`)
+
+    const urls = projectUrls.get(match.slug) ?? []
+    const gallery = images(urls, match.slug)
+    const source: Source[] = [
+      ...(v1 ? (['en-site'] as const) : []),
+      ...(cn || shared || honorList.length ? (['cn-site'] as const) : []),
+      ...(gallery.some((photo) => used.get(photo.id)?.source === 'drive')
+        ? (['drive'] as const)
+        : []),
+    ]
+    const cover = gallery.at(0)
+    if (!cover) throw new Error(`Project ${match.slug} has no photos`)
+    const record: Project = {
+      slug: match.slug,
+      category: match.category,
+      ...(year === undefined ? {} : { year }),
+      title,
+      location,
+      ...(description ? { description } : {}),
+      cover,
+      images: gallery,
+      hidden: false,
+      machineTranslated: machine,
+      source,
+    }
+    projects.push(record)
+    items.push({
+      kind: 'project',
+      slug: match.slug,
+      title,
+      source,
+      machineTranslated: record.machineTranslated,
+      notes,
+    })
+  }
+
+  const news: News[] = []
+  for (const match of matches.news) {
+    const v1 = match.v1 ? v1News.get(match.v1) : undefined
+    const cn = match.cn ? cnNews.get(match.cn) : undefined
+    const key = `news:${match.slug}`
+    const machine: string[] = []
+    const notes = match.note ? [match.note] : []
+    const en = v1?.article
+    const zh = cn?.body
+      .flatMap((block) => (block.type === 'paragraph' ? [block.text] : []))
+      .join('\n\n')
+    const titleEn =
+      match.title?.en ?? (cn ? translate(`${key}:title.en`, 'cn', cn.title) : undefined)
+    const titleCn =
+      cn?.title ??
+      (match.title?.en ? translate(`${key}:title.cn`, 'en', match.title.en) : undefined)
+    if (!v1) machine.push('title.en')
+    if (!cn) machine.push('title.cn')
+    const textEn = en ?? (zh ? translate(`${key}:body.0.text.en`, 'cn', zh) : undefined)
+    const textCn = zh ?? (en ? translate(`${key}:body.0.text.cn`, 'en', en) : undefined)
+    const linesEn = paragraphsOf(textEn)
+    const linesCn = paragraphsOf(textCn)
+    const paragraphs = Array.from(
+      { length: Math.max(linesEn.length, linesCn.length) },
+      (_, index) => {
+        const pairEn = linesEn.at(index)
+        const pairCn = linesCn.at(index)
+        const block = `body.${String(index)}.text`
+        if (!en || pairEn === undefined) machine.push(`${block}.en`)
+        if (!zh || pairCn === undefined) machine.push(`${block}.cn`)
+        return {
+          type: 'paragraph' as const,
+          text: {
+            en: pairEn ?? translate(`${key}:${block}.en`, 'cn', pairCn ?? '') ?? '',
+            cn: pairCn ?? translate(`${key}:${block}.cn`, 'en', pairEn ?? '') ?? '',
+          },
+        }
+      },
+    )
+    const pictures = images(v1?.images ?? [], match.slug)
+    const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
+    const source: Source[] = [
+      ...(v1 ? (['en-site'] as const) : []),
+      ...(cn ? (['cn-site'] as const) : []),
+    ]
+    const date = v1?.date ?? cn?.date
+    if (!date) throw new Error(`News ${match.slug} has no date`)
+    news.push({
+      slug: match.slug,
+      date,
+      title,
+      body: [
+        ...paragraphs,
+        ...pictures.map((picture) => ({ type: 'image' as const, image: picture })),
+      ],
+      ...(pictures[0] ? { cover: pictures[0] } : {}),
+      hidden: false,
+      machineTranslated: machine,
+      source,
+    })
+    items.push({ kind: 'news', slug: match.slug, title, source, machineTranslated: machine, notes })
+  }
+
+  const v1Awards = new Map(
+    sources.v1.awards.flatMap((award) => award.names.map((name) => [name, award])),
+  )
+  const awards: Awards['awards'] = matches.awards.map((match) => {
+    const v1 = match.v1 ? v1Awards.get(match.v1) : undefined
+    const honor = match.honor ? honors.get(match.honor) : undefined
+    const picture =
+      images(
+        [...(v1 ? [v1.image] : []), ...(honor?.images ?? [])],
+        match.id,
+        match.projects.flatMap((slug) => projectUrls.get(slug) ?? []),
+      ).at(0) ?? projects.find((project) => match.projects.includes(project.slug))?.cover
+    const source: Source[] = [
+      ...(v1 || match.v1News ? (['en-site'] as const) : []),
+      ...(honor ? (['cn-site'] as const) : []),
+      ...(match.drive ? (['drive'] as const) : []),
+    ]
+    const machine = [...(v1 || match.v1News ? [] : ['name.en']), ...(honor ? [] : ['name.cn'])]
+    items.push({
+      kind: 'award',
+      slug: match.id,
+      title: match.name,
+      source,
+      machineTranslated: machine,
+      notes: match.note ? [match.note] : [],
+    })
+    return {
+      id: match.id,
+      year: match.year,
+      name: match.name,
+      body: match.body,
+      result: match.result ?? 'won',
+      projects: match.projects,
+      ...(picture ? { image: picture } : {}),
+      source,
+    }
+  })
+
+  const order: Record<string, string[]> = {}
+  for (const project of [...projects].sort((a, b) => (a.slug < b.slug ? -1 : 1))) {
+    ;(order[String(project.year ?? 'none')] ??= []).push(project.slug)
+  }
+
+  const slides = images(pages.slides, 'home', [...projectUrls.values()].flat())
+  const photo = images([pages.homePhoto], 'home', [...projectUrls.values()].flat()).at(0)
+  const designerPhoto = images([pages.designerPhoto], 'home designer').at(0)
+  const files: Record<string, string> = {
+    'categories.json': json(pages.categories),
+    'offices.json': json(
+      pages.offices.map((office) => {
+        const url = pages.officePhotos[office.id]
+        const picture = url ? images([url], `office ${office.id}`).at(0) : undefined
+        return picture ? { ...office, photo: picture } : office
+      }),
+    ),
+    'order.json': json(order),
+    'awards.json': json({ bodies: matches.bodies, awards }),
+    'pages/home.json': json({
+      slides: slides.map((slide) => ({ image: slide })),
+      ...pages.home,
+      ...(photo ? { photo } : {}),
+      designer: { ...pages.home.designer, ...(designerPhoto ? { photo: designerPhoto } : {}) },
+    }),
+    'pages/contact.json': json(pages.contact),
+    'pages/site.json': json(pages.site),
+  }
+  for (const project of projects) files[`projects/${project.slug}.json`] = json(project)
+  for (const item of news) files[`news/${item.slug}.json`] = json(item)
+
+  return {
+    files,
+    photos: [...used.values()].sort((a, b) => (a.url < b.url ? -1 : 1)),
+    items,
+    wanted,
+    lowResolution,
+    redirects: redirects(sources, matches),
+  }
+}

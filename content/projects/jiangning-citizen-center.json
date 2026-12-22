@@ -1,0 +1,78 @@
+{
+  "slug": "jiangning-citizen-center",
+  "category": "commercial",
+  "year": 2015,
+  "title": {
+    "en": "Jiangning Citizen Center",
+    "cn": "江宁市民中心"
+  },
+  "location": {
+    "en": "Nanjing, China",
+    "cn": "中国南京"
+  },
+  "description": {
+    "en": "The Jiangning Citizen Center project was divided into two areas: Civil Affairs and Civil Culture, connected by the Civil Hall. The Center provides a one-stop service for the citizens in the Jiangning district of Nanjing City. It includes spaces for centers for women, children, and youth activities, a citizen’s lecture hall, conference centers, a theatre, a university for the elderly, and a government affairs center.\n\nHigh efficient, energy-saving, uniform and brightness was the main consideration of lighting design for public areas, offices and meeting rooms. 4000K light color was chosen for these areas.  The theater and other performance exhibition spaces were mainly based on 3000K light color, creating a more artistic atmosphere. RGBW changeable color strips and LED projection lamps were used in the theatre to allow for different performance needs and to create a dynamic atmosphere.           \n\nA centralized lighting control system was used to maximize the Lighting Power Density (LPD) value and energy-saving of the public building. The project’s goal was to be an environmentally-friendly citizen center which promoted healthy lifestyles. The Center has become a showcase for green and ecological concepts, and is certified as a three stars Green Building in China.",
+    "cn": "江江宁市民中心地处东山副城杨家圩核心区，总建筑面积约5.9万平方米。\n\n项目以高效节能、生态低碳、健康舒适为理念，集政务服务与文化活动于一体，通过中部“市民客厅”串联妇女儿童中心、青少年活动中心、市民讲堂、剧场、老年大学等多元功能，实现一站式便民服务。\n\n照明设计严格把控能耗，采用智能集中控制，成功获评中国绿色建筑三星认证，成为江宁绿色生态发展的标志性窗口。"
+  },
+  "cover": {
+    "id": "3e52a03d2a64a662",
+    "width": 4500,
+    "height": 3375
+  },
+  "images": [
+    {
+      "id": "3e52a03d2a64a662",
+      "width": 4500,
+      "height": 3375
+    },
+    {
+      "id": "829b54e5ad992137",
+      "width": 1600,
+      "height": 1112
+    },
+    {
+      "id": "4b42dfb8fc5dd8b7",
+      "width": 4373,
+      "height": 3280
+    },
+    {
+      "id": "7623bf66607b2d2b",
+      "width": 4373,
+      "height": 3280
+    },
+    {
+      "id": "dc736226e1db9f36",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "4aa491846468aad2",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "678574794dfcae06",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "b0d4f4c675b75799",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "bd9589106da705c9",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

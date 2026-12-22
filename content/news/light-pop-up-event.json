@@ -1,0 +1,145 @@
+{
+  "slug": "light-pop-up-event",
+  "date": "2023-12-31",
+  "title": {
+    "en": "A Creative Light Pop-up: Come and Play!",
+    "cn": "创意灯光快闪活动，要你好玩！"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Creative light pop-up event",
+        "cn": "创意灯光快闪活动"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "As the holidays approach, people increasingly want an atmosphere for going out at night. As a lighting design company focused on art and innovation in light technology, the ATL team drew on their own design ideas and technical resources to plan a pop-up event of their own, for designers.",
+        "cn": "随着节日的临近，大家对夜间游玩的氛围需求日益增大，作为一家注重艺术和光科技创新的灯光设计公司，ATL的小伙伴们利用自身的设计创意和技术资源，动手策划一场属于设计师自己的快闪活动。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Lighting up the Air Tree",
+        "cn": "点亮空气树"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The “Madrid Air Tree” is a steel structure. By day it is a place for the park's staff and the community's elderly and children to gather and rest; the team wanted to bring life and warmth to this cold structure at night as well.",
+        "cn": "“马德里空气树”是一座钢结构建筑，白天是园区员工及社区老人孩子的活动休息场所，小伙伴们希望在夜晚也给这座冰冷的建筑注入活力与温暖。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Green landscape",
+        "cn": "青绿山水"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "In the bleak cold wind, the plants along the riverbank had withered; the arrival of colour brought the banks of the Living Water Park back to life.",
+        "cn": "寒风萧瑟，河岸边植物枯萎，色彩的出现使活水公园的河岸重新焕发勃勃生机。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Roses blooming in the cold wind",
+        "cn": "寒风中绽放的玫瑰"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The cold winter wind had left the roses withered, so the team filled the lonely flower beds with glowing roses, which sparkle and bloom in the wind, passing love on to everyone.",
+        "cn": "冬日的寒风致使玫瑰凋零，小伙伴们用发光的玫瑰填满了孤单的花坛，玫瑰在寒风中闪闪发光，迎风绽放，让爱传递给每一个人。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Giant Mario",
+        "cn": "巨型马里奥"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Do you like playing games? Isn't an ordinary computer screen a bit underwhelming? The ATL team carried out a projector and used the building's structure to bring Mario to the “big screen”.",
+        "cn": "你们喜欢玩游戏吗？普通的电脑画面是不是不够震撼？ ATL的小伙伴抱着投影机，利用建筑的架构，把马里奥搬到了“大荧幕”。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Love and peace",
+        "cn": "爱与和平"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Love is like warm sunshine, and peace is the soil of prosperity. May you bask in sunshine throughout 2024 and create an even better future.",
+        "cn": "爱如暖阳，和平是繁荣的土壤，愿您2024年时刻沐浴着阳光，开创出更加美好的未来。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "New Year wishes",
+        "cn": "新年祝福"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "With creativity and a love of life, we can use light to change our environment and our lives. A lamp, a beam of light, can bring vitality, drive away darkness, bring to life places that were once ordinary or even forbidding, and show the beauty of life and our passion for it.",
+        "cn": "只要注入创意和对生活的爱，我们就可以用光来改变我们的环境和生活，一盏灯，一束光，可以带来生机，驱逐黑暗，激活原本平平无奇诞生之让人生畏的场所，展示生活之美好，以及我们对生活的热情。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "May you still have dreams after a thousand sails have passed, and keep the bright eyes of youth.",
+        "cn": "愿您过尽千帆仍有梦，眉眼轻扬是少年。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "2024: onward we go",
+        "cn": "2024 我们勇往直前"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en",
+    "body.9.text.en",
+    "body.10.text.en",
+    "body.11.text.en",
+    "body.12.text.en",
+    "body.13.text.en",
+    "body.14.text.en",
+    "body.15.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "led-technology-workshop",
+  "date": "2019-04-20",
+  "title": {
+    "en": "LED Technology Workshop",
+    "cn": "LED技术研讨会"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "As one of the leading lighting design companies in China, ATL Lighting Design always takes initiative to adopt cutting-edge lighting technology in new projects, where architecture and lighting perfectly combine together, create significant additional value to customers. On April 19th, Pascal Kang and Cindy He from Samsung LED, and ATL designers conducted a workshop. Samsung LED specialists introduced the latest LED and smart lighting technology and the best LED and smart lighting cases around world. ATL designers shared their lighting design practice in LED and lighting control applications in the workshop.",
+        "cn": "作为中国领先的照明设计公司之一，艾特照明设计始终积极在新项目中采用前沿照明技术，使建筑与照明完美结合，为客户创造显著的附加价值。4月19日，三星LED的Pascal Kang和Cindy He与艾特设计师共同举办了一场研讨会。三星LED专家介绍了最新的LED及智能照明技术，以及全球最佳的LED与智能照明案例。艾特设计师在研讨会上分享了他们在LED及照明控制应用方面的照明设计实践。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "c6afaa299a2b828d",
+        "width": 1400,
+        "height": 1166
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "de8accef8c65d5c5",
+        "width": 1074,
+        "height": 806
+      }
+    }
+  ],
+  "cover": {
+    "id": "c6afaa299a2b828d",
+    "width": 1400,
+    "height": 1166
+  },
+  "hidden": false,
+  "machineTranslated": [
+    "title.cn",
+    "body.0.text.cn"
+  ],
+  "source": [
+    "en-site"
+  ]
+}

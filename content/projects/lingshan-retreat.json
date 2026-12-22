@@ -1,0 +1,62 @@
+{
+  "slug": "lingshan-retreat",
+  "category": "hospitality",
+  "title": {
+    "en": "Lingshan Retreat",
+    "cn": "灵山精舍"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "description": {
+    "en": "Lingshan Retreat in Wuxi sits to the east of the Lingshan Buddhist Palace, hidden among hills, water and woods. With its white walls and dark tiles, simple and elegant, it forms a tranquil Zen world of its own.\n\nThe project uses light and shadow to respond to the texture of the architecture. Through an ordered hierarchy of primary and secondary lighting, it brings lighting function and spatial artistry together, quietly expressing the restraint and tranquillity of Zen culture. The design uses high-efficiency fixtures with well-planned intelligent lighting control to achieve a low-carbon, comfortable light environment.\n\nThe lighting blends naturally with the interior soft furnishings and decor, neither showy nor out of place, refined in its simplicity and graceful in its stillness, so that guests feel a calm and elegant Zen atmosphere wherever they go.",
+    "cn": "无锡灵山精舍坐落于灵山梵宫东侧，隐于山水林间，粉墙黛瓦、古朴雅致，自成一方静谧禅境。\n\n项目以光影呼应建筑肌理，通过主次有序的灯光层次，将照明功能性与空间艺术性融为一体，含蓄表达禅文化的内敛与宁静。设计选用高效灯具，配合科学的智能照明控制，实现低碳舒适的光环境。\n\n灯光与室内软装、陈设自然相融，不张扬、不突兀，于朴素中见精致，于静谧中显气韵，让步入其间的宾客，处处可感安宁雅致的禅意氛围。"
+  },
+  "cover": {
+    "id": "58628866137616c5",
+    "width": 1920,
+    "height": 937
+  },
+  "images": [
+    {
+      "id": "58628866137616c5",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "164e25d7f9ef8a06",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "58d833cbc1e7a416",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "30bed1ebe4bcb3b8",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "fa3585347b911623",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9106b92396d56714",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

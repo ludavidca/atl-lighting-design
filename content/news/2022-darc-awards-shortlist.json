@@ -1,0 +1,46 @@
+{
+  "slug": "2022-darc-awards-shortlist",
+  "date": "2023-02-10",
+  "title": {
+    "en": "2022 [d]arc Awards Shortlist",
+    "cn": "2022 [d]arc Awards入围名单"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The Nianhaucang designed by ATL’s outdoor team is nominated in the shortlist of Low Budget Structures – 2022 [d]arc awards, while the Fangxia and Yunshu from indoor team is also in the shortlist of High Budget Places. The [d]arc awards are rooted in the arc and darc magazines with the reputation as being the most widely read and respected lighting design publications in the world. The shortlist has been chosen by an international jury of lighting designers.",
+        "cn": "艾特室外团队设计的拈花仓入围2022 [d]arc Awards“低预算构筑物”（Low Budget Structures）类别，室内团队设计的放下客栈和云舒馆也入围“高预算场所”（High Budget Places）类别。[d]arc Awards源自arc和darc杂志，这两本杂志被誉为全球阅读最广、最受尊重的照明设计刊物。入围名单由国际照明设计师评审团选出。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "d17b9cc9235b1bac",
+        "width": 2560,
+        "height": 1819
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "98543fbe4d031554",
+        "width": 2560,
+        "height": 1631
+      }
+    }
+  ],
+  "cover": {
+    "id": "d17b9cc9235b1bac",
+    "width": 2560,
+    "height": 1819
+  },
+  "hidden": false,
+  "machineTranslated": [
+    "title.cn",
+    "body.0.text.cn"
+  ],
+  "source": [
+    "en-site"
+  ]
+}

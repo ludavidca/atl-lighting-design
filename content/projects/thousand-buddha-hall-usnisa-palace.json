@@ -1,0 +1,54 @@
+{
+  "slug": "thousand-buddha-hall-usnisa-palace",
+  "category": "arts-and-culture",
+  "year": 2016,
+  "title": {
+    "en": "Thousand-Buddha Hall – Usnisa Palace",
+    "cn": "牛首山佛顶宫 · 千佛殿"
+  },
+  "location": {
+    "en": "Nanjing, China",
+    "cn": "中国南京"
+  },
+  "description": {
+    "en": "The five-story Thousand Buddha Hall on the ground floor of the Unisian Palace is the core visiting space. In the center of the Thousand Buddha Hall, there is a sacred pagoda of the Buddha’s skeleton. It is named as the Great Sacrifice Pagoda, which is the largest indoor Chinese-Tibetan world Pagoda in China. It is surrounded by a thousand statues of Bodhisattva and flying apsaras, creating a magnificent “Buddha’s Heavenly Boundary”.\n\nThe Lighting design is to address the basic visiting function, and more important, to highlight the core of Unisian Palace, the Great Sacrificed Pagonda, and the thousand Buddha statues. Due to the unique space of the hall, the shape of statues, and the three-story platform of the pagoda, an ultra-narrow beam LED lighting projection system in a long distance is adopted. With the intelligent control function, it creates different levels of space atmosphere by outlining the decorative facade through a variety of lighting scenes setup.",
+    "cn": "佛顶宫地下一层的五层通高千佛殿是核心参观空间。千佛殿中央矗立着供奉佛顶骨舍利的圣塔，名为舍利大塔，是国内最大的室内汉藏式佛塔。大塔四周环绕着千尊菩萨与飞天造像，营造出恢弘壮丽的“佛国天界”。\n\n灯光设计既要满足基本的参观功能，更重要的是突出佛顶宫的核心——舍利大塔及千尊佛像。鉴于殿内独特的空间、造像的形态以及大塔的三层台基，设计采用了超窄光束LED远距离投光系统。借助智能控制功能，通过设置多种灯光场景勾勒装饰立面，营造出不同层次的空间氛围。"
+  },
+  "cover": {
+    "id": "fc26e3cd71bf27d7",
+    "width": 2448,
+    "height": 3264
+  },
+  "images": [
+    {
+      "id": "fc26e3cd71bf27d7",
+      "width": 2448,
+      "height": 3264
+    },
+    {
+      "id": "54721abd9d04442f",
+      "width": 2448,
+      "height": 3264
+    },
+    {
+      "id": "ea74be3fa1f3f97e",
+      "width": 3216,
+      "height": 2136
+    },
+    {
+      "id": "57cba458c052f31d",
+      "width": 4912,
+      "height": 3264
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.cn",
+    "location.cn",
+    "description.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site"
+  ]
+}
