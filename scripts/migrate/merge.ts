@@ -294,6 +294,18 @@ export function merge(
     })
   }
 
+  const droppedFrom = (slugs: string[]) => {
+    const unwanted = matches.projects
+      .filter(({ slug }) => slugs.includes(slug))
+      .flatMap(({ drop }) => drop ?? [])
+      .flatMap(({ url }) => {
+        const photo = byUrl.get(url)
+        return photo && isDownloaded(photo) ? [photo] : []
+      })
+    return (photo: Downloaded) =>
+      unwanted.some((gone) => gone.sha256 === photo.sha256 || sameAs(gone, photo))
+  }
+
   const v1Projects = new Map(sources.v1.projects.map((project) => [project.key, project]))
   const cnProjects = new Map(sources.cn.projects.map((project) => [project.id, project]))
   const honors = new Map(sources.cn.honors.map((honor) => [honor.id, honor]))
@@ -367,12 +379,7 @@ export function merge(
     if (match.match) notes.push(`Match: ${match.match}`)
     if (match.categoryNote && !shown) notes.push(`Category: ${match.categoryNote}`)
 
-    const unwanted = (match.drop ?? []).flatMap(({ url }) => {
-      const photo = byUrl.get(url)
-      return photo && isDownloaded(photo) ? [photo] : []
-    })
-    const isUnwanted = (photo: Downloaded) =>
-      unwanted.some((gone) => gone.sha256 === photo.sha256 || sameAs(gone, photo))
+    const isUnwanted = droppedFrom([match.slug])
     const urls = [...(shown?.photos ?? []), ...(projectUrls.get(match.slug) ?? [])].filter(
       (url, index, all) => {
         const photo = byUrl.get(url)
@@ -555,8 +562,11 @@ export function merge(
       return photo !== undefined && photo.width > photo.height && longSide(photo) >= LOW_RESOLUTION
     }
     const approvedPicture = approvedAwards.get(match.id)?.shown.picture
+    const dropped = droppedFrom(match.projects)
+    const approvedImage = approvedPicture ? images([approvedPicture], match.id).at(0) : undefined
+    const approvedPhoto = approvedImage && used.get(approvedImage.id)
     const picture =
-      (approvedPicture ? images([approvedPicture], match.id).at(0) : undefined) ??
+      (approvedPhoto && !dropped(approvedPhoto) ? approvedImage : undefined) ??
       [...own.filter(fine), ...gallery.filter(fine), ...own, ...gallery].find(unseen) ??
       own.at(0) ??
       gallery.at(0)

@@ -400,10 +400,12 @@ describe('migration', () => {
     expect(Object.values(without).some((text) => text.includes(photoId(dropped)))).toBe(false)
 
     const spare = sources.photos.filter(isDownloaded).find(({ width }) => width !== dropped.width)
+    const prize = { ...matches.awards[0], id: 'silk-prize', projects: ['silk-road-street'] }
     const listed = merge(
       sources,
       {
         ...matches,
+        awards: [...matches.awards, prize],
         projects: matches.projects.map((match) =>
           match === project ? { ...match, drop: [{ url: dropped.url, reason: 'test' }] } : match,
         ),
@@ -433,16 +435,27 @@ describe('migration', () => {
             photos: [spare?.url ?? ''],
           },
         ],
-        awards: [],
+        awards: [
+          {
+            project: 'silk-road-street',
+            year: prize.year,
+            body: prize.body,
+            name: prize.name,
+            picture: dropped.url,
+          },
+        ],
         bodies: {},
         news: [],
         exact: [],
       },
-    ).files['projects/silk-road-street.json']
-    expect([spare && listed.includes(photoId(spare)), listed.includes(photoId(kept))]).toEqual([
-      false,
-      false,
-    ])
+    ).files
+    const gallery = listed['projects/silk-road-street.json']
+    expect([
+      spare && gallery.includes(photoId(spare)),
+      gallery.includes(photoId(kept)),
+      (JSON.parse(listed['awards.json'] ?? '{}') as Awards).awards.find(({ id }) => id === prize.id)
+        ?.image?.id === photoId(dropped),
+    ]).toEqual([false, false, false])
   })
 
   it('T007-16 opens a gallery on its chosen first photo, gives an award its chosen photo, and refuses a chosen photo, snapshot photo, body or slug that does not exist', () => {
