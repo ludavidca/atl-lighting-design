@@ -191,11 +191,13 @@ export function usePageChange() {
     if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
   })
 
-  const stopMotion = router.beforeResolve((to, from) => {
+  const settleLocale = () => nuxtApp.$i18n.finalizePendingLocaleChange()
+
+  const stopMotion = router.beforeResolve(async (to, from) => {
     const fromHistory = history
     history = false
-    if (!from.matched.length || samePage(to.path, from.path)) return
-    if (fromHistory && browserAnimates) return
+    if (!from.matched.length || samePage(to.path, from.path) || (fromHistory && browserAnimates))
+      return settleLocale()
     const photo = takeClickedPhoto(to)
     const motion = pageMotion({
       from: from.path,
@@ -203,7 +205,8 @@ export function usePageChange() {
       reduced: motionOff(),
       clickedPhoto: !!photo,
     })
-    if (motion === 'relang') return relang()
+    if (motion === 'relang') await relang()
+    await settleLocale()
     if (motion === 'carry') return carry(to, from, photo)
     if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
   })

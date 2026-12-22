@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryEnding, paintedBox } from './carry'
+import { carryEnding, paintedBox, samePhoto } from './carry'
 
 describe('photo carry', () => {
   it('travels as the picture itself, not the box around a whole photo', () => {
@@ -16,6 +16,11 @@ describe('photo carry', () => {
     expect(carryEnding(move)).toBe('carry-new')
     expect(carryEnding({ ...move, fromWhole: true, toWhole: false })).toBe('carry-old')
     expect(carryEnding({ ...move, sameSource: false })).toBe('plain')
+  })
+
+  it('knows a photo by its id, whatever size each side loaded', () => {
+    expect(samePhoto('/photos/abc/480.avif', '/photos/abc/1600.avif')).toBe(true)
+    expect(samePhoto('/photos/abc/480.avif', '/photos/def/480.avif')).toBe(false)
   })
 
   it('fades the photo away when it has nowhere to land', () => {

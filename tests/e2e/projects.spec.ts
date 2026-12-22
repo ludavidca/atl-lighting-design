@@ -107,6 +107,7 @@ test.describe('projects', () => {
   })
 
   test('T008-4 Back from a project returns to the same category and place', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: page.viewportSize()?.width ?? 1440, height: 420 })
     await page.goto(`${DEV}/projects`)
     await page.waitForLoadState('networkidle')

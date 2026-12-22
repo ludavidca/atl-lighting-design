@@ -29,7 +29,10 @@ const SETTLE = 100
 export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
-    state.value = nextHeaderState(state.value, window.scrollY)
+    const pageMade = document.documentElement.matches('.leaving, .vt-page')
+    state.value = pageMade
+      ? settledHeader(window.scrollY)
+      : nextHeaderState(state.value, window.scrollY)
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {

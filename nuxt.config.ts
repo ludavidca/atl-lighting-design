@@ -48,5 +48,6 @@ export default defineNuxtConfig({
       file: `${code}.json`,
     })),
     detectBrowserLanguage: false,
+    skipSettingLocaleOnNavigate: true,
   },
 })

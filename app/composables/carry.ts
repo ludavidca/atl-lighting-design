@@ -29,6 +29,12 @@ export function paintedBox(box: Size, natural: Size, at: [number, number]): Pain
   }
 }
 
+const photoId = (src: string) => /\/photos\/([^/]+)\//.exec(src)?.[1] ?? src
+
+export function samePhoto(a: string, b: string) {
+  return photoId(a) === photoId(b)
+}
+
 export function carryEnding(move: {
   found: boolean
   fromWhole: boolean
@@ -159,7 +165,7 @@ export function carryPhoto(
       found: !!to,
       fromWhole,
       toWhole,
-      sameSource: !!to && to.currentSrc === fromSource,
+      sameSource: !!to && samePhoto(to.currentSrc, fromSource),
     })
     if (ending !== 'plain') root.classList.add(ending)
     name(to, 'carry')
