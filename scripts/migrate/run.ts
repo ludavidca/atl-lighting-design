@@ -44,7 +44,7 @@ const sources = readSources()
 const table = readJson('scripts/migrate/matches.json', matches)
 const text = readJson('scripts/migrate/pages.json', pages)
 
-const shotRecord = '.cache/migrate/shots.json'
+const shotRecord = '.cache/migrate/shots-v2.json'
 const saved = existsSync(shotRecord)
   ? shotsFile.safeParse(JSON.parse(readFileSync(shotRecord, 'utf8')))
   : undefined

@@ -200,7 +200,7 @@ describe('migration', () => {
     )
   })
 
-  it('T007-14 keeps a copy without black bars, or one that shows more, over a larger copy', async () => {
+  it('T007-14 keeps a copy without black bars, or one that shows more, over a larger copy unless it is much smaller', async () => {
     const { slug } = matches.projects[0]
     const urls = sourceUrls(sources, matches).get(slug) ?? []
     const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
@@ -233,13 +233,43 @@ describe('migration', () => {
     expect(await keeper(bare, await sharp(hall).resize({ width: 1920 }).toBuffer())).toEqual([
       photoId(first),
     ])
-    const wide = await courtyard.clone().resize({ width: 1600 }).toBuffer()
     const narrow = await courtyard
       .clone()
       .extract({ left: 0, top: 75, width: 800, height: 450 })
-      .resize({ width: 1920 })
+      .resize({ width: 2560 })
       .toBuffer()
-    expect(await keeper(wide, narrow)).toEqual([photoId(first)])
+    const wide = (size: number) => courtyard.clone().resize({ width: size }).toBuffer()
+    expect([await keeper(await wide(1600), narrow), await keeper(await wide(900), narrow)]).toEqual(
+      [[photoId(first)], [photoId(third)]],
+    )
+  })
+
+  it('T007-17 looks among unlinked photos for a bar-free copy of a large barred photo', async () => {
+    const { slug } = matches.projects[0]
+    const byUrl = new Map(sources.photos.filter(isDownloaded).map((photo) => [photo.url, photo]))
+    const [first] = (sourceUrls(sources, matches).get(slug) ?? []).flatMap(
+      (url) => byUrl.get(url) ?? [],
+    )
+    const spare = sources.photos.filter(isDownloaded).find(({ source }) => source === 'wordpress')
+    const hall = readFileSync(join(FIXTURE, 'photos', 'hall-warm.jpg'))
+    const { width, height } = await sharp(hall).metadata()
+    const bare = await sharp(hall)
+      .extract({ left: 128, top: 0, width: width - 256, height })
+      .resize({ width: 1800 })
+      .toBuffer()
+    const result = merge(
+      sources,
+      matches,
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+      new Map([
+        [first.sha256, await shot(await sharp(hall).resize({ width: 2400 }).toBuffer())],
+        [spare?.sha256 ?? '', await shot(bare)],
+      ]),
+    )
+    expect((JSON.parse(result.files[`projects/${slug}.json`] ?? '{}') as Project).cover.id).toBe(
+      spare && photoId(spare),
+    )
   })
 
   it('T007-15 keeps two matching photos from one source at one size, and leaves out dropped ones', async () => {
@@ -250,7 +280,7 @@ describe('migration', () => {
       .filter(({ source, width }) => source === 'v1' && width === 4592)
       .slice(0, 2)
     const same = await shot(readFileSync(join(FIXTURE, 'photos', 'courtyard.jpg')))
-    const run = (table: typeof matches) =>
+    const migrate = (table: typeof matches) =>
       merge(
         sources,
         table,
@@ -259,12 +289,12 @@ describe('migration', () => {
         new Map(twins.map(({ sha256 }) => [sha256, same])),
       ).files
     const ids = twins.map(photoId)
-    const kept = run(matches)
+    const kept = migrate(matches)
     expect(ids).toHaveLength(2)
     expect(ids.every((id) => kept['projects/silk-road-street.json'].includes(id))).toBe(true)
 
     const [, dropped] = twins
-    const without = run({
+    const without = migrate({
       ...matches,
       projects: matches.projects.map((match) =>
         match === project ? { ...match, drop: [{ url: dropped.url, reason: 'test' }] } : match,

@@ -44,6 +44,7 @@ const LOW_RESOLUTION = 1600
 const CLOSE_IN_SIZE = 1.2
 const BIG_ENOUGH = 0.6
 const WIDER = 1.08
+const BANNER = 2
 const MAX_PIXELS = 100_000_000
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
@@ -141,16 +142,14 @@ export function merge(
     const shot = shots.get(photo.sha256)
     return shot ? Math.max(shot.width, shot.height) : Math.max(photo.width, photo.height)
   }
-  const sharper = (other: Downloaded, kept: Downloaded) => {
+  const sharper = (other: Downloaded, kept: Downloaded, top: number) => {
     const [mine, theirs] = [shots.get(other.sha256), shots.get(kept.sha256)]
-    const bigEnough = (photo: Downloaded, than: Downloaded) =>
-      longSide(photo) >= longSide(than) * BIG_ENOUGH
+    const bigEnough = (photo: Downloaded) => longSide(photo) >= top * BIG_ENOUGH
     if (mine && theirs) {
-      if (mine.bars !== theirs.bars)
-        return theirs.bars ? bigEnough(other, kept) : !bigEnough(kept, other)
+      if (mine.bars !== theirs.bars) return theirs.bars ? bigEnough(other) : !bigEnough(kept)
       const view = shows(theirs, mine)
-      if (view > WIDER) return bigEnough(other, kept)
-      if (view < 1 / WIDER) return !bigEnough(kept, other)
+      if (view > WIDER) return bigEnough(other)
+      if (view < 1 / WIDER) return !bigEnough(kept)
     }
     return (
       area(other) > area(kept) * CLOSE_IN_SIZE ||
@@ -158,6 +157,8 @@ export function merge(
         PHOTO_SOURCES.indexOf(other.source) < PHOTO_SOURCES.indexOf(kept.source))
     )
   }
+  const mayBeCropped = (photo: Downloaded) =>
+    shots.get(photo.sha256)?.bars === true || photo.width / photo.height > BANNER
   const publishers = new Map<string, Set<string>>()
   for (const photo of downloaded)
     (
@@ -178,15 +179,20 @@ export function merge(
     if (!photo || !isDownloaded(photo)) return undefined
     const largest = (copy: Downloaded) => best(copiesOf(copy, [...pool, ...library]))
     const first = largest(photo)
+    let top = longSide(first)
     const upgrade = (start: Downloaded, others: Downloaded[]) =>
       others.reduce((kept, other) => {
         if (other.sha256 === kept.sha256 || !(sameAs(first, other) || sameAs(kept, other)))
           return kept
         const candidate = largest(other)
-        return sharper(candidate, kept) ? candidate : kept
+        top = Math.max(top, longSide(candidate))
+        return sharper(candidate, kept, top) ? candidate : kept
       }, start)
     const fromPool = upgrade(first, pool)
-    const winner = longSide(fromPool) < LOW_RESOLUTION ? upgrade(fromPool, library) : fromPool
+    const winner =
+      longSide(fromPool) < LOW_RESOLUTION || mayBeCropped(fromPool)
+        ? upgrade(fromPool, library)
+        : fromPool
     used.set(photoId(winner), winner)
     if (winner.width < LOW_RESOLUTION)
       lowResolution.push({ item, url: winner.url, width: winner.width })
