@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { defineNuxtModule } from '@nuxt/kit'
@@ -41,10 +41,13 @@ export default defineNuxtModule({
     if (content.kind === 'links') {
       throw new Error(`Content must not be a symbolic link: ${content.paths.join(', ')}`)
     }
-    const characters = fontCharacters([
-      ...Object.values(content.files),
-      readFileSync(join(root, 'i18n/locales/cn.json'), 'utf8'),
-    ])
+    const styles = readdirSync(join(root, 'app'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.(vue|css)$/.test(file))
+      .map((file) => readFileSync(join(root, 'app', file), 'utf8'))
+    const characters = fontCharacters(
+      [...Object.values(content.files), readFileSync(join(root, 'i18n/locales/cn.json'), 'utf8')],
+      styles,
+    )
 
     const key = createHash('sha256')
       .update(characters)

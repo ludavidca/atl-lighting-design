@@ -11,6 +11,7 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
+  chineseToCome,
   plainClick,
   returnsByHistory,
   shownCategories,
@@ -131,6 +132,13 @@ describe('pager and back link', () => {
     expect(returnsByHistory('/projects/b', 'projects')).toBe(false)
     expect(returnsByHistory('/awards', 'projects')).toBe(false)
     expect(returnsByHistory(null, 'awards')).toBe(false)
+  })
+
+  it('marks Chinese text as to come only when the English exists', () => {
+    expect(chineseToCome({ en: 'Text', cn: '' }, 'cn')).toBe(true)
+    expect(chineseToCome({ en: 'Text', cn: '' }, 'en')).toBe(false)
+    expect(chineseToCome({ en: '', cn: '' }, 'cn')).toBe(false)
+    expect(chineseToCome({ en: 'Text', cn: '中文' }, 'cn')).toBe(false)
   })
 
   it('leaves clicks that open a new tab or window to the browser', () => {

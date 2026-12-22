@@ -20,9 +20,19 @@ const strings = (value: unknown): string[] => {
   return []
 }
 
-export function fontCharacters(jsonTexts: string[]): string {
+export function cssContent(source: string): string[] {
+  return [...source.matchAll(/content:\s*(?:'([^']*)'|"([^"]*)")/g)].map(
+    ([, single, double]) => single ?? double ?? '',
+  )
+}
+
+export function fontCharacters(jsonTexts: string[], styles: string[] = []): string {
   const characters = new Set(ALWAYS)
-  for (const text of jsonTexts.flatMap((json) => strings(JSON.parse(json)))) {
+  const texts = [
+    ...jsonTexts.flatMap((json) => strings(JSON.parse(json))),
+    ...styles.flatMap(cssContent),
+  ]
+  for (const text of texts) {
     for (const character of text) characters.add(character)
   }
   return [...characters]
