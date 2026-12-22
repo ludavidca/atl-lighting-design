@@ -27,9 +27,7 @@ function goBack(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
 const { t, locale } = useI18n()
 const title = computed(() => props.project.title[locale.value])
 const body = computed(() => paragraphs(props.project.description?.[locale.value] ?? ''))
-const missing = computed(
-  () => locale.value === 'cn' && !body.value.length && !!props.project.description?.en.trim(),
-)
+const missing = computed(() => chineseToCome(props.project.description, locale.value))
 </script>
 
 <template>

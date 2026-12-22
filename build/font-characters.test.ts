@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { fontCharacters } from './font-characters.ts'
+import { cssContent, fontCharacters } from './font-characters.ts'
 
 it('keeps every character used in the text of the JSON files, once each', () => {
   const characters = fontCharacters([
@@ -21,4 +21,10 @@ it('always has basic Latin and Chinese punctuation, even with no content', () =>
 
 it('leaves out curly quotes, which the Latin fonts draw', () => {
   expect(fontCharacters([JSON.stringify({ cn: '“灯”‘光’' })])).not.toMatch(/[“”‘’]/)
+})
+
+it('keeps the characters that styles add with content', () => {
+  const style = `.down::after { content: '↓' / ''; } .x::before { content: "×"; } a { align-content: start; }`
+  expect(cssContent(style)).toEqual(['↓', '×'])
+  expect(fontCharacters([], [style])).toContain('↓')
 })

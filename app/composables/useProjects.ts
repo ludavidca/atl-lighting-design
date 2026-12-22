@@ -225,6 +225,10 @@ export function arrivedFrom(back: unknown, before: Origin): Origin {
   return 'projects'
 }
 
+export function chineseToCome(description: Project['description'], locale: Locale): boolean {
+  return locale === 'cn' && !description?.cn.trim() && !!description?.en.trim()
+}
+
 export const plainClick = (
   event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>,
 ) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
