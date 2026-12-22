@@ -1,5 +1,9 @@
 import { buildIndex } from '../../../app/composables/search'
+import cn from '../../../i18n/locales/cn.json'
+import en from '../../../i18n/locales/en.json'
 import { LOCALES, type Locale } from '../../../shared/schema/locales'
+
+const WORDS = { en, cn }
 
 const isLocale = (value: string | undefined): value is Locale =>
   (LOCALES as readonly (string | undefined)[]).includes(value)
@@ -22,5 +26,6 @@ export default defineEventHandler(async (event) => {
     order: order ?? {},
     awards: awards ?? { bodies: [], awards: [] },
     locale,
+    shortlisted: (name) => WORDS[locale].awards.shortlisted.replace('{name}', name),
   })
 })

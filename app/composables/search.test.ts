@@ -61,6 +61,22 @@ const awards = {
       result: 'won' as const,
       projects: [],
     },
+    {
+      id: 'cies-2013',
+      year: 2013,
+      name: both('Silver Lamp', '银灯奖'),
+      body: 'cies',
+      result: 'shortlisted' as const,
+      projects: [],
+    },
+    {
+      id: 'cies-2015',
+      year: 2015,
+      name: both('Radiance Award'),
+      body: 'cies',
+      result: 'shortlisted' as const,
+      projects: ['hall'],
+    },
   ],
 }
 
@@ -88,7 +104,15 @@ const categories = [
 ]
 
 const index = (locale: 'en' | 'cn'): SearchIndex =>
-  buildIndex({ projects, order: {}, categories, awards, news, locale })
+  buildIndex({
+    projects,
+    order: {},
+    categories,
+    awards,
+    news,
+    locale,
+    shortlisted: (name) => `Shortlisted, ${name}`,
+  })
 
 const text = (pieces: Piece[]) => pieces.map((piece) => piece.text).join('')
 const marked = (pieces: Piece[]) => pieces.filter((piece) => piece.hit).map((piece) => piece.text)
@@ -122,6 +146,13 @@ describe('T011-1 what search finds', () => {
     expect(found?.rows.map((row) => text(row.meta))).toEqual([
       'Award of Merit · IALD Awards · 2016',
     ])
+  })
+
+  it('says when an award was a shortlisting, not a win', () => {
+    const meta = (query: string, locale: 'en' | 'cn') =>
+      text(search(index(locale), query).groups[0]?.rows[0]?.meta ?? [])
+    expect(meta('radiance', 'en')).toBe('Shortlisted, Radiance Award · CIES Awards · 2015')
+    expect(meta('银灯', 'cn')).toBe('Shortlisted, 银灯奖 · 2013')
   })
 
   it('finds news by its text, and awards with no project only where the Awards page shows them', () => {

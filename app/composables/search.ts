@@ -2,7 +2,7 @@ import type { Awards, Categories, Image, News, Order, Project } from '../../shar
 import type { Locale } from '../../shared/schema/locales'
 import { awardYears } from './useAwards'
 import { newestFirst } from './useNews'
-import { orderProjects } from './useProjects'
+import { orderProjects, projectAwards } from './useProjects'
 
 export interface SearchIndex {
   locale: Locale
@@ -57,12 +57,15 @@ export function buildIndex(input: {
   awards: Awards
   news: IndexedNews[]
   locale: Locale
+  shortlisted: (name: string) => string
 }): SearchIndex {
   const { locale } = input
   const other: Locale = locale === 'en' ? 'cn' : 'en'
   const projects = orderProjects(input.projects, input.order)
   const categoryName = new Map(input.categories.map((item) => [item.id, item.name[locale]]))
-  const bodyName = new Map(input.awards.bodies.map((body) => [body.id, body.name[locale]]))
+  const results = new Map(input.awards.awards.map((award) => [award.id, award.result]))
+  const prize = (id: string, name: string) =>
+    results.get(id) === 'shortlisted' ? input.shortlisted(name) : name
   const join = (parts: (string | number | undefined)[]) => parts.filter(Boolean).join(' · ')
 
   return {
@@ -80,10 +83,9 @@ export function buildIndex(input: {
       other: project.title[other],
       place: project.location[locale],
       line: join([project.location[locale], project.year, categoryName.get(project.category)]),
-      awards: input.awards.awards
-        .filter((award) => award.projects.includes(project.slug))
-        .sort((a, b) => b.year - a.year)
-        .map((award) => join([award.name[locale], bodyName.get(award.body), award.year])),
+      awards: projectAwards(input.awards, project.slug, locale).map(({ id, name, note }) =>
+        join([prize(id, name), note]),
+      ),
       text: project.description?.[locale] ?? '',
       cover: project.cover,
     })),
@@ -102,7 +104,7 @@ export function buildIndex(input: {
           id: entry.key,
           year,
           name: entry.title[locale],
-          prize: entry.lines.map((line) => line.name[locale]).join(' · '),
+          prize: join(entry.lines.map(({ id, name }) => prize(id, name[locale]))),
         })),
     ),
   }
