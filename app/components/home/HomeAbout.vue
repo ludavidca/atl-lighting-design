@@ -8,12 +8,10 @@ const positions = computed(() =>
   locale.value === 'cn' ? (props.home.designer.positions?.cn ?? []) : [],
 )
 const say = useLocalText()
-const root = useTemplateRef<HTMLElement>('root')
-useCompanyScenes(root)
 </script>
 
 <template>
-  <div ref="root" class="about">
+  <div class="about">
     <section class="company">
       <h1>{{ t('home.company') }}</h1>
       <div class="intro">
@@ -27,14 +25,6 @@ useCompanyScenes(root)
       :style="{ '--band-ratio': `${home.photo.width} / ${home.photo.height}` }"
     >
       <AppImage class="band" :image="home.photo" :alt="t('home.company')" sizes="100vw" fill />
-      <AppImage
-        class="band-lamps"
-        :image="home.photo"
-        alt=""
-        sizes="100vw"
-        fill
-        aria-hidden="true"
-      />
     </div>
 
     <section v-if="home.values.length" class="values">
@@ -133,13 +123,6 @@ h2 {
   position: relative;
   height: min(86vh, 63.1vw);
   margin-top: var(--s7);
-}
-
-.band-lamps {
-  position: absolute;
-  inset: 0;
-  filter: brightness(0.55) contrast(1.9) saturate(1.1);
-  pointer-events: none;
 }
 
 .values,

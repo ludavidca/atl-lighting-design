@@ -168,18 +168,6 @@ button {
   mix-blend-mode: normal;
 }
 
-html[data-relang] body * {
-  transition: color var(--quick) var(--soft) !important;
-}
-
-html[data-relang='out'] body * {
-  color: transparent !important;
-}
-
-html[data-relang='in'] body * {
-  transition: color var(--change) var(--out) !important;
-}
-
 ::view-transition-group(site-header) {
   z-index: 3;
   animation: none;

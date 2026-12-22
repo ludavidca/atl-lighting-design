@@ -1,12 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ to: string; targetLang: string }>()
-const fade = useLanguageFade()
-
-function go(event: MouseEvent) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-  event.preventDefault()
-  void fade(props.to)
-}
+defineProps<{ to: string; targetLang: string }>()
 </script>
 
 <template>
@@ -15,7 +8,6 @@ function go(event: MouseEvent) {
     :to="to"
     :lang="targetLang"
     :aria-label="$t('language.switchTo')"
-    @click="go"
   >
     {{ $t('language.other') }}
   </NuxtLink>

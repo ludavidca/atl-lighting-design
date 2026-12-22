@@ -35,10 +35,7 @@ export function usePageChange() {
     const plan = scrollPlan({ from: from.path, to: to.path, hash: to.hash, history })
     plans.set(to, plan)
     history = false
-    if (plan === 'keep') {
-      to.meta.scrollToTop = false
-      to.meta.viewTransition = false
-    }
+    if (plan === 'keep') to.meta.scrollToTop = false
     if (dissolve) to.meta.viewTransition = false
   })
   const stopDissolve = nuxtApp.hook('page:view-transition:start', (transition) => {

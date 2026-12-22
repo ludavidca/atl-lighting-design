@@ -8,16 +8,12 @@ export interface Slide {
 
 const props = defineProps<{ slides: Slide[]; aboutId: string }>()
 
-const ADVANCE = 6000
-const HOLD = 9000
+const ADVANCE = 5000
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()
 const index = ref(0)
 const paused = ref(false)
-const still = ref(false)
-const quick = ref(false)
-let heldUntil = 0
 const arriving = import.meta.server || nuxtApp.isHydrating
 
 const total = computed(() => props.slides.length)
@@ -33,28 +29,20 @@ const shown = computed(() =>
 )
 
 let timer: ReturnType<typeof setInterval> | undefined
-let motion: MediaQueryList | undefined
-const stage = useTemplateRef<HTMLElement>('stage')
+let still: MediaQueryList | undefined
 
 function restart() {
   clearInterval(timer)
   timer = undefined
-  if (!many.value || paused.value || still.value) return
+  if (!many.value || paused.value || still?.matches) return
   timer = setInterval(() => {
-    if (document.hidden || Date.now() < heldUntil || stage.value?.matches(':focus-visible')) return
-    quick.value = false
-    index.value = stepIndex(index.value, 1, total.value)
+    if (!document.hidden) index.value = stepIndex(index.value, 1, total.value)
   }, ADVANCE)
 }
 
-function hold() {
-  heldUntil = Date.now() + HOLD
-}
-
 function step(by: number) {
-  quick.value = true
-  hold()
   index.value = stepIndex(index.value, by, total.value)
+  restart()
 }
 
 function togglePause() {
@@ -62,21 +50,15 @@ function togglePause() {
   restart()
 }
 
-function onMotion() {
-  still.value = motion?.matches ?? false
-  restart()
-}
-
 onMounted(() => {
-  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  motion.addEventListener('change', onMotion)
-  still.value = motion.matches
+  still = window.matchMedia('(prefers-reduced-motion: reduce)')
+  still.addEventListener('change', restart)
   kept.value.add(stepIndex(0, 1, total.value))
   restart()
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
-  motion?.removeEventListener('change', onMotion)
+  still?.removeEventListener('change', restart)
 })
 
 function onKey(event: KeyboardEvent) {
@@ -111,9 +93,8 @@ function toAbout(event: MouseEvent) {
 
 <template>
   <section
-    ref="stage"
     class="slideshow"
-    :class="{ arriving, quick }"
+    :class="{ arriving }"
     tabindex="0"
     :aria-roledescription="t('home.carousel')"
     :aria-label="t('home.slideshow')"
@@ -130,23 +111,13 @@ function toAbout(event: MouseEvent) {
       :alt="n === index ? (slide.link?.title ?? '') : ''"
       :aria-hidden="n === index ? undefined : 'true'"
       :priority="n === 0"
-      sizes="max(100vw, 160vh)"
       fill
     />
     <div class="shade" />
-    <Transition name="caption">
-      <NuxtLink
-        v-if="current?.link"
-        :key="index"
-        class="caption"
-        :to="current.link.to"
-        @mouseenter="hold"
-        @focus="hold"
-      >
-        <span class="title">{{ current.link.title }}</span>
-        <span class="place kicker">{{ current.link.place }}</span>
-      </NuxtLink>
-    </Transition>
+    <NuxtLink v-if="current?.link" :key="index" class="caption" :to="current.link.to">
+      <span class="title">{{ current.link.title }}</span>
+      <span class="place kicker">{{ current.link.place }}</span>
+    </NuxtLink>
     <div class="controls">
       <div v-if="many" class="steps">
         <button
@@ -158,7 +129,6 @@ function toAbout(event: MouseEvent) {
           <i aria-hidden="true" />
         </button>
         <button
-          v-if="!still"
           class="pause"
           type="button"
           :aria-label="paused ? t('home.play') : t('home.pause')"
@@ -189,11 +159,7 @@ function toAbout(event: MouseEvent) {
 
 .slide {
   opacity: 0;
-  transition: opacity var(--travel) var(--soft);
-}
-
-.quick .slide {
-  transition-duration: var(--change);
+  transition: opacity 1.2s var(--soft);
 }
 
 .slide.current {
@@ -207,7 +173,7 @@ function toAbout(event: MouseEvent) {
 @keyframes arrive {
   from {
     opacity: 0;
-    filter: brightness(0.15) contrast(1.3);
+    filter: brightness(0.15);
   }
 
   45% {
@@ -215,7 +181,7 @@ function toAbout(event: MouseEvent) {
   }
 
   to {
-    filter: brightness(1) contrast(1);
+    filter: brightness(1);
   }
 }
 
@@ -235,23 +201,7 @@ function toAbout(event: MouseEvent) {
   left: var(--pad);
   max-width: min(620px, calc(100% - 2 * var(--pad)));
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
-}
-
-.caption-enter-from,
-.caption-leave-to {
-  opacity: 0;
-}
-
-.caption-enter-active {
-  transition: opacity var(--change) var(--out) var(--quick);
-}
-
-.caption-leave-active {
-  transition: opacity var(--quick) var(--soft);
-}
-
-.caption .title {
-  transition: color var(--quick) var(--out);
+  animation: fade-in var(--change) var(--out) both;
 }
 
 .caption .title {
@@ -276,6 +226,7 @@ function toAbout(event: MouseEvent) {
   align-items: center;
   gap: var(--s3);
   color: var(--ink-2);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
 }
 
 .steps {
@@ -315,11 +266,12 @@ function toAbout(event: MouseEvent) {
 
 .pause i {
   box-sizing: border-box;
+  opacity: 0.8;
 }
 
 .bars {
   width: 8px;
-  height: 13px;
+  height: 12px;
   border-right: 1.5px solid;
   border-left: 1.5px solid;
 }
@@ -327,9 +279,9 @@ function toAbout(event: MouseEvent) {
 .play {
   width: 0;
   height: 0;
-  border-top: 7px solid transparent;
-  border-bottom: 7px solid transparent;
-  border-left: 11px solid;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid;
 }
 
 .down {
@@ -337,7 +289,6 @@ function toAbout(event: MouseEvent) {
   align-items: center;
   min-height: 44px;
   font-size: var(--fs-small);
-  transition: color 200ms var(--soft);
 }
 
 .down::after {
