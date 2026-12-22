@@ -79,6 +79,12 @@ const card = (item: NewsSummary) => ({
   }
 }
 
+@media (max-width: 760px) {
+  .news-page :deep(.page-title) {
+    padding-bottom: var(--s2);
+  }
+}
+
 @media (max-width: 1000px) {
   .list {
     display: grid;
