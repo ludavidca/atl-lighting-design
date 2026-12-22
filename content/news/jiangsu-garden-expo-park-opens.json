@@ -1,0 +1,33 @@
+{
+  "slug": "jiangsu-garden-expo-park-opens",
+  "date": "2021-04-17",
+  "title": {
+    "en": "Jiangsu Garden Expo Park Opens: Smart Lighting Lights Up a Never-Ending Nanjing Garden",
+    "cn": "江苏园博园迎来开放以智慧灯光点亮永不落幕的南京花园"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "From entering the 2019 call for conceptual design proposals for the Jiangsu Garden Expo Park light art (illumination) project and competing in the design bid, to winning and then working with another specialist firm on the park's light art (illumination) design, in less than two years the Garden Expo Park is about to open in grand style on 16 April 2021. A large mixed-use garden, created through ecological restoration and inventive redesign of an industrial site in a valley, will soon be put to the test by visitors from all over. And the night lighting will give the park a different kind of splendour after dark.",
+        "cn": "从2019年参加“江苏园博园光艺术（亮化）工程概念性设计方案征集”，进行方案设计的竞标，到中标后和行业另一家专业单位携手参与园博园光艺术（亮化）设计，两年不到的时间，即将迎来园博园于2021年4月16日的盛大开放。一座在山谷工业遗址上进行生态修复和创新设计再造的大型复合花园，即将迎来八方游客的检验。而夜景灯光，将使园博园在夜晚呈现别样的精彩。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "With an innovative design concept, the light art design for the Jiangsu Garden Expo Park responds to the park's terrain of encircling hills and embracing water at varied heights, and to its buildings and landscape, where modern and traditional coexist and technology and nature complement each other. Using smart, energy-saving and environmentally friendly lighting equipment and a rich range of lighting techniques, it builds a layered night-time light art system that combines functional lighting, architectural and landscape lighting, small light art installations and interactive projection. It gives visitors a safe, comfortable, beautiful and playful environment for night-time visits, creating a light art garden for Nanjing where the show never ends.",
+        "cn": "江苏省园博园光艺术设计以创新的设计理念，结合园博园山环水抱、高低错落的地形，建筑景观现代与传统并存、科技和自然相辉映的特点，利用智慧、节能、绿色环保的照明技术设备，采用丰富的照明手法，构建出以功能照明、建筑景观照明、光艺术装置小品和互动投影灯光相结合的立体夜景光艺术体系。为前来游玩休闲的游客提供了一个安全、舒适、唯美并充满趣味的夜游环境，打造南京永不落幕的光艺术花园。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

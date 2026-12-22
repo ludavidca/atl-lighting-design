@@ -1,0 +1,926 @@
+{
+  "bodies": [
+    {
+      "id": "ies",
+      "name": {
+        "en": "IES Illumination Awards",
+        "cn": "IES照明大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "iald",
+      "name": {
+        "en": "IALD International Lighting Design Awards",
+        "cn": "IALD国际照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "aald",
+      "name": {
+        "en": "AALD Asia Lighting Design Awards",
+        "cn": "亚洲照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "darc",
+      "name": {
+        "en": "[d]arc awards",
+        "cn": "[d]arc照明设计大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "cies",
+      "name": {
+        "en": "CIES China Lighting Awards",
+        "cn": "中照照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "magnolia",
+      "name": {
+        "en": "Shanghai Magnolia Lighting Awards",
+        "cn": "白玉兰照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "clad",
+      "name": {
+        "en": "China Lighting Application Design Competition",
+        "cn": "中国照明应用设计大赛"
+      },
+      "international": false
+    },
+    {
+      "id": "green-lighting",
+      "name": {
+        "en": "China Green Lighting Project Awards",
+        "cn": "中国绿色照明工程奖"
+      },
+      "international": false
+    },
+    {
+      "id": "golden-finger",
+      "name": {
+        "en": "Golden Finger Awards",
+        "cn": "金手指奖"
+      },
+      "international": false
+    },
+    {
+      "id": "aladdin",
+      "name": {
+        "en": "Aladdin Lamp Awards",
+        "cn": "阿拉丁神灯奖"
+      },
+      "international": false
+    },
+    {
+      "id": "beijing-lighting",
+      "name": {
+        "en": "Beijing Lighting Awards",
+        "cn": "北京照明奖"
+      },
+      "international": false
+    }
+  ],
+  "awards": [
+    {
+      "id": "cies-2009-lingshan-buddhist-palace",
+      "year": 2009,
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "lingshan-buddhist-palace"
+      ],
+      "image": {
+        "id": "a3541de78a238681",
+        "width": 1600,
+        "height": 1067
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2013-five-seal-mandala",
+      "year": 2013,
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "five-seal-mandala"
+      ],
+      "image": {
+        "id": "2db4a6eea2f96dc3",
+        "width": 600,
+        "height": 500
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2014-wang-xiaohui-art-museum",
+      "year": 2014,
+      "name": {
+        "en": "Indoor Lighting Design, Second Prize",
+        "cn": "室内照明设计二等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "wang-xiaohui-art-museum"
+      ],
+      "image": {
+        "id": "1b5378a6dfff6c03",
+        "width": 5616,
+        "height": 3744
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "clad-2014-gushui-bay",
+      "year": 2014,
+      "name": {
+        "en": "6th Competition (Zhaoxin · Lighting Weekly Award), Winning Prize",
+        "cn": "“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
+      },
+      "body": "clad",
+      "result": "won",
+      "projects": [
+        "gushui-bay"
+      ],
+      "image": {
+        "id": "8fdde5505a304232",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "green-lighting-2014-five-seal-mandala",
+      "year": 2014,
+      "name": {
+        "en": "Indoor Lighting Project, Excellence Award",
+        "cn": "室内照明工程优秀奖"
+      },
+      "body": "green-lighting",
+      "result": "won",
+      "projects": [
+        "five-seal-mandala"
+      ],
+      "image": {
+        "id": "ab7dc11bf8eaa6b9",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "aald-2016-boromedo-hotel",
+      "year": 2016,
+      "name": {
+        "en": "Bronze Award",
+        "cn": "铜奖"
+      },
+      "body": "aald",
+      "result": "won",
+      "projects": [
+        "boromedo-hotel"
+      ],
+      "image": {
+        "id": "021cc1ea622ad199",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "aald-2016-nianhua-bay",
+      "year": 2016,
+      "name": {
+        "en": "Bronze Award",
+        "cn": "铜奖"
+      },
+      "body": "aald",
+      "result": "won",
+      "projects": [
+        "lingshan-town-nianhua-bay"
+      ],
+      "image": {
+        "id": "318f8019e4240a13",
+        "width": 4240,
+        "height": 2610
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2017-usnisa-palace",
+      "year": 2017,
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "usnisa-palace"
+      ],
+      "image": {
+        "id": "dfd302ff265ebc04",
+        "width": 1600,
+        "height": 1067
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "clad-2017-gou-shan-li",
+      "year": 2017,
+      "name": {
+        "en": "9th Competition, Honourable Mention",
+        "cn": "第九届中国照明应用设计大赛佳作奖"
+      },
+      "body": "clad",
+      "result": "won",
+      "projects": [
+        "gou-shan-li"
+      ],
+      "image": {
+        "id": "4911bbe5578e4185",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2018-nianhua-bay",
+      "year": 2018,
+      "name": {
+        "en": "Outdoor Lighting Project Design, Second Prize",
+        "cn": "室外照明工程设计二等奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "lingshan-town-nianhua-bay"
+      ],
+      "image": {
+        "id": "318f8019e4240a13",
+        "width": 4240,
+        "height": 2610
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "clad-2018-lingshan-buddhist-palace",
+      "year": 2018,
+      "name": {
+        "en": "10th Competition National Final, Public Space, Bronze",
+        "cn": "第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
+      },
+      "body": "clad",
+      "result": "won",
+      "projects": [
+        "lingshan-buddhist-palace"
+      ],
+      "image": {
+        "id": "d573439e7ef9b9df",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2019-confucian-palace",
+      "year": 2019,
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "第十四届中照照明工程设计奖一等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "confucian-palace"
+      ],
+      "image": {
+        "id": "b7e86706c1da539e",
+        "width": 1024,
+        "height": 635
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "golden-finger-2019-yuan-jia-village",
+      "year": 2019,
+      "name": {
+        "en": "9th Awards, Outdoor Lighting Project, First Prize",
+        "cn": "第九届金手指奖室外照明工程一等奖"
+      },
+      "body": "golden-finger",
+      "result": "won",
+      "projects": [
+        "yuan-jia-village"
+      ],
+      "image": {
+        "id": "efd45433929c1f4d",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "golden-finger-2019-junkang",
+      "year": 2019,
+      "name": {
+        "en": "9th Awards, Indoor Lighting Project, Third Prize",
+        "cn": "第九届金手指奖室内照明工程三等奖"
+      },
+      "body": "golden-finger",
+      "result": "won",
+      "projects": [
+        "junkang-spring-experience-centre"
+      ],
+      "image": {
+        "id": "aa8fe74aae0c1b8d",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "ies-2020-confucian-palace",
+      "year": 2020,
+      "name": {
+        "en": "Illumination Award of Excellence, Interior",
+        "cn": "第47届IES奖室内照明卓越奖"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "confucian-palace"
+      ],
+      "image": {
+        "id": "b7e86706c1da539e",
+        "width": 1024,
+        "height": 635
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "clad-2021-nishan-binshe-second-prize",
+      "year": 2021,
+      "name": {
+        "en": "13th Competition, Hotel Space, Second Prize",
+        "cn": "第十三届照明应用设计大赛酒店空间二等奖"
+      },
+      "body": "clad",
+      "result": "won",
+      "projects": [
+        "nishan-binshe-hotel"
+      ],
+      "image": {
+        "id": "9cfc74e378cb4b77",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "clad-2021-nishan-binshe-silver",
+      "year": 2021,
+      "name": {
+        "en": "13th Competition, Hotel Space, Silver",
+        "cn": "第十三届照明应用设计大赛酒店空间银奖"
+      },
+      "body": "clad",
+      "result": "won",
+      "projects": [
+        "nishan-binshe-hotel"
+      ],
+      "image": {
+        "id": "9cfc74e378cb4b77",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2021-nishan-auditorium",
+      "year": 2021,
+      "name": {
+        "en": "Indoor Project Design, Excellence Award",
+        "cn": "室内工程设计优秀奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "nishan-auditorium"
+      ],
+      "image": {
+        "id": "0bdfa2a2d3e27de7",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2021-yan-ji-li",
+      "year": 2021,
+      "name": {
+        "en": "Outdoor Project Design, Silver",
+        "cn": "室外工程设计银奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "jinling-town"
+      ],
+      "image": {
+        "id": "2f3808b4d7178f96",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "aladdin-2021-manli-lake",
+      "year": 2021,
+      "name": {
+        "en": "9th Awards, Excellence Award: Manli Lake (Kunshan Bajie Park)",
+        "cn": "第九届阿拉丁神灯奖优秀奖：昆山鳗鲤湖（昆山巴解园）"
+      },
+      "body": "aladdin",
+      "result": "won",
+      "projects": [],
+      "image": {
+        "id": "f246149c544935a4",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "aladdin-2021-starry-sky-restaurant",
+      "year": 2021,
+      "name": {
+        "en": "9th Awards, Excellence Award",
+        "cn": "第九届阿拉丁神灯奖优秀奖"
+      },
+      "body": "aladdin",
+      "result": "won",
+      "projects": [
+        "starry-sky-restaurant"
+      ],
+      "image": {
+        "id": "0a55056af821643a",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "iald-2022-guanyin-altar",
+      "year": 2022,
+      "name": {
+        "en": "39th Awards, Award of Excellence",
+        "cn": "第39届IALD卓越设计奖"
+      },
+      "body": "iald",
+      "result": "won",
+      "projects": [
+        "guanyin-altar"
+      ],
+      "image": {
+        "id": "a0360a63c6dc78a9",
+        "width": 5294,
+        "height": 3527
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2022-jinling-town",
+      "year": 2022,
+      "name": {
+        "en": "Outdoor Lighting Design, First Prize",
+        "cn": "第十七届中照照明奖一等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "jinling-town"
+      ],
+      "image": {
+        "id": "6249144e0f00eb53",
+        "width": 2560,
+        "height": 1707
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2022-nishan-auditorium",
+      "year": 2022,
+      "name": {
+        "en": "Indoor Lighting Design, Second Prize",
+        "cn": "第十七届中照照明奖二等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "nishan-auditorium"
+      ],
+      "image": {
+        "id": "c3ca4ee627927a4d",
+        "width": 2560,
+        "height": 1337
+      },
+      "source": [
+        "en-site",
+        "cn-site"
+      ]
+    },
+    {
+      "id": "cies-2022-wuxiang-water-town",
+      "year": 2022,
+      "name": {
+        "en": "17th Awards, Second Prize",
+        "cn": "第十七届中照照明奖二等奖"
+      },
+      "body": "cies",
+      "result": "won",
+      "projects": [
+        "wuxiang-water-town"
+      ],
+      "image": {
+        "id": "711f3f9a4332cf41",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "beijing-lighting-2022-garden-expo-park",
+      "year": 2022,
+      "name": {
+        "en": "Second Prize",
+        "cn": "二等奖"
+      },
+      "body": "beijing-lighting",
+      "result": "won",
+      "projects": [
+        "garden-expo-park"
+      ],
+      "image": {
+        "id": "411dbd5ae11b96f2",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "darc-2022-nianhuacang",
+      "year": 2022,
+      "name": {
+        "en": "Low Budget Structures",
+        "cn": "低预算建筑类"
+      },
+      "body": "darc",
+      "result": "shortlisted",
+      "projects": [
+        "zhoutie-granary-exterior"
+      ],
+      "image": {
+        "id": "02df7c8ae4d6983a",
+        "width": 1920,
+        "height": 937
+      },
+      "source": [
+        "en-site"
+      ]
+    },
+    {
+      "id": "darc-2022-fangxia-yunshu",
+      "year": 2022,
+      "name": {
+        "en": "High Budget Places",
+        "cn": "高预算空间类"
+      },
+      "body": "darc",
+      "result": "shortlisted",
+      "projects": [
+        "fangxia-hotel",
+        "yunshu-therapy-house"
+      ],
+      "image": {
+        "id": "98543fbe4d031554",
+        "width": 2560,
+        "height": 1631
+      },
+      "source": [
+        "en-site"
+      ]
+    },
+    {
+      "id": "aald-2023-fangxia-hotel",
+      "year": 2023,
+      "name": {
+        "en": "Special Light Award",
+        "cn": "特别之光"
+      },
+      "body": "aald",
+      "result": "won",
+      "projects": [
+        "fangxia-hotel"
+      ],
+      "image": {
+        "id": "c117b3daa4db9a7e",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "ies-2023-nianhuacang",
+      "year": 2023,
+      "name": {
+        "en": "Illumination Award, Outdoor Lighting Design",
+        "cn": "照明大奖 · 户外照明设计"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "zhoutie-granary-exterior"
+      ],
+      "image": {
+        "id": "e661e0c90596b73e",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site",
+        "drive"
+      ]
+    },
+    {
+      "id": "ies-2023-yan-ji-li",
+      "year": 2023,
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "jinling-town"
+      ],
+      "image": {
+        "id": "2f3808b4d7178f96",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site",
+        "drive"
+      ]
+    },
+    {
+      "id": "ies-2023-fangxia-yunshu",
+      "year": 2023,
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "fangxia-hotel",
+        "yunshu-therapy-house"
+      ],
+      "image": {
+        "id": "98543fbe4d031554",
+        "width": 2560,
+        "height": 1631
+      },
+      "source": [
+        "drive"
+      ]
+    },
+    {
+      "id": "magnolia-2024-xirang-hotel-interior",
+      "year": 2024,
+      "name": {
+        "en": "5th Awards, Indoor Lighting Project Design, Silver",
+        "cn": "第五届白玉兰照明奖室内照明工程设计银奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "xirang-hotel"
+      ],
+      "image": {
+        "id": "c588ca6c521a766e",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2024-xirang-hotel-exterior",
+      "year": 2024,
+      "name": {
+        "en": "5th Awards, Outdoor Lighting Project Design, Gold",
+        "cn": "第五届白玉兰照明奖室外照明工程设计金奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "xirang-hotel"
+      ],
+      "image": {
+        "id": "faada4c1bab51392",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2026-bodu-new-vision",
+      "year": 2026,
+      "name": {
+        "en": "6th Awards, Outdoor Lighting Design, Gold",
+        "cn": "第六届白玉兰照明奖室外照明设计金奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "bodu-new-vision"
+      ],
+      "image": {
+        "id": "6e4cbce86e4d1da1",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "ies-2026-bodu-new-vision",
+      "year": 2026,
+      "name": {
+        "en": "Award of Merit, Outdoor Lighting Design",
+        "cn": "户外照明设计类优秀奖"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "bodu-new-vision"
+      ],
+      "image": {
+        "id": "6e4cbce86e4d1da1",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "magnolia-2026-minnan-time-and-light",
+      "year": 2026,
+      "name": {
+        "en": "6th Awards, Indoor Lighting Design, Silver",
+        "cn": "第六届白玉兰照明奖室内照明设计银奖"
+      },
+      "body": "magnolia",
+      "result": "won",
+      "projects": [
+        "minnan-time-and-light"
+      ],
+      "image": {
+        "id": "ec585500755f10a5",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "ies-2026-minnan-time-and-light",
+      "year": 2026,
+      "name": {
+        "en": "Award of Merit, Experiential Lighting Design",
+        "cn": "体验灯光设计类优秀奖"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "minnan-time-and-light"
+      ],
+      "image": {
+        "id": "ec585500755f10a5",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
+      "id": "ies-2026-huishan-yingyue-li",
+      "year": 2026,
+      "name": {
+        "en": "Award of Merit, Outdoor Lighting Design",
+        "cn": "户外照明设计类优秀奖"
+      },
+      "body": "ies",
+      "result": "won",
+      "projects": [
+        "huishan-yingyue-li"
+      ],
+      "image": {
+        "id": "9b8e648876f61d25",
+        "width": 487,
+        "height": 302
+      },
+      "source": [
+        "cn-site"
+      ]
+    }
+  ]
+}

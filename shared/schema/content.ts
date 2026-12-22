@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
 const CONTROL = /\p{Cc}/u
+const ENTITY = /&[a-z]+;/i
 
 function plain(max: number, lines = false) {
   return z
@@ -10,6 +11,7 @@ function plain(max: number, lines = false) {
     .refine((value) => !CONTROL.test(lines ? value.replaceAll('\n', '') : value), {
       error: 'bad-character',
     })
+    .refine((value) => !ENTITY.test(value), { error: 'html-entity' })
 }
 
 function words(max: number, lines = false) {
@@ -47,6 +49,9 @@ const fieldPaths = unique(
     .regex(/^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*$/, { error: 'text-field' }),
   200,
 ).default([])
+
+export const SOURCES = ['en-site', 'cn-site', 'drive'] as const
+const sources = unique(z.enum(SOURCES), SOURCES.length).default([])
 
 export const year = z.number().int().min(1990).max(2100)
 const unit = z.number().min(0).max(1)
@@ -101,6 +106,7 @@ export const project = z.strictObject({
   images: list(image, 200).min(1),
   hidden: z.boolean().default(false),
   machineTranslated: fieldPaths,
+  source: sources,
 })
 
 export const news = z.strictObject({
@@ -117,6 +123,7 @@ export const news = z.strictObject({
   cover: image.optional(),
   hidden: z.boolean().default(false),
   machineTranslated: fieldPaths,
+  source: sources,
 })
 
 const awardBody = z.strictObject({ id: slug, name: text, international: z.boolean() })
@@ -129,6 +136,7 @@ const award = z.strictObject({
   result: z.enum(['won', 'shortlisted']),
   projects: unique(slug, 50).default([]),
   image: image.optional(),
+  source: sources,
 })
 
 export const awards = z.strictObject({ bodies: list(awardBody, 200), awards: list(award, 2000) })

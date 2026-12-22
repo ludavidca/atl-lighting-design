@@ -444,6 +444,10 @@ export const words = {
     cn: '发布后网站上就没有了。',
   },
   earlierVersions: { en: 'Earlier versions', cn: '以前的版本' },
+  source: { en: 'Came from', cn: '来源' },
+  sourceEnglish: { en: 'the old English site', cn: '旧英文网站' },
+  sourceChinese: { en: 'the old Chinese site', cn: '旧中文网站' },
+  sourceDrive: { en: 'Google Drive', cn: 'Google Drive' },
   listJoin: { en: ', ', cn: '、' },
   earlierHelp: {
     en: 'Every publish keeps a version. Restoring puts the text and photos back to how they were after that publish, as a new publish. Later versions stay here, so you can restore them again.',

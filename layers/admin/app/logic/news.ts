@@ -1,15 +1,12 @@
 import { newestFirst, newsPhotos } from '../../../../app/composables/useNews'
 import type { Image, News } from '../../../../shared/schema/content'
-import { readFile, writeFile, type Draft } from './draft'
+import { readFile, writeFile, type Draft, type Draftable } from './draft'
 import { slugFromName } from './editing'
 import { moveItem, removeAt } from './lists'
 import { blank, typed, type Side } from './text'
 
 type Block = News['body'][number]
-export type NewsFile = Omit<News, 'hidden' | 'machineTranslated'> & {
-  hidden?: boolean
-  machineTranslated?: string[]
-}
+export type NewsFile = Draftable<News, 'hidden' | 'machineTranslated' | 'source'>
 
 const NEWS = /^news\/([^/]+)\.json$/
 const NEW_ARTICLE = 'new-article'

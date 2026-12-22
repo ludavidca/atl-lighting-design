@@ -1,0 +1,88 @@
+{
+  "slug": "silk-road-street",
+  "category": "arts-and-culture",
+  "year": 2014,
+  "title": {
+    "en": "Silk Road Street",
+    "cn": "丝路风情街"
+  },
+  "location": {
+    "en": "Xi'an, China",
+    "cn": "中国西安"
+  },
+  "description": {
+    "en": "The “Silk Road” Street is a large-scale commercial and tourism district in Xi’an city, China. It locates at the historic site – West Market of Chang’an City in Tang dynasty (AD 618 – 907), southwestern part of Xi’an Ancient City Wall. The total planned area of the project is about 33 hectares.\n\nATL consultants created “comfortable, charming and memorable” as the lighting design theme for “Silk Road” street, a first-class commercial tourism block with exotic cultural characteristics. The India Square is an entrance area for visitors, standing a memorial pavilion with prominent Indian architectural style. The elephant relief on the stairs and the Kumarajiva statue on the square are the most important landscapes. The main purpose of the lighting is to cast the elephant relief and the image of Kumarajiva statue with surface illumination level, while the floodlights highlight the pillars and top cover of the memorial pavilion. Meanwhile, the floodlights in the lower part of the top cover provide a basic safety illumination. The building facades and railings on the square are illuminated by accent lighting, creating a special atmosphere, and a holistic view for visitors in the distance.",
+    "cn": "大唐西市项目是在唐长安建设的综合性商贸旅游项目，项目总规划面积约500亩，总建筑面积约100万平方米是目前国内唯一一个在原址上重建的大型商贸与旅游主题区。项目位于西安古城墙西南方唐长安城西市遗址，与明城墙毗邻相望，和西安市西大街仿古一条街互通声气，属西安市商业繁华地带。\n\n丝绸之路风情街是一条极富特色的文化步行街，其中浓缩有当年丝绸之路沿线的风土人情、历史风貌和文化景观。中国、日本、韩国、尼泊尔、印度、泰国、马来西亚、印度尼西亚、柬埔寨、吉尔吉斯斯坦、乌兹别克斯坦、伊朗、土耳其、意大利等丝绸之路沿线国家的特色商品、特色餐饮、特色演艺、特色建筑集成文化大观。"
+  },
+  "cover": {
+    "id": "0d860c92b78b04b9",
+    "width": 1600,
+    "height": 1201
+  },
+  "images": [
+    {
+      "id": "0d860c92b78b04b9",
+      "width": 1600,
+      "height": 1201
+    },
+    {
+      "id": "94c4ada3c9f9ba88",
+      "width": 4592,
+      "height": 3448
+    },
+    {
+      "id": "b56aa67675dace15",
+      "width": 4592,
+      "height": 3448
+    },
+    {
+      "id": "7dfaed2e1db28692",
+      "width": 4592,
+      "height": 3448
+    },
+    {
+      "id": "13d34dff7af06846",
+      "width": 3448,
+      "height": 4592
+    },
+    {
+      "id": "6a68950a787c2f7e",
+      "width": 4592,
+      "height": 3448
+    },
+    {
+      "id": "90f0d737bab6f5e0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "de6d40ac6a12b984",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "376d25c5e45a8b02",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "17b4f2b64eb5f49f",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "83b609943d4487df",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "lighting-reveals-the-spirit-of-place-talk",
+  "date": "2022-10-27",
+  "title": {
+    "en": "Lighting Reveals the Spirit of Place: A Global Talk by Richard Wang",
+    "cn": "用光揭示场所的精神-汪建平照明设计全球分享会"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "From 20:00 to 21:00 on 27 October 2022, Richard Wang, General Manager of ATL Lighting Design, gave a talk on using light to reveal the spirit of place. The session described how lighting, through a number of religious and cultural projects, uses accent lighting to reveal the spirit of a space, and how ambient lighting can be used to evoke an emotional response.",
+        "cn": "2022年10月27日 20：00-21：00，上海艾特照明设计有限公司总经理汪建平分享了用光揭示场所的精神，本次会议进述了照明如何通过一些宗教文化项目、使用重点照明来揭示空间精神，以及如何通过使用环境照明来唤起情绪反应。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The talk was a great opportunity to learn from, or be inspired by, one of China's and the world's leading lighting designers.",
+        "cn": "这次讲座是一个很好的机会让你从中国和世界领先的照明设计师那里学习或受到启发。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "It was a wonderful topic, and a wonderful moment to exchange ideas with an expert and learn from him.",
+        "cn": "这是一个美妙的话题，也是一个与专家交流并向他学习的美妙时刻。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

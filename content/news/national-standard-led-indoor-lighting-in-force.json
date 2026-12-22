@@ -1,0 +1,25 @@
+{
+  "slug": "national-standard-led-indoor-lighting-in-force",
+  "date": "2026-04-03",
+  "title": {
+    "en": "National Standard GB/T 31831-2025, Technical Requirements for LED Indoor Lighting Applications, Co-drafted by ATL, Comes into Force",
+    "cn": "【艾特头条】由艾特参与制定的国家标准《LED室内照明应用技术要求》GBT 31831-2025 正式实施"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "On 1 April 2026, the national standard Technical Requirements for LED Indoor Lighting Applications (GB/T 31831-2025), issued by the Standardization Administration of China, officially came into force. The revision was proposed by the Ministry of Housing and Urban-Rural Development and is under the responsibility of the National Technical Committee for Standardization of Building Energy Efficiency (SAC/TC 452). As the core recommended national standard for LED indoor lighting in buildings, it sets out general requirements, specification classes, and performance and control requirements, and applies to LED lamps and luminaires used for indoor lighting in buildings. It marks the entry of China's LED indoor lighting industry into a new stage of healthier, smarter and lower-carbon development.",
+        "cn": "2026 年 4 月 1 日，国家标准化管理委员会正式发布《LED室内照明应用技术要求》（GB/T 31831-2025）正式实施，该标准由住房和城乡建设部提出修订，全国建筑节能标准化技术委员会（SAC/TC 452）归口。作为建筑 LED 室内照明领域的核心推荐性国标，它明确了一般要求、规格分类、性能及控制要求，适用于建筑室内照明用 LED 灯及灯具的应用场景，标志着我国 LED 室内照明行业迈入健康化、智能化、低碳化发展新阶段。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "slug": "gou-shan-li",
+  "category": "city-and-landscape",
+  "year": 2019,
+  "title": {
+    "en": "Gou Shan Li",
+    "cn": "勾山国际"
+  },
+  "location": {
+    "en": "Hangzhou, China",
+    "cn": "中国杭州"
+  },
+  "description": {
+    "en": "Gou Shan Li is a commercial complex with 22 unique historic villas. Located near the famous West Lake in Hangzhou city, it exhibits cultural features of the southern Yangtze River area in the context of historic Hangzhou city.\n\nAfter careful analysis of the historic building structures and surrounding environment, ATL consultants created “Enjoy the Moon Shadow” as the theme of the landscape lighting.  Although the complex is now the headquarters for finance and business, ATL consultants simulated the natural moonlight effect with artificial lights to keep the atmosphere of the picturesque historic residences. Soft natural halos created by LED lamps are used to highlight building facades. Meanwhile, the lighting is projected to achieve the effect of “invisible fixture but visible light”, bringing out an elegant and beautiful environment for the historic Gou Shan Li.",
+    "cn": "勾山国际商务中心位于杭州南市上城区，地块内部将原勾山里分为南北两幅，原3处历史保留建筑将重新修缮利用为项目的一部分。项目占地面积约12200平方米，建筑依照清末明初的典型杭州民居特色风格设计，勾山国际为西湖畔钻石级商务别墅。\n\n勾山国际，处闹市而自悠然，居贵地而不彰显。低调雍容不露声色，畅行杭城左右逢源。运用灯光呈现精致、典雅、高端品质。弱化整体亮度、强化细节写意，避免眩光与光污染。灯光主题为“享月光”用模拟月光的柔美来迎合夜间自然环境与青砖建筑的和谐体系。"
+  },
+  "cover": {
+    "id": "9af9865752a7f63d",
+    "width": 2560,
+    "height": 1698
+  },
+  "images": [
+    {
+      "id": "9af9865752a7f63d",
+      "width": 2560,
+      "height": 1698
+    },
+    {
+      "id": "7ed513a44fc68bd2",
+      "width": 1600,
+      "height": 1061
+    },
+    {
+      "id": "607fe6b221dae8f7",
+      "width": 1600,
+      "height": 1061
+    },
+    {
+      "id": "826c7e20ccdee9a5",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "4654ec8d785cacac",
+      "width": 1600,
+      "height": 1061
+    },
+    {
+      "id": "2d5c9215e87fdc2f",
+      "width": 1600,
+      "height": 1061
+    },
+    {
+      "id": "a6494e75c305e340",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "d6e10ef9e39c2f1c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "c137f421a3c55279",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "275697e2c29d2a3f",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "98619635612a921f",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "25b17162b6efa27d",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

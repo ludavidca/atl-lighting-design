@@ -1,0 +1,1410 @@
+{
+  "places": {
+    "Beijing": "北京",
+    "Baoji": "宝鸡",
+    "Hangzhou": "杭州",
+    "Hanzhong": "汉中",
+    "Kunshan": "昆山",
+    "Lushan": "庐山",
+    "Nanjing": "南京",
+    "Qufu": "曲阜",
+    "Shanghai": "上海",
+    "Suzhou": "苏州",
+    "Taizhou": "台州",
+    "Weihai": "威海",
+    "Wuxi": "无锡",
+    "Xi'an": "西安",
+    "Xiamen": "厦门",
+    "Yixing": "宜兴",
+    "Zhengzhou": "郑州",
+    "Zhoushan": "舟山"
+  },
+  "projects": [
+    {
+      "slug": "confucian-palace",
+      "v1": "confucian-palace",
+      "cn": 27,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Confucian Palace"
+      },
+      "place": "Qufu",
+      "placeNote": "V1 says Nishan, a town in Qufu"
+    },
+    {
+      "slug": "five-seal-mandala",
+      "v1": "five-seal-mandala",
+      "cn": 30,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Five Seal Mandala"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "guanyin-altar",
+      "v1": "guanyin-altar",
+      "cn": 23,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Guanyin Altar"
+      },
+      "place": "Zhoushan"
+    },
+    {
+      "slug": "huallywood-studio",
+      "v1": "huallywood-studio",
+      "cn": 38,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Huallywood Studio",
+        "cn": "华莱坞影城"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "huancui-tower",
+      "v1": "huancui-tower",
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Huancui Tower",
+        "cn": "环翠楼"
+      },
+      "place": "Weihai"
+    },
+    {
+      "slug": "lingshan-buddhist-palace",
+      "v1": "lingshan-buddhist-palace",
+      "cn": 25,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Lingshan Buddhist Palace"
+      },
+      "place": "Wuxi",
+      "yearNote": "V1 says 2017, but its CIES award is 2009 and the English text says 2008"
+    },
+    {
+      "slug": "silk-road-street",
+      "v1": "silk-road-street",
+      "cn": 39,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Silk Road Street",
+        "cn": "丝路风情街"
+      },
+      "place": "Xi'an",
+      "categoryNote": "Kept Arts & Culture: a themed commercial and tourism street that could also be City & Landscape."
+    },
+    {
+      "slug": "thousand-buddha-hall-usnisa-palace",
+      "v1": "thousand-buddha-hall-specchar-usnisa-palace",
+      "cnShared": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Thousand-Buddha Hall – Usnisa Palace",
+        "cn": "牛首山佛顶宫 · 千佛殿"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "usnisa-palace",
+      "v1": "usnisa-palace",
+      "cn": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Usnisa Palace"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "wang-xiaohui-art-museum",
+      "v1": "wang-xiaohui-art-museum",
+      "cn": 29,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Wang Xiaohui Art Museum",
+        "cn": "王小慧艺术中心"
+      },
+      "place": "Suzhou"
+    },
+    {
+      "slug": "zen-state-scenery-usnisa-palace",
+      "v1": "zen-state-scenery-specchar-usnisa-palace",
+      "cnShared": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Zen State Scenery – Usnisa Palace",
+        "cn": "牛首山佛顶宫 · 禅境大观"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "bacheng-town",
+      "v1": "bacheng-town",
+      "cn": 34,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Bacheng Town"
+      },
+      "place": "Kunshan"
+    },
+    {
+      "slug": "gou-shan-li",
+      "v1": "gou-shan-li",
+      "cn": 56,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Gou Shan Li"
+      },
+      "place": "Hangzhou",
+      "yearNote": "V1 says 2019, but it won an award in 2017",
+      "categoryNote": "Kept City & Landscape (the scope is landscape lighting). It is a business villa complex; the Chinese site files it under hotels and inns."
+    },
+    {
+      "slug": "gui-zhong-resort",
+      "v1": "gui-zhong-resort",
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Gui Zong Resort",
+        "cn": "归宗度假村"
+      },
+      "place": "Lushan",
+      "categoryNote": "Kept English City & Landscape, but it looks wrong: it is a hot-spring resort, so Hospitality fits better. The write-up covers only exterior and garden lighting."
+    },
+    {
+      "slug": "jinling-town",
+      "v1": "jinling-town",
+      "cn": 33,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Jinling Town"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "lingshan-town-nianhua-bay",
+      "v1": "lingshan-town-specchar-nianhua-bay",
+      "cn": 36,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Lingshan Town · Nianhua Bay",
+        "cn": "灵山耿湾禅意小镇"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "yuan-jia-village",
+      "v1": "yuan-jia-village",
+      "cn": 32,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Yuan Jia Village",
+        "cn": "同盟 · 古镇袁家村"
+      },
+      "place": "Zhengzhou",
+      "placeNote": "Chinese site wins (David): its title says Zhengzhou, its text Xinxiang County; V1 said Hunan"
+    },
+    {
+      "slug": "jiangning-citizen-center",
+      "v1": "jiangning-citizen-center",
+      "cn": 50,
+      "category": "commercial",
+      "title": {
+        "en": "Jiangning Citizen Center",
+        "cn": "江宁市民中心"
+      },
+      "place": "Nanjing",
+      "categoryNote": "Kept Commercial, the weakest fit: a government service and civic culture centre (Chinese site: administrative/office). Not commercial property."
+    },
+    {
+      "slug": "junkang-spring-experience-centre",
+      "v1": "junkang-spring-experience-centre",
+      "cn": 44,
+      "category": "commercial",
+      "title": {
+        "en": "Junkang Spring Experience Centre",
+        "cn": "君康健康体验中心"
+      },
+      "place": "Beijing",
+      "categoryNote": "Kept Commercial: a retirement-community brand experience centre. Chinese site files it as elderly care."
+    },
+    {
+      "slug": "k2-pomegranate-club",
+      "v1": "k2-pomegranate-club",
+      "cn": 45,
+      "category": "commercial",
+      "title": {
+        "en": "K2 Pomegranate Club",
+        "cn": "K2集团石榴会所"
+      },
+      "place": "Beijing"
+    },
+    {
+      "slug": "nishan-auditorium",
+      "v1": "nishan-auditorium",
+      "cn": 26,
+      "category": "commercial",
+      "title": {
+        "en": "Nishan Auditorium"
+      },
+      "place": "Qufu",
+      "categoryNote": "Kept Commercial: a conference and banquet venue. It could also sit in Arts & Culture (Chinese site: cultural tourism)."
+    },
+    {
+      "slug": "shanghai-land-group-headquarters-office",
+      "v1": "shanghai-land-group-headquarters-office",
+      "cn": 51,
+      "category": "commercial",
+      "title": {
+        "en": "Shanghai Land Group Headquarters Office"
+      },
+      "place": "Shanghai"
+    },
+    {
+      "slug": "show-house-lingshan-zen-town",
+      "v1": "show-house-specchar-lingshan-zen-town",
+      "cn": 46,
+      "category": "commercial",
+      "title": {
+        "en": "Show House – Lingshan Zen Town"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "wutong-family-sales-center-and-showroom",
+      "v1": "wutong-family-sales-center-and-showroom",
+      "cn": 43,
+      "category": "commercial",
+      "title": {
+        "en": "Wutong Family Sales Center and Showroom",
+        "cn": "“梧桐人家”养老社区"
+      },
+      "place": "Shanghai",
+      "categoryNote": "Kept Commercial: a sales centre and showroom for a retirement community, though the Chinese text also covers its clubhouse. Chinese site files it as elderly care."
+    },
+    {
+      "slug": "boromedo-hotel",
+      "v1": "boromedo-hotel",
+      "cn": 59,
+      "category": "hospitality",
+      "title": {
+        "en": "Boromedo Hotel",
+        "cn": "君来波罗蜜多酒店"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "club-house-of-green-wave-gallery",
+      "v1": "club-house-of-green-wave-gallery",
+      "category": "hospitality",
+      "title": {
+        "en": "Club House of Green Wave Gallery",
+        "cn": "绿波廊会所"
+      },
+      "place": "Shanghai"
+    },
+    {
+      "slug": "fangxia-hotel",
+      "v1": "fangxia-hotel",
+      "cn": 53,
+      "category": "hospitality",
+      "title": {
+        "en": "Fangxia Hotel"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "nianhua-bay-guesthouses",
+      "v1": "nianhua-bay-guesthouses",
+      "category": "hospitality",
+      "title": {
+        "en": "Nianhua Bay Guesthouses",
+        "cn": "拈花湾客栈"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "nishan-binshe-hotel",
+      "v1": "nishan-binshe-hotel",
+      "cn": 60,
+      "category": "hospitality",
+      "title": {
+        "en": "Nishan Binshe Hotel"
+      },
+      "place": "Qufu"
+    },
+    {
+      "slug": "walnew-house",
+      "v1": "walnew-house",
+      "cn": 62,
+      "category": "hospitality",
+      "title": {
+        "en": "Walnew House"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "yunshu-therapy-house",
+      "v1": "yunshu-therapy-house",
+      "cn": 54,
+      "category": "hospitality",
+      "title": {
+        "en": "Yunshu Therapy House"
+      },
+      "place": "Wuxi"
+    },
+    {
+      "slug": "han-culture-museum",
+      "cn": 24,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Han Culture Museum"
+      },
+      "place": "Hanzhong",
+      "placeNote": "From the description (汉中市)"
+    },
+    {
+      "slug": "zhiye-chan-temple",
+      "cn": 31,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Zhiye Chan Temple"
+      },
+      "place": "Shanghai",
+      "placeNote": "From the description (上海, 广富林)",
+      "year": 2009,
+      "yearNote": "Weakest: 2009 is the temple's rebuild year in the text, not clearly the lighting year"
+    },
+    {
+      "slug": "wuxiang-water-town",
+      "cn": 35,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Wuxiang Water Town, Lishui",
+        "cn": "溧水无想水镇"
+      },
+      "place": "Nanjing",
+      "year": 2022,
+      "yearNote": "From its 2022 CIES award"
+    },
+    {
+      "slug": "jiazhi-old-street",
+      "cn": 37,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Jiazhi Old Street",
+        "cn": "葭沚老街"
+      },
+      "place": "Taizhou",
+      "placeNote": "From the description (台州市)"
+    },
+    {
+      "slug": "garden-expo-park",
+      "cn": 40,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Garden Expo Park"
+      },
+      "place": "Nanjing",
+      "year": 2021,
+      "yearNote": "Changed from the inferred 2022: the Chinese news says the park opened in April 2021"
+    },
+    {
+      "slug": "zhoutie-granary-exterior",
+      "cn": 41,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Zhoutie Granary Renovation, Exterior",
+        "cn": "周铁粮仓改造户外"
+      },
+      "place": "Yixing",
+      "placeNote": "From the interior page (宜兴周铁古镇)",
+      "year": 2022,
+      "yearNote": "From its 2022 [d]arc shortlist as Nianhuacang"
+    },
+    {
+      "slug": "zhoutie-granary-interior",
+      "cn": 42,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Zhoutie Granary Renovation, Interior",
+        "cn": "周铁粮仓改造室内"
+      },
+      "place": "Yixing",
+      "placeNote": "From the description (宜兴周铁古镇)",
+      "year": 2022,
+      "yearNote": "Same site as the exterior",
+      "categoryNote": "Interior of a converted granary used as studios and reception, so Commercial is arguable. Kept with its exterior (zh-19) as an urban renewal pair."
+    },
+    {
+      "slug": "gushui-bay",
+      "cn": 47,
+      "category": "commercial",
+      "title": {
+        "en": "Gushui Bay, Songjiang",
+        "cn": "松江谷水湾"
+      },
+      "place": "Shanghai",
+      "year": 2014,
+      "yearNote": "From its 2014 award"
+    },
+    {
+      "slug": "starry-sky-restaurant",
+      "cn": 48,
+      "category": "hospitality",
+      "title": {
+        "en": "Starry Sky Restaurant"
+      },
+      "place": "Nanjing",
+      "year": 2021,
+      "yearNote": "From its 2021 Aladdin award",
+      "categoryNote": "A restaurant in a quarry park. Hospitality, matching where the English site puts its restaurants (Walnew House, Green Wave); the earlier draft guess was Commercial."
+    },
+    {
+      "slug": "hkg-office-building",
+      "cn": 49,
+      "category": "commercial",
+      "title": {
+        "en": "HKG Office Building"
+      },
+      "place": "Shanghai",
+      "placeNote": "From the description (上海市静安区)"
+    },
+    {
+      "slug": "shared-office-renovation",
+      "cn": 52,
+      "category": "commercial",
+      "title": {
+        "en": "Shared Office Renovation"
+      },
+      "place": "Shanghai",
+      "placeNote": "From the description (上海世博城市最佳实践区)",
+      "yearNote": "Probably 2020, ATL's own office move; not applied"
+    },
+    {
+      "slug": "han-street-inn",
+      "cn": 55,
+      "category": "hospitality",
+      "title": {
+        "en": "Han Street Inn"
+      },
+      "place": "Hanzhong",
+      "placeNote": "From the description (陕西汉中)"
+    },
+    {
+      "slug": "mantingfang-inn",
+      "cn": 57,
+      "category": "hospitality",
+      "title": {
+        "en": "Mantingfang Inn"
+      },
+      "place": "Nanjing",
+      "placeNote": "Inferred from 金陵小城 in the description; confirm"
+    },
+    {
+      "slug": "lingshan-retreat",
+      "cn": 58,
+      "category": "hospitality",
+      "title": {
+        "en": "Lingshan Retreat"
+      },
+      "place": "Wuxi",
+      "placeNote": "From the description (无锡)"
+    },
+    {
+      "slug": "tang-town-hot-spring-hotel",
+      "cn": 61,
+      "category": "hospitality",
+      "title": {
+        "en": "Tang Town Hot Spring Hotel, Taibai Mountain (Pilot Area)",
+        "cn": "太白山 · 唐镇温泉酒店（先导区）"
+      },
+      "place": "Baoji",
+      "placeNote": "Inferred from 陕西省太白山旅游景区; confirm"
+    },
+    {
+      "slug": "bodu-new-vision",
+      "honors": [58],
+      "news": [90],
+      "drive": ["2025/01 项目/04-亳都东巷老街"],
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Bodu: New Vision",
+        "cn": "亳都 · 新象"
+      },
+      "place": "Zhengzhou",
+      "placeNote": "From the news (郑州)",
+      "year": 2025,
+      "yearNote": "From the December 2025 article describing it as built",
+      "match": "medium: Drive folder 亳都东巷老街 is probably the same place",
+      "categoryNote": "Proposed: a cultural street and urban renewal project."
+    },
+    {
+      "slug": "minnan-time-and-light",
+      "honors": [59],
+      "news": [83],
+      "drive": ["2025/01 项目/01-厦门屿见时光"],
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Minnan Time and Light Experience",
+        "cn": "屿见闽南 · 时光幻境"
+      },
+      "place": "Xiamen",
+      "placeNote": "From the Drive folder name (厦门)",
+      "year": 2025,
+      "yearNote": "From the May 2025 news of its public opening",
+      "match": "high: Drive folder 厦门屿见时光",
+      "categoryNote": "Proposed: an immersive cultural tourism attraction; could be City & Landscape."
+    },
+    {
+      "slug": "huishan-yingyue-li",
+      "honors": [60],
+      "news": [89],
+      "drive": ["2025/01 项目/02-惠山古镇一期"],
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Huishan Old Town (Yingyue Li)",
+        "cn": "惠山古镇 · 映月里"
+      },
+      "place": "Wuxi",
+      "placeNote": "From the news (无锡惠山古镇)",
+      "match": "medium: Drive folder 惠山古镇一期 may be the same or larger",
+      "categoryNote": "Proposed: old-town urban renewal."
+    },
+    {
+      "slug": "xirang-hotel",
+      "honors": [56, 57],
+      "news": [82],
+      "drive": [
+        "2024/01 项目/01-大有秋竺山（息壤酒店室外）",
+        "2024/01 项目/02-竺山息壤酒店（室内）"
+      ],
+      "category": "hospitality",
+      "title": {
+        "en": "Xirang Hotel",
+        "cn": "息壤酒店"
+      },
+      "place": "Yixing",
+      "placeNote": "竺山 is in Yixing; confirm",
+      "year": 2024,
+      "yearNote": "From its 2024 Magnolia awards",
+      "match": "high: Drive folders name 息壤酒店",
+      "categoryNote": "Proposed: a hotel."
+    }
+  ],
+  "news": [
+    {
+      "slug": "1st-buddhist-architectural-lighting-design-forum",
+      "v1": "1st-buddhist-architectural-lighting-design-forum",
+      "cn": 70,
+      "title": {
+        "en": "1st Buddhist Architectural Lighting Design Forum"
+      }
+    },
+    {
+      "slug": "2019-company-outing",
+      "v1": "2019-company-outing",
+      "cn": 62,
+      "title": {
+        "en": "2019 Company Outing"
+      },
+      "note": "Dates differ: English 2019-09-09, Chinese 2019-09-19; texts differ"
+    },
+    {
+      "slug": "2020-ies-illumination-award-of-excellence",
+      "v1": "2020-IES-illumination-award-of-excellence",
+      "cn": 67,
+      "title": {
+        "en": "2020 IES Illumination Award of Excellence"
+      }
+    },
+    {
+      "slug": "2022-darc-awards-shortlist",
+      "v1": "2022-DARC-awards-shortlist",
+      "title": {
+        "en": "2022 [d]arc Awards Shortlist"
+      }
+    },
+    {
+      "slug": "2022-iald-award-of-excellence",
+      "v1": "2022-IALD-award-of-excellence",
+      "cn": 73,
+      "title": {
+        "en": "2022 IALD Award of Excellence"
+      }
+    },
+    {
+      "slug": "atl-shanghai-new-office",
+      "v1": "ATL-shanghai-new-office",
+      "cn": 71,
+      "title": {
+        "en": "ATL Shanghai New Office"
+      }
+    },
+    {
+      "slug": "completion-of-the-confucian-palace",
+      "v1": "completion-of-the-confucian-palace",
+      "cn": 72,
+      "title": {
+        "en": "Completion of the Confucian Palace"
+      }
+    },
+    {
+      "slug": "learning-never-stops",
+      "v1": "learning-never-stops",
+      "title": {
+        "en": "Learning Never Stops"
+      }
+    },
+    {
+      "slug": "led-technology-workshop",
+      "v1": "LED-technology-workshop",
+      "title": {
+        "en": "LED Technology Workshop"
+      }
+    },
+    {
+      "slug": "new-technology-and-application-workshop",
+      "v1": "new-technology-and-application-workshop",
+      "title": {
+        "en": "New Technology and Application Workshop"
+      }
+    },
+    {
+      "slug": "vivid-sydney-2019-field-trip",
+      "v1": "vivid-sydney-2019-field-trip",
+      "cn": 66,
+      "title": {
+        "en": "Vivid Sydney 2019 Field Trip"
+      },
+      "note": "Medium match: the same festival talk; dates 06-21 and 06-26, texts differ"
+    },
+    {
+      "slug": "lighting-reveals-the-spirit-of-place-talk",
+      "cn": 59
+    },
+    {
+      "slug": "cies-award-2017-indoor-first-prize",
+      "cn": 60
+    },
+    {
+      "slug": "partnership-with-china-construction-eighth-bureau",
+      "cn": 61
+    },
+    {
+      "slug": "cultural-tourism-lighting-salon",
+      "cn": 63
+    },
+    {
+      "slug": "three-projects-win-17th-cies-awards",
+      "cn": 64
+    },
+    {
+      "slug": "guangzhou-lighting-fair-talk",
+      "cn": 65
+    },
+    {
+      "slug": "guanyin-altar-opens",
+      "cn": 68
+    },
+    {
+      "slug": "jiangsu-garden-expo-park-opens",
+      "cn": 69
+    },
+    {
+      "slug": "city-glory-tribute-to-craftsmen",
+      "cn": 74
+    },
+    {
+      "slug": "guanyin-culture-park-wins-zhan-tianyou-award",
+      "cn": 75
+    },
+    {
+      "slug": "hill-of-light-first-light-artwork",
+      "cn": 76
+    },
+    {
+      "slug": "founder-speaks-at-lightfair-new-york",
+      "cn": 77
+    },
+    {
+      "slug": "ninth-nishan-forum-on-world-civilizations",
+      "cn": 78
+    },
+    {
+      "slug": "light-and-building-frankfurt-report-1",
+      "cn": 79
+    },
+    {
+      "slug": "light-and-building-frankfurt-report-2",
+      "cn": 80
+    },
+    {
+      "slug": "light-and-building-frankfurt-report-3",
+      "cn": 81
+    },
+    {
+      "slug": "xirang-hotel-wins-5th-magnolia-award",
+      "cn": 82
+    },
+    {
+      "slug": "minnan-time-and-light-public-trial",
+      "cn": 83
+    },
+    {
+      "slug": "course-at-ming-classroom",
+      "cn": 84
+    },
+    {
+      "slug": "national-standard-led-indoor-lighting-published",
+      "cn": 85
+    },
+    {
+      "slug": "national-standard-led-indoor-lighting-in-force",
+      "cn": 86
+    },
+    {
+      "slug": "two-projects-win-6th-magnolia-awards",
+      "cn": 87
+    },
+    {
+      "slug": "three-projects-win-2026-ies-awards",
+      "cn": 88
+    },
+    {
+      "slug": "why-yingyue-li-stands-out",
+      "cn": 89
+    },
+    {
+      "slug": "bodu-new-vision-part-1",
+      "cn": 90
+    },
+    {
+      "slug": "light-pop-up-event",
+      "cn": 91
+    },
+    {
+      "slug": "fangxia-inn-lighting-design",
+      "cn": 92
+    },
+    {
+      "slug": "nishan-auditorium-article",
+      "cn": 95
+    },
+    {
+      "slug": "nishan-binshe-hotel-article",
+      "cn": 96
+    },
+    {
+      "slug": "shared-office-renovation-article",
+      "cn": 97
+    },
+    {
+      "slug": "exhibition-building-lighting-standard-review",
+      "cn": 98
+    }
+  ],
+  "bodies": [
+    {
+      "id": "ies",
+      "name": {
+        "en": "IES Illumination Awards",
+        "cn": "IES照明大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "iald",
+      "name": {
+        "en": "IALD International Lighting Design Awards",
+        "cn": "IALD国际照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "aald",
+      "name": {
+        "en": "AALD Asia Lighting Design Awards",
+        "cn": "亚洲照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "darc",
+      "name": {
+        "en": "[d]arc awards",
+        "cn": "[d]arc照明设计大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "cies",
+      "name": {
+        "en": "CIES China Lighting Awards",
+        "cn": "中照照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "magnolia",
+      "name": {
+        "en": "Shanghai Magnolia Lighting Awards",
+        "cn": "白玉兰照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "clad",
+      "name": {
+        "en": "China Lighting Application Design Competition",
+        "cn": "中国照明应用设计大赛"
+      },
+      "international": false
+    },
+    {
+      "id": "green-lighting",
+      "name": {
+        "en": "China Green Lighting Project Awards",
+        "cn": "中国绿色照明工程奖"
+      },
+      "international": false
+    },
+    {
+      "id": "golden-finger",
+      "name": {
+        "en": "Golden Finger Awards",
+        "cn": "金手指奖"
+      },
+      "international": false
+    },
+    {
+      "id": "aladdin",
+      "name": {
+        "en": "Aladdin Lamp Awards",
+        "cn": "阿拉丁神灯奖"
+      },
+      "international": false
+    },
+    {
+      "id": "beijing-lighting",
+      "name": {
+        "en": "Beijing Lighting Awards",
+        "cn": "北京照明奖"
+      },
+      "international": false
+    }
+  ],
+  "awards": [
+    {
+      "id": "cies-2009-lingshan-buddhist-palace",
+      "year": 2009,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "projects": ["lingshan-buddhist-palace"],
+      "v1": "1st Prize of Indoor Lighting Design- CIES 2009",
+      "honor": 28
+    },
+    {
+      "id": "cies-2013-five-seal-mandala",
+      "year": 2013,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "projects": ["five-seal-mandala"],
+      "v1": "1st Prize of Indoor Lighting Design - CIES 2013",
+      "honor": 29
+    },
+    {
+      "id": "cies-2014-wang-xiaohui-art-museum",
+      "year": 2014,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, Second Prize",
+        "cn": "室内照明设计二等奖"
+      },
+      "projects": ["wang-xiaohui-art-museum"],
+      "v1": "2nd Prize of Indoor Lighting Design - CIES 2014",
+      "honor": 30
+    },
+    {
+      "id": "clad-2014-gushui-bay",
+      "year": 2014,
+      "body": "clad",
+      "name": {
+        "en": "6th Competition (Zhaoxin · Lighting Weekly Award), Winning Prize",
+        "cn": "“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
+      },
+      "projects": ["gushui-bay"],
+      "honor": 31
+    },
+    {
+      "id": "green-lighting-2014-five-seal-mandala",
+      "year": 2014,
+      "body": "green-lighting",
+      "name": {
+        "en": "Indoor Lighting Project, Excellence Award",
+        "cn": "室内照明工程优秀奖"
+      },
+      "projects": ["five-seal-mandala"],
+      "honor": 32
+    },
+    {
+      "id": "aald-2016-boromedo-hotel",
+      "year": 2016,
+      "body": "aald",
+      "name": {
+        "en": "Bronze Award",
+        "cn": "铜奖"
+      },
+      "projects": ["boromedo-hotel"],
+      "honor": 33
+    },
+    {
+      "id": "aald-2016-nianhua-bay",
+      "year": 2016,
+      "body": "aald",
+      "name": {
+        "en": "Bronze Award",
+        "cn": "铜奖"
+      },
+      "projects": ["lingshan-town-nianhua-bay"],
+      "v1": "Bronze of Lighting Design – AALD  2016",
+      "honor": 34,
+      "note": "Year conflict: English 2016, Chinese 2017; kept 2016"
+    },
+    {
+      "id": "cies-2017-usnisa-palace",
+      "year": 2017,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "projects": ["usnisa-palace"],
+      "v1": "1st Prize of Indoor Lighting Design - CIES 2017",
+      "honor": 35
+    },
+    {
+      "id": "clad-2017-gou-shan-li",
+      "year": 2017,
+      "body": "clad",
+      "name": {
+        "en": "9th Competition, Honourable Mention",
+        "cn": "第九届中国照明应用设计大赛佳作奖"
+      },
+      "projects": ["gou-shan-li"],
+      "honor": 36
+    },
+    {
+      "id": "magnolia-2018-nianhua-bay",
+      "year": 2018,
+      "body": "magnolia",
+      "name": {
+        "en": "Outdoor Lighting Project Design, Second Prize",
+        "cn": "室外照明工程设计二等奖"
+      },
+      "projects": ["lingshan-town-nianhua-bay"],
+      "v1": "2nd Prize of Outdoor Lighting - CIES Shanghai 2018",
+      "honor": 37
+    },
+    {
+      "id": "clad-2018-lingshan-buddhist-palace",
+      "year": 2018,
+      "body": "clad",
+      "name": {
+        "en": "10th Competition National Final, Public Space, Bronze",
+        "cn": "第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
+      },
+      "projects": ["lingshan-buddhist-palace"],
+      "honor": 38
+    },
+    {
+      "id": "cies-2019-confucian-palace",
+      "year": 2019,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "第十四届中照照明工程设计奖一等奖"
+      },
+      "projects": ["confucian-palace"],
+      "v1": "1st Prize of Indoor Lighting Design – CIES 2019",
+      "honor": 39
+    },
+    {
+      "id": "golden-finger-2019-yuan-jia-village",
+      "year": 2019,
+      "body": "golden-finger",
+      "name": {
+        "en": "9th Awards, Outdoor Lighting Project, First Prize",
+        "cn": "第九届金手指奖室外照明工程一等奖"
+      },
+      "projects": ["yuan-jia-village"],
+      "honor": 40
+    },
+    {
+      "id": "golden-finger-2019-junkang",
+      "year": 2019,
+      "body": "golden-finger",
+      "name": {
+        "en": "9th Awards, Indoor Lighting Project, Third Prize",
+        "cn": "第九届金手指奖室内照明工程三等奖"
+      },
+      "projects": ["junkang-spring-experience-centre"],
+      "honor": 41
+    },
+    {
+      "id": "ies-2020-confucian-palace",
+      "year": 2020,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award of Excellence, Interior",
+        "cn": "第47届IES奖室内照明卓越奖"
+      },
+      "projects": ["confucian-palace"],
+      "v1": "IES Illumination Award of Excellence – IES 2020",
+      "honor": 42
+    },
+    {
+      "id": "clad-2021-nishan-binshe-second-prize",
+      "year": 2021,
+      "body": "clad",
+      "name": {
+        "en": "13th Competition, Hotel Space, Second Prize",
+        "cn": "第十三届照明应用设计大赛酒店空间二等奖"
+      },
+      "projects": ["nishan-binshe-hotel"],
+      "honor": 43
+    },
+    {
+      "id": "clad-2021-nishan-binshe-silver",
+      "year": 2021,
+      "body": "clad",
+      "name": {
+        "en": "13th Competition, Hotel Space, Silver",
+        "cn": "第十三届照明应用设计大赛酒店空间银奖"
+      },
+      "projects": ["nishan-binshe-hotel"],
+      "honor": 43
+    },
+    {
+      "id": "magnolia-2021-nishan-auditorium",
+      "year": 2021,
+      "body": "magnolia",
+      "name": {
+        "en": "Indoor Project Design, Excellence Award",
+        "cn": "室内工程设计优秀奖"
+      },
+      "projects": ["nishan-auditorium"],
+      "honor": 44
+    },
+    {
+      "id": "magnolia-2021-yan-ji-li",
+      "year": 2021,
+      "body": "magnolia",
+      "name": {
+        "en": "Outdoor Project Design, Silver",
+        "cn": "室外工程设计银奖"
+      },
+      "projects": ["jinling-town"],
+      "honor": 45
+    },
+    {
+      "id": "aladdin-2021-manli-lake",
+      "year": 2021,
+      "body": "aladdin",
+      "name": {
+        "en": "9th Awards, Excellence Award: Manli Lake (Kunshan Bajie Park)",
+        "cn": "第九届阿拉丁神灯奖优秀奖：昆山鳗鲤湖（昆山巴解园）"
+      },
+      "projects": [],
+      "honor": 46,
+      "note": "No project: Manli Lake has no photos anywhere"
+    },
+    {
+      "id": "aladdin-2021-starry-sky-restaurant",
+      "year": 2021,
+      "body": "aladdin",
+      "name": {
+        "en": "9th Awards, Excellence Award",
+        "cn": "第九届阿拉丁神灯奖优秀奖"
+      },
+      "projects": ["starry-sky-restaurant"],
+      "honor": 47
+    },
+    {
+      "id": "iald-2022-guanyin-altar",
+      "year": 2022,
+      "body": "iald",
+      "name": {
+        "en": "39th Awards, Award of Excellence",
+        "cn": "第39届IALD卓越设计奖"
+      },
+      "projects": ["guanyin-altar"],
+      "v1": "Award of Excellence – IALD 2022",
+      "honor": 48
+    },
+    {
+      "id": "cies-2022-jinling-town",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "Outdoor Lighting Design, First Prize",
+        "cn": "第十七届中照照明奖一等奖"
+      },
+      "projects": ["jinling-town"],
+      "v1": "1st Prize of Outdoor Lighting Design – CIES 2022",
+      "honor": 49
+    },
+    {
+      "id": "cies-2022-nishan-auditorium",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, Second Prize",
+        "cn": "第十七届中照照明奖二等奖"
+      },
+      "projects": ["nishan-auditorium"],
+      "v1": "2nd  Prize of Indoor Lighting Design – CIES 2022",
+      "honor": 50
+    },
+    {
+      "id": "cies-2022-wuxiang-water-town",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "17th Awards, Second Prize",
+        "cn": "第十七届中照照明奖二等奖"
+      },
+      "projects": ["wuxiang-water-town"],
+      "honor": 51
+    },
+    {
+      "id": "beijing-lighting-2022-garden-expo-park",
+      "year": 2022,
+      "body": "beijing-lighting",
+      "name": {
+        "en": "Second Prize",
+        "cn": "二等奖"
+      },
+      "projects": ["garden-expo-park"],
+      "honor": 52
+    },
+    {
+      "id": "darc-2022-nianhuacang",
+      "year": 2022,
+      "body": "darc",
+      "result": "shortlisted",
+      "name": {
+        "en": "Low Budget Structures",
+        "cn": "低预算建筑类"
+      },
+      "projects": ["zhoutie-granary-exterior"],
+      "v1News": "2022-DARC-awards-shortlist"
+    },
+    {
+      "id": "darc-2022-fangxia-yunshu",
+      "year": 2022,
+      "body": "darc",
+      "result": "shortlisted",
+      "name": {
+        "en": "High Budget Places",
+        "cn": "高预算空间类"
+      },
+      "projects": ["fangxia-hotel", "yunshu-therapy-house"],
+      "v1News": "2022-DARC-awards-shortlist"
+    },
+    {
+      "id": "aald-2023-fangxia-hotel",
+      "year": 2023,
+      "body": "aald",
+      "name": {
+        "en": "Special Light Award",
+        "cn": "特别之光"
+      },
+      "projects": ["fangxia-hotel"],
+      "honor": 53
+    },
+    {
+      "id": "ies-2023-nianhuacang",
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award, Outdoor Lighting Design",
+        "cn": "照明大奖 · 户外照明设计"
+      },
+      "projects": ["zhoutie-granary-exterior"],
+      "honor": 54,
+      "drive": true,
+      "note": "Wording from the certificate; the Chinese site says 亚洲国际照明设计奖特别之光"
+    },
+    {
+      "id": "ies-2023-yan-ji-li",
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "projects": ["jinling-town"],
+      "honor": 55,
+      "drive": true,
+      "note": "Certificate says Interior for an outdoor project; confirm"
+    },
+    {
+      "id": "ies-2023-fangxia-yunshu",
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "projects": ["fangxia-hotel", "yunshu-therapy-house"],
+      "drive": true,
+      "note": "Only in the Drive certificates; not on either site"
+    },
+    {
+      "id": "magnolia-2024-xirang-hotel-interior",
+      "year": 2024,
+      "body": "magnolia",
+      "name": {
+        "en": "5th Awards, Indoor Lighting Project Design, Silver",
+        "cn": "第五届白玉兰照明奖室内照明工程设计银奖"
+      },
+      "projects": ["xirang-hotel"],
+      "honor": 56
+    },
+    {
+      "id": "magnolia-2024-xirang-hotel-exterior",
+      "year": 2024,
+      "body": "magnolia",
+      "name": {
+        "en": "5th Awards, Outdoor Lighting Project Design, Gold",
+        "cn": "第五届白玉兰照明奖室外照明工程设计金奖"
+      },
+      "projects": ["xirang-hotel"],
+      "honor": 57
+    },
+    {
+      "id": "magnolia-2026-bodu-new-vision",
+      "year": 2026,
+      "body": "magnolia",
+      "name": {
+        "en": "6th Awards, Outdoor Lighting Design, Gold",
+        "cn": "第六届白玉兰照明奖室外照明设计金奖"
+      },
+      "projects": ["bodu-new-vision"],
+      "honor": 58
+    },
+    {
+      "id": "ies-2026-bodu-new-vision",
+      "year": 2026,
+      "body": "ies",
+      "name": {
+        "en": "Award of Merit, Outdoor Lighting Design",
+        "cn": "户外照明设计类优秀奖"
+      },
+      "projects": ["bodu-new-vision"],
+      "honor": 58
+    },
+    {
+      "id": "magnolia-2026-minnan-time-and-light",
+      "year": 2026,
+      "body": "magnolia",
+      "name": {
+        "en": "6th Awards, Indoor Lighting Design, Silver",
+        "cn": "第六届白玉兰照明奖室内照明设计银奖"
+      },
+      "projects": ["minnan-time-and-light"],
+      "honor": 59
+    },
+    {
+      "id": "ies-2026-minnan-time-and-light",
+      "year": 2026,
+      "body": "ies",
+      "name": {
+        "en": "Award of Merit, Experiential Lighting Design",
+        "cn": "体验灯光设计类优秀奖"
+      },
+      "projects": ["minnan-time-and-light"],
+      "honor": 59
+    },
+    {
+      "id": "ies-2026-huishan-yingyue-li",
+      "year": 2026,
+      "body": "ies",
+      "name": {
+        "en": "Award of Merit, Outdoor Lighting Design",
+        "cn": "户外照明设计类优秀奖"
+      },
+      "projects": ["huishan-yingyue-li"],
+      "honor": 60
+    }
+  ],
+  "excluded": [
+    {
+      "kind": "news",
+      "ref": "v1:museum-lighting-workshop",
+      "reason": "Its text is a copy of the LED Technology Workshop article; the right text is missing (dad's question 18)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2025/01 项目/06-工部局一期样板",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2024/01 项目/05-国联办公",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2024/01 项目/06-洋泾养老 昆仑邸",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2024/01 项目/03-崆峒胜境",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2025/01 项目/05-崆峒仙居酒店部分公区样板",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2024/01 项目/04-张江之尚",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2023/01 项目/01-太白溪谷",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "drive:2025/01 项目/03-惠山烧香浜",
+      "reason": "On neither website; awaiting David's decision (dad's question 15)"
+    },
+    {
+      "kind": "project",
+      "ref": "cn-honor:46",
+      "reason": "Manli Lake (昆山鳗鲤湖) is named only in an honour; no photos anywhere. Its award is kept with no project"
+    },
+    {
+      "kind": "award",
+      "ref": "cn-news:74",
+      "reason": "2023 Yangtze River Delta \"Excellence Award\" (光之舞) is only in a news item; awaiting dad's question 10"
+    },
+    {
+      "kind": "award",
+      "ref": "cn-news:75",
+      "reason": "Zhan Tianyou Award for the Putuoshan Guanyin Culture Park is a whole-project civil engineering prize; awaiting dad's question 10"
+    }
+  ]
+}

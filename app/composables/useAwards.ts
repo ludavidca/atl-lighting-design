@@ -1,7 +1,8 @@
 import type { Awards, Image, Project, Text } from '~~/shared/schema/content'
+import type { Public } from './usePublicContent'
 import type { Locale } from '~~/shared/schema/locales'
 
-type Award = Awards['awards'][number]
+type Award = Public<Awards>['awards'][number]
 
 export type AwardProject = Pick<Project, 'slug' | 'title' | 'cover'>
 
@@ -36,7 +37,11 @@ export interface AwardYear {
 
 const line = ({ id, name, result }: Award): AwardPrize => ({ id, name, result })
 
-export function awardYears(content: Awards, projects: AwardProject[], locale: Locale): AwardYear[] {
+export function awardYears(
+  content: Public<Awards>,
+  projects: AwardProject[],
+  locale: Locale,
+): AwardYear[] {
   const bodies = new Map(content.bodies.map((body) => [body.id, body]))
   const shown = new Map(projects.map((project) => [project.slug, project]))
   const years = new Map<number, Map<string, AwardEntry>>()

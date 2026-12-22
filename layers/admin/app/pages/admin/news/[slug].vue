@@ -91,6 +91,7 @@ function hideInstead() {
       <div class="head">
         <div>
           <h1>{{ article.title[frame.lang] || w('untitledArticle') }}</h1>
+          <SourceNote :source="article.source" :lang="frame.lang" />
         </div>
       </div>
 

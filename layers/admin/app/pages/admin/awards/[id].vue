@@ -126,6 +126,7 @@ async function remove() {
       <div class="head">
         <div>
           <h1>{{ award.name[frame.lang] || w('newAward') }}</h1>
+          <SourceNote :source="award.source" :lang="frame.lang" />
         </div>
       </div>
 

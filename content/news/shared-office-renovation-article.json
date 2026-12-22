@@ -1,0 +1,265 @@
+{
+  "slug": "shared-office-renovation-article",
+  "date": "2022-12-02",
+  "title": {
+    "en": "Shared Office Renovation",
+    "cn": "联合办公室改造项目"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The shared design office is located in the Urban Best Practices Area of the Shanghai Expo site, the first green district outside North America to receive LEED-ND Platinum pre-certification from a professional body. The office was formerly the “Breathing Building: Alsace Case Pavilion”, a building designed around energy efficiency, sustainability, comfort and intelligence. Part of the sloping south facade is covered with extensive planting, and the rest is a continuous water-curtain solar glass facade. The facade has three layers: an outer layer of solar panels and glass, a middle air layer that can be opened or closed, and an inner glass layer. The facade is computer-controlled and opens and closes automatically as outdoor temperature and sunlight change, reducing reliance on air conditioning. (In winter, heat from sunlight and the photovoltaic panels warms the sealed middle air layer, which is circulated to heat the interior continuously; in summer, the outer glass opens to exchange hot air for fresh air, while solar-powered pumps send water over the inner layer to form a water curtain that insulates against heat and drives air movement. Together with the shade from the solar panels, this cools the whole building.)",
+        "cn": "联合设计办公室地处中国上海世博城市最佳实践区，该实践区为北美之外首个获得专业机构认证的LEED-ND铂金级预认证绿色街区。办公室前身为“会呼吸的建筑—阿尔萨斯案例馆”，整个建筑以节能、绿色、舒适、智能为设计理念，建筑南立面倾斜的墙面一部分由大面积绿化覆盖，另一部分为整片的水幕太阳能玻璃幕墙，幕墙由三层组成—外层为太阳能电板及玻璃、中间为可开可闭的空气层、里层为玻璃层，幕墙通过电脑自动控制，随着室外温度和日照强度的变化自动开闭，从而减少对空调的依赖。（冬天经阳光照射及光电板产生的热量加热中间密闭的空气层并通过循环持续地给室内供暖；夏天打开外层玻璃进行热空气和新鲜空气的热交换，同时通过太阳能板发电泵送水流过内层形成一层水帘，在隔热的同时也能带动空气流动，加上太阳能板产生的阴影，从而给整座建筑降温）。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The overall renovation of the shared design office referred to the WELL v2 certification standard, following green building principles while also considering users' experience and well-being. The lighting renovation aimed to create a more efficient, comfortable and intelligent healthy building. The lighting designers closely integrated luminaires with the control system, using daylight compensation, sensor control, dynamic circadian lighting, automatic timed control and other methods to fully express the concept of human-centric lighting.",
+        "cn": "联合设计办公室的整体改造参考WELL2的认证标准，在遵循绿色建筑的理念之外，更兼顾使用者的体验感、幸福感。其中灯光改造以打造更高效、更舒适、更智能的健康建筑为宗旨，灯光设计师在办公室的改造中将灯具与控制系统紧密结合，通过日光补偿、感应控制、动态节律、自动时序等多种手法，充分体现“人因照明”的设计理念。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Office entrance hall",
+        "cn": "办公门厅"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The office lobby and stair corridors are close to the glass facade and receive plenty of daylight, so the interior lighting design focused on making the most of daylight and adding artificial light locally. Sensors with different shapes and detection ranges were chosen to suit each space. These smart sensors combine presence, light and infrared detection, and manage the lighting automatically through system settings, ensuring a safe light environment indoors while saving energy and reducing future operating and management costs. The design approach is as follows:",
+        "cn": "办公大堂及楼梯走道均靠近建筑玻璃幕墙，自然采光非常充足，室内照明设计的重点是最大程度的利用自然光，局部补充人工照明。并根据每个空间的特性选择不同形状及感应范围的感应探头，该智能探头集人感、光感、红外三合一，通过系统的设定进行自动化的照明管理，既保证室内安全的光环境，又考虑绿色节能，合理的降低后续运营和管理成本，具体设计手法如下："
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "① During the day, the sensors are set to a constant illuminance of 200 lx and monitor the light environment in real time: when daylight is sufficient, artificial lighting is switched off or dimmed; when daylight is insufficient, artificial lighting is raised locally;",
+        "cn": "① 白天时段探头通过恒照度200lx设定，实时感应空间光环境，在自然采光后充足的情况下，关闭或降低人工照明亮度；在自然采光不足的情况下，局部提高人工照明亮度；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "② In the evening, the sensors use constant illuminance plus presence mode: the space is lit mainly by artificial light, but when reduced footfall is detected during preset periods, the lights dim automatically and hold a low illuminance of 150 lx;",
+        "cn": "② 夜晚时段探头设置恒照度及人感模式设定，即空间以人工照明为主，但在预设时间段检测到人流量减少时，灯光自动调暗并维持低照度150lx；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "③ Late at night, the sensors switch to presence mode: when no one has passed for a sustained period, the lights switch off automatically; when someone enters, the lights rise to a preset safety level of 50 lx within 3 seconds and switch off after a delay once the person leaves, saving energy while ensuring safe lighting.",
+        "cn": "③ 深夜时段探头开启人感模式，在持续性无人通过状态下，灯光自动关闭；但当有人进入到空间内，灯光在3S内调至预设安全照明50lx，并在人走后延迟关闭，在节能的同时保证安全照明。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Creative office area",
+        "cn": "创意办公区"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The creative design office uses continuous custom linear pendants: the downward component is 4000K neutral light providing uniform illuminance on desks; the upward component is RGBW colour-changing light that, with clock control, imitates the changing colours of natural light through the day, such as a cool sunrise in the morning and the deep blue of the night sky in the evening. It can also create a festive atmosphere on special occasions, giving designers a lively, creative workspace.",
+        "cn": "创意设计办公区顶部采用整条的定制线性吊灯：下部为4000K中性光为桌面提供均匀照度；上部为RGBW可变色光，结合时钟控制模拟一天中自然界的光色变化，比如早上模拟日出清冷光色，晚上模拟夜空的深蓝色；同时可在特殊节日营造活动氛围，为设计师提供富有活力及创造力的工作空间。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The interior lighting imitates sunlight outdoors. Simulated daylight can effectively regulate the body clock, adjusting the body's hormones with the rising and setting of the sun. With high-quality light delivered at set times and in set amounts, we can avoid disrupting the body's natural rhythms. In human-centric lighting design, the body's rhythm regulation becomes stronger and circadian rhythms become balanced, achieving efficient, healthy circadian lighting indoors. This not only benefits the physical and mental health of every employee, but also strengthens working memory, boosts productivity and sparks artistic creativity at work.",
+        "cn": "室内灯光模拟了室外的阳光，模拟的日光可有效调节人体体内的生物钟，根据阳光的起落而调整人体体内的激素，通过定时、定量的高质量光照射，我们能够避免扰乱身体的自然生理节律，在以人为本的照明设计中，人体节律调节机制变得强大，昼夜节律变得平衡，从而实现高效率的室内节律健康照明，这不仅有利于每一位员工的身心健康，更能够在工作中增强工作记忆力，加快高效生产力，涌现艺术创造力。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Open-plan office area",
+        "cn": "公共办公区"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The ceiling contains air-conditioning ducts left by the original building. To create a clean, bright open-plan office, the interior design painted the ducts white. The lighting design uses efficient up/down pendants mounted at a height of 1.7 m, with the uplight tunable from 2700K to 6500K. Using the lighting control manufacturer's daylight simulation software, the uplight of the linear luminaires changes with the sun through the day:",
+        "cn": "顶部为原建筑预留空调管道，为了营造干净明亮的开间办公环境，室内设计将顶部管道进行二次刷白处理，照明设计采用高效的上下出光吊灯安装在1.7米的高度，其中上出光可变白光为2700K-6500K，利用灯控厂家的日光模拟软件将条形灯具的上出光根据太阳光一天的变化进行灯光变化："
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Morning: uplight at neutral colour temperature and high brightness, downlight at medium illuminance, creating a balanced, fresh light environment that helps staff get straight into work;",
+        "cn": "早上—上出光中性色温高亮度，下出光中等照度，平衡营造清爽的光环境，使员工迅速进入工作状态；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Midday: uplight at warm white and low brightness, downlight at low illuminance, providing a comfortable, relaxed setting for rest;",
+        "cn": "中午—上出光暖白色温低亮度，下出光低照度，提供舒适放松的休息状态；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Afternoon: uplight at cool white and high brightness, downlight at medium illuminance, making the whole working environment bright and efficient;",
+        "cn": "下午—上出光为冷白色温高亮度，下出光中等照度，整体工作环境明亮、高效；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Evening: uplight at neutral colour temperature and medium brightness, downlight at low illuminance, easing direct lighting while maintaining task lighting, to relieve the day's visual fatigue.",
+        "cn": "晚上—上出光为中性色温中等亮度，下出光低照度，保证工作照明的前提下，适当减缓直接照明，缓解一天的视觉疲劳。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Multi-function meeting rooms",
+        "cn": "多功能会议室"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The multi-function meeting space consists of two small meeting rooms and one large one. When a meeting of more than 50 people is needed, the sliding partitions are opened and the three rooms merge into one large room. The lighting combines point and linear lighting, meeting the illuminance requirements of the whole space while accenting the tables and artworks. For control, each of the three rooms has its own control panel and lighting scenes, but when the partitions are opened, the control modes of the three panels must be synchronised. This control requirement was a challenge for the designers. After repeated thought, deliberation and research, they decided to use infrared beam sensors to achieve it. When used as three separate rooms, the partitions are in place, the infrared beams are off, and each room is controlled independently; when used as one large room, the partitions are moved aside, the infrared beams are on, and the three control panels are linked so that their control modes are synchronised. Given the importance of the multi-function meeting rooms, luminaires from leading international brands were chosen, with warm/cool dual colour temperature control to provide scenes for meetings, entertainment, audio-visual use, rest and more. Through different combinations of point light (adjustable spotlights) and linear light (dual-colour-temperature linear lights), three ordinary meeting rooms can present a variety of practical lighting scenes.",
+        "cn": "多功能会议室由两间小会议室和一间大会议室共同组成，当需要进行50人以上会议室时，则拉开隔断移门，三间会议室合并成为一间大会议室。照明方式上采用点、线结合的照明方式，既确保了整个空间的照度要求，也对桌面及艺术品进行重点照射。在灯光控制上，三间会议室有各自独立的控制面板与灯光场景，但当拉开隔断移门后，三块面板的灯光控制模式必须是同步的。这样的灯控要求对于设计师是一种挑战，经过反复地思索、推敲和查询，决定利用红外对射感应装置来实现这一灯控模式。当作为三间独立的会议室使用时，会有隔断阻隔，红外对射关闭，三个会议室各自独立控制；当作为大会议室使用时，隔断移开，红外对射开启，三个会议室的控制面板联通，三块面板灯控模式即同步。考虑到多功能会议室的重要性，灯具选择了国际一线品牌，冷暖双色温变化控制，可以兼顾会议、娱乐、影音、休息等多种模式的色温场景。通过点光（调角射灯）和线光（双色温条形灯）的不同组合，三间普通的会议室可以通过不同的灯光组合，呈现出多种实用的灯光场景。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Brainstorming area",
+        "cn": "头脑风暴区"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Besides traditional linear lighting providing horizontal illuminance of no less than 500 lx on the tables, the brainstorming area uses full-spectrum skylight colours to give designers a more creative atmosphere.",
+        "cn": "头脑风暴区除了采用传统线性照明的方式，为桌面提供不低于500LX的水平照度，同时采用全光谱天光色彩的设计，为设计师提供更多创意氛围。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Materials workshop",
+        "cn": "材料工作区"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The basement was originally used for storage, so its finishes were basic and the ceiling was full of leftover service pipes, making the space feel oppressive and messy. The renovation took advantage of the fully enclosed basement to turn it into a materials sample display area, using lighting design to present materials in layers and simulate different light environments, faithfully reproducing the texture and colour of materials in various applications. The specific measures are as follows:",
+        "cn": "地下一层原为仓储空间，所以整体装饰简陋，天花顶部遗留有很多的设备管道，整个环境显得特别压抑凌乱。改造后利用地下室全封闭空间特性，将地下室改造成一个材料样板展示区，并通过灯光设计进行多层次材料展示，以及不同光环境模拟，真实还原材料在各种应用场合下的肌理和色彩，具体调整如下："
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "① Around the perimeter are upright material display cabinets for showing and storing materials. The lighting uses a track layout, with linear track suspended along the tops of the cabinets. This avoids the original pipe routes interfering with luminaire positions, suits the overall industrial style and offers great flexibility to move luminaires. The track carries two types of LED luminaire, wall-wash and medium-beam projectors, using 3000K warm-white, high-colour-rendering chips to display different materials;",
+        "cn": "① 四周为立式的材料陈列柜，用于材料的展示和储藏，灯光采用轨道式分布设计，将线性轨道沿着材料柜顶部进行吊挂安装，这样既可避免原始管道的走向影响灯具布点，契合整体工业装饰风格，又提供了较高的灵活性，进行灯具点位移动调节。轨道上结合洗墙配光及中光束投光两种LED灯具，并选用3000K暖白光色、高显色性的光源芯片，进行不同材质材料的展示；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "② In the centre is a materials island for comparing materials and testing applications. For this, custom tunable-white linear pendants were designed, using imported LED modules that can adjust colour temperature from 2700K to 6500K and brightness while maintaining high colour rendering across the range. Combined with DT8 intelligent DALI control modules, they precisely simulate light environments by colour temperature, for example 2700K/3000K for hotels, clubs and similar spaces; 3500K/4000K for retail, office and similar spaces; and 4500K to 6500K for exhibition, transport and similar spaces;",
+        "cn": "② 中心为材料中岛台，用于材料的比选和应用实验，为此灯光定制设计了可变白光的吊装线条灯，灯具光源采用了进口LED发光模组，该模组可实现从2700K~6500K范围的色温调节和亮暗调节，并保持每个色温范围内的高显色性，同时结合DT8的智能DALI控制模块，进行精准光环境色温模拟，例如2700K/3000K-模拟酒店、会所等环境空间；3500K/4000K-模拟商业、办公等环境空间；4500K-6500K-模拟会展、交通等环境空间；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "③ Designers call up multi-colour-temperature scenes through a mobile panel app according to the environment where a material will be used, in order to select and confirm material samples.",
+        "cn": "③ 设计师根据材料应用空间的环境，通过移动面板APP终端进行多色温环境场景调用，以此进行材料样板的选择及确认工作。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Top-floor office and reception area",
+        "cn": "顶层办公接待区"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The top floor combines office meetings with receptions and events, so its lighting needs vary. The lighting design uses tunable-white downlights and spotlights with Bluetooth control, allowing each luminaire's brightness and colour temperature to change for different scenes: warm colour temperatures for receptions and events, creating a comfortable atmosphere, and cool colour temperatures for office meetings, creating a bright, efficient working scene. For a better spatial experience, sensors were placed in several directions: when people enter, the lighting switches automatically to high brightness; when no one passes, it switches automatically to energy-saving mode; security lighting is kept at night; and a mobile panel lets users call up scenes flexibly and adjust them to their own needs.",
+        "cn": "顶层空间集办公会议、接待活动为一体，光环境需求呈现差异化。灯光设计选用可变色温筒射灯结合蓝牙控制，实现不同场景下单个灯具的亮暗变化、色温转换等功能：在接待活动时灯具为暖色温，营造舒适的光氛围；在办公会议时灯具为冷色温，呈现明亮高效的工作场景。同时为了更好的空间体验感，设计了多方位的感应探头，当人进入空间时自动切换至高亮度模式，当无人经过时自动进入节能模式，深夜预留安保照明，移动式面板可灵活调用场景，并根据使用者需求进行自主调节。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Washrooms",
+        "cn": "卫生间"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "On top of meeting functional and decorative needs, the washroom lighting uses multiple smart sensors. If no one is detected in the washroom for five minutes, the lights automatically dim to a 50% energy-saving mode; when someone enters, the lights rise to full brightness within 3 seconds, making the whole self-contained washroom greener and more energy-efficient.",
+        "cn": "卫生间内部灯光，在满足使用功能及装饰氛围的基础上，采用多点智能探头布点设置，在五分钟内探测到整个卫生间无人状态，灯光会自动降低至50%的节能模式；当检测到卫生间有人进入时，灯光在3秒内自动调节至全亮模式，使卫生间整个独立空间更加绿色节能。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "UV disinfection",
+        "cn": "紫外消杀"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "In response to current epidemic prevention needs, an upper-air UV-C ultraviolet air disinfection system was specially installed in the ceiling of the creative office area. It can effectively inactivate 99.9% of the novel coronavirus in indoor air within 10 minutes, disinfecting the air continuously without affecting staff's daily work.",
+        "cn": "为响应当下防疫需求，在创意办公区顶部，特地安装了上层空气UV-C紫外线空气消毒系统，该消毒系统可在10分钟内有效灭活室内空气中99.9%的新型冠状病毒，在不影响员工日常工作活动的前提下，持续对室内空气进行消毒。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en",
+    "body.9.text.en",
+    "body.10.text.en",
+    "body.11.text.en",
+    "body.12.text.en",
+    "body.13.text.en",
+    "body.14.text.en",
+    "body.15.text.en",
+    "body.16.text.en",
+    "body.17.text.en",
+    "body.18.text.en",
+    "body.19.text.en",
+    "body.20.text.en",
+    "body.21.text.en",
+    "body.22.text.en",
+    "body.23.text.en",
+    "body.24.text.en",
+    "body.25.text.en",
+    "body.26.text.en",
+    "body.27.text.en",
+    "body.28.text.en",
+    "body.29.text.en",
+    "body.30.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}
