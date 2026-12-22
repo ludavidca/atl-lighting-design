@@ -72,6 +72,11 @@ describe('flashes and empty frames', () => {
       { throughAnotherPage: true },
     ],
     [
+      'the page fading out to the background and back',
+      withFrame(dissolve(0.3, 0.3, 320), 3, (t) => frame(t, BACKGROUND, { spread: 0 })),
+      { throughDark: true },
+    ],
+    [
       'frames the capture could not see',
       withFrame(dissolve(0.3, 0.25, 320), 5, (t) => frame(t, 0.02, { spread: 0, unseen: true })),
       {},

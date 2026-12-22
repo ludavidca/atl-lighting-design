@@ -19,7 +19,9 @@ const pace = ref<'auto' | 'asked'>('auto')
 const motion = ref<'full' | 'still'>('full')
 const stage = useTemplateRef<HTMLElement>('stage')
 let holdUntil = 0
-const arriving = import.meta.server || nuxtApp.isHydrating
+const arriving = ref(import.meta.server || nuxtApp.isHydrating)
+const ARRIVE = 1280
+const ARRIVE_CAP = 2000
 
 const total = computed(() => props.slides.length)
 const many = computed(() => total.value > 1)
@@ -71,11 +73,30 @@ function togglePause() {
   paused.value = !paused.value
 }
 
+async function lightUp() {
+  const first = stage.value?.querySelector<HTMLElement>('.slide')
+  const img = first?.querySelector('img')
+  if (img) await Promise.race([img.decode().catch(() => {}), wait(ARRIVE_CAP)])
+  arriving.value = false
+  if (!first || still?.matches) return
+  first.animate(
+    [
+      { opacity: 0, filter: 'brightness(.15) contrast(1.3)' },
+      { opacity: 1, offset: 0.45 },
+      { opacity: 1, filter: 'brightness(1) contrast(1)' },
+    ],
+    { duration: ARRIVE, easing: 'cubic-bezier(.2,.7,.2,1)' },
+  )
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 onMounted(() => {
   still = window.matchMedia('(prefers-reduced-motion: reduce)')
   still.addEventListener('change', restart)
   kept.value.add(stepIndex(0, 1, total.value))
   restart()
+  if (arriving.value) void lightUp()
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
@@ -142,7 +163,8 @@ function toAbout(event: MouseEvent) {
         :key="index"
         class="caption"
         :to="current.link.to"
-        @click="hold"
+        @mouseenter="hold"
+        @focus="hold"
       >
         <span class="title">{{ current.link.title }}</span>
         <span class="place kicker">{{ current.link.place }}</span>
@@ -201,23 +223,9 @@ function toAbout(event: MouseEvent) {
   opacity: 1;
 }
 
-.arriving .slide:first-child {
-  animation: arrive 1280ms var(--out) both;
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    filter: brightness(0.15) contrast(1.3);
-  }
-
-  45% {
-    opacity: 1;
-  }
-
-  to {
-    filter: brightness(1) contrast(1);
-  }
+.js .arriving .slide:first-child {
+  opacity: 0;
+  animation: lift 0s 3s forwards;
 }
 
 .shade {

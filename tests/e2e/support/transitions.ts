@@ -13,6 +13,7 @@ export interface TransitionCheck {
   tailMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  throughDark?: boolean
   startsInLowLight?: boolean
 }
 
@@ -286,6 +287,7 @@ export async function recordTransition(
     slackMs: check.slackMs,
     timed: chromium && check.timed !== false,
     throughAnotherPage: check.throughAnotherPage,
+    throughDark: check.throughDark,
     startsInLowLight: check.startsInLowLight,
   })
   if (problems.length) {

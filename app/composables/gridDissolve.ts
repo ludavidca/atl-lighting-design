@@ -25,11 +25,33 @@ const placeOf = (tile: Element): Place => {
 }
 
 const shown = (grid: Element) =>
-  [...grid.querySelectorAll(':scope > a')]
+  [...grid.querySelectorAll(':scope > *')]
     .filter(onScreen)
     .map((tile) => ({ tile, ...placeOf(tile) }))
 
 const labelOf = (tile: Element) => tile.querySelector('[data-carry-cap]')
+
+function frozen(grid: HTMLElement) {
+  const copy = grid.cloneNode(true) as HTMLElement
+  const painted = [...grid.querySelectorAll('img')].map(
+    (img) => img.complete && img.naturalWidth > 0,
+  )
+  copy.querySelectorAll('img').forEach((img, i) => {
+    if (painted[i]) img.decoding = 'sync'
+    else img.remove()
+  })
+  copy.querySelectorAll(':scope > a').forEach((link) => {
+    const tile = document.createElement('span')
+    ;[...link.attributes]
+      .filter((attr) => attr.name !== 'href')
+      .forEach((attr) => {
+        tile.setAttribute(attr.name, attr.value)
+      })
+    tile.append(...link.childNodes)
+    link.replaceWith(tile)
+  })
+  return copy
+}
 
 let turn = 0
 
@@ -44,11 +66,7 @@ export async function dissolveGrid(grid: HTMLElement, change: () => Promise<unkn
   }
   const box = grid.getBoundingClientRect()
   const before = shown(grid)
-  const copy = grid.cloneNode(true) as HTMLElement
-  copy.querySelectorAll('img').forEach((img) => {
-    img.loading = 'eager'
-    img.decoding = 'sync'
-  })
+  const copy = frozen(grid)
   const still = document.createElement('div')
   still.dataset.gridStill = ''
   still.setAttribute('aria-hidden', 'true')

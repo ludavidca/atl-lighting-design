@@ -6,8 +6,8 @@ import { DEV } from './support/servers'
 const still = { header: '.site > .site-header .logo' }
 const photos = ['[data-reveal] img']
 const firstPhoto = ['[data-reveal]:first-child img']
-const DISSOLVE = 320
-const REVEAL_ARRIVAL = { expectedMs: 600, slackMs: 450 }
+const PAGE_CHANGE = 540
+const REVEAL_ARRIVAL = { expectedMs: 600, slackMs: 450, throughDark: true }
 const SLOW_PHOTO = 1200
 const SCRIPTS_NEVER_COME = 3000
 
@@ -20,7 +20,7 @@ async function warm(page: Page) {
 const openReveal = (page: Page) => page.locator('.site-main a.link[href$="/dev/reveal"]').click()
 
 test.describe('page changes', () => {
-  test('T003-3 a page change and the way back dissolve with the old or new page always showing', async ({
+  test('T003-3 a page change and the way back fade out and in through the background, the header staying', async ({
     page,
   }, testInfo) => {
     await warm(page)
@@ -39,7 +39,7 @@ test.describe('page changes', () => {
     const back = await recordTransition(
       page,
       () => link.click(),
-      { expectedMs: DISSOLVE, still },
+      { expectedMs: PAGE_CHANGE, still, throughDark: true },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/components/)
@@ -47,7 +47,7 @@ test.describe('page changes', () => {
   })
 
   test(
-    'the language switch dissolves and the header stays',
+    'the language switch fades the words out and in, and the header stays',
     { tag: '@phone' },
     async ({ page }, testInfo) => {
       await warm(page)
@@ -65,7 +65,7 @@ test.describe('page changes', () => {
             )
             .first()
             .click(),
-        { expectedMs: DISSOLVE, still: phone ? {} : still },
+        { expectedMs: PAGE_CHANGE, still: phone ? {} : still, throughDark: true },
         testInfo,
       )
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
@@ -106,7 +106,7 @@ test.describe('page changes', () => {
         await expect(page).toHaveURL(/dev\/reveal/)
         await page.goBack()
       },
-      { expectedMs: DISSOLVE, still, tailMs: 1200, timed: false, throughAnotherPage: true },
+      { expectedMs: PAGE_CHANGE, still, tailMs: 1200, timed: false, throughAnotherPage: true },
       testInfo,
     )
     await expect(page).toHaveURL(/dev\/components/)
@@ -167,6 +167,7 @@ test.describe('loading', () => {
       {
         expectedMs: SLOW_PHOTO + REVEAL_ARRIVAL.expectedMs,
         slackMs: SLOW_PHOTO,
+        throughDark: true,
         still,
         photos,
         tailMs: 1200,

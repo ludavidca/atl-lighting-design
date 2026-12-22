@@ -20,6 +20,7 @@ export interface FrameRules {
   slackMs?: number
   timed?: boolean
   throughAnotherPage?: boolean
+  throughDark?: boolean
   startsInLowLight?: boolean
 }
 
@@ -47,7 +48,7 @@ const sameBox = (a: Box | null, b: Box | null) =>
       Math.abs(a.width - b.width) <= MOVED_PX &&
       Math.abs(a.height - b.height) <= MOVED_PX
 
-function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
+function flash(frame: Frame, before: Frame, after: Frame, dark: boolean): string | undefined {
   const side = Math.round(Math.sqrt(frame.cells.length))
   for (let i = 0; i < frame.cells.length; i++) {
     const value = frame.cells[i]
@@ -60,7 +61,7 @@ function flash(frame: Frame, before: Frame, after: Frame): string | undefined {
         : lit < (low - SITE_BACKGROUND) * LOW_LIGHT_FLOOR && low - value > DARKER_BY
           ? 'black'
           : undefined
-    if (kind) {
+    if (kind && !(dark && kind === 'black')) {
       const where = `row ${Math.floor(i / side) + 1}, column ${(i % side) + 1}`
       const levels = [value, before.cells[i], after.cells[i]].map((v) => v.toFixed(2))
       return `${kind} flash at ${frame.t} ms (${where}: ${levels[0]}, ends ${levels[1]} and ${levels[2]})`
@@ -100,9 +101,16 @@ export function analyseFrames(frames: Frame[], rules: FrameRules): string[] {
   const problems: string[] = []
 
   for (const frame of seen.slice(1, -1)) {
-    const found = rules.throughAnotherPage ? undefined : flash(frame, before, after)
+    const found = rules.throughAnotherPage
+      ? undefined
+      : flash(frame, before, after, !!rules.throughDark)
     if (found) problems.push(found)
-    if (frame.spread < BLANK && before.spread >= BLANK && after.spread >= BLANK)
+    if (
+      !rules.throughDark &&
+      frame.spread < BLANK &&
+      before.spread >= BLANK &&
+      after.spread >= BLANK
+    )
       problems.push(`blank frame at ${frame.t} ms`)
   }
 
