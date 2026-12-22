@@ -1,0 +1,89 @@
+{
+  "slug": "hill-of-light-first-light-artwork",
+  "date": "2023-05-19",
+  "title": {
+    "en": "Our First Light Artwork: Hill of Light",
+    "cn": "我司首次推出光艺术作品――光之山丘"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The 2023 Guangyu (Suzhou) Art Micro-Exhibition was curated and hosted by the Guangyi Guangyu Micro-Exhibition Organising Committee, under the guidance of the Suzhou Association for Science and Technology and with academic support from the School of Architecture, Soochow University. It was jointly initiated by the Suzhou Lighting Association, Zhongheng Design Group Co., Ltd., Suzhou Landscape Architecture Design Institute Co., Ltd. and Guangzhou Guangya Messe Frankfurt Co., Ltd., co-hosted by Suzhou Urban Investment Lighting Development Co., Ltd., and organised by Zhongheng Design Lighting Environment and Guangzhou Aladdin IoT Network Technology Co., Ltd.",
+        "cn": "2023光遇（苏州）艺术微展由光艺光遇微展组委会策划主持，苏州市科学技术协会指导，苏州大学建筑学院学术支持，苏州市照明协会、中衡设计集团股份有限公司、苏州市园林设计院股份有限公司、广州光亚法兰克福展览有限公司共同发起，得到苏州市城投照明发展有限公司联合主办，中衡设计光环境、广州阿拉丁物联网络科技股份有限公司承办。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The ATL Lighting Design team took part in the micro-exhibition with its first creation, Hill of Light, a freely stackable art installation (the installation).",
+        "cn": "艾特照明团队携首次创作可自由堆叠的“光之山丘”艺术装置（以下简称装置）参与此次艺术微展。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The installation can play pre-programmed scenes, visualise music and interact with people. Special thanks go to Jiangsu Xuyao Optoelectronics Technology Co., Ltd. for production support, and to Dr Hu's team at Rui International Lighting Design Co., Ltd. for their support with software programming and control.",
+        "cn": "该装置能够实现预编辑场景播放、音乐可视化播放以及与人的互动，要特别感谢江苏旭耀光电技术有限公司的生产支持，瑞国际照明设计有限公司胡博士团队在软件编辑控制上的支持配合。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Hill of Light: concept",
+        "cn": "光之山丘-创作理念"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "This is a light art installation made of freely stackable square LED modules. Designers can arrange it however they like to create the effect they want, and the colour of the modules can also be chosen freely as needed.",
+        "cn": "这是一组以可自由堆叠的方形LED模块组合而成的光艺术装置，它可以由设计者按照自己喜欢的方式，组成自己想要的效果；模组的颜色也可以根据需要自由选择。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The inspiration came from the longing for mountains felt by an artist who has long lived in the city. By stacking units, the artist hoped to show the rise, fall and sweep of mountains, and, through changes in brightness and colour, to show how natural mountains change colour through the four seasons, and the life and death of mountains (such as melting glaciers and erupting volcanoes).",
+        "cn": "创作灵感来源于久居城市的创作者对山的思念和向往，创作者希望借助单元堆叠的方式，呈现山的起伏和绵延，并意图通过灯光的亮暗和色彩变化，呈现自然山体在一年四季中的色彩变化、山的生死（如冰川的融化以及火山的喷发等）。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Once built by the artist, the Hill of Light is alive. Connected through a communication system and loaded with different control programmes, the hill can take on different expressions, dance to music and interact playfully with people.",
+        "cn": "经艺术家构建出来的光之山丘是有生命的，通过通讯系统的连接及不同控制节目的导入，山可以具有不同的表情，也可以随音乐起舞，还可以与人形成有趣的互动。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Once born, the Hill of Light will never die. As long as there is electricity, it will keep taking on new forms as people create with it, interacting and evolving with us and our surroundings in all kinds of ways.",
+        "cn": "光之山丘这一作品一旦出生，就不会再死去，只要有电的存在，光之山丘就会在人们的创作下不断产生新的形象，并以各种方式与我们及我们所处的环境进行互动和演化。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Technical innovation: the Hill of Light module has been granted a utility model patent and a design patent, with certificate numbers 15647794 and 7145061 respectively.",
+        "cn": "技术创新：光之山丘模组已经申请并获得实用新型专利和外观设计专利，专利证书号分别为第15647794号和第7145061号。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en",
+    "body.6.text.en",
+    "body.7.text.en",
+    "body.8.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

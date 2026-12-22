@@ -248,6 +248,8 @@ describe('T002-7 and T002-8 text', () => {
     ['only a zero-width space', '​', false],
     ['a control character', 'Ho\u0007tel', false],
     ['a line break in a title', 'Fangxia\nHotel', false],
+    ['an HTML entity', 'Fangxia &mdash; Inn', false],
+    ['an ampersand on its own', 'Light & Space', true],
   ])('%s', (_, en, valid) => {
     expect(check((f) => (hotel(f).title = { en, cn: '酒店' })).errors.length === 0).toBe(valid)
   })

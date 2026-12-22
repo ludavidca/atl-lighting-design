@@ -3,3 +3,5 @@ functions/package-lock.json linguist-generated=true -diff
 design/reference/** linguist-generated=true
 app/assets/fonts/** linguist-vendored=true
 functions/test/fixtures/** linguist-generated=true
+scripts/migrate/*.json linguist-generated=true
+tests/fixtures/migrate/** linguist-generated=true

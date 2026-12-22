@@ -1,0 +1,159 @@
+{
+  "slug": "bodu-new-vision",
+  "category": "city-and-landscape",
+  "year": 2025,
+  "title": {
+    "en": "Bodu: New Vision",
+    "cn": "亳都 · 新象"
+  },
+  "location": {
+    "en": "Zhengzhou, China",
+    "cn": "中国郑州"
+  },
+  "cover": {
+    "id": "6e4cbce86e4d1da1",
+    "width": 487,
+    "height": 302
+  },
+  "images": [
+    {
+      "id": "6e4cbce86e4d1da1",
+      "width": 487,
+      "height": 302
+    },
+    {
+      "id": "8ab9c47ab809ff3e",
+      "width": 1920,
+      "height": 1246
+    },
+    {
+      "id": "a2db0f75a837b247",
+      "width": 1080,
+      "height": 1620
+    },
+    {
+      "id": "8e61ab73b3556d16",
+      "width": 581,
+      "height": 765
+    },
+    {
+      "id": "f9b2752567c28fd2",
+      "width": 1080,
+      "height": 1620
+    },
+    {
+      "id": "b8e09030f48dd1be",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "2508ee102dcc3b48",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "2931e2488276a84a",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "ae727d14884c3e7f",
+      "width": 5272,
+      "height": 2962
+    },
+    {
+      "id": "c8726fa148e9c61d",
+      "width": 5272,
+      "height": 2962
+    },
+    {
+      "id": "e062f3cdd3471f89",
+      "width": 5984,
+      "height": 4038
+    },
+    {
+      "id": "fbfc813db88f464c",
+      "width": 5984,
+      "height": 4038
+    },
+    {
+      "id": "cc58c3b4ec583465",
+      "width": 6054,
+      "height": 4041
+    },
+    {
+      "id": "56db42b6b720f3b5",
+      "width": 6074,
+      "height": 9110
+    },
+    {
+      "id": "5ce14e37decdf3c3",
+      "width": 6368,
+      "height": 9552
+    },
+    {
+      "id": "4003d37e6409cff7",
+      "width": 8169,
+      "height": 6127
+    },
+    {
+      "id": "6dd845ca7f439c6c",
+      "width": 8199,
+      "height": 6149
+    },
+    {
+      "id": "573b672ae5fb5855",
+      "width": 8166,
+      "height": 6125
+    },
+    {
+      "id": "cedc79c4df924006",
+      "width": 8161,
+      "height": 6121
+    },
+    {
+      "id": "38993cf17148b8f4",
+      "width": 9445,
+      "height": 5976
+    },
+    {
+      "id": "e91aa56b29ac3a78",
+      "width": 8183,
+      "height": 6098
+    },
+    {
+      "id": "636918cb2d89d2ee",
+      "width": 8256,
+      "height": 6192
+    },
+    {
+      "id": "9b474d62f8096d35",
+      "width": 5088,
+      "height": 3392
+    },
+    {
+      "id": "aab0982d406434c1",
+      "width": 5063,
+      "height": 3364
+    },
+    {
+      "id": "046337194a40d851",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "725a9275fe381976",
+      "width": 8007,
+      "height": 4113
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en"
+  ],
+  "source": [
+    "cn-site",
+    "drive"
+  ]
+}

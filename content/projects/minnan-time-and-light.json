@@ -1,0 +1,129 @@
+{
+  "slug": "minnan-time-and-light",
+  "category": "arts-and-culture",
+  "year": 2025,
+  "title": {
+    "en": "Minnan Time and Light Experience",
+    "cn": "屿见闽南 · 时光幻境"
+  },
+  "location": {
+    "en": "Xiamen, China",
+    "cn": "中国厦门"
+  },
+  "cover": {
+    "id": "ec585500755f10a5",
+    "width": 487,
+    "height": 302
+  },
+  "images": [
+    {
+      "id": "ec585500755f10a5",
+      "width": 487,
+      "height": 302
+    },
+    {
+      "id": "16029d7b3a835098",
+      "width": 1920,
+      "height": 1246
+    },
+    {
+      "id": "57140a99ec2c88c5",
+      "width": 490,
+      "height": 720
+    },
+    {
+      "id": "b0b76f541e84fb3d",
+      "width": 1058,
+      "height": 720
+    },
+    {
+      "id": "c42cca9f1abe9a8a",
+      "width": 3200,
+      "height": 2133
+    },
+    {
+      "id": "0086908636cb1ceb",
+      "width": 959,
+      "height": 720
+    },
+    {
+      "id": "71c49a8bd136ef93",
+      "width": 959,
+      "height": 719
+    },
+    {
+      "id": "1f3924d079f4d706",
+      "width": 11547,
+      "height": 8660
+    },
+    {
+      "id": "a4bc68515ca40ffe",
+      "width": 9160,
+      "height": 5404
+    },
+    {
+      "id": "a02fd5464d5381d6",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "8f1e8ca27d0fda84",
+      "width": 11547,
+      "height": 8660
+    },
+    {
+      "id": "d977df7d904c4cc1",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "84e5f9c8d313fb79",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "96bf5dc068a03859",
+      "width": 11547,
+      "height": 8660
+    },
+    {
+      "id": "a0966de11a3fe498",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "3d6393f0985f2357",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "1e2b4ce5752369dc",
+      "width": 8660,
+      "height": 11547
+    },
+    {
+      "id": "8505654501d0e52f",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "cb72c6c36b442c02",
+      "width": 6654,
+      "height": 5532
+    },
+    {
+      "id": "aac0d8d4fa6eed79",
+      "width": 9552,
+      "height": 6368
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en"
+  ],
+  "source": [
+    "cn-site",
+    "drive"
+  ]
+}

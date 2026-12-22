@@ -15,6 +15,10 @@ export const MESSAGES = {
     en: 'Contains a hidden control character or line break',
     cn: '含有隐藏的控制字符或换行',
   },
+  'html-entity': {
+    en: 'Contains HTML code (like &mdash;): type the character itself',
+    cn: '含有 HTML 代码（如 &mdash;），请直接输入字符',
+  },
   'text-field': { en: 'Not a text field', cn: '不是文本字段' },
   'too-many': { en: 'Too many entries', cn: '条目过多' },
   'too-deep': { en: 'This file is nested too deeply', cn: '文件嵌套层级过深' },

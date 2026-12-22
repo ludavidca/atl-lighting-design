@@ -1,10 +1,12 @@
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import { afterEach, describe, expect, it } from 'vitest'
+import { blank, render } from '../../functions/src/photos/resize.ts'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
 import { referencedImages } from '../../shared/schema/photos.ts'
-import { fetchPhotos, photoFiles, uploadedIds } from './photos.ts'
+import { fetchPhotos, photoFiles, sample, uploadedIds } from './photos.ts'
 
 const used = { id: 'used', width: 1200, height: 800 }
 const content = {
@@ -76,6 +78,31 @@ describe('build photo fetch', () => {
     await fetchPhotos(referencedImages(content), { kind: 'samples' }, cache, out)
 
     for (const name of photoFiles(used)) expect(existsSync(join(out, 'used', name))).toBe(true)
+  })
+
+  it('makes samples with the same files, sizes and meta as resizing a real photo, without a full-size image', async () => {
+    const edited = {
+      id: 'edited',
+      width: 3000,
+      height: 2001,
+      rotate: 90 as const,
+      crop: { x: 10, y: 20, width: 1900, height: 2700 },
+    }
+    const real = await render(await blank(3000, 2001, '#808080'), edited)
+    const made = new Map(await sample(edited))
+    const size = async (data: Buffer | undefined) => {
+      const { width, height } = await sharp(data).metadata()
+      return [width, height]
+    }
+
+    expect([...made.keys()].sort()).toEqual(photoFiles(edited).sort())
+    for (const file of real.files)
+      expect(await size(made.get(file.name))).toEqual(await size(file.data))
+    expect(JSON.parse(String(made.get('meta.json')))).toMatchObject({ width: 1900, height: 2700 })
+    expect(real.meta).toMatchObject({ width: 1900, height: 2700 })
+
+    const huge = new Map(await sample({ id: 'huge', width: 30_000, height: 20_000 }))
+    expect(await size(huge.get('2560.webp'))).toEqual([2560, 1707])
   })
 
   it('counts a photo as uploaded once its sizes are made', async () => {

@@ -1,0 +1,103 @@
+{
+  "slug": "bacheng-town",
+  "category": "city-and-landscape",
+  "year": 2019,
+  "title": {
+    "en": "Bacheng Town",
+    "cn": "昆山昆曲小镇"
+  },
+  "location": {
+    "en": "Kunshan, China",
+    "cn": "中国昆山"
+  },
+  "description": {
+    "en": "Bacheng Town, located in Kunshan City, Jiangsu Province, is the home of the famous Kun Opera. The Old Street in Bacheng, which was built in the Qing Dynasty, not only connects many landmark buildings in the ancient town, but also captures the inheritance and development of Kun Opera. The landscape lighting design and implementation of the Old Street not only restores the history of the town, but also allows visitors to experience the cultural atmosphere of the Kun Opera. Light is projected on white walls naturally, creating a traditional Chinese painting. The warm color temperature lighting highlights the beautiful texture of the wooden building, while emphasizing the extravagant composition of the skyline. Lighting with a variety of colors is used to graze and highlight the stone, wood, bricks of bridges, embankments, pavilions, and pagoda on multiple levels to express the night of the old street with a more dramatic Kun Opera scene.",
+    "cn": "位于江苏省苏州市昆山巴城镇是昆曲小镇，立足昆曲文脉传承和艺术保护，大力实施“昆曲”融合战略，利用昆曲元素带动相关产业、促进文化消费，在中国昆曲的发源地打造一个全国戏曲艺术交流体验的新乐园、一个文化产业创业创新的新平台、一个文化旅游农业融合发展的新样本。融入昆曲、生态、水乡等元素，精心打造“汀上古韵”等一批生态民宿，鼓励老街居民更新改造民居，发展特色民宿经济；推出昆曲服务，通过昆曲体验馆、昆曲主题邮局等，让游客感受昆曲源乡的文化氛围。\n\n灯光则还原老街的历史感，更为生活化，结合景观照明，使光影投入白墙之上，自然的形成光影画卷。木构则用低色温突显建筑的肌理之美，同时也能重点体现天际线的构成。通过体现石、木、砖、多层次的质感和色彩，颜色的穿插及互补，将昆曲老街的夜间体现的更有“烟火气”。"
+  },
+  "cover": {
+    "id": "097ed0552c89e09d",
+    "width": 1600,
+    "height": 1069
+  },
+  "images": [
+    {
+      "id": "097ed0552c89e09d",
+      "width": 1600,
+      "height": 1069
+    },
+    {
+      "id": "08baafb7b3aac240",
+      "width": 1600,
+      "height": 1069
+    },
+    {
+      "id": "a41ccb6bb8e32491",
+      "width": 1065,
+      "height": 1600
+    },
+    {
+      "id": "84f4251c00beb307",
+      "width": 1600,
+      "height": 1069
+    },
+    {
+      "id": "c1850cb45972b698",
+      "width": 1600,
+      "height": 1064
+    },
+    {
+      "id": "4834ee40909e1948",
+      "width": 1600,
+      "height": 1118
+    },
+    {
+      "id": "5819890860940ed2",
+      "width": 1600,
+      "height": 1064
+    },
+    {
+      "id": "038961ab842c28e4",
+      "width": 1600,
+      "height": 1057
+    },
+    {
+      "id": "7ca29c41a2e84b6c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "8740502d50442deb",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9877724262d1c865",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "3b4697d3483d235e",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "21ea1c197a88dd18",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "1be946f1d50a1523",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

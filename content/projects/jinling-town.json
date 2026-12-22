@@ -1,0 +1,93 @@
+{
+  "slug": "jinling-town",
+  "category": "city-and-landscape",
+  "year": 2020,
+  "title": {
+    "en": "Jinling Town",
+    "cn": "金陵小镇"
+  },
+  "location": {
+    "en": "Nanjing, China",
+    "cn": "中国南京"
+  },
+  "description": {
+    "en": "Located in Nanjing, China, as the initial phase of Jinling Town, Yan Ji Li is a tourist attraction that reproduces the cultural and architectural legacies of ancient China. The theme park contains Six-Dynasties-style buildings, which include a museum, a hotel, a traditional street market, gardens, creeks, and ponds. The interior and exterior of the buildings, the day and night scenes of the streets, and the landscapes are creatively designed to immerse visitors in the rich culture and elegant lifestyle of the Six Dynasties.",
+    "cn": "金陵小城位于牛首山西入口，紧邻南京绕越高速牛首山出口，牛首大道穿境而过，整体规划面积5平方公里，总建筑面积78万平方米，总投资约100亿元。其中燕集里集里作为金陵小城“八里”之一，是金陵小城的先导区，也是整个项目的样板和精华，面积约2.2万平方米。金陵小城塑造南京文化新形象新名片，形成南京文化旅游新门户，打造旷世风雅的金陵文化，构建中国文旅小镇新典范。\n\n燕集里区域包含文心馆、邻曲巷及片矶巷、夕霏台、满庭芳等在内的功能建筑群，作为总体策划中主街区的一个单元，集合了文化景点、精品客栈、商业零售、餐饮服务、展览演艺等多种业态，商街、场馆、苑邸、楼阁等多种空间体验，有水景、山景、园景、院景等多种形式的景观空间，自成体系，形成一个小而美的具备完整体验的游览区。\n\n灯光设计主题为“古往至今，再现金陵古镇风雅”，旨在打造金陵风雅之光、古韵之光，在营造热闹的商业氛围的同时，更强调舒适、富有画面感的效果呈现，突出金陵小城的风雅之韵、玲珑之美。"
+  },
+  "cover": {
+    "id": "2df4644e2ec947fa",
+    "width": 2560,
+    "height": 1615
+  },
+  "images": [
+    {
+      "id": "2df4644e2ec947fa",
+      "width": 2560,
+      "height": 1615
+    },
+    {
+      "id": "6249144e0f00eb53",
+      "width": 2560,
+      "height": 1707
+    },
+    {
+      "id": "2f3df72d5020f1a6",
+      "width": 1600,
+      "height": 1093
+    },
+    {
+      "id": "01a2a09810ee85f6",
+      "width": 8007,
+      "height": 6070
+    },
+    {
+      "id": "b4bd9bdad5f9e905",
+      "width": 6694,
+      "height": 4463
+    },
+    {
+      "id": "4b9f8077a7b2d8f0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "aec62beb92630f78",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f3b6a3294ef97b51",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "7b4852377c940850",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "2c002b118e79e0af",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "80412d3ee1fa34d8",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "fc93a7712d42e46d",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

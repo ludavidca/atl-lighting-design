@@ -1,0 +1,57 @@
+{
+  "slug": "three-projects-win-17th-cies-awards",
+  "date": "2022-07-29",
+  "title": {
+    "en": "Good News: Three of Our Projects Win the 17th CIES China Lighting Awards",
+    "cn": "喜讯！我司三个项目均荣获第17届中照照明奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The CIES China Lighting Awards, established by the China Illuminating Engineering Society (CIES) and officially approved by the National Office for Science and Technology Awards, are the only awards in China's lighting field.",
+        "cn": "中照照明奖是由中国照明学会设立，国家科技奖励办公室正式批准的中国照明领域唯一奖项。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Announced publicly from 22 July to 5 August 2022, our projects:",
+        "cn": "2022年7月22日至2022年8月5日公示，我司项目："
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "1. “Night-time lighting for Jinling Town · Yanjili, Nanjing, Jiangsu” won First Prize at the 17th CIES China Lighting Awards;",
+        "cn": "1、“江苏省南京市金陵小城•燕集里夜景照明工程”荣获第17届中照照明奖一等奖；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "2. “Interior lighting for Nishan Auditorium, Jining, Shandong” won Second Prize at the 17th CIES China Lighting Awards;",
+        "cn": "2、“山东省济宁市尼山会堂室内照明工程”荣获第17届中照照明奖二等奖“；"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "3. “Night-time lighting for the Wuxiang International Entrepreneurship Town Construction Project (City God Temple Cultural Quarter), Lishui District, Nanjing, Jiangsu” won Second Prize at the 17th CIES China Lighting Awards.",
+        "cn": "3、“江苏省南京市溧水区无想国际创业小镇建设工程（城隍庙文化街区）夜景照明工程”荣获第17届中照照明奖二等奖。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}
