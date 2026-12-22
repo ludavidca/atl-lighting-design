@@ -1,0 +1,146 @@
+.editor .vpn {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s3);
+  border-radius: var(--r-l);
+  background: var(--fill-2);
+}
+.editor .vpn .ic {
+  width: 24px;
+  height: 24px;
+}
+.editor .help .where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin: 0 0 var(--s4);
+}
+.editor .help .where dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.editor .help .where dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.editor .helpgrid {
+  columns: 2 340px;
+  column-gap: var(--s3);
+}
+.editor .helpgrid .sec {
+  break-inside: avoid;
+}
+.editor .helpgrid h3 {
+  margin-bottom: 10px;
+}
+.editor .helpgrid ol {
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  color: var(--ink-2);
+}
+.editor .helpgrid li + li {
+  margin-top: 6px;
+}
+.editor main > .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.editor main > .acts + .head {
+  margin-top: var(--s4);
+}
+.editor .help-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html:has(.help-sheet),
+  html:has(.help-sheet) body {
+    background: #fff;
+    color-scheme: light;
+  }
+  .editor:has(.help-sheet) {
+    --bg: #fff;
+    --ink: #111;
+    --ink-3: #555;
+    color-scheme: light;
+    font-size: 11.5pt;
+  }
+  .editor .side,
+  .editor .top,
+  .editor .banner,
+  .editor .head,
+  .editor main > .acts,
+  .editor .print-hide {
+    display: none;
+  }
+  .editor .page {
+    margin: 0;
+  }
+  .editor main.narrow {
+    padding: 0;
+    max-width: none;
+  }
+  .editor .help-sheet {
+    display: block;
+  }
+  .editor .help-sheet h1 {
+    margin-bottom: 3mm;
+    font-size: 21pt;
+  }
+  .editor .help-sheet .vpn {
+    padding: 4mm 5mm;
+    border-radius: 4mm;
+    background: #111;
+    color: #fff;
+    font-size: 15pt;
+    print-color-adjust: exact;
+  }
+  .editor .help-sheet .vpn .ic {
+    display: none;
+  }
+  .editor .help-sheet .blanks {
+    display: flex;
+    gap: 8mm;
+    margin: 4mm 0;
+  }
+  .editor .help-sheet .blanks p {
+    flex: 1;
+    padding-bottom: 1mm;
+    border-bottom: 1px solid #999;
+    overflow-wrap: anywhere;
+  }
+  .editor .help-sheet .helpgrid {
+    columns: 2;
+    column-gap: 8mm;
+  }
+  .editor .help-sheet .sec {
+    padding: 0;
+    margin-bottom: 4.5mm;
+    background: none;
+  }
+  .editor .help-sheet h3 {
+    margin-bottom: 1mm;
+    font-size: 12.5pt;
+  }
+  .editor .help-sheet ol {
+    padding-left: 5mm;
+    color: inherit;
+  }
+  .editor .help-sheet li + li {
+    margin-top: 0;
+  }
+  .editor .help-sheet .love {
+    margin-top: 3mm;
+    font-size: inherit;
+    text-align: center;
+  }
+}
