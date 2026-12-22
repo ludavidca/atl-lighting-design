@@ -24,7 +24,13 @@
   "designer": {
     "name": { "en": "Richard Wang", "cn": "汪建平" },
     "role": { "en": "Founder and chief designer", "cn": "创始人兼总设计师" },
-    "bio": { "en": "Founder and design director.", "cn": "创始人兼总设计师。" },
+    "bio": [{ "en": "Founder and design director.", "cn": "创始人兼总设计师。" }],
+    "positions": [
+      {
+        "organisation": { "en": "Shanghai Illuminating Engineering Society", "cn": "上海市照明学会" },
+        "title": { "en": "Council member", "cn": "理事" }
+      }
+    ],
     "photo": { "id": "0f6e2a8c4b1d7953", "width": 2500, "height": 1000, "focus": { "x": 0.5, "y": 0.3 } },
     "caption": { "en": "Richard Wang (centre) with our principal designers", "cn": "汪建平（中）与主创设计师" }
   }

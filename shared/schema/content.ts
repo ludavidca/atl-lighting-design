@@ -169,7 +169,8 @@ export const home = z.strictObject({
   designer: z.strictObject({
     name: text,
     role: text.optional(),
-    bio: prose,
+    bio: list(text, 50),
+    positions: list(z.strictObject({ organisation: text, title: text }), 50),
     photo: image.optional(),
     caption: text.optional(),
   }),
