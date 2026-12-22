@@ -22,6 +22,7 @@
     "location": "Location",
     "year": "Year",
     "awards": "Awards",
+    "chineseToCome": "Chinese text to come",
     "previous": "Previous project",
     "next": "Next project"
   },

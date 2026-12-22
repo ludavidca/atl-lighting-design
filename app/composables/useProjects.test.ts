@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { project as projectRule } from '../../shared/schema/content'
 import han from '../../tests/fixtures/content/projects/han-culture-museum.json'
 import {
+  arrivedFrom,
   chosenCategory,
   inCategory,
   neighbours,
   orderProjects,
+  pagerNeighbours,
   projectAwards,
   projectIndex,
   projectPage,
   shownCategories,
+  categoryButtonName,
+  tileEdges,
+  tilePlace,
   tileSizes,
+  tileTitle,
 } from './useProjects'
 
 const project = (slug: string, year?: number, category = 'hospitality') => ({
@@ -87,6 +93,37 @@ describe('previous and next', () => {
   })
 })
 
+describe('pager and back link', () => {
+  const base = projectRule.parse(han)
+  const list = [
+    { ...base, slug: 'a', category: 'arts' },
+    { ...base, slug: 'b', category: 'hospitality' },
+    { ...base, slug: 'c', category: 'arts' },
+    { ...base, slug: 'd', category: 'arts' },
+  ]
+
+  it('stays inside the remembered category only when you came from Projects', () => {
+    const page = projectPage(list, categories, undefined, 'c')
+    if (!page) throw new Error('no page')
+    const near = (origin: 'projects' | 'awards', remembered: string | null) => {
+      const found = pagerNeighbours(page, origin, remembered)
+      return [found.previous?.slug, found.next?.slug]
+    }
+    expect(near('projects', 'arts')).toEqual(['a', 'd'])
+    expect(near('projects', null)).toEqual(['b', 'd'])
+    expect(near('projects', 'hospitality')).toEqual(['b', 'd'])
+    expect(near('awards', 'arts')).toEqual(['b', 'd'])
+  })
+
+  it('knows you came from Awards, and keeps that while you step between projects', () => {
+    expect(arrivedFrom('/awards', 'projects')).toBe('awards')
+    expect(arrivedFrom('/cn/awards?x=1', 'projects')).toBe('awards')
+    expect(arrivedFrom('/projects/b', 'awards')).toBe('awards')
+    expect(arrivedFrom('/projects?category=arts', 'awards')).toBe('projects')
+    expect(arrivedFrom(null, 'awards')).toBe('projects')
+  })
+})
+
 describe('tile layout', () => {
   it('fills groups of five with one big tile, alternating sides, and closes the last group', () => {
     expect(tileSizes(10)).toEqual([
@@ -103,6 +140,41 @@ describe('tile layout', () => {
     ])
     expect(tileSizes(1)).toEqual(['full'])
     expect(tileSizes(8).slice(5)).toEqual(['big', 'wide', 'wide'])
+  })
+
+  it('marks the tiles that touch the left edge of the screen', () => {
+    const left = (count: number) => tileEdges(count).flatMap((edge, i) => (edge ? [i] : []))
+    expect(left(10)).toEqual([0, 6, 8])
+    expect(left(13)).toEqual([0, 6, 8, 10])
+    expect(left(21)).toEqual([0, 6, 8, 10, 16, 18, 20])
+  })
+})
+
+describe('tile labels', () => {
+  it('keeps a closing numeral with the word before it', () => {
+    expect(tileTitle('Huishan Ancient Town Phase II', 'en')).toBe(
+      'Huishan Ancient Town Phase\u00a0II',
+    )
+    expect(tileTitle('Hall 3', 'en')).toBe('Hall\u00a03')
+    expect(tileTitle('Village Inn', 'en')).toBe('Village Inn')
+  })
+
+  it('keeps each Chinese word, and a short bracketed name, on one line', () => {
+    expect(tileTitle('厦门屿见时光', 'cn').replaceAll('\u2060', '')).toBe('厦门屿见时光')
+    expect(tileTitle('厦门屿见时光', 'cn')).toContain('厦\u2060门')
+    expect(tileTitle('《山水》展厅', 'cn')).toContain('《\u2060山\u2060水\u2060》')
+  })
+
+  it('joins place and year with a dot that stays with the place', () => {
+    expect(tilePlace(['Wuxi, China', 2025])).toBe('Wuxi, China\u00a0· 2025')
+    expect(tilePlace(['Wuxi, China', undefined])).toBe('Wuxi, China')
+  })
+})
+
+describe('category button', () => {
+  it('names the open category after the label, with each language’s colon', () => {
+    expect(categoryButtonName('Category', 'All', 'en')).toBe('Category: All')
+    expect(categoryButtonName('类别', '全部', 'cn')).toBe('类别：全部')
   })
 })
 
@@ -147,6 +219,11 @@ describe('awards on a project', () => {
     ])
     expect(projectAwards(awards, 'q', 'en')).toEqual([])
   })
+
+  it('shows only the year, with its unit, in Chinese', () => {
+    expect(projectAwards(awards, 'p', 'cn').map((line) => line.note)).toEqual(['2020年', '2019年'])
+  })
+
   it('builds a project page with its neighbours, category name and awards in both languages', () => {
     const base = projectRule.parse(han)
     const list = ['o', 'p', 'q'].map((slug) => ({ ...base, slug, category: 'arts' }))

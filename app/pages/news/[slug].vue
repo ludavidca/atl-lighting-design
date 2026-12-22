@@ -36,7 +36,7 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
         <h1>{{ title }}</h1>
         <p class="date">{{ newsDate(found.story.date, lang) }}</p>
       </header>
-      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority />
+      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority strip="row" />
       <div class="body">
         <template v-for="(block, n) in found.story.body" :key="n">
           <p v-if="block.type === 'paragraph'">{{ block.text[lang] }}</p>

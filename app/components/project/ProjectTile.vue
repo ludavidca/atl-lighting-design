@@ -9,6 +9,7 @@ defineProps<{
   place: string
   cover: Image
   size: TileSize
+  edge: boolean
   sizes: string
   priority: boolean
   carried: boolean
@@ -17,7 +18,7 @@ defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <NuxtLink :to="to" class="tile" :class="[size, { carried }]" @click="$emit('open')">
+  <NuxtLink :to="to" class="tile" :class="[size, { carried, edge }]" @click="$emit('open')">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
     <span class="label" :style="{ '--name': `name-${slug}` }">
       <span class="name">{{ title }}</span>
@@ -81,7 +82,17 @@ html[data-names='in'] .label {
 .big .label,
 .big-right .label,
 .full .label {
-  padding: 110px var(--s5) var(--s4) var(--pad);
+  padding: 110px var(--s5) var(--s4);
+}
+
+@media (min-width: 761px) {
+  .edge .label {
+    padding-left: var(--pad);
+  }
+
+  :lang(zh-Hans) .place {
+    letter-spacing: 0.05em;
+  }
 }
 
 .name {
@@ -106,7 +117,18 @@ html[data-names='in'] .label {
   display: block;
   margin-top: var(--s2);
   color: var(--ink-2);
-  letter-spacing: 0.1em;
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+}
+
+.tile:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
 }
 
 .tile:hover .name,
@@ -129,6 +151,7 @@ html[data-names='in'] .label {
 
   .label {
     padding: var(--s6) 12px 12px;
+    background: linear-gradient(rgb(8 8 10 / 0), rgb(8 8 10 / 0.72) 55%, rgb(8 8 10 / 0.9));
   }
 
   .name {

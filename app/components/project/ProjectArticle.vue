@@ -9,6 +9,7 @@ const props = defineProps<{
   category: Text | undefined
   awards: AwardLine[]
   backTo: string
+  backLabel?: string
   previous: PagerLink | undefined
   next: PagerLink | undefined
 }>()
@@ -22,13 +23,14 @@ const paragraphs = computed(
       .map((text) => text.trim())
       .filter(Boolean) ?? [],
 )
+const missing = computed(() => locale.value === 'cn' && !paragraphs.value.length)
 </script>
 
 <template>
   <article class="project-page">
     <PageColumn>
       <NuxtLink class="back" :to="backTo">
-        <i aria-hidden="true" />{{ t('nav.projects') }}
+        <i aria-hidden="true" />{{ backLabel ?? t('nav.projects') }}
       </NuxtLink>
       <h1>{{ title }}</h1>
       <MediaViewer
@@ -62,6 +64,9 @@ const paragraphs = computed(
       <template v-if="paragraphs.length" #body>
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
       </template>
+      <template v-else-if="missing" #body>
+        <p class="missing">{{ t('projects.chineseToCome') }}</p>
+      </template>
     </PageColumn>
     <PageColumn v-if="previous && next" class="pager">
       <ProjectPager :label="t('nav.projects')" :previous="previous" :next="next" />
@@ -71,14 +76,14 @@ const paragraphs = computed(
 
 <style scoped>
 .project-page {
-  padding-top: 80px;
+  padding-top: 72px;
 }
 
 .back {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: var(--s2);
+  min-height: 44px;
   color: var(--ink-3);
   font-size: var(--fs-small);
   transition: color 200ms var(--soft);
@@ -86,6 +91,10 @@ const paragraphs = computed(
 
 .back:hover {
   color: var(--hi);
+}
+
+.back:focus-visible {
+  outline-offset: 4px;
 }
 
 .back i {
@@ -112,6 +121,16 @@ h1 {
   margin-bottom: var(--s3);
 }
 
+.award:last-child {
+  margin-bottom: 0;
+}
+
+.project-page .body .missing {
+  color: var(--ink-3);
+  font-size: var(--fs-body);
+  line-height: 1.8;
+}
+
 .award small {
   display: block;
   margin-top: 2px;
@@ -127,10 +146,6 @@ h1 {
 @media (max-width: 760px) {
   .project-page {
     padding-top: var(--s7);
-  }
-
-  .back {
-    margin-bottom: 12px;
   }
 
   h1 {
