@@ -158,10 +158,6 @@ button {
   background: var(--bg);
 }
 
-.js .site {
-  animation: fade-in 0.3s ease backwards;
-}
-
 .site-main,
 .site-footer {
   transition: opacity var(--change) var(--out);

@@ -1,200 +1,261 @@
 import { expect, test, type Page } from '@playwright/test'
 import { viewportWidth } from './support/layout'
-import { recordTransition } from './support/transitions'
+import { find, OUT, recordMotion, settled, SOFT, type Motion } from './support/motion'
 import { DEV } from './support/servers'
 
-const still = { header: '.site > .site-header .logo' }
-const photos = ['[data-reveal] img']
-const firstPhoto = ['[data-reveal]:first-child img']
-const PAGE_CHANGE = 540
-const REVEAL_ARRIVAL = { expectedMs: 600, slackMs: 450, throughDark: true }
-const SLOW_PHOTO = 1200
-const SCRIPTS_NEVER_COME = 3000
-
-async function warm(page: Page) {
-  await page.goto(`${DEV}/dev/reveal`)
-  await page.goto(`${DEV}/dev/components`)
-  await page.waitForLoadState('networkidle')
+declare global {
+  interface Window {
+    langAt?: number
+  }
 }
 
-const openReveal = (page: Page) => page.locator('.site-main a.link[href$="/dev/reveal"]').click()
+const FRAME = 40
+const page$ = /^(main#main|footer\.site-footer)/
+
+const idle = (page: Page) =>
+  page.waitForFunction(
+    () => !document.documentElement.matches('.leaving, .direct, .relanging, .vt-page'),
+  )
+
+const headerLink = (page: Page, path: string) =>
+  page.locator(`.site > .site-header .nav a[href$="${path}"]`)
+
+async function go(page: Page, path: string, url: RegExp) {
+  await headerLink(page, path).click()
+  await expect(page).toHaveURL(url)
+  await idle(page)
+}
+
+const fades = (list: Motion[]) =>
+  list.filter((m) => m.property === 'opacity' && page$.test(m.target))
+const unmoved = (list: Motion[]) =>
+  list.filter((m) => m.property !== 'color' && !page$.test(m.target))
+const pseudo = (list: Motion[], name: string) =>
+  list.filter((m) => m.pseudo === `::view-transition-${name}` && m.target.includes('vt-page'))
+
+const fadeOut = { property: 'opacity', from: '1', to: '0', duration: 160, delay: 0, easing: SOFT }
+const fadeIn = { property: 'opacity', from: '0', to: '1', duration: 320, delay: 0, easing: OUT }
+
+async function open(page: Page, path: string) {
+  await page.goto(path)
+  await page.waitForLoadState('networkidle')
+  await settled(page)
+}
+
+const isPhone = (page: Page) => viewportWidth(page) < 761
+
+async function switchLanguage(page: Page) {
+  if (isPhone(page)) {
+    await page.locator('.site > .site-header .burger').click()
+    await expect(page.locator('dialog[open]')).toBeVisible()
+    await settled(page)
+  }
+  await page
+    .locator(
+      isPhone(page) ? 'dialog[open] .language-switch' : '.site > .site-header .language-switch',
+    )
+    .first()
+    .click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await idle(page)
+}
 
 test.describe('page changes', () => {
-  test('T003-3 a page change and the way back fade out and in through the background, the header staying', async ({
+  test('a page change fades the page out quickly, then in, while the header stays', async ({
     page,
-  }, testInfo) => {
-    await warm(page)
-    const link = page.locator('.site-main a.link')
-    await link.scrollIntoViewIfNeeded()
-    const there = await recordTransition(
-      page,
-      () => link.click(),
-      { ...REVEAL_ARRIVAL, still },
-      testInfo,
-    )
-    await expect(page).toHaveURL(/dev\/reveal/)
-    expect(there).toEqual([])
-    await page.waitForFunction(() => [...document.images].every((image) => image.complete))
-    await link.scrollIntoViewIfNeeded()
-    const back = await recordTransition(
-      page,
-      () => link.click(),
-      { expectedMs: PAGE_CHANGE, still, throughDark: true },
-      testInfo,
-    )
-    await expect(page).toHaveURL(/dev\/components/)
-    expect(back).toEqual([])
+  }) => {
+    await open(page, '/contact')
+    const list = await recordMotion(page, () => go(page, '/projects', /\/projects$/))
+    for (const part of ['main#main', 'footer.site-footer']) {
+      const [out, back, ...more] = find(list, part, 'opacity')
+      expect(out).toMatchObject(fadeOut)
+      expect(back).toMatchObject(fadeIn)
+      expect(more).toEqual([])
+      expect(back.start - out.start).toBeGreaterThanOrEqual(160 + 60 - FRAME)
+    }
+    expect(unmoved(list)).toEqual([])
+  })
+
+  test('News and Awards arrive by themselves after the page fades out', async ({ page }) => {
+    await open(page, '/contact')
+    for (const [path, url] of [
+      ['/news', /\/news$/],
+      ['/awards', /\/awards$/],
+    ] as const) {
+      const list = await recordMotion(page, () => go(page, path, url))
+      expect(find(list, 'main#main', 'opacity')).toEqual([expect.objectContaining(fadeOut)])
+      expect(find(list, 'footer.site-footer', 'opacity')).toEqual([
+        expect.objectContaining(fadeOut),
+      ])
+    }
+  })
+
+  test('opening a project carries its photo onto the page, and going back carries it home', async ({
+    page,
+  }) => {
+    await open(page, '/projects')
+    const opening = await recordMotion(page, async () => {
+      await page.locator('.site-main a[href*="/projects/"]:has(img)').first().click()
+      await expect(page).toHaveURL(/\/projects\/[^/]+$/)
+      await idle(page)
+    })
+    const travel = { duration: 640, delay: 0, easing: OUT }
+    expect(pseudo(opening, 'group(carry)')).toEqual([expect.objectContaining(travel)])
+    expect(pseudo(opening, 'new(root)')).toEqual([
+      expect.objectContaining({ ...fadeIn, property: 'fade-in' }),
+    ])
+    expect(pseudo(opening, 'old(root)')).toEqual([])
+    expect(fades(opening)).toEqual([])
+
+    const back = await recordMotion(page, async () => {
+      await page.locator('.site-main a.back').click()
+      await expect(page).toHaveURL(/\/projects$/)
+      await idle(page)
+    })
+    expect(pseudo(back, 'group(carry)')).toEqual([expect.objectContaining(travel)])
+    expect(fades(back)).toEqual([])
   })
 
   test(
-    'the language switch fades the words out and in, and the header stays',
+    'the language switch fades the words out and back, changing language once they are gone',
     { tag: '@phone' },
-    async ({ page }, testInfo) => {
-      await warm(page)
-      const phone = viewportWidth(page) < 761
-      if (phone) {
-        await page.locator('.site > .site-header .burger').click()
-        await expect(page.locator('dialog[open]')).toBeVisible()
-      }
-      const problems = await recordTransition(
-        page,
-        () =>
-          page
-            .locator(
-              phone ? 'dialog[open] .language-switch' : '.site > .site-header .language-switch',
-            )
-            .first()
-            .click(),
-        { expectedMs: PAGE_CHANGE, still: phone ? {} : still, throughDark: true },
-        testInfo,
+    async ({ page }) => {
+      await open(page, '/news')
+      const list = await recordMotion(page, async () => {
+        await page.evaluate(() => {
+          const origin = window.__motion?.origin ?? 0
+          new MutationObserver(() => {
+            window.langAt ??= performance.now() - origin
+          }).observe(document.documentElement, { attributeFilter: ['lang'] })
+        })
+        await switchLanguage(page)
+      })
+      const [out, back] = find(list, 'div.site', 'color')
+      expect(out).toMatchObject({ duration: 160, easing: OUT, to: 'rgba(0, 0, 0, 0)' })
+      expect(back).toMatchObject({ duration: 320, easing: OUT, from: 'rgba(0, 0, 0, 0)' })
+      const langAt = await page.evaluate(() => window.langAt ?? 0)
+      expect(langAt).toBeGreaterThanOrEqual(out.start + 160 - FRAME)
+      expect(back.start).toBeGreaterThan(langAt)
+      expect(fades(list)).toEqual([])
+      expect(list.filter((m) => /^(img|picture)/.test(m.target) && m.property !== 'color')).toEqual(
+        [],
       )
-      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-      expect(problems).toEqual([])
     },
   )
 
-  test('two quick clicks end on the page asked for, without a flash', async ({
-    page,
-  }, testInfo) => {
-    await warm(page)
-    const link = page.locator('.site-main a.link')
-    await link.scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
-      page,
-      async () => {
-        await link.evaluate((a: HTMLAnchorElement) => {
-          a.click()
-          a.click()
-        })
-      },
-      { ...REVEAL_ARRIVAL, still, tailMs: 1200, timed: false },
-      testInfo,
-    )
-    await expect(page).toHaveURL(/dev\/reveal/)
-    expect(await page.evaluate(() => window.scrollY)).toBe(0)
-    expect(problems).toEqual([])
+  test('a link to the page already open scrolls to the top without a fade', async ({ page }) => {
+    await open(page, '/news')
+    await page.evaluate(() => {
+      window.scrollTo(0, 60)
+    })
+    await page.waitForFunction(() => window.scrollY === 60)
+    const list = await recordMotion(page, async () => {
+      await headerLink(page, '/news').click()
+      await page.waitForFunction(() => window.scrollY === 0)
+    })
+    await expect(page).toHaveURL(/\/news$/)
+    expect(fades(list)).toEqual([])
   })
 
-  test('Back during a page change returns cleanly', async ({ page }, testInfo) => {
-    await warm(page)
-    const link = page.locator('.site-main a.link')
-    await link.hover()
-    const problems = await recordTransition(
-      page,
-      async () => {
-        await link.click()
-        await expect(page).toHaveURL(/dev\/reveal/)
-        await page.goBack()
-      },
-      {
-        expectedMs: PAGE_CHANGE,
-        still,
-        tailMs: 1200,
-        timed: false,
-        throughAnotherPage: true,
-        throughDark: true,
-      },
-      testInfo,
-    )
-    await expect(page).toHaveURL(/dev\/components/)
-    expect(problems).toEqual([])
+  test('two quick clicks end on the page asked for, at the top and fully shown', async ({
+    page,
+  }) => {
+    await open(page, '/contact')
+    await headerLink(page, '/projects').evaluate((a: HTMLAnchorElement) => {
+      a.click()
+      a.click()
+    })
+    await expect(page).toHaveURL(/\/projects$/)
+    await idle(page)
+    await settled(page)
+    await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('Back during a page change returns to a fully shown page', async ({ page }) => {
+    await open(page, '/contact')
+    await headerLink(page, '/projects').click()
+    await expect(page).toHaveURL(/\/projects$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/contact$/)
+    await idle(page)
+    await settled(page)
+    await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+    await expect(page.locator('footer.site-footer')).toHaveCSS('opacity', '1')
+  })
+
+  test('with reduced motion a page change and the language switch happen at once', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, '/contact')
+    expect(await recordMotion(page, () => go(page, '/projects', /\/projects$/))).toEqual([])
+    expect(await recordMotion(page, () => switchLanguage(page))).toEqual([])
   })
 })
 
 test.describe('loading', () => {
-  test('first load comes up without a flash and photos arrive', async ({ page }, testInfo) => {
-    await page.setContent('<body style="margin:0;background:#0b0b0d">')
-    const problems = await recordTransition(
-      page,
-      () => page.goto(`${DEV}/dev/reveal`),
-      { expectedMs: 1200, photos, tailMs: 1500 },
-      testInfo,
+  const parts = '[data-reveal] > *'
+  const photos = '[data-reveal] > :is(img, [data-reveal-photo])'
+  const openReveal = async (page: Page) => {
+    await page.locator('.site-main a.link[href$="/dev/reveal"]').click()
+    await expect(page).toHaveURL(/dev\/reveal/)
+  }
+  const allShown = async (page: Page) => {
+    await expect(page.locator('[data-reveal-root][data-revealed]')).toBeAttached()
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete))
+    await settled(page)
+    return page.evaluate(
+      (selector) =>
+        [...document.querySelectorAll(selector)].every(
+          (el) => getComputedStyle(el).opacity === '1',
+        ),
+      parts,
     )
-    expect(problems).toEqual([])
+  }
+
+  test('the first load ends with every photo and line fully shown', async ({ page }) => {
+    await page.goto(`${DEV}/dev/reveal`)
+    expect(await allShown(page)).toBe(true)
   })
 
   for (const path of ['/dev/reveal', '/news'])
     test(`before any script runs ${path} paints in low light, and lifts by itself if scripts never come`, async ({
       page,
-    }, testInfo) => {
+    }) => {
       await page.route('**/_nuxt/*.js', (route) => route.abort())
       await page.goto(`${DEV}${path}`)
-      await page.waitForFunction(
-        (selector) => document.querySelector<HTMLImageElement>(selector)?.complete,
-        firstPhoto[0],
-      )
-      await page.setContent('<body style="margin:0;background:#0b0b0d">')
-      const problems = await recordTransition(
-        page,
-        () => page.goto(`${DEV}${path}`),
-        {
-          expectedMs: SCRIPTS_NEVER_COME,
-          photos: firstPhoto,
-          tailMs: 1000,
-          timed: false,
-          startsInLowLight: true,
-        },
-        testInfo,
-      )
-      expect(problems).toEqual([])
+      const photo = page.locator(photos).first()
+      await expect(photo).toHaveCSS('opacity', '0.22')
+      await settled(page)
+      await expect(page.locator(parts).first()).toHaveCSS('opacity', '1')
+      await expect(photo).toHaveCSS('opacity', '1')
     })
 
-  test('slow photos wait in low light over their placeholders, then arrive', async ({
-    page,
-  }, testInfo) => {
-    await warm(page)
+  test('slow photos wait in low light, then arrive', async ({ page }) => {
+    await page.goto(`${DEV}/dev/components`)
+    await page.waitForLoadState('networkidle')
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
     await page.route('**/photos/**', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, SLOW_PHOTO))
+      await held
       await route.continue()
     })
-    await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
-      page,
-      () => openReveal(page),
-      {
-        expectedMs: SLOW_PHOTO + REVEAL_ARRIVAL.expectedMs,
-        slackMs: SLOW_PHOTO,
-        throughDark: true,
-        still,
-        photos,
-        tailMs: 1200,
-      },
-      testInfo,
-    )
-    expect(problems).toEqual([])
+    await openReveal(page)
+    await expect(page.locator('h1')).toHaveCSS('opacity', '1')
+    await expect(page.locator(photos).first()).toHaveCSS('opacity', '0.22')
+    release()
+    expect(await allShown(page)).toBe(true)
   })
 
-  test('a failed photo leaves the page whole', async ({ page }, testInfo) => {
-    await warm(page)
+  test('a failed photo leaves the page whole', async ({ page }) => {
+    await page.goto(`${DEV}/dev/components`)
+    await page.waitForLoadState('networkidle')
     await page.route('**/photos/**', (route) => route.abort())
-    await page.locator('.site-main a.link').scrollIntoViewIfNeeded()
-    const problems = await recordTransition(
-      page,
-      () => openReveal(page),
-      { ...REVEAL_ARRIVAL, still, tailMs: 1200 },
-      testInfo,
-    )
+    await openReveal(page)
     await expect(page.locator('h1')).toBeVisible()
-    expect(problems).toEqual([])
+    expect(await allShown(page)).toBe(true)
   })
 })
