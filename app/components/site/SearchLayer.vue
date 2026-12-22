@@ -215,7 +215,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
 }
 
 .search-layer::backdrop {
-  background: var(--bg);
+  background: none;
 }
 
 @keyframes search-in {
@@ -300,7 +300,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
   display: block;
   margin: var(--s5) 0 var(--s2);
   font-family: var(--f-text);
-  line-height: 1.4;
+  line-height: 1.6;
 }
 
 section:first-of-type > .heading,
