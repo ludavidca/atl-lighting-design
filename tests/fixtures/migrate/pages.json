@@ -4,6 +4,7 @@
   ],
   "homePhoto": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/CarouselImages%2F3.jpg?alt=media",
   "designerPhoto": "http://www.atl-design.com/uploadpic/image/202603/20260331175054_95825.jpg",
+  "designerPhotoFocus": { "x": 0.5, "y": 0.07 },
   "officePhotos": {
     "shanghai": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/Contact%2Fshanghai.svg?alt=media",
     "xian": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/Contact%2Fxian.svg?alt=media",
@@ -95,12 +96,46 @@
         "cn": "创始人兼总设计师"
       },
       "bio": {
-        "en": "Master's degree, Department of Light Sources and Illuminating Engineering, Fudan University. More than 30 years in the lighting industry. National Class 1 Lighting Designer. Member, China Lighting Designers Working Committee. Member, Low-Carbon Lighting Research Centre, Chinese Society for Urban Studies. Council member, Shanghai Illuminating Engineering Society. Deputy Director, Cultural Tourism and Art Lighting Committee, Shanghai Illuminating Engineering Society. Deputy Director, Lighting Designers Committee, Shanghai Illuminating Engineering Society. Consulting expert for the revision of the Standard for Urban Night Scene Lighting Design (JGJ/T 163). Drafter of the national standard Technical Requirements for LED Indoor Lighting Applications (GB/T 31831-2025).",
-        "cn": "复旦大学光源与照明工程系硕士；深耕照明行业30余年；国家一级照明设计师；中国照明设计师工作委员会委员；中国城市科学研究会低碳照明研究中心委员；上海市照明学会理事；上海市照明学会文旅艺术照明委员会副主任；上海市照明学会照明设计师专业委员会副主任；《城市夜景照明设计标准》JGJ/T163修编咨询专家；《LED室内照明应用技术要求》GB/T31831-2025起草人。"
+        "en": [
+          "Fudan University MSc. Joined Philips Lighting in 1995. MBA from HKU and Fudan. AALD senior fellow and CIE China director."
+        ],
+        "cn": ["复旦大学光源与照明工程系硕士", "深耕照明行业30余年", "国家一级照明设计师"]
+      },
+      "positions": {
+        "cn": [
+          {
+            "organisation": "中国照明设计师工作委员会",
+            "title": "委员"
+          },
+          {
+            "organisation": "中国城市科学研究会低碳照明研究中心",
+            "title": "委员"
+          },
+          {
+            "organisation": "上海市照明学会",
+            "title": "理事"
+          },
+          {
+            "organisation": "上海市照明学会文旅艺术照明委员会",
+            "title": "副主任"
+          },
+          {
+            "organisation": "上海市照明学会照明设计师专业委员会",
+            "title": "副主任"
+          },
+          {
+            "organisation": "《城市夜景照明设计标准》JGJ/T163修编",
+            "title": "咨询专家"
+          },
+          {
+            "organisation": "《LED室内照明应用技术要求》GB/T31831-2025",
+            "title": "起草人"
+          }
+        ]
       },
       "caption": {
-        "en": "The ATL design team",
-        "cn": "艾特照明设计团队"
+        "en": "Richard Wang (centre) with our principal designers",
+        "cn": "汪建平（中）与主创设计师"
       }
     }
   },
