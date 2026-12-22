@@ -47,7 +47,7 @@ const say = useLocalText()
           <div class="frame">
             <AppImage
               :image="home.designer.photo"
-              :alt="home.designer.caption ? say(home.designer.caption) : say(home.designer.name)"
+              :alt="t('home.designers')"
               sizes="(max-width: 760px) 100vw, 1000px"
               fill
             />
@@ -164,7 +164,7 @@ li p {
 .frame {
   position: relative;
   aspect-ratio: 1000 / 405;
-  filter: grayscale(1);
+  filter: grayscale(1) brightness(0.72) contrast(1.06);
 }
 
 .bio {
