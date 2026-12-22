@@ -178,6 +178,32 @@ test.describe('page changes', () => {
     expect(fades(list)).toEqual([])
   })
 
+  test('a click on another link during a page change ends on that page, fully shown at once', async ({
+    page,
+  }) => {
+    await open(page, '/projects')
+    await headerLink(page, '/news').click()
+    await page.waitForFunction(() => document.documentElement.classList.contains('leaving'))
+    await headerLink(page, '/projects').click()
+    await expect(page).toHaveURL(/\/projects$/)
+    await expect(page.locator('html')).not.toHaveClass(/leaving|relang/)
+    await settled(page)
+    await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+  })
+
+  test('a page link during a language switch keeps the language of the page it opens', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'the language switch sits in the phone menu')
+    await open(page, '/news')
+    await page.locator('.site > .site-header .language-switch').first().click()
+    await page.waitForFunction(() => document.documentElement.classList.contains('relang'))
+    await headerLink(page, '/news').click()
+    await expect(page).toHaveURL(/\/news$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('html')).not.toHaveClass(/relang/)
+  })
+
   test('two quick clicks end on the page asked for, at the top and fully shown', async ({
     page,
   }) => {
@@ -225,14 +251,19 @@ test.describe('loading', () => {
   const allShown = async (page: Page) => {
     await expect(page.locator('[data-reveal-root][data-revealed]')).toBeAttached()
     await page.waitForFunction(() => [...document.images].every((image) => image.complete))
-    await settled(page)
-    return page.evaluate(
-      (selector) =>
-        [...document.querySelectorAll(selector)].every(
-          (el) => getComputedStyle(el).opacity === '1',
-        ),
-      parts,
-    )
+    await expect
+      .poll(async () => {
+        await settled(page)
+        return page.evaluate(
+          (selector) =>
+            [...document.querySelectorAll(selector)].every(
+              (el) => getComputedStyle(el).opacity === '1',
+            ),
+          parts,
+        )
+      })
+      .toBe(true)
+    return true
   }
 
   test('the first load ends with every photo and line fully shown', async ({ page }) => {
@@ -249,9 +280,19 @@ test.describe('loading', () => {
       const photo = page.locator(photos).first()
       await expect(photo).toHaveCSS('opacity', '0.22')
       await settled(page)
+      await expect(page.locator('.site')).toHaveCSS('opacity', '1')
       await expect(page.locator(parts).first()).toHaveCSS('opacity', '1')
       await expect(photo).toHaveCSS('opacity', '1')
     })
+
+  test('if scripts never come, Home, Projects and Contact still show', async ({ page }) => {
+    await page.route('**/_nuxt/*.js', (route) => route.abort())
+    for (const path of ['/', '/projects', '/contact']) {
+      await page.goto(path)
+      await settled(page)
+      await expect(page.locator('.site')).toHaveCSS('opacity', '1')
+    }
+  })
 
   test('slow photos wait in low light, then arrive', async ({ page }) => {
     await page.goto(`${DEV}/dev/components`)

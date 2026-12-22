@@ -173,6 +173,7 @@ html.direct :is(.site-main, .site-footer) {
 
 .js .site.waiting {
   opacity: 0;
+  animation: lift 0s 3s forwards;
 }
 
 html.relanging .site,

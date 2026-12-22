@@ -15,11 +15,12 @@ const CROSS = '×'
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const state = ref<'closed' | 'open' | 'closing'>('closed')
 
-let away = false
+let away: 'no' | 'pointer' | 'keyboard' = 'no'
 
 function leave(event: MouseEvent) {
   const link = event.currentTarget
-  away = link instanceof HTMLAnchorElement && link.pathname !== location.pathname
+  if (link instanceof HTMLAnchorElement && link.pathname !== location.pathname)
+    away = event.detail ? 'pointer' : 'keyboard'
   close()
 }
 
@@ -39,9 +40,12 @@ function onAnimationEnd(event: AnimationEvent) {
 function finish() {
   state.value = 'closed'
   dialog.value?.close()
-  if (away && document.activeElement instanceof HTMLElement) document.activeElement.blur()
-  emit('close', !away)
-  away = false
+  if (away === 'pointer' && document.activeElement instanceof HTMLElement)
+    document.activeElement.blur()
+  if (away === 'keyboard')
+    document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+  emit('close', away === 'no')
+  away = 'no'
 }
 
 watch(
@@ -69,6 +73,7 @@ watch(
     :class="state"
     :aria-label="$t('nav.menu')"
     @cancel.prevent="close"
+    @close="state !== 'closed' && finish()"
     @animationend="onAnimationEnd"
   >
     <div class="row">

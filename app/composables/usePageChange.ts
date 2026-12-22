@@ -1,5 +1,6 @@
 import type { RouteLocationNormalized } from 'vue-router'
 import { carryPhoto, canCarry, motionOff } from './carry'
+import { DEFAULT_LOCALE, LOCALES } from '~~/shared/schema/locales'
 import { isLanguageSwitch, pathWithoutLocale } from './useSiteNav'
 
 export type ScrollPlan = 'top-early' | 'keep' | 'list' | 'router'
@@ -61,8 +62,7 @@ export function usePageChange() {
   const nuxtApp = useNuxtApp()
   const router = useRouter()
   const root = () => document.documentElement
-  let history = false
-  let browserAnimates = false
+  let arrival: 'click' | 'history' | 'history-drawn' = 'click'
   const plans = new WeakMap<object, ScrollPlan>()
   const listTops = new Map<string, number>()
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
@@ -70,6 +70,7 @@ export function usePageChange() {
   let timer: ReturnType<typeof setTimeout> | undefined
   let headStart: { path: string } | undefined
   let abandon: ReturnType<typeof setTimeout> | undefined
+  let latest: RouteLocationNormalized | undefined
 
   const pageShown = () =>
     Promise.race([
@@ -82,8 +83,7 @@ export function usePageChange() {
     ])
 
   const onPopState = (event: PopStateEvent) => {
-    history = true
-    browserAnimates = event.hasUAVisualTransition
+    arrival = event.hasUAVisualTransition ? 'history-drawn' : 'history'
   }
   const onClick = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
@@ -116,6 +116,12 @@ export function usePageChange() {
   function dropHeadStart() {
     headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang')
+  }
+  function restore() {
+    clearTimeout(timer)
+    clearTimeout(abandon)
+    headStart = undefined
+    root().classList.remove('leaving', 'relanging', 'relang', 'direct')
   }
   function fadeOf(selector: string) {
     clearTimeout(abandon)
@@ -224,20 +230,32 @@ export function usePageChange() {
   }
 
   const stopGuard = router.beforeEach((to, from) => {
-    const plan = scrollPlan({ from: from.path, to: to.path, hash: to.hash, history })
+    latest = to
+    const plan = scrollPlan({
+      from: from.path,
+      to: to.path,
+      hash: to.hash,
+      history: arrival !== 'click',
+    })
     plans.set(to, plan)
     if (from.matched.length) listTops.set(from.path, window.scrollY)
     if (headStart && samePage(headStart.path, to.path)) clearTimeout(abandon)
     if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
   })
 
-  const settleLocale = () => nuxtApp.$i18n.finalizePendingLocaleChange()
+  const settleLocale = (to: RouteLocationNormalized) => {
+    const [first] = to.path.split('/').filter(Boolean)
+    const wanted = (LOCALES as readonly string[]).includes(first ?? '') ? first : DEFAULT_LOCALE
+    if (wanted !== nuxtApp.$i18n.locale.value) return nuxtApp.$i18n.finalizePendingLocaleChange()
+  }
 
   const stopMotion = router.beforeResolve(async (to, from) => {
-    const fromHistory = history
-    history = false
-    if (!from.matched.length || samePage(to.path, from.path) || (fromHistory && browserAnimates))
-      return settleLocale()
+    const came = arrival
+    arrival = 'click'
+    if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
+      if (from.matched.length) restore()
+      return settleLocale(to)
+    }
     const photo = takeClickedPhoto(to)
     const motion = pageMotion({
       from: from.path,
@@ -246,14 +264,15 @@ export function usePageChange() {
       clickedPhoto: !!photo,
     })
     if (motion === 'relang') await relang()
-    await settleLocale()
+    if (latest !== to) return
+    await settleLocale(to)
     if (motion === 'carry') return carry(to, from, photo)
     if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
   })
 
   const stopScroll = router.afterEach((to, _from, failure) => {
     if (failure) {
-      if (headStart) dropHeadStart()
+      if (latest === to) restore()
       return
     }
     const plan = plans.get(to)

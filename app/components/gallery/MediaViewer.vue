@@ -99,6 +99,8 @@ function askClose() {
   closeFull()
 }
 onMounted(() => {
+  if ((history.state as { fullScreen?: boolean } | null)?.fullScreen)
+    history.replaceState({ ...history.state, fullScreen: undefined }, '')
   requestAnimationFrame(() => (settled.value = true))
   window.addEventListener('popstate', onPop)
 })
