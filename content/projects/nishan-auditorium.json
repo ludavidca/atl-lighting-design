@@ -26,32 +26,12 @@
       "height": 1337
     },
     {
-      "id": "d67dea8fb55af1b0",
-      "width": 1600,
-      "height": 520
-    },
-    {
-      "id": "195a39d8ce0eceef",
-      "width": 1600,
-      "height": 688
-    },
-    {
-      "id": "c8217c408ce0c43b",
-      "width": 1600,
-      "height": 568
+      "id": "44d8ccf57d2d8f58",
+      "width": 1920,
+      "height": 937
     },
     {
       "id": "f5b583664a2dc2de",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "cb2f2243592cde27",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "64fd2ad5a8d95f65",
       "width": 1920,
       "height": 937
     },
@@ -61,7 +41,7 @@
       "height": 937
     },
     {
-      "id": "44d8ccf57d2d8f58",
+      "id": "64fd2ad5a8d95f65",
       "width": 1920,
       "height": 937
     },
@@ -77,7 +57,6 @@
   ],
   "source": [
     "en-site",
-    "cn-site",
-    "drive"
+    "cn-site"
   ]
 }

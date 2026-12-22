@@ -39,7 +39,13 @@
       "title": {
         "en": "Five Seal Mandala"
       },
-      "place": "Wuxi"
+      "place": "Wuxi",
+      "drop": [
+        {
+          "url": "http://www.atl-design.com/uploadpic/image/202412/20241210114109_99502.jpg",
+          "reason": "A tight crop of the hall photo already in the gallery"
+        }
+      ]
     },
     {
       "slug": "guanyin-altar",
@@ -81,7 +87,13 @@
         "en": "Lingshan Buddhist Palace"
       },
       "place": "Wuxi",
-      "yearNote": "V1 says 2017, but its CIES award is 2009 and the English text says 2008"
+      "yearNote": "V1 says 2017, but its CIES award is 2009 and the English text says 2008",
+      "drop": [
+        {
+          "url": "http://www.atl-design.com/uploadpic/image/202412/20241210114757_30294.jpg",
+          "reason": "A tight crop of the dome photo already in the gallery"
+        }
+      ]
     },
     {
       "slug": "silk-road-street",
@@ -136,7 +148,13 @@
         "en": "Zen State Scenery – Usnisa Palace",
         "cn": "牛首山佛顶宫 · 禅境大观"
       },
-      "place": "Nanjing"
+      "place": "Nanjing",
+      "drop": [
+        {
+          "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-3.jpg",
+          "reason": "A Silk Road Street photo, put on this page by mistake on the V1 site"
+        }
+      ]
     },
     {
       "slug": "bacheng-town",
@@ -248,7 +266,13 @@
         "en": "Nishan Auditorium"
       },
       "place": "Qufu",
-      "categoryNote": "Kept Commercial: a conference and banquet venue. It could also sit in Arts & Culture (Chinese site: cultural tourism)."
+      "categoryNote": "Kept Commercial: a conference and banquet venue. It could also sit in Arts & Culture (Chinese site: cultural tourism).",
+      "drop": [
+        {
+          "url": "http://www.atl-design.com/uploadpic/image/202305/20230525141730_65415.jpg",
+          "reason": "A cropped copy of the entrance hall photo already in the gallery"
+        }
+      ]
     },
     {
       "slug": "shanghai-land-group-headquarters-office",
@@ -1207,7 +1231,7 @@
       "v1News": "2022-DARC-awards-shortlist"
     },
     {
-      "id": "darc-2022-fangxia-yunshu",
+      "id": "darc-2022-fangxia-hotel",
       "year": 2022,
       "body": "darc",
       "result": "shortlisted",
@@ -1215,7 +1239,19 @@
         "en": "High Budget Places",
         "cn": "高预算空间类"
       },
-      "projects": ["fangxia-hotel", "yunshu-therapy-house"],
+      "projects": ["fangxia-hotel"],
+      "v1News": "2022-DARC-awards-shortlist"
+    },
+    {
+      "id": "darc-2022-yunshu-therapy-house",
+      "year": 2022,
+      "body": "darc",
+      "result": "shortlisted",
+      "name": {
+        "en": "High Budget Places",
+        "cn": "高预算空间类"
+      },
+      "projects": ["yunshu-therapy-house"],
       "v1News": "2022-DARC-awards-shortlist"
     },
     {
@@ -1256,14 +1292,26 @@
       "note": "Certificate says Interior for an outdoor project; confirm"
     },
     {
-      "id": "ies-2023-fangxia-yunshu",
+      "id": "ies-2023-fangxia-hotel",
       "year": 2023,
       "body": "ies",
       "name": {
         "en": "Illumination Award, Interior Lighting Design",
         "cn": "照明大奖 · 室内照明设计"
       },
-      "projects": ["fangxia-hotel", "yunshu-therapy-house"],
+      "projects": ["fangxia-hotel"],
+      "drive": true,
+      "note": "Only in the Drive certificates; not on either site"
+    },
+    {
+      "id": "ies-2023-yunshu-therapy-house",
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "projects": ["yunshu-therapy-house"],
       "drive": true,
       "note": "Only in the Drive certificates; not on either site"
     },
