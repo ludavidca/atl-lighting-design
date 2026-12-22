@@ -35,7 +35,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
 <template>
   <header class="site-header" :class="[tone, visibility, shade]">
     <NuxtLink class="logo" :to="homePath" :aria-label="$t('nav.home')">
-      <img src="~/assets/images/logo.png" alt="" width="176" height="38" />
+      <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
     </NuxtLink>
     <div class="bar">
       <nav class="nav" :aria-label="$t('nav.label')">
@@ -240,7 +240,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
 
   .logo img {
     width: 55px;
-    height: 38px;
+    height: 24px;
     object-fit: cover;
     object-position: left center;
   }

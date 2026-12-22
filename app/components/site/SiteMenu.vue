@@ -71,7 +71,7 @@ watch(
         :aria-label="$t('nav.home')"
         @click="leaveFor(homePath)"
       >
-        <img src="~/assets/images/logo.png" alt="" width="176" height="38" />
+        <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
       </NuxtLink>
       <button type="button" class="close" :aria-label="$t('nav.closeMenu')" @click="close">
         <span aria-hidden="true" class="cross" />
@@ -143,7 +143,7 @@ watch(
 .logo img {
   display: block;
   width: 55px;
-  height: 38px;
+  height: 24px;
   object-fit: cover;
   object-position: left center;
 }

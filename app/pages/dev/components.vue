@@ -128,9 +128,9 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
     <section class="block inset">
       <h2 class="kicker">{{ t('dev.favicon') }}</h2>
       <div class="row">
-        <img src="/favicon.svg" alt="" width="16" height="16" />
-        <img src="/favicon.svg" alt="" width="32" height="32" />
-        <img src="/favicon.svg" alt="" width="64" height="64" />
+        <img src="/favicon.png" alt="" width="16" height="16" />
+        <img src="/favicon.png" alt="" width="32" height="32" />
+        <img src="/favicon.png" alt="" width="64" height="64" />
       </div>
     </section>
 
