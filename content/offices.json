@@ -2,8 +2,8 @@
   {
     "id": "shanghai",
     "name": {
-      "en": "Shanghai Head Office",
-      "cn": "上海总部"
+      "en": "Shanghai ATL Lighting Design Company",
+      "cn": "总部"
     },
     "address": {
       "en": "Building 18, 333 Baotun Road\nHuangpu District\nShanghai, China 200011",
@@ -21,11 +21,11 @@
   {
     "id": "xian",
     "name": {
-      "en": "Xi'an Branch",
+      "en": "Xi’an Branch",
       "cn": "西安办事处"
     },
     "address": {
-      "en": "Room 1011, Building B, Lijun V Times\nWeiyang District\nXi'an, Shaanxi, China",
+      "en": "Room 1011, Block B, Lijun V Times\nWeiyang District\nXi’an, Shaanxi, China",
       "cn": "陕西省西安市未央区利君V时代B座1011"
     },
     "map": "amap",
@@ -40,7 +40,7 @@
   {
     "id": "calgary",
     "name": {
-      "en": "Canada Branch",
+      "en": "ATL International Lighting Design Inc.",
       "cn": "加拿大分公司"
     },
     "address": {

@@ -8,6 +8,7 @@ const positions = computed(() =>
   locale.value === 'cn' ? (props.home.designer.positions?.cn ?? []) : [],
 )
 const say = useLocalText()
+const intro = computed(() => props.home.about.flatMap((item) => paragraphs(say(item))))
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const say = useLocalText()
     <section class="company">
       <h1>{{ t('home.company') }}</h1>
       <div class="intro">
-        <p v-for="(paragraph, n) in home.about" :key="n">{{ say(paragraph) }}</p>
+        <p v-for="(paragraph, n) in intro" :key="n">{{ paragraph }}</p>
       </div>
     </section>
 
