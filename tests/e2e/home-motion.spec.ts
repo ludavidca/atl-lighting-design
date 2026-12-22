@@ -171,6 +171,13 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
       ),
     )
   const staggered = 'a step of 80ms'
+  const ruleSteps: Record<string, number> = { 'li::before': 0, h3: 120, p: 200 }
+  const withoutSceneStagger = (target: string, delay: number) => {
+    if (lead.includes(target) && delay % 80 === 0 && delay <= 300) return staggered
+    if (!(target in ruleSteps)) return delay
+    const base = ruleSteps[target]
+    return [0, 150, 300].includes(delay - base) ? base : delay
+  }
   const rise = (target: string, delay: number | string = 0) => [
     target,
     'transform,opacity',
@@ -200,7 +207,7 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
       m.from,
       m.to,
       m.duration,
-      lead.includes(m.target) && m.delay % 80 === 0 && m.delay <= 300 ? staggered : m.delay,
+      withoutSceneStagger(`${m.target}${m.pseudo ?? ''}`, m.delay),
       m.easing,
     ])
   expect(seen.filter(([target]) => target === 'i')).toEqual([
@@ -236,11 +243,13 @@ test('hovering a values tile dims the other two', async ({ page }) => {
   await page.locator('.values-art').scrollIntoViewIfNeeded()
   await calm(page)
   await watchMotion(page)
-  await page.locator('.values-art .purposeDriven').hover()
+  await page.locator('.values-art .tile').nth(1).hover()
   await calm(page)
   const dim = find(await motions(page), /^i\b/, 'opacity')
   expect(dim.map((m) => m.to)).toEqual(['0.68', '0.68'])
-  await expect(page.locator('.values-art .purposeDriven [data-shade]')).not.toHaveClass(/dim/)
+  await expect(page.locator('.values-art .tile').nth(1).locator('[data-shade]')).not.toHaveClass(
+    /dim/,
+  )
   expect(timing(dim)).toEqual([
     [320, 0, SOFT],
     [320, 0, SOFT],
