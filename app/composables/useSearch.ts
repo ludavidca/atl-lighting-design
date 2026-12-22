@@ -2,7 +2,8 @@ import { searchView, type SearchIndex, type SearchView } from './search'
 
 export type IndexStatus = 'loading' | 'ready' | 'failed'
 
-const EMPTY: SearchView = { groups: [], note: undefined, browse: [] }
+const EMPTY: SearchView = { groups: [], note: undefined, count: undefined, browse: [] }
+
 export function useSearch() {
   const { t, locale } = useI18n()
   const localePath = useLocalePath()
@@ -13,7 +14,10 @@ export function useSearch() {
   const index = shallowRef<SearchIndex>()
 
   async function load() {
-    if (index.value?.locale === locale.value) return
+    if (index.value?.locale === locale.value) {
+      status.value = 'ready'
+      return
+    }
     status.value = 'loading'
     try {
       index.value = await $fetch<SearchIndex>(`/search/${locale.value}.json`)
@@ -32,10 +36,15 @@ export function useSearch() {
     () => (open.value = false),
   )
 
+  function choose(to: string) {
+    if (to === route.fullPath) open.value = false
+  }
+
   const view = computed(() =>
     index.value && status.value === 'ready'
       ? searchView(index.value, query.value, {
-          say: (key, values) => t(key, values),
+          say: (key, values) =>
+            typeof values.n === 'number' ? t(key, values, values.n) : t(key, values),
           link: (target) => localePath(target),
         })
       : EMPTY,
@@ -43,10 +52,12 @@ export function useSearch() {
 
   return {
     open,
+    choose,
     query,
     status,
     groups: computed(() => view.value.groups),
     note: computed(() => view.value.note),
+    count: computed(() => view.value.count),
     browse: computed(() => view.value.browse),
   }
 }

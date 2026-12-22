@@ -19,7 +19,8 @@ function pageRoute(path: string): string | undefined {
   return `/${path.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '')}`
 }
 
-const titleOf = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1]?.trim()
+const titleOf = (html: string) =>
+  /<title>([^<]*)<\/title>/.exec(html)?.[1]?.replace(/\s+/g, ' ').trim()
 
 export function findSeoProblems(files: OutputFile[]): string[] {
   const pages = files.flatMap((file) => {

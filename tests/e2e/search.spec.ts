@@ -20,8 +20,8 @@ test('T011-3 the index downloads only when search opens, and Escape gives focus 
   expect(fetched).toEqual([])
 
   const layer = await openSearch(page, '/news')
-  await expect(layer.getByRole('searchbox')).toBeFocused()
-  await expect(layer.getByRole('link', { name: 'Hospitality' })).toBeVisible()
+  await expect(layer.getByRole('combobox')).toBeFocused()
+  await expect(layer.getByRole('option', { name: 'Hospitality' })).toBeVisible()
   expect(fetched).toEqual([`${DEV}/search/en.json`])
 
   await page.keyboard.press('Escape')
@@ -31,27 +31,27 @@ test('T011-3 the index downloads only when search opens, and Escape gives focus 
 
 test('T011-1 T011-2 results open the project, the filtered list or the story', async ({ page }) => {
   let layer = await openSearch(page, '/')
-  await layer.getByRole('searchbox').fill('hosp')
+  await layer.getByRole('combobox').fill('hosp')
   await expect(layer.locator('h2').first()).toHaveText('Category')
-  await layer.getByRole('link', { name: /Hospitality.*See all 1 projects/ }).click()
+  await layer.getByRole('option', { name: /Hospitality.*See 1 project$/ }).click()
   await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
   await expect(layer).toBeHidden()
 
   layer = await openSearch(page, '/')
-  await layer.getByRole('searchbox').fill('wuxi')
+  await layer.getByRole('combobox').fill('wuxi')
   await expect(layer.locator('.row b')).toHaveText([
     'Huishan Ancient Town, Phase I',
     'Fangxia Hotel',
   ])
-  await layer.getByRole('searchbox').press('ArrowDown')
-  await layer.getByRole('searchbox').press('ArrowDown')
-  await layer.getByRole('searchbox').press('Enter')
+  await layer.getByRole('combobox').press('ArrowDown')
+  await layer.getByRole('combobox').press('ArrowDown')
+  await layer.getByRole('combobox').press('Enter')
   await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
 })
 
 test('T011-1 T011-3 Chinese search, hidden projects and nothing found', async ({ page }) => {
   const layer = await openSearch(page, '/cn/news')
-  const box = layer.getByRole('searchbox')
+  const box = layer.getByRole('combobox')
   await box.fill('放下')
   await expect(layer.locator('.row').first()).toHaveAttribute('href', '/cn/projects/fangxia-hotel')
   await box.fill('湖畔办公楼')
@@ -59,12 +59,42 @@ test('T011-1 T011-3 Chinese search, hidden projects and nothing found', async ({
   await expect(layer.locator('.row')).toHaveCount(0)
   await box.fill('，。')
   await expect(layer.locator('.note')).toHaveCount(0)
-  await expect(layer.getByRole('link', { name: '酒店餐饮' })).toBeVisible()
+  await expect(layer.getByRole('option', { name: '酒店餐饮' })).toBeVisible()
 })
 
-for (const [path, heading] of [
-  ['/no-such-page', 'Page not found'],
-  ['/cn/no-such-page', '找不到页面'],
+test('T011-3 keys: arrows name the chosen result, and Enter while composing Chinese does nothing', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/cn/news')
+  const box = layer.getByRole('combobox')
+  await box.fill('无锡')
+  await expect(layer.getByRole('status')).toHaveText('2 条结果')
+  await box.press('ArrowDown')
+  const chosen = layer.getByRole('option', { selected: true })
+  await expect(chosen).toHaveCount(1)
+  await expect(box).toHaveAttribute(
+    'aria-activedescendant',
+    (await chosen.getAttribute('id')) ?? '',
+  )
+
+  for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+    await box.dispatchEvent('keydown', { key: 'Enter', ...composing })
+  }
+  await expect(page).toHaveURL(`${DEV}/cn/news`)
+  await expect(layer).toBeVisible()
+})
+
+test('T011-3 choosing the page already open closes search', async ({ page }) => {
+  const layer = await openSearch(page, '/projects/fangxia-hotel')
+  await layer.getByRole('combobox').fill('fangxia')
+  await layer.getByRole('option').first().click()
+  await expect(layer).toBeHidden()
+  await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+for (const [path, heading, lang, other] of [
+  ['/no-such-page', 'Page not found', 'en', '/cn'],
+  ['/cn/no-such-page', '找不到页面', 'zh-Hans', '/'],
 ]) {
   test(`T011-4 a missing page says so in its language (${path})`, async ({ page }) => {
     await page.route(DEV + path, (route) =>
@@ -73,5 +103,7 @@ for (const [path, heading] of [
     await page.goto(DEV + path)
     await expect(page.locator('h1')).toHaveText(heading)
     await expect(page).toHaveTitle(new RegExp(`^${heading} · `))
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('.site-header .language-switch')).toHaveAttribute('href', other)
   })
 }

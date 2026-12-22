@@ -14,7 +14,7 @@ const project = page.project
 const title = computed(() => project.title[locale.value])
 
 await usePageSeo(() => ({
-  title: `${title.value} · ${t('site.name')}`,
+  title: `${title.value} · ${t('nav.projects')} · ${t('site.name')}`,
   description:
     project.description?.[locale.value] ??
     t('seo.project', { title: title.value, place: project.location[locale.value] }),

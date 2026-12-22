@@ -178,6 +178,24 @@ describe('T011-2 result order', () => {
     expect(groups('2025')).toEqual([{ kind: 'projects', names: ['Kongdong Xianju Hotel'] }])
   })
 
+  it('ranks a name that starts with the words first, whichever language it is in', () => {
+    const named = (slug: string, cn: string, year: number) =>
+      project(slug, slug, { title: both(slug, cn), year })
+    const found = search(
+      buildIndex({
+        projects: [named('inside', '无锡灵山', 2024), named('start', '灵山梵宫', 2010)],
+        order: {},
+        categories,
+        awards,
+        news,
+        locale: 'en',
+        shortlisted: String,
+      }),
+      '灵山',
+    )
+    expect(found.groups[0]?.rows.map((row) => text(row.name))).toEqual(['start', 'inside'])
+  })
+
   it('keeps the projects page order among equal matches: newest year first, no year last', () => {
     expect(projectNames('wuxi')).toEqual([
       'Kongdong Xianju Hotel',
@@ -197,6 +215,9 @@ describe('T011-2 result order', () => {
     expect(projectNames('Lotos')).toEqual(['Palace by the Lotus Lake', 'Lotus Hall'])
     expect(search(index('en'), 'Lotsu').groups).toEqual([])
     expect(search(index('cn'), '灵三').groups).toEqual([])
+    expect(projectNames('Lingsan', 'cn')).toEqual(['灵山梵宫'])
+    expect(projectNames('silk stret')).toEqual(['Silk Road Street'])
+    expect(projectNames('silk aquarium')).toEqual([])
   })
 })
 
@@ -249,6 +270,8 @@ describe('what the search layer shows', () => {
   it('offers the categories until there is something to show', () => {
     expect(view('').browse.map((item) => item.name)).toEqual(['Arts & Culture', 'Hospitality'])
     expect(view('aquarium')).toMatchObject({ note: 'search.none aquarium', groups: [] })
+    expect(view('').count).toBeUndefined()
+    expect(view('hosp').count).toBe('search.count 4')
     expect(view('hosp').browse).toEqual([])
   })
 

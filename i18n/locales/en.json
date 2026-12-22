@@ -122,7 +122,8 @@
     "projects": "Projects · {n}",
     "news": "News · {n}",
     "awards": "Awards · {n}",
-    "seeAll": "See all {n} projects"
+    "seeAll": "See 1 project | See all {n} projects",
+    "count": "1 result | {n} results"
   },
   "seo": {
     "home": "ATL Lighting Design is an architectural lighting design studio in Shanghai, Xi’an and Calgary, working on cultural, civic, commercial and hospitality projects.",

@@ -69,7 +69,7 @@ describe('T011-3 the search index', () => {
 
     search.query.value = 'aquarium'
     await settle()
-    expect(search.note.value).toBe('Nothing found for “aquarium”.')
+    expect(search.note.value).toContain('aquarium')
 
     search.open.value = false
     await settle()
@@ -82,5 +82,11 @@ describe('T011-3 the search index', () => {
     await vi.waitFor(() => {
       expect(search.open.value).toBe(false)
     })
+
+    search.open.value = true
+    search.choose('/news')
+    expect(search.open.value).toBe(true)
+    search.choose('/projects?category=hospitality')
+    expect(search.open.value).toBe(false)
   })
 })

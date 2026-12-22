@@ -91,6 +91,30 @@ describe('T002-2 both languages', () => {
   })
 })
 
+describe('T011-4 page titles', () => {
+  const story = (files: Files) => at(files, 'news/hills-of-light.json')
+  const other = 'projects/bodu-east-lane.json'
+  const title = { en: 'Fangxia  Hotel', cn: '另一个' }
+
+  it('two projects, or two stories, with the same title are both reported', () => {
+    const report = check((files) => (at(files, other).title = title))
+    expect(where(report.errors)).toEqual([`${other} title.en`, `${H} title.en`])
+    const news = check(
+      (files) => (story(files).title = at(files, 'news/ies-awards-2026.json').title),
+    )
+    expect(news.errors).toHaveLength(4)
+  })
+
+  it('a project and a story may share a title, and so may a hidden project', () => {
+    expect(check((files) => (story(files).title = hotel(files).title)).errors).toEqual([])
+    const hidden = check((files) => {
+      at(files, other).title = title
+      at(files, other).hidden = true
+    })
+    expect(hidden.errors).toEqual([])
+  })
+})
+
 describe('T002-3 categories', () => {
   it.each([
     ['unknown', (f: Files) => (hotel(f).category = 'museum'), `${H} category`],
@@ -148,7 +172,9 @@ describe('T002-4 project fields, slugs and order', () => {
   })
 
   it('a duplicate slug is reported on the second file', () => {
-    const report = check((f) => (f['projects/zz.json'] = { ...hotel(f) }))
+    const report = check(
+      (f) => (f['projects/zz.json'] = { ...hotel(f), title: { en: 'Copy', cn: '副本' } }),
+    )
     expect(where(report.errors)).toEqual([
       'order.json zz',
       'projects/zz.json slug',

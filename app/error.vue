@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
+import { LANGUAGE_TAGS } from '~~/shared/schema/locales'
 
 const props = defineProps<{ error: NuxtError }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const missing = computed(() => props.error.status === 404)
 const heading = computed(() => (missing.value ? t('error.notFound') : t('error.other')))
 
 useHead(
   {
+    htmlAttrs: { lang: () => LANGUAGE_TAGS[locale.value] },
     title: () => `${heading.value} · ${t('site.name')}`,
     meta: [{ name: 'robots', content: 'noindex' }],
   },
@@ -40,7 +42,5 @@ useHead(
   min-height: 44px;
   margin-top: var(--s3);
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 </style>

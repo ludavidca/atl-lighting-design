@@ -181,6 +181,14 @@ button {
   animation: none;
 }
 
+::view-transition-new(site-header):only-child {
+  animation: fade-in var(--dissolve) var(--out) both;
+}
+
+:root:has(.search-layer[open]) {
+  overflow: hidden;
+}
+
 @keyframes lift {
   to {
     opacity: 1;

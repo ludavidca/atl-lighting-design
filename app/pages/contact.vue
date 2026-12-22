@@ -12,7 +12,7 @@ const { data } = await useAsyncData('contact', async () => {
 })
 
 await usePageSeo(() => ({
-  title: `${data.value ? say(data.value.contact.heading) : t('nav.contact')} · ${t('site.name')}`,
+  title: `${t('nav.contact')} · ${t('site.name')}`,
   description: t('seo.contact'),
 }))
 </script>

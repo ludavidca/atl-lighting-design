@@ -188,7 +188,7 @@ function projectRow(project: ProjectEntry, query: Query, reason = project.line):
 }
 
 function projectMatch(project: ProjectEntry, query: Query, locale: Locale) {
-  if (fold(project.title).startsWith(query.text))
+  if ([project.title, project.other].some((name) => fold(name).startsWith(query.text)))
     return { rank: 1, row: projectRow(project, query) }
   if (has(project.title, query) || has(project.other, query)) {
     return { rank: 2, row: projectRow(project, query) }
@@ -202,17 +202,21 @@ function projectMatch(project: ProjectEntry, query: Query, locale: Locale) {
   return undefined
 }
 
+const longWords = (text: string) => text.split(/[^a-z]+/).filter((word) => word.length > 3)
+
 function closeMatches(index: SearchIndex, query: Query): Row[] {
-  if (index.locale !== 'en' || query.text.length <= 3) return []
-  const allowed = query.text.length > 5 ? 2 : 1
+  const typed = longWords(query.text)
+  if (!typed.length) return []
   return index.projects
     .map((project) => {
-      const words = fold(`${project.title} ${project.place}`)
-        .split(/[^a-z]+/)
-        .filter((word) => word.length > 3)
-      return { project, near: Math.min(...words.map((word) => distance(query.text, word))) }
+      const words = longWords(fold(`${project.title} ${project.other} ${project.place}`))
+      const near = typed.map((word) => {
+        const nearest = Math.min(...words.map((name) => distance(word, name)))
+        return nearest <= (word.length > 5 ? 2 : 1) ? nearest : Infinity
+      })
+      return { project, near: near.reduce((sum, value) => sum + value, 0) }
     })
-    .filter((item) => item.near <= allowed)
+    .filter((item) => item.near < Infinity)
     .sort((a, b) => a.near - b.near)
     .map((item) => projectRow(item.project, NO_QUERY))
 }
@@ -313,6 +317,7 @@ export interface BrowseItem {
 export interface SearchView {
   groups: SearchGroup[]
   note: string | undefined
+  count: string | undefined
   browse: BrowseItem[]
 }
 
@@ -349,6 +354,8 @@ export function searchView(index: SearchIndex, input: string, words: Words): Sea
         : words.say(`search.${group.kind}`, { n: group.rows.length }),
     rows: group.rows.map((row) => viewRow(row, words)),
   }))
+  const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
+  const count = total ? words.say('search.count', { n: total }) : undefined
   const typed = input.trim()
   let note: string | undefined
   if (found.close) note = words.say('search.close', { q: typed })
@@ -360,5 +367,5 @@ export function searchView(index: SearchIndex, input: string, words: Words): Sea
         name: item.name,
         to: words.link({ path: '/projects', query: { category: item.id } }),
       }))
-  return { groups, note, browse }
+  return { groups, note, count, browse }
 }

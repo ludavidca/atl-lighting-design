@@ -12,6 +12,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   if (!website || navigator.webdriver) return
   const router = useRouter()
   let referrer = document.referrer
+  let started = false
+  let pending: (() => void) | undefined
 
   function record(event?: SiteEvent) {
     const route = router.currentRoute.value
@@ -27,21 +29,31 @@ export default defineNuxtPlugin((nuxtApp) => {
     void sendToUmami(umamiBody(website, page, event))
   }
 
-  nuxtApp.hook('app:mounted', () => {
-    record()
+  nuxtApp.hooks.hookOnce('app:mounted', () => {
+    nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+      started = true
+      record()
+    })
+  })
+  nuxtApp.hook('page:finish', () => {
+    if (pending) setTimeout(pending)
+    pending = undefined
   })
   router.afterEach((to, from, failure) => {
     if (
+      !started ||
       failure ||
       (to.path === from.path && to.fullPath.split('#')[0] === from.fullPath.split('#')[0])
     )
       return
-    referrer = location.origin + from.fullPath
-    void nextTick(() => {
+    const visit = () => {
+      referrer = location.origin + from.fullPath
       record()
       const event = routeEvent(to, from)
       if (event) record(event)
-    })
+    }
+    if (to.path === from.path) visit()
+    else pending = visit
   })
   document.addEventListener('click', (click) => {
     const link = click.target instanceof Element ? click.target.closest('a[href]') : null

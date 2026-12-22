@@ -7,16 +7,18 @@ const props = defineProps<{
   status: IndexStatus
   groups: SearchGroup[]
   note: string | undefined
+  count: string | undefined
   browse: BrowseItem[]
 }>()
 const query = defineModel<string>('query', { required: true })
-const emit = defineEmits<{ open: []; close: [] }>()
+const emit = defineEmits<{ open: []; close: []; choose: [to: string] }>()
 
 const button = useTemplateRef<HTMLButtonElement>('button')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const results = useTemplateRef<HTMLElement>('results')
 const selected = ref(-1)
+const id = useId()
 
 const keys = computed(() => [
   ...props.browse.map((item) => item.key),
@@ -53,6 +55,20 @@ function choose() {
 }
 
 const isSelected = (key: string) => keys.value[selected.value] === key
+const optionId = (key: string | undefined) => key && `${id}-${key}`
+
+// WebKit ends a composition before its Enter keydown, which only keyCode 229 still marks
+const composing = (event: { isComposing: boolean; keyCode: number }) =>
+  event.isComposing || event.keyCode === 229
+
+function onKeydown(event: KeyboardEvent) {
+  if (composing(event)) return
+  if (event.key === 'ArrowDown') move(1)
+  else if (event.key === 'ArrowUp') move(-1)
+  else if (event.key === 'Enter') choose()
+  else return
+  event.preventDefault()
+}
 </script>
 
 <template>
@@ -63,18 +79,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
     :aria-label="$t('search.label')"
     @click="emit('open')"
   >
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.5"
-      aria-hidden="true"
-    >
-      <circle cx="7.5" cy="7.5" r="5.75" />
-      <path d="M11.8 11.8L16.5 16.5" />
-    </svg>
+    <SearchIcon />
   </button>
   <Teleport to="body">
     <dialog
@@ -82,24 +87,11 @@ const isSelected = (key: string) => keys.value[selected.value] === key
       class="search-layer"
       :aria-label="$t('search.label')"
       @cancel.prevent="emit('close')"
-      @keydown.down.prevent="move(1)"
-      @keydown.up.prevent="move(-1)"
     >
       <div class="top">
         <div class="column">
           <div class="bar">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <circle cx="7.5" cy="7.5" r="5.75" />
-              <path d="M11.8 11.8L16.5 16.5" />
-            </svg>
+            <SearchIcon />
             <input
               ref="input"
               v-model="query"
@@ -109,7 +101,13 @@ const isSelected = (key: string) => keys.value[selected.value] === key
               autocomplete="off"
               spellcheck="false"
               enterkeyhint="go"
-              @keydown.enter.prevent="choose"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-haspopup="listbox"
+              :aria-expanded="keys.length > 0"
+              :aria-controls="`${id}-list`"
+              :aria-activedescendant="optionId(keys[selected])"
+              @keydown="onKeydown"
             />
             <button type="button" class="close" @click="emit('close')">
               {{ $t('search.closeLayer') }}
@@ -118,57 +116,64 @@ const isSelected = (key: string) => keys.value[selected.value] === key
         </div>
       </div>
       <div ref="results" class="results">
-        <div class="column" aria-live="polite">
+        <div class="column">
+          <p role="status" :class="status === 'ready' && !note ? 'sr-only' : 'note'">
+            {{ status === 'ready' ? (note ?? count) : $t(`search.${status}`) }}
+          </p>
           <template v-if="status === 'loading'">
-            <p class="note">{{ $t('search.loading') }}</p>
             <div v-for="n in 3" :key="n" class="waiting"><span /><em /></div>
           </template>
-          <p v-else-if="status === 'failed'" class="note">{{ $t('search.failed') }}</p>
-          <template v-else>
-            <p v-if="note" class="note">{{ note }}</p>
-            <section v-if="browse.length">
-              <h2 class="kicker heading">{{ $t('search.browse') }}</h2>
-              <div class="categories">
+          <div :id="`${id}-list`" role="listbox" :aria-label="$t('search.label')">
+            <section v-if="browse.length" role="group" :aria-labelledby="`${id}-browse`">
+              <h2 :id="`${id}-browse`" role="presentation" class="kicker heading">
+                {{ $t('search.browse') }}
+              </h2>
+              <div class="categories" role="presentation">
                 <NuxtLink
                   v-for="item in browse"
+                  :id="optionId(item.key)"
                   :key="item.key"
                   :to="item.to"
+                  role="option"
+                  :aria-selected="isSelected(item.key)"
                   :data-row="item.key"
                   :class="{ selected: isSelected(item.key) }"
+                  @click="emit('choose', item.to)"
                 >
                   {{ item.name }}
                 </NuxtLink>
               </div>
             </section>
-            <section v-for="group in groups" :key="group.key">
-              <h2 class="kicker heading">{{ group.title }}</h2>
+            <section
+              v-for="group in groups"
+              :key="group.key"
+              role="group"
+              :aria-labelledby="`${id}-${group.key}`"
+            >
+              <h2 :id="`${id}-${group.key}`" role="presentation" class="kicker heading">
+                {{ group.title }}
+              </h2>
               <NuxtLink
                 v-for="row in group.rows"
+                :id="optionId(row.key)"
                 :key="row.key"
                 :to="row.to"
+                role="option"
+                :aria-selected="isSelected(row.key)"
                 class="row"
                 :class="{ selected: isSelected(row.key) }"
                 :data-row="row.key"
+                @click="emit('choose', row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
                 <span class="words">
-                  <b
-                    ><template v-for="(piece, n) in row.name" :key="n"
-                      ><mark v-if="piece.hit">{{ piece.text }}</mark
-                      ><template v-else>{{ piece.text }}</template></template
-                    ></b
-                  >
-                  <small
-                    ><template v-for="(piece, n) in row.meta" :key="n"
-                      ><mark v-if="piece.hit">{{ piece.text }}</mark
-                      ><template v-else>{{ piece.text }}</template></template
-                    ></small
-                  >
+                  <b><MatchedText :pieces="row.name" /></b>
+                  <small><MatchedText :pieces="row.meta" /></small>
                 </span>
                 <i aria-hidden="true" />
               </NuxtLink>
             </section>
-          </template>
+          </div>
         </div>
       </div>
     </dialog>
@@ -303,8 +308,7 @@ const isSelected = (key: string) => keys.value[selected.value] === key
   line-height: 1.6;
 }
 
-section:first-of-type > .heading,
-.note + section > .heading {
+section:first-of-type > .heading {
   margin-top: 0;
 }
 
@@ -312,8 +316,8 @@ section:first-of-type > .heading,
   display: flex;
   align-items: center;
   gap: var(--s4);
-  width: 100%;
-  padding: var(--s2) 0;
+  margin: 0 -12px;
+  padding: var(--s2) 12px;
   color: var(--ink);
 }
 
@@ -321,10 +325,11 @@ section:first-of-type > .heading,
 .row:focus-visible,
 .row.selected {
   background: var(--surface);
-  box-shadow:
-    -12px 0 0 var(--surface),
-    12px 0 0 var(--surface);
-  outline: none;
+}
+
+:is(.row, .categories a).selected {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .thumb {
@@ -357,13 +362,13 @@ section:first-of-type > .heading,
   line-height: 1.5;
 }
 
-mark {
+.words :deep(mark) {
   background: none;
   color: var(--hi);
   font-weight: 600;
 }
 
-.words b mark {
+.words b :deep(mark) {
   color: #fff;
   font-weight: 400;
 }
@@ -430,6 +435,7 @@ mark {
 @media (max-width: 760px) {
   .search-button {
     margin-right: 0;
+    color: var(--ink);
   }
 
   .top {

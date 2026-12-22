@@ -9,7 +9,7 @@ const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
 const year = useState('build-year', () => new Date().getFullYear())
-const { open: searching, query, status, groups, note, browse } = useSearch()
+const { open: searching, query, status, groups, note, count, browse, choose } = useSearch()
 usePageChange()
 
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
@@ -25,7 +25,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
       :path="route.fullPath"
       :items="items"
       :home-path="localePath('/')"
-      :switch-path="switchLocalePath(other)"
+      :switch-path="switchLocalePath(other) || localePath('/', other)"
       :target-lang="LANGUAGE_TAGS[other]"
       :tone="tone"
       :visibility="header.visibility"
@@ -38,9 +38,11 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
           :status="status"
           :groups="groups"
           :note="note"
+          :count="count"
           :browse="browse"
           @open="searching = true"
           @close="searching = false"
+          @choose="choose"
         />
       </template>
     </SiteHeader>
@@ -61,6 +63,10 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
 
 .site > :deep(.site-header) {
   view-transition-name: site-header;
+}
+
+:root:has(.search-layer[open]) .site > :deep(.site-header) {
+  view-transition-name: none;
 }
 
 .site-main {

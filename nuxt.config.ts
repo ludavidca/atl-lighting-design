@@ -3,8 +3,10 @@ import { writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import type { NuxtPage } from 'nuxt/schema'
+import cn from './i18n/locales/cn.json'
+import en from './i18n/locales/en.json'
 import { sitemapPaths, sitemapXml } from './app/composables/seo'
-import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES } from './shared/schema/locales'
+import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES, type Locale } from './shared/schema/locales'
 
 const devPages = process.env.ATL_DEV_PAGES === '1'
 const contentDir = resolve(process.env.ATL_CONTENT ?? 'content')
@@ -22,6 +24,13 @@ const dropDevPages = (pages: NuxtPage[]) => {
   const kept = pages.filter((page) => page.path !== '/dev' && !page.path.startsWith('/dev/'))
   pages.splice(0, pages.length, ...kept)
 }
+
+const missingPage = Object.entries({ en, cn })
+  .map(
+    ([code, { error }]) =>
+      `<p lang="${LANGUAGE_TAGS[code as Locale]}">${error.notFound}. ${error.notFoundBody} <a href="${code === DEFAULT_LOCALE ? '/' : `/${code}`}">${error.home}</a></p>`,
+  )
+  .join('')
 
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary'],
@@ -59,6 +68,12 @@ export default defineNuxtConfig({
     },
     'nitro:init'(nitro) {
       const pages: string[] = []
+      nitro.hooks.hook('prerender:generate', (route) => {
+        if (route.fileName !== '/404.html') return
+        route.contents = route.contents
+          ?.replace('<head>', '<head><meta name="robots" content="noindex">')
+          .replace('<body>', `<body><noscript>${missingPage}</noscript>`)
+      })
       nitro.hooks.hook('prerender:route', (route) => {
         if (!route.error && route.fileName?.endsWith('.html')) pages.push(route.route)
       })

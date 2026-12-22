@@ -4,7 +4,7 @@ import { DEV } from './support/servers'
 const UMAMI = 'https://cloud.umami.is/api/send'
 
 interface Sent {
-  payload: { name?: string; url: string; website: string; data?: { value: string } }
+  payload: { name?: string; url: string; title: string; website: string; data?: { value: string } }
 }
 
 async function asVisitor(page: Page) {
@@ -48,6 +48,31 @@ test('T011-6 each event is sent once', async ({ page }, info) => {
     })
   await page.locator('a[href^="mailto:"]').first().click()
   await expect.poll(events).toEqual(['filter', 'project-open', 'language-switch', 'email'])
+})
+
+test('T011-6 a page opened from a link counts once, with its address and title', async ({
+  page,
+}) => {
+  await asVisitor(page)
+  const views: string[][] = []
+  await page.route(UMAMI, async (route) => {
+    const { payload } = route.request().postDataJSON() as Sent
+    views.push([payload.name ?? 'view', payload.url, payload.title])
+    await route.fulfill({ status: 200, body: '{}' })
+  })
+  const list = 'Projects · ATL Lighting Design'
+  await page.goto(`${DEV}/projects?category=hospitality`)
+  await page.waitForLoadState('networkidle')
+  expect(views).toEqual([['view', '/projects?category=hospitality', list]])
+
+  await page.locator('a.tile').first().click()
+  const hotel = `Fangxia Hotel · ${list}`
+  await expect
+    .poll(() => views.slice(1))
+    .toEqual([
+      ['view', '/projects/fangxia-hotel', hotel],
+      ['project-open', '/projects/fangxia-hotel', hotel],
+    ])
 })
 
 test('T011-6 the site works with no errors when Umami is blocked, and the editor sends nothing', async ({
