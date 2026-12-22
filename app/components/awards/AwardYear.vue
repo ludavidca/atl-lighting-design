@@ -94,6 +94,8 @@ a.entry:is(:hover, :focus-visible) .name {
 }
 
 .name {
+  width: fit-content;
+  max-width: 100%;
   font-size: clamp(21px, 1.7vw, 24px);
   line-height: 1.3;
   transition: color 200ms var(--soft);
@@ -176,6 +178,7 @@ a.entry:is(:hover, :focus-visible) .name {
 @media (max-width: 760px) {
   .year {
     position: sticky;
+    top: 0;
     z-index: 2;
     margin: 0 calc(var(--pad) * -1);
     padding: var(--s3) var(--pad) 12px;

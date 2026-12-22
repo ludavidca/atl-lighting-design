@@ -20,6 +20,8 @@ const stories = readdirSync(folder).map(
 const shown = stories.filter((story) => !story.hidden).map((story) => story.slug)
 const hidden = stories.filter((story) => story.hidden).map((story) => story.slug)
 
+const chinese = (text: string) => new RegExp(Array.from(text).join('\u2060?'))
+
 async function open(page: Page, path: string) {
   const response = await page.goto(DEV + path)
   await page.waitForLoadState('networkidle')
@@ -78,9 +80,11 @@ test('T009-4 T009-5 T009-7 English lists only international awards with a projec
   await open(page, `/cn/awards`)
   await expect(page.locator('.award-year .year')).toHaveText(['2023', '2022', '2014'])
   const plain = page.locator('.award-year div.entry')
-  await expect(plain).toHaveText(/中照照明奖/)
+  await expect(plain).toHaveText(chinese('中照照明奖'))
   await expect(plain.locator('img')).toHaveCount(0)
-  await expect(page.locator('.award-year .prize').filter({ hasText: '入围' })).toHaveCount(1)
+  await expect(page.locator('.award-year .prize').filter({ hasText: chinese('入围') })).toHaveCount(
+    1,
+  )
 })
 
 test.describe('without JavaScript', () => {
@@ -91,7 +95,7 @@ test.describe('without JavaScript', () => {
     for (const [path, heading] of [
       ['/news', 'Three projects receive 2026 IES Awards of Merit'],
       ['/news/hills-of-light', 'Our First Light Art Work: Hills of Light'],
-      ['/cn/awards', '放下酒店'],
+      ['/cn/awards', chinese('放下酒店')],
     ] as const) {
       await open(page, path)
       await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible()

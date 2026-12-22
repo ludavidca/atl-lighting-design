@@ -65,6 +65,8 @@ const SIZES: Record<Variant, string> = {
 }
 
 h2 {
+  width: fit-content;
+  max-width: 100%;
   font-size: var(--fs-name);
   line-height: 1.3;
   transition: color 200ms var(--soft);
@@ -230,6 +232,10 @@ h2 {
   .lead h2,
   :lang(zh-Hans) .lead h2 {
     font-size: clamp(24px, 3.4vw, 30px);
+  }
+
+  .lead h2 {
+    line-height: 1.22;
   }
 
   .lead .excerpt {

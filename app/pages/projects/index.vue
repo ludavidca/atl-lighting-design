@@ -104,7 +104,6 @@ async function choose(id: string | null) {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 var(--s6);
-  padding-bottom: var(--s3);
 }
 
 @media (max-width: 860px) {
@@ -112,7 +111,6 @@ async function choose(id: string | null) {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
-    padding-bottom: var(--s3);
   }
 }
 </style>

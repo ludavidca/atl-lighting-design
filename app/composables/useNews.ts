@@ -1,5 +1,6 @@
 import type { Image, News, Text } from '~~/shared/schema/content'
 import { LANGUAGE_TAGS, type Locale } from '../../shared/schema/locales'
+import { joinWords } from './useProjects'
 
 type Story = Pick<News, 'slug' | 'date' | 'title' | 'body' | 'cover'>
 
@@ -62,4 +63,8 @@ export function newsDate(date: string, locale: Locale): string {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`))
+}
+
+export function unbrokenTitle(title: string, locale: Locale): string {
+  return locale === 'cn' ? joinWords(title) : title
 }

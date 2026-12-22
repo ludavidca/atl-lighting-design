@@ -443,11 +443,17 @@ function closeFull() {
   }
 
   .strip + .go-full {
-    margin-left: var(--s3);
+    margin-left: 0;
   }
 
   .viewer[data-strip='overlay'] .thumbs:not([data-open]) {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 760px) and (hover: none) {
+  .strip + .go-full {
+    margin-left: var(--s3);
   }
 }
 
