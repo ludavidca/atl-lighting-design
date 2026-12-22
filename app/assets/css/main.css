@@ -171,6 +171,10 @@ html.direct :is(.site-main, .site-footer) {
   transition: none;
 }
 
+.js .site.waiting {
+  opacity: 0;
+}
+
 html.relanging .site,
 html.relanging .site * {
   transition:

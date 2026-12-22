@@ -15,10 +15,10 @@ defineProps<{
 const menu = ref(false)
 const burger = useTemplateRef<HTMLButtonElement>('burger')
 
-function closeMenu() {
+function closeMenu(stay: boolean) {
   if (!menu.value) return
   menu.value = false
-  burger.value?.focus()
+  if (stay) burger.value?.focus()
 }
 
 let wide: MediaQueryList | undefined
@@ -108,11 +108,11 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   transition-timing-function: var(--soft);
 }
 
-.site-header.gone:not(:focus-within) * {
+.site-header.gone:not(:has(:focus-visible)) * {
   pointer-events: none;
 }
 
-.site-header.gone:focus-within {
+.site-header.gone:has(:focus-visible) {
   opacity: 1;
 }
 

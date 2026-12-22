@@ -65,7 +65,9 @@ async function openStill(page: Page, url = '/') {
   await calm(page)
 }
 
-test('the first photo rises out of the dark on the first load only', async ({ page }) => {
+test('the page fades in, then the first photo rises out of the dark, on the first load only', async ({
+  page,
+}) => {
   await watchMotionFromLoad(page)
   await page.goto('/')
   await expect(page.locator('.slideshow')).not.toHaveClass(/arriving/)
@@ -75,6 +77,9 @@ test('the first photo rises out of the dark on the first load only', async ({ pa
     [true, 'filter,opacity', 'brightness(0.15) contrast(1.3)', 'brightness(1) contrast(1)'],
   ])
   expect(timing(arrival)).toEqual([[1280, 0, OUT]])
+  const [page_] = find(await motions(page), 'div.site', 'opacity')
+  expect(page_).toMatchObject({ duration: 300, easing: 'ease', from: '0', to: '1' })
+  expect(arrival[0].start - page_.start).toBeGreaterThanOrEqual(30)
 
   await page.locator('.site-header a[href$="/projects"]').first().click()
   await expect(page).toHaveURL(/\/projects$/)

@@ -45,6 +45,14 @@ watch(
         <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
       </svg>
     </button>
+    <button
+      v-if="open"
+      class="shade"
+      type="button"
+      tabindex="-1"
+      aria-hidden="true"
+      @click="open = false"
+    />
     <ul v-show="open" id="category-sheet" class="sheet">
       <li v-for="item in items" :key="item.id ?? ''">
         <a
@@ -124,6 +132,15 @@ a.on:hover {
     animation: drop 240ms var(--out);
   }
 
+  .shade {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    background: var(--bg);
+    cursor: default;
+    animation: fade-in 220ms ease;
+  }
+
   .toggle svg.up {
     transform: rotate(180deg);
   }
@@ -135,7 +152,6 @@ a.on:hover {
     left: 0;
     z-index: 4;
     display: block;
-    min-height: 100vh;
     padding: 0 var(--pad);
     background: var(--bg);
   }

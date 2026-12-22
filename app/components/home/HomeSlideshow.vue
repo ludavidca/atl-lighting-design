@@ -22,6 +22,7 @@ let holdUntil = 0
 const arriving = ref(import.meta.server || nuxtApp.isHydrating)
 const ARRIVE = 1280
 const ARRIVE_CAP = 2000
+const AFTER_PAGE = 40
 
 const total = computed(() => props.slides.length)
 const many = computed(() => total.value > 1)
@@ -83,6 +84,7 @@ async function lightUp() {
   const first = stage.value?.querySelector<HTMLElement>('.slide')
   const img = first?.querySelector('img')
   if (img) await Promise.race([img.decode().catch(() => {}), wait(ARRIVE_CAP)])
+  await wait(AFTER_PAGE)
   arriving.value = false
   if (!first || still?.matches) return
   first.animate(

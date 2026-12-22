@@ -143,6 +143,27 @@ test.describe('page changes', () => {
     },
   )
 
+  test(
+    'after a menu link the header still fades out on the way down',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'phone only')
+      await open(page, '/news')
+      await page.locator('.site-header .burger').click()
+      await page.locator('dialog[open] .links a[href$="/awards"]').click()
+      await expect(page).toHaveURL(/\/awards$/)
+      await idle(page)
+      for (const y of [100, 200, 300]) {
+        await page.evaluate((top) => {
+          window.scrollTo({ top, behavior: 'instant' })
+        }, y)
+        await page.waitForFunction((top) => window.scrollY === top, y)
+      }
+      await expect(page.locator('.site-header')).toHaveClass(/gone/)
+      await expect(page.locator('.site-header')).toHaveCSS('opacity', '0')
+    },
+  )
+
   test('a link to the page already open scrolls to the top without a fade', async ({ page }) => {
     await open(page, '/news')
     await page.evaluate(() => {

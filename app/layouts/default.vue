@@ -16,11 +16,23 @@ useHead({
   htmlAttrs: { 'data-header': () => header.value.visibility },
 })
 
+const FIRST_PHOTO_CAP = 2000
+const waiting = ref(true)
+onMounted(async () => {
+  const photo = document.querySelector<HTMLImageElement>('#main img')
+  if (photo && !(photo.complete && photo.naturalWidth))
+    await Promise.race([
+      photo.decode().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, FIRST_PHOTO_CAP)),
+    ])
+  waiting.value = false
+})
+
 const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : 'page'))
 </script>
 
 <template>
-  <div class="site">
+  <div class="site" :class="{ waiting }">
     <a class="skip" href="#main">{{ t('nav.skip') }}</a>
     <SiteHeader
       :path="route.fullPath"
@@ -45,6 +57,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
   flex-direction: column;
   min-height: 100vh;
   overflow-x: clip;
+  transition: opacity 0.3s;
 }
 
 .site-main {

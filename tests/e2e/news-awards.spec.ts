@@ -166,7 +166,9 @@ test(
   async ({ page }) => {
     await watchMotionFromLoad(page)
     for (const path of ['/news', '/awards']) {
-      const arrival = (await arrive(page, path)).filter((m) => m.property === 'opacity')
+      const arrival = (await arrive(page, path)).filter(
+        (m) => m.property === 'opacity' && m.target !== 'div.site',
+      )
       expect(arrival.map(timing).toSorted(byText), path).toEqual(
         (await firstScreenArrival(page)).toSorted(byText),
       )

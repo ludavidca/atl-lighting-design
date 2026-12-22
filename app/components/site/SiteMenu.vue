@@ -9,11 +9,19 @@ const props = defineProps<{
   switchPath: string
   targetLang: string
 }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [stay: boolean] }>()
 const CROSS = '×'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const state = ref<'closed' | 'open' | 'closing'>('closed')
+
+let away = false
+
+function leave(event: MouseEvent) {
+  const link = event.currentTarget
+  away = link instanceof HTMLAnchorElement && link.pathname !== location.pathname
+  close()
+}
 
 function close() {
   if (state.value !== 'open') return
@@ -31,7 +39,9 @@ function onAnimationEnd(event: AnimationEvent) {
 function finish() {
   state.value = 'closed'
   dialog.value?.close()
-  emit('close')
+  if (away && document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  emit('close', !away)
+  away = false
 }
 
 watch(
@@ -62,7 +72,7 @@ watch(
     @animationend="onAnimationEnd"
   >
     <div class="row">
-      <NuxtLink class="logo" :to="homePath" :aria-label="$t('nav.home')" @click="close">
+      <NuxtLink class="logo" :to="homePath" :aria-label="$t('nav.home')" @click="leave">
         <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
       </NuxtLink>
       <button type="button" class="close" :aria-label="$t('nav.closeMenu')" @click="close">
@@ -77,12 +87,12 @@ watch(
         :class="{ on: item.current }"
         :aria-current="item.current ? 'page' : undefined"
         :autofocus="i === 0"
-        @click="close"
+        @click="leave"
       >
         {{ $t(`nav.${item.section}`) }}
       </NuxtLink>
     </nav>
-    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" @click="close" />
+    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" @click="leave" />
   </dialog>
 </template>
 

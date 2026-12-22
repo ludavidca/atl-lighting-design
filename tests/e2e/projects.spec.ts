@@ -272,6 +272,36 @@ test.describe('projects', () => {
   })
 
   test(
+    'on a phone the category list drops over a still shade, and a tap on the shade closes it',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'phone only')
+      await page.goto(`${DEV}/projects`)
+      await page.waitForLoadState('networkidle')
+      const opened = await recordMotion(page, async () => {
+        await filter(page).locator('.toggle').click()
+        await expect(filter(page).locator('.sheet')).toBeVisible()
+      })
+      expect(
+        opened.map((m) => [
+          m.target.split('.')[0],
+          m.property.replace(/-[0-9a-f]{8}$/, ''),
+          m.duration,
+          m.delay,
+          m.easing,
+        ]),
+      ).toEqual(
+        expect.arrayContaining([
+          ['button', 'fade-in', 220, 0, 'ease'],
+          ['ul#category-sheet', 'drop', 240, 0, OUT],
+        ]),
+      )
+      await page.mouse.click(20, (page.viewportSize()?.height ?? 800) - 20)
+      await expect(filter(page).locator('.sheet')).toBeHidden()
+    },
+  )
+
+  test(
     'with reduced motion the category switch and tile hover do not move',
     { tag: '@phone' },
     async ({ page }) => {
