@@ -71,6 +71,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const CITY_PREFIX = /^(北京|上海|南京|苏州|无锡|郑州|西安|杭州)\s+/
 
 const SAME_STORY = 0.3
+const SAME_TITLE = 0.5
 const SAME_FRAMING = 0.9
 
 const pairsOf = (text: string) => {
@@ -440,8 +441,8 @@ export function merge(
       .join('\n\n')
     const drafted = told?.paragraphs.cn?.join('\n\n')
     const zh = drafted ?? site
-    const original = (line: string, theirs: string[]) =>
-      !v1 || theirs.some((own) => likeness(own, line) >= SAME_STORY)
+    const original = (line: string, theirs: string[], least = SAME_STORY) =>
+      !v1 || theirs.some((own) => likeness(own, line) >= least)
     const titleEn =
       told?.title.en ??
       match.title?.en ??
@@ -453,7 +454,7 @@ export function merge(
     if (!v1) machine.push('title.en')
     if (
       shownTitle === undefined ||
-      (told?.title.cn !== undefined && !original(told.title.cn, cn ? [cn.title] : []))
+      (told?.title.cn !== undefined && !original(told.title.cn, cn ? [cn.title] : [], SAME_TITLE))
     )
       machine.push('title.cn')
     const textEn = en ?? (zh ? translate(`${key}:body.0.text.en`, 'cn', zh) : undefined)

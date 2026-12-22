@@ -232,7 +232,13 @@
         "cn": "江宁市民中心"
       },
       "place": "Nanjing",
-      "categoryNote": "Kept Commercial, the weakest fit: a government service and civic culture centre (Chinese site: administrative/office). Not commercial property."
+      "categoryNote": "Kept Commercial, the weakest fit: a government service and civic culture centre (Chinese site: administrative/office). Not commercial property.",
+      "drop": [
+        {
+          "url": "drive:_canvas-preview-images/jiangning-citizen-center-2.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        }
+      ]
     },
     {
       "slug": "junkang-spring-experience-centre",
@@ -298,7 +304,17 @@
       "title": {
         "en": "Show House – Lingshan Zen Town"
       },
-      "place": "Wuxi"
+      "place": "Wuxi",
+      "drop": [
+        {
+          "url": "drive:_canvas-preview-images/show-house-%E2%80%93-lingshan-zen-town-5.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        },
+        {
+          "url": "https://atllightingdesign.com/wp-content/uploads/2019/10/02-6.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        }
+      ]
     },
     {
       "slug": "wutong-family-sales-center-and-showroom",
@@ -310,7 +326,13 @@
         "cn": "“梧桐人家”养老社区"
       },
       "place": "Shanghai",
-      "categoryNote": "Kept Commercial: a sales centre and showroom for a retirement community, though the Chinese text also covers its clubhouse. Chinese site files it as elderly care."
+      "categoryNote": "Kept Commercial: a sales centre and showroom for a retirement community, though the Chinese text also covers its clubhouse. Chinese site files it as elderly care.",
+      "drop": [
+        {
+          "url": "https://atllightingdesign.com/wp-content/uploads/2019/10/03-8.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        }
+      ]
     },
     {
       "slug": "boromedo-hotel",
@@ -351,7 +373,17 @@
         "en": "Nianhua Bay Guesthouses",
         "cn": "拈花湾客栈"
       },
-      "place": "Wuxi"
+      "place": "Wuxi",
+      "drop": [
+        {
+          "url": "drive:_canvas-preview-images/nianhua-bay-guesthouses-9.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        },
+        {
+          "url": "drive:_canvas-preview-images/nianhua-bay-guesthouses-4.jpg",
+          "reason": "Blurred side panels; the prototype shows none"
+        }
+      ]
     },
     {
       "slug": "nishan-binshe-hotel",
