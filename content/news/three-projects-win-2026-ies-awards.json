@@ -1,0 +1,65 @@
+{
+  "slug": "three-projects-win-2026-ies-awards",
+  "date": "2026-09-08",
+  "title": {
+    "en": "Good News: Three of Our Projects Win 2026 IES Illumination Awards of Merit",
+    "cn": "喜讯！我司3大项目荣获2026年IES照明优秀奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Minnan Time and Light Experience interior lighting design: Award of Merit, Experiential Lighting Design, 2026 IES Illumination Awards",
+        "cn": "屿见闽南·时光幻境室内照明设计-荣获2026年IES照明大奖体验灯光设计类优秀奖"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Minnan Time and Light Experience is China's first immersive Minnan cultural tourism attraction, with three performance zones, eight street districts and 116 distinctive buildings, recreating everyday, Nanyang, Song-dynasty and Maritime Silk Road scenes of Minnan. The project innovatively treats the facade lighting with the logic of interior light and shadow, integrating functional, ambient, performance and architectural lighting. Tunable brightness and colour create separate day and night lighting environments, and custom dynamic performance lighting switches seamlessly between everyday and performance scenes. Circulation, story and emotion are woven together into a complete, immersive narrative light experience.",
+        "cn": "屿见闽南・时光幻境是国内首个闽南沉浸式文旅景区，包含三大演区、八大街区、116 栋特色建筑，再现烟火、南洋、宋韵、海丝闽南风貌。项目创新以室内光影逻辑处理建筑立面灯光，整合功能、氛围、演艺、建筑照明；借助调光调色技术打造昼夜双光环境，定制动态演艺灯光，实现日常与演艺场景无缝切换；通过动线、故事、情绪三线串联，构建完整沉浸式叙事光影体验。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Huishan Yingyue Li night-time lighting design: Award of Merit, Outdoor Lighting Design, 2026 IES Illumination Awards",
+        "cn": "惠山映月里夜景照明设计-荣获2026年IES照明大奖户外照明设计类优秀奖"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Yingyue Li is an urban renewal project in Huishan Old Town, Wuxi, combining historic buildings, ancestral halls, waterfront landscape and modern commerce, and balancing heritage protection, community revitalisation, visitor wayfinding and night-time safety. Guided by the principle of “Shaping with Light, Passing On Warmth”, the lighting uses a restrained, layered approach to trace the outlines and craftsmanship of the historic buildings, avoiding large-area floodlighting and restoring the quiet night of a water town. A multi-scene intelligent control system distinguishes everyday and event modes, with zoned and timed control for energy saving. Luminaires are concealed, and glare and light spill are strictly controlled, balancing residents' comfort with the protection of heritage buildings.",
+        "cn": "映月里为无锡惠山古镇城市更新项目，融合历史建筑、祠堂、水岸景观与现代商业，兼顾风貌保护、社区激活、游线引导与夜间安全。照明以 “光影塑形，温情传承” 为原则，采用克制分层的照明手法，刻画古建轮廓与工艺细节，规避大面积泛光，还原水乡静谧夜色。搭载多场景智能控制系统，区分日常、活动模式，实现分区定时节能管控；灯具隐蔽安装，严控眩光与光溢出，兼顾人居舒适与文物保护。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Bodu: New Vision night-time lighting design: Award of Merit, Outdoor Lighting Design, 2026 IES Illumination Awards",
+        "cn": "亳都·新象夜景照明设计-荣获2026年IES照明大奖户外照明设计类优秀奖"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Bodu: New Vision is Zhengzhou's first street quarter themed on Central Plains culture. Set at the heart of the Shang dynasty capital site, next to the ancient city walls and the Confucian temple, it is made up of courtyards with grey brick walls and upturned eaves. It carries on three thousand years of Shang capital heritage and is a benchmark for urban renewal in which history and commerce coexist. Themed “Blending Past and Present, Letting Culture Carry the Way”, the lighting design uses light to interpret the Shang culture of the Central Plains and the beauty of the architecture. A differentiated lighting strategy creates three lighting environments, “bustle outside, calm inside, warmth at home”: the outer streets and lanes are richly layered to set off the commercial vitality, while inside the courtyards the light is soft, combining functional lighting with a quiet, cosy atmosphere for rest. Light and shadow tell the story of the space, uniting cultural expression with the cultural tourism experience.",
+        "cn": "亳都・新象为郑州首个中原文化主题街区，坐落商代都城遗址核心，毗邻古城垣与文庙，由青砖飞檐院落群组成，传承三千年商都文脉，打造历史与商业共生的城市更新标杆。照明设计以“融古汇今，文以载道”为主题，用光诠释中原商文化与建筑之美。采用差异化光影策略，塑造“出则繁华、入则宁静、居则温馨”三重光环境：外部街巷层次丰富，烘托商业活力；院落内部光线柔和，兼顾功能照明与静谧温馨的休憩氛围，以光影完成空间叙事，实现文化表达与文旅体验的统一。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

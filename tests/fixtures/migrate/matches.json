@@ -1,0 +1,284 @@
+{
+  "places": {
+    "Beijing": "北京",
+    "Baoji": "宝鸡",
+    "Hangzhou": "杭州",
+    "Hanzhong": "汉中",
+    "Kunshan": "昆山",
+    "Lushan": "庐山",
+    "Nanjing": "南京",
+    "Qufu": "曲阜",
+    "Shanghai": "上海",
+    "Suzhou": "苏州",
+    "Taizhou": "台州",
+    "Weihai": "威海",
+    "Wuxi": "无锡",
+    "Xi'an": "西安",
+    "Xiamen": "厦门",
+    "Yixing": "宜兴",
+    "Zhengzhou": "郑州",
+    "Zhoushan": "舟山"
+  },
+  "projects": [
+    {
+      "slug": "confucian-palace",
+      "v1": "confucian-palace",
+      "cn": 27,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Confucian Palace"
+      },
+      "place": "Qufu",
+      "placeNote": "V1 says Nishan, a town in Qufu"
+    },
+    {
+      "slug": "silk-road-street",
+      "v1": "silk-road-street",
+      "cn": 39,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Silk Road Street",
+        "cn": "丝路风情街"
+      },
+      "place": "Xi'an",
+      "categoryNote": "Kept Arts & Culture: a themed commercial and tourism street that could also be City & Landscape."
+    },
+    {
+      "slug": "thousand-buddha-hall-usnisa-palace",
+      "v1": "thousand-buddha-hall-specchar-usnisa-palace",
+      "cnShared": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Thousand-Buddha Hall – Usnisa Palace",
+        "cn": "牛首山佛顶宫 · 千佛殿"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "usnisa-palace",
+      "v1": "usnisa-palace",
+      "cn": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Usnisa Palace"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "zen-state-scenery-usnisa-palace",
+      "v1": "zen-state-scenery-specchar-usnisa-palace",
+      "cnShared": 28,
+      "category": "arts-and-culture",
+      "title": {
+        "en": "Zen State Scenery – Usnisa Palace",
+        "cn": "牛首山佛顶宫 · 禅境大观"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "jinling-town",
+      "v1": "jinling-town",
+      "cn": 33,
+      "category": "city-and-landscape",
+      "title": {
+        "en": "Jinling Town"
+      },
+      "place": "Nanjing"
+    },
+    {
+      "slug": "mantingfang-inn",
+      "cn": 57,
+      "category": "hospitality",
+      "title": {
+        "en": "Mantingfang Inn"
+      },
+      "place": "Nanjing",
+      "placeNote": "Inferred from 金陵小城 in the description; confirm"
+    }
+  ],
+  "news": [
+    {
+      "slug": "2020-ies-illumination-award-of-excellence",
+      "v1": "2020-IES-illumination-award-of-excellence",
+      "cn": 67,
+      "title": {
+        "en": "2020 IES Illumination Award of Excellence"
+      }
+    },
+    {
+      "slug": "bodu-new-vision-part-1",
+      "cn": 90
+    }
+  ],
+  "bodies": [
+    {
+      "id": "ies",
+      "name": {
+        "en": "IES Illumination Awards",
+        "cn": "IES照明大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "iald",
+      "name": {
+        "en": "IALD International Lighting Design Awards",
+        "cn": "IALD国际照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "aald",
+      "name": {
+        "en": "AALD Asia Lighting Design Awards",
+        "cn": "亚洲照明设计奖"
+      },
+      "international": true
+    },
+    {
+      "id": "darc",
+      "name": {
+        "en": "[d]arc awards",
+        "cn": "[d]arc照明设计大奖"
+      },
+      "international": true
+    },
+    {
+      "id": "cies",
+      "name": {
+        "en": "CIES China Lighting Awards",
+        "cn": "中照照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "magnolia",
+      "name": {
+        "en": "Shanghai Magnolia Lighting Awards",
+        "cn": "白玉兰照明奖"
+      },
+      "international": false
+    },
+    {
+      "id": "clad",
+      "name": {
+        "en": "China Lighting Application Design Competition",
+        "cn": "中国照明应用设计大赛"
+      },
+      "international": false
+    },
+    {
+      "id": "green-lighting",
+      "name": {
+        "en": "China Green Lighting Project Awards",
+        "cn": "中国绿色照明工程奖"
+      },
+      "international": false
+    },
+    {
+      "id": "golden-finger",
+      "name": {
+        "en": "Golden Finger Awards",
+        "cn": "金手指奖"
+      },
+      "international": false
+    },
+    {
+      "id": "aladdin",
+      "name": {
+        "en": "Aladdin Lamp Awards",
+        "cn": "阿拉丁神灯奖"
+      },
+      "international": false
+    },
+    {
+      "id": "beijing-lighting",
+      "name": {
+        "en": "Beijing Lighting Awards",
+        "cn": "北京照明奖"
+      },
+      "international": false
+    }
+  ],
+  "awards": [
+    {
+      "id": "cies-2017-usnisa-palace",
+      "year": 2017,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "室内照明设计一等奖"
+      },
+      "projects": ["usnisa-palace"],
+      "v1": "1st Prize of Indoor Lighting Design - CIES 2017",
+      "honor": 35
+    },
+    {
+      "id": "cies-2019-confucian-palace",
+      "year": 2019,
+      "body": "cies",
+      "name": {
+        "en": "Indoor Lighting Design, First Prize",
+        "cn": "第十四届中照照明工程设计奖一等奖"
+      },
+      "projects": ["confucian-palace"],
+      "v1": "1st Prize of Indoor Lighting Design – CIES 2019",
+      "honor": 39
+    },
+    {
+      "id": "ies-2020-confucian-palace",
+      "year": 2020,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award of Excellence, Interior",
+        "cn": "第47届IES奖室内照明卓越奖"
+      },
+      "projects": ["confucian-palace"],
+      "v1": "IES Illumination Award of Excellence – IES 2020",
+      "honor": 42
+    },
+    {
+      "id": "magnolia-2021-yan-ji-li",
+      "year": 2021,
+      "body": "magnolia",
+      "name": {
+        "en": "Outdoor Project Design, Silver",
+        "cn": "室外工程设计银奖"
+      },
+      "projects": ["jinling-town"],
+      "honor": 45
+    },
+    {
+      "id": "cies-2022-jinling-town",
+      "year": 2022,
+      "body": "cies",
+      "name": {
+        "en": "Outdoor Lighting Design, First Prize",
+        "cn": "第十七届中照照明奖一等奖"
+      },
+      "projects": ["jinling-town"],
+      "v1": "1st Prize of Outdoor Lighting Design – CIES 2022",
+      "honor": 49
+    },
+    {
+      "id": "ies-2023-yan-ji-li",
+      "year": 2023,
+      "body": "ies",
+      "name": {
+        "en": "Illumination Award, Interior Lighting Design",
+        "cn": "照明大奖 · 室内照明设计"
+      },
+      "projects": ["jinling-town"],
+      "honor": 55,
+      "drive": true,
+      "note": "Certificate says Interior for an outdoor project; confirm"
+    }
+  ],
+  "excluded": [
+    {
+      "kind": "project",
+      "ref": "drive:2025/left-out-example",
+      "reason": "Drive-only project, left out"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "slug": "show-house-lingshan-zen-town",
+  "category": "commercial",
+  "year": 2018,
+  "title": {
+    "en": "Show House – Lingshan Zen Town",
+    "cn": "拈花湾售楼处"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "description": {
+    "en": "The Showhouse is a beautiful, scenic building located in Lingshan Zen Town, Wuxi.  Bamboo, water, wood and stone were used to create a natural and comfortable Zen space. The lighting design created a relaxed space for the freedom of spiritual and cultural expression.\n\nIn the entrance area, an art piece made with natural bamboo joints was the foreground to a large Chinese ink landscape painting. The lighting design used the method of diffusing to brighten the background painting evenly. The bamboo art created a silhouette effect, creating a dreamlike Zen atmosphere.\n\nOn the second floor, the lighting design of the atrium rest area was soft and simple. A comfortable atmosphere was created through even track lights, which illuminated the top portion of the walls. Two rows of customized lighting fixtures were embedded at the bottom of some bamboo joints to supplement the accent lighting.",
+    "cn": "拈花湾售楼处坐落于风景秀丽的无锡灵山小镇内，室内设计摒弃传统售楼处的商业气息元素，以竹、水、木、石为主题，打造自然舒适的禅意空间；照明设计以灯光营造出轻松从容的心灵自由及静逸写意的文化内涵。\n\n入口处采用天然竹节串联组合的精神堡垒艺术装置，背景墙为一整幅气势磅礴的巨幅墨山水画，照明设计采用内透的手法将背景巨幅画作均匀打亮，与前方的艺术装置形成剪影效果，营造出如梦如幻的禅意氛围。二楼中庭休息区灯光设计则更为柔和简约，顶部两侧设计采用道灯均匀洗墙，为空间提供舒适的氛围照明。"
+  },
+  "cover": {
+    "id": "11d4e3176cfb70a7",
+    "width": 4660,
+    "height": 3495
+  },
+  "images": [
+    {
+      "id": "11d4e3176cfb70a7",
+      "width": 4660,
+      "height": 3495
+    },
+    {
+      "id": "39a6fefc2d5fe2bc",
+      "width": 6890,
+      "height": 5543
+    },
+    {
+      "id": "629a5cc44c6c9f3c",
+      "width": 4743,
+      "height": 3558
+    },
+    {
+      "id": "1496cf7ab1dd0046",
+      "width": 4876,
+      "height": 3545
+    },
+    {
+      "id": "247cf1376e464b05",
+      "width": 1600,
+      "height": 1078
+    },
+    {
+      "id": "70aced0edf5ebcb7",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "c288dba35dcf938f",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "fba4e62a2de16fef",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f6a7583cd0f24818",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "311b2b91507bf42d",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "3bf818a2b5f633bc",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "6db1b5f0cd3d5edc",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "shanghai",
+    "name": {
+      "en": "Shanghai Head Office",
+      "cn": "上海总部"
+    },
+    "address": {
+      "en": "Building 18, 333 Baotun Road\nHuangpu District\nShanghai, China 200011",
+      "cn": "上海市黄浦区保屯路333弄18号"
+    },
+    "map": "amap",
+    "phone": "+86 21 5213 7649",
+    "email": "info@atl-design.com",
+    "photo": {
+      "id": "3a981d9c69f19249",
+      "width": 4096,
+      "height": 2304
+    }
+  },
+  {
+    "id": "xian",
+    "name": {
+      "en": "Xi'an Branch",
+      "cn": "西安办事处"
+    },
+    "address": {
+      "en": "Room 1011, Building B, Lijun V Times\nWeiyang District\nXi'an, Shaanxi, China",
+      "cn": "陕西省西安市未央区利君V时代B座1011"
+    },
+    "map": "amap",
+    "phone": "+86 173 1663 0212",
+    "email": "info@atl-design.com",
+    "photo": {
+      "id": "672f778ed2b22097",
+      "width": 1600,
+      "height": 1200
+    }
+  },
+  {
+    "id": "calgary",
+    "name": {
+      "en": "Canada Branch",
+      "cn": "加拿大分公司"
+    },
+    "address": {
+      "en": "Suite 340, 600 Crowfoot Crescent NW\nCalgary, AB, Canada T3G 0B4",
+      "cn": "Suite 340, 600 Crowfoot Crescent NW\nCalgary, AB, Canada T3G 0B4"
+    },
+    "map": "google",
+    "phone": "+1 587 966 4293",
+    "email": "info@atl-design.com",
+    "photo": {
+      "id": "c45ea7eac1adfec1",
+      "width": 4032,
+      "height": 3024
+    }
+  }
+]

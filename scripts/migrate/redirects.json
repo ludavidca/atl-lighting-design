@@ -1,0 +1,1014 @@
+[
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture",
+    "to": "/projects?category=arts-and-culture"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape",
+    "to": "/projects?category=city-and-landscape"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial",
+    "to": "/projects?category=commercial"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality",
+    "to": "/projects?category=hospitality"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/confucian-palace",
+    "to": "/projects/confucian-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/five-seal-mandala",
+    "to": "/projects/five-seal-mandala"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/guanyin-altar",
+    "to": "/projects/guanyin-altar"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/huallywood-studio",
+    "to": "/projects/huallywood-studio"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/huancui-tower",
+    "to": "/projects/huancui-tower"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/lingshan-buddhist-palace",
+    "to": "/projects/lingshan-buddhist-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/silk-road-street",
+    "to": "/projects/silk-road-street"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/thousand-buddha-hall-specchar-usnisa-palace",
+    "to": "/projects/thousand-buddha-hall-usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/usnisa-palace",
+    "to": "/projects/usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/wang-xiaohui-art-museum",
+    "to": "/projects/wang-xiaohui-art-museum"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/arts-and-culture/zen-state-scenery-specchar-usnisa-palace",
+    "to": "/projects/zen-state-scenery-usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/bacheng-town",
+    "to": "/projects/bacheng-town"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/gou-shan-li",
+    "to": "/projects/gou-shan-li"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/gui-zhong-resort",
+    "to": "/projects/gui-zhong-resort"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/jinling-town",
+    "to": "/projects/jinling-town"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/lingshan-town-specchar-nianhua-bay",
+    "to": "/projects/lingshan-town-nianhua-bay"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/city-and-landscape/yuan-jia-village",
+    "to": "/projects/yuan-jia-village"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/jiangning-citizen-center",
+    "to": "/projects/jiangning-citizen-center"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/junkang-spring-experience-centre",
+    "to": "/projects/junkang-spring-experience-centre"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/k2-pomegranate-club",
+    "to": "/projects/k2-pomegranate-club"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/nishan-auditorium",
+    "to": "/projects/nishan-auditorium"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/shanghai-land-group-headquarters-office",
+    "to": "/projects/shanghai-land-group-headquarters-office"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/show-house-specchar-lingshan-zen-town",
+    "to": "/projects/show-house-lingshan-zen-town"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/commercial/wutong-family-sales-center-and-showroom",
+    "to": "/projects/wutong-family-sales-center-and-showroom"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/boromedo-hotel",
+    "to": "/projects/boromedo-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/club-house-of-green-wave-gallery",
+    "to": "/projects/club-house-of-green-wave-gallery"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/fangxia-hotel",
+    "to": "/projects/fangxia-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/nianhua-bay-guesthouses",
+    "to": "/projects/nianhua-bay-guesthouses"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/nishan-binshe-hotel",
+    "to": "/projects/nishan-binshe-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/walnew-house",
+    "to": "/projects/walnew-house"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/projects/hospitality/yunshu-therapy-house",
+    "to": "/projects/yunshu-therapy-house"
+  },
+  {
+    "from": "https://atllightingdesign.com/confucian-palace/",
+    "to": "/projects/confucian-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/five-seal-mandala/",
+    "to": "/projects/five-seal-mandala"
+  },
+  {
+    "from": "https://atllightingdesign.com/guanyin-altar/",
+    "to": "/projects/guanyin-altar"
+  },
+  {
+    "from": "https://atllightingdesign.com/huallywood-studio/",
+    "to": "/projects/huallywood-studio"
+  },
+  {
+    "from": "https://atllightingdesign.com/huancui-tower/",
+    "to": "/projects/huancui-tower"
+  },
+  {
+    "from": "https://atllightingdesign.com/lingshan-buddhist-palace/",
+    "to": "/projects/lingshan-buddhist-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/silk-road-street/",
+    "to": "/projects/silk-road-street"
+  },
+  {
+    "from": "https://atllightingdesign.com/thousand-buddha-hall-specchar-usnisa-palace/",
+    "to": "/projects/thousand-buddha-hall-usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/usnisa-palace/",
+    "to": "/projects/usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/wang-xiaohui-art-museum/",
+    "to": "/projects/wang-xiaohui-art-museum"
+  },
+  {
+    "from": "https://atllightingdesign.com/zen-state-scenery-specchar-usnisa-palace/",
+    "to": "/projects/zen-state-scenery-usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/bacheng-town/",
+    "to": "/projects/bacheng-town"
+  },
+  {
+    "from": "https://atllightingdesign.com/gou-shan-li/",
+    "to": "/projects/gou-shan-li"
+  },
+  {
+    "from": "https://atllightingdesign.com/gui-zhong-resort/",
+    "to": "/projects/gui-zhong-resort"
+  },
+  {
+    "from": "https://atllightingdesign.com/jinling-town/",
+    "to": "/projects/jinling-town"
+  },
+  {
+    "from": "https://atllightingdesign.com/lingshan-town-specchar-nianhua-bay/",
+    "to": "/projects/lingshan-town-nianhua-bay"
+  },
+  {
+    "from": "https://atllightingdesign.com/yuan-jia-village/",
+    "to": "/projects/yuan-jia-village"
+  },
+  {
+    "from": "https://atllightingdesign.com/jiangning-citizen-center/",
+    "to": "/projects/jiangning-citizen-center"
+  },
+  {
+    "from": "https://atllightingdesign.com/junkang-spring-experience-centre/",
+    "to": "/projects/junkang-spring-experience-centre"
+  },
+  {
+    "from": "https://atllightingdesign.com/k2-pomegranate-club/",
+    "to": "/projects/k2-pomegranate-club"
+  },
+  {
+    "from": "https://atllightingdesign.com/nishan-auditorium/",
+    "to": "/projects/nishan-auditorium"
+  },
+  {
+    "from": "https://atllightingdesign.com/shanghai-land-group-headquarters-office/",
+    "to": "/projects/shanghai-land-group-headquarters-office"
+  },
+  {
+    "from": "https://atllightingdesign.com/show-house-specchar-lingshan-zen-town/",
+    "to": "/projects/show-house-lingshan-zen-town"
+  },
+  {
+    "from": "https://atllightingdesign.com/wutong-family-sales-center-and-showroom/",
+    "to": "/projects/wutong-family-sales-center-and-showroom"
+  },
+  {
+    "from": "https://atllightingdesign.com/boromedo-hotel/",
+    "to": "/projects/boromedo-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.com/club-house-of-green-wave-gallery/",
+    "to": "/projects/club-house-of-green-wave-gallery"
+  },
+  {
+    "from": "https://atllightingdesign.com/fangxia-hotel/",
+    "to": "/projects/fangxia-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.com/nianhua-bay-guesthouses/",
+    "to": "/projects/nianhua-bay-guesthouses"
+  },
+  {
+    "from": "https://atllightingdesign.com/nishan-binshe-hotel/",
+    "to": "/projects/nishan-binshe-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.com/walnew-house/",
+    "to": "/projects/walnew-house"
+  },
+  {
+    "from": "https://atllightingdesign.com/yunshu-therapy-house/",
+    "to": "/projects/yunshu-therapy-house"
+  },
+  {
+    "from": "https://atllightingdesign.com/projects-2/",
+    "to": "/projects"
+  },
+  {
+    "from": "https://atllightingdesign.com/awards/",
+    "to": "/awards"
+  },
+  {
+    "from": "https://atllightingdesign.com/career/",
+    "to": "/contact"
+  },
+  {
+    "from": "https://atllightingdesign.com/contact/",
+    "to": "/contact"
+  },
+  {
+    "from": "https://atllightingdesign.com/news/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/1st-buddhist-architectural-lighting-design-forum",
+    "to": "/news/1st-buddhist-architectural-lighting-design-forum"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/2019-company-outing",
+    "to": "/news/2019-company-outing"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/2020-ies-illumination-award-of-excellence",
+    "to": "/news/2020-ies-illumination-award-of-excellence"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/2022-darc-awards-shortlist",
+    "to": "/news/2022-darc-awards-shortlist"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/2022-iald-award-of-excellence",
+    "to": "/news/2022-iald-award-of-excellence"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/atl-shanghai-new-office",
+    "to": "/news/atl-shanghai-new-office"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/completion-of-the-confucian-palace",
+    "to": "/news/completion-of-the-confucian-palace"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/learning-never-stops",
+    "to": "/news/learning-never-stops"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/led-technology-workshop",
+    "to": "/news/led-technology-workshop"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/museum-lighting-workshop",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/new-technology-and-application-workshop",
+    "to": "/news/new-technology-and-application-workshop"
+  },
+  {
+    "from": "https://atllightingdesign.web.app/news/vivid-sydney-2019-field-trip",
+    "to": "/news/vivid-sydney-2019-field-trip"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=23",
+    "to": "/cn/projects/guanyin-altar"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=24",
+    "to": "/cn/projects/han-culture-museum"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=25",
+    "to": "/cn/projects/lingshan-buddhist-palace"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=26",
+    "to": "/cn/projects/nishan-auditorium"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=27",
+    "to": "/cn/projects/confucian-palace"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=28",
+    "to": "/cn/projects/usnisa-palace"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=29",
+    "to": "/cn/projects/wang-xiaohui-art-museum"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=30",
+    "to": "/cn/projects/five-seal-mandala"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=1&id=31",
+    "to": "/cn/projects/zhiye-chan-temple"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=32",
+    "to": "/cn/projects/yuan-jia-village"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=33",
+    "to": "/cn/projects/jinling-town"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=34",
+    "to": "/cn/projects/bacheng-town"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=35",
+    "to": "/cn/projects/wuxiang-water-town"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=36",
+    "to": "/cn/projects/lingshan-town-nianhua-bay"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=37",
+    "to": "/cn/projects/jiazhi-old-street"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=38",
+    "to": "/cn/projects/huallywood-studio"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=39",
+    "to": "/cn/projects/silk-road-street"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=2&id=40",
+    "to": "/cn/projects/garden-expo-park"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=3&id=41",
+    "to": "/cn/projects/zhoutie-granary-exterior"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=3&id=42",
+    "to": "/cn/projects/zhoutie-granary-interior"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=5&id=43",
+    "to": "/cn/projects/wutong-family-sales-center-and-showroom"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=5&id=44",
+    "to": "/cn/projects/junkang-spring-experience-centre"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=6&id=45",
+    "to": "/cn/projects/k2-pomegranate-club"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=6&id=46",
+    "to": "/cn/projects/show-house-lingshan-zen-town"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=6&id=47",
+    "to": "/cn/projects/gushui-bay"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=6&id=48",
+    "to": "/cn/projects/starry-sky-restaurant"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=7&id=49",
+    "to": "/cn/projects/hkg-office-building"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=7&id=50",
+    "to": "/cn/projects/jiangning-citizen-center"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=7&id=51",
+    "to": "/cn/projects/shanghai-land-group-headquarters-office"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=7&id=52",
+    "to": "/cn/projects/shared-office-renovation"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=53",
+    "to": "/cn/projects/fangxia-hotel"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=54",
+    "to": "/cn/projects/yunshu-therapy-house"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=55",
+    "to": "/cn/projects/han-street-inn"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=56",
+    "to": "/cn/projects/gou-shan-li"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=57",
+    "to": "/cn/projects/mantingfang-inn"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=58",
+    "to": "/cn/projects/lingshan-retreat"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=59",
+    "to": "/cn/projects/boromedo-hotel"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=60",
+    "to": "/cn/projects/nishan-binshe-hotel"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=4&id=61",
+    "to": "/cn/projects/tang-town-hot-spring-hotel"
+  },
+  {
+    "from": "http://www.atl-design.com/case-info.php?classID=6&id=62",
+    "to": "/cn/projects/walnew-house"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=59",
+    "to": "/cn/news/lighting-reveals-the-spirit-of-place-talk"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=60",
+    "to": "/cn/news/cies-award-2017-indoor-first-prize"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=61",
+    "to": "/cn/news/partnership-with-china-construction-eighth-bureau"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=62",
+    "to": "/cn/news/2019-company-outing"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=63",
+    "to": "/cn/news/cultural-tourism-lighting-salon"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=64",
+    "to": "/cn/news/three-projects-win-17th-cies-awards"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=65",
+    "to": "/cn/news/guangzhou-lighting-fair-talk"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=66",
+    "to": "/cn/news/vivid-sydney-2019-field-trip"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=67",
+    "to": "/cn/news/2020-ies-illumination-award-of-excellence"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=68",
+    "to": "/cn/news/guanyin-altar-opens"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=69",
+    "to": "/cn/news/jiangsu-garden-expo-park-opens"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=70",
+    "to": "/cn/news/1st-buddhist-architectural-lighting-design-forum"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=71",
+    "to": "/cn/news/atl-shanghai-new-office"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=72",
+    "to": "/cn/news/completion-of-the-confucian-palace"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=73",
+    "to": "/cn/news/2022-iald-award-of-excellence"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=74",
+    "to": "/cn/news/city-glory-tribute-to-craftsmen"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=75",
+    "to": "/cn/news/guanyin-culture-park-wins-zhan-tianyou-award"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=76",
+    "to": "/cn/news/hill-of-light-first-light-artwork"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=77",
+    "to": "/cn/news/founder-speaks-at-lightfair-new-york"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=78",
+    "to": "/cn/news/ninth-nishan-forum-on-world-civilizations"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=79",
+    "to": "/cn/news/light-and-building-frankfurt-report-1"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=80",
+    "to": "/cn/news/light-and-building-frankfurt-report-2"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=81",
+    "to": "/cn/news/light-and-building-frankfurt-report-3"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=82",
+    "to": "/cn/news/xirang-hotel-wins-5th-magnolia-award"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=83",
+    "to": "/cn/news/minnan-time-and-light-public-trial"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=84",
+    "to": "/cn/news/course-at-ming-classroom"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=85",
+    "to": "/cn/news/national-standard-led-indoor-lighting-published"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=86",
+    "to": "/cn/news/national-standard-led-indoor-lighting-in-force"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=87",
+    "to": "/cn/news/two-projects-win-6th-magnolia-awards"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=88",
+    "to": "/cn/news/three-projects-win-2026-ies-awards"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=89",
+    "to": "/cn/news/why-yingyue-li-stands-out"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=90",
+    "to": "/cn/news/bodu-new-vision-part-1"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=91",
+    "to": "/cn/news/light-pop-up-event"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=92",
+    "to": "/cn/news/fangxia-inn-lighting-design"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=95",
+    "to": "/cn/news/nishan-auditorium-article"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=96",
+    "to": "/cn/news/nishan-binshe-hotel-article"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=97",
+    "to": "/cn/news/shared-office-renovation-article"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news-info.php?id=98",
+    "to": "/cn/news/exhibition-building-lighting-standard-review"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=28",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=29",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=30",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=31",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=32",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=33",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=34",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=35",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=36",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=37",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=38",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=39",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=40",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=41",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=42",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=43",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=44",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=45",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=46",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=47",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=48",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=49",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=50",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=51",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=52",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=53",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=54",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=55",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=56",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=57",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=58",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=59",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/honor-info.php?id=60",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=1",
+    "to": "/cn/projects?category=arts-and-culture"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=2",
+    "to": "/cn/projects?category=city-and-landscape"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=3",
+    "to": "/cn/projects?category=city-and-landscape"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=4",
+    "to": "/cn/projects?category=hospitality"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=5",
+    "to": "/cn/projects?category=commercial"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=6",
+    "to": "/cn/projects?category=commercial"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php?classID=7",
+    "to": "/cn/projects?category=commercial"
+  },
+  {
+    "from": "http://www.atl-design.com/about-team-info.php?id=5",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about-team-info.php?id=9",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about-team-info.php?id=12",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=1",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=2",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=3",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=4",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=5",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=6",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=7",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=8",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=9",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=10",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=11",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=12",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=13",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=14",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=15",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=16",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=17",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=18",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=19",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=20",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=21",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=22",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=23",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=24",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=25",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=26",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=27",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=28",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=29",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=30",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=31",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=32",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=33",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=34",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=35",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=36",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=37",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php?page=38",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/index.php",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/main.php",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about.php",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about-lc.php",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/about-team.php",
+    "to": "/cn/"
+  },
+  {
+    "from": "http://www.atl-design.com/case.php",
+    "to": "/cn/projects"
+  },
+  {
+    "from": "http://www.atl-design.com/honor.php",
+    "to": "/cn/awards"
+  },
+  {
+    "from": "http://www.atl-design.com/about-news.php",
+    "to": "/cn/news"
+  },
+  {
+    "from": "http://www.atl-design.com/contact.php",
+    "to": "/cn/contact"
+  },
+  {
+    "from": "http://www.atl-design.com/contact-zp.php",
+    "to": "/cn/contact"
+  }
+]

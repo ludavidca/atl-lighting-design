@@ -1,0 +1,98 @@
+{
+  "slug": "yunshu-therapy-house",
+  "category": "hospitality",
+  "year": 2023,
+  "title": {
+    "en": "Yunshu Therapy House",
+    "cn": "减压中心"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "description": {
+    "en": "The Yunshu therapy house is a two-story building for Zen recuperation and therapy courses. In the foyer, multilayered indirect lighting guides guests into a quiet and warm Zen world. The tearoom in the reception area is designed with a relaxing and comfortable lighting environment with minimized luminaire quantity. The meditation room is completely enclosed without any natural light. Consequently, a DMX-controlled RGBW lighting system sets up an immersive tranquil and gentle atmosphere. As requested by the therapists, the system enables them to guide meditation in a changing lighting environment, from soft white to dark warm red to bright white light.  The sound therapy room is on the basement floor. Natural light from the lightwell is integrated with indirect artificial light to create a variety of lighting modes based on the needs of the sound therapy course. With a pyramidal ceiling, the spacious yoga room hosts many group yoga activities. An artificial skylight illuminates the surroundings of the ceiling and diffuses circadian lighting to the whole yoga room.",
+    "cn": "云舒馆位于无锡拈花湾景区内，总建筑面积约为390㎡的二层建筑空间，是一个心灵调养和身体疗愈的体验馆。照明设计通过灯光创造一个放松、安静及带有一定私密的灯光环境，并结合声音、课程服务来打造一个沉浸式的心灵滋养体验场所。\n\n云舒馆有一层和负一层上下两层空间，一层主要是接待、品茶及沙龙活动，白天自然光也相对充足，属于比较“热闹”的空间，灯光环境相对明亮一些；负一层属于地下空间，有四个以疗愈为主的围合式的独立空间，属于比较“安静”的空间，灯光环境相对比较暗，带有一定的神秘氛围。\n\n独立疗愈空间，通过间接照明的手法来实现舒适温和的光环境，选用可变色灯具，通过DMX控制来实现场景的调用，通过疗愈师的引导让体验者可以在此空间释放压力，缓解身体的疲劳，甚至可以在此空间安心的睡上一觉。"
+  },
+  "cover": {
+    "id": "75ab649dfbe57369",
+    "width": 1600,
+    "height": 1067
+  },
+  "images": [
+    {
+      "id": "75ab649dfbe57369",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "id": "e6e5f61e05e99136",
+      "width": 1089,
+      "height": 1600
+    },
+    {
+      "id": "5c506afd312a8671",
+      "width": 1600,
+      "height": 1004
+    },
+    {
+      "id": "c9c1db61dcc609b4",
+      "width": 1600,
+      "height": 1065
+    },
+    {
+      "id": "e42fb5dba795b29b",
+      "width": 8666,
+      "height": 8445
+    },
+    {
+      "id": "95d7577bb49e5f51",
+      "width": 8456,
+      "height": 5629
+    },
+    {
+      "id": "b0e115fbbca6b84c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9a606d6f8e8affb9",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "68aca84834838b99",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "628e9c05f16426a6",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "25209a051ffbda9e",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "13666b8ba3676667",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "450ce62fccdc20e2",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "atl-shanghai-new-office",
+  "date": "2020-06-28",
+  "title": {
+    "en": "ATL Shanghai New Office",
+    "cn": "ATL上海新办公室"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "ATL Shanghai moved into an iconic building located in the Urban Best Practice Area on June 28, 2020. As a green building showcase, the new office building is the Alsace Pavilion during Expo Shanghai 2010. Equipped with a water curtained solar panel on the south facade, the building effectively utilizes green energy upon the changes of outdoor temperature and sunlight intensity. Inside the building, a Human Centric Lighting system demonstrates the cutting-edge lighting technology to maximize energy saving and achieve the highest standard of Well Building V2.",
+        "cn": "ATL上海公司于2020年6月28日迁入一座位于城市最佳实践区内的地标性建筑。作为绿色建筑的典范，这座:新办公楼曾是2010年上海世博会的Alsaace展馆。其南立面设有带水帘的太阳能电池板，能够根据室外温度和阳光强度的变化有效利用绿色能源。建筑内部采用以人为本的照明系统，展现了前沿的照明技术，旨在最大程度地实现节能并达到Well Building V2的最高标准。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "165b097bb1a5922e",
+        "width": 1400,
+        "height": 932
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "7b861412465d3913",
+        "width": 1600,
+        "height": 1200
+      }
+    }
+  ],
+  "cover": {
+    "id": "165b097bb1a5922e",
+    "width": 1400,
+    "height": 932
+  },
+  "hidden": false,
+  "machineTranslated": [],
+  "source": [
+    "en-site",
+    "cn-site"
+  ]
+}

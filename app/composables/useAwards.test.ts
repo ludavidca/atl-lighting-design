@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Awards } from '~~/shared/schema/content'
+import type { Public } from './usePublicContent'
 import { awardYears, firstScreenPhotos, type AwardEntry, type AwardProject } from './useAwards'
 
 const photo = (id: string) => ({ id, width: 2400, height: 1600 })
@@ -11,7 +12,7 @@ const project = (slug: string): AwardProject => ({
 })
 const projects = [project('fangxia'), project('nianhuacang')]
 
-const content: Awards = {
+const content: Public<Awards> = {
   bodies: [
     { id: 'ies', name: text('IES'), international: true },
     { id: 'darc', name: text('[d]arc'), international: true },

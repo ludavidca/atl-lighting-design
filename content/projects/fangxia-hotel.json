@@ -1,0 +1,98 @@
+{
+  "slug": "fangxia-hotel",
+  "category": "hospitality",
+  "year": 2023,
+  "title": {
+    "en": "Fangxia Hotel",
+    "cn": "放下客栈"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "description": {
+    "en": "Located in the renowned tourist town, Nianhuawan in Wuxi, China, Fangxia is a boutique hotel with a motif of healthy sleep and lifestyle change courses in the context of Zen culture.\n\nIn Zen, Fangxia means relinquishing one’s mundane desires and finding their true self. The architectural environment of the Fangxia hotel inspires guests to relax their minds and bodies and let go of their obsessions from the moment they step into the hotel.\n\nThe light emanated from the indoors and the landscape light presents a welcoming atmosphere at the building entrance. In the courtyard, light and shadow create a peaceful and relaxing space. The human centric and circadian lighting system mimics the natural daylight during the daytime and enables a personalized sleeping environment in every guestroom during the evening. The touch screen allows guests to customize the light color and the healing music to set up a meditation atmosphere in the room.",
+    "cn": "放下客栈位于无锡市拈花湾•禅意小镇内，取湖边一隅，依水而建。客栈取名为” 放下”是希望每一位入住的旅客都能放慢身心、放下烦恼，在睡眠中感受心灵与情绪的能量共振。\n\n客栈总共设计有7间安睡客房，平和简约的空间设计，暖木色和奶白色的装饰色彩，营造出一种放松舒缓的氛围感。\n\n人要追求本心放下自我，脱离不开大自然，自然光对人的心情、大脑、睡眠等方面影响巨大。灯光配合室内空间设计，用光色营造出柔暖、松弛的氛围，避免过强的对比度和过亮的灯光。"
+  },
+  "cover": {
+    "id": "98543fbe4d031554",
+    "width": 2560,
+    "height": 1631
+  },
+  "images": [
+    {
+      "id": "98543fbe4d031554",
+      "width": 2560,
+      "height": 1631
+    },
+    {
+      "id": "a9b4b55d1af1d5f8",
+      "width": 1600,
+      "height": 1091
+    },
+    {
+      "id": "1f06e8084c869cbc",
+      "width": 8421,
+      "height": 5617
+    },
+    {
+      "id": "ed6928c62d3149c5",
+      "width": 1600,
+      "height": 1085
+    },
+    {
+      "id": "e96fdd45244671db",
+      "width": 1600,
+      "height": 1110
+    },
+    {
+      "id": "d16926dbfc5babca",
+      "width": 1600,
+      "height": 1022
+    },
+    {
+      "id": "4c50aac6edeaa8d8",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "cfeda8c806274ee0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "b66fc876228cca9c",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "7c28dbd60dec8e13",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "7889f637749bba05",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "d706a81eab9a0392",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "4b7f845663deaf8e",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

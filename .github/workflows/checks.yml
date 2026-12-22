@@ -28,6 +28,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run test:emulator
+      - run: npm run validate
       - run: npm run validate -- tests/fixtures/content
       - run: npx playwright install --with-deps chromium
       - run: npm run test:editor

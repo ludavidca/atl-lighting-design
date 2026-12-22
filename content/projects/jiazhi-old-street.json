@@ -1,0 +1,67 @@
+{
+  "slug": "jiazhi-old-street",
+  "category": "city-and-landscape",
+  "title": {
+    "en": "Jiazhi Old Street",
+    "cn": "葭沚老街"
+  },
+  "location": {
+    "en": "Taizhou, China",
+    "cn": "中国台州"
+  },
+  "description": {
+    "en": "Jiazhi Old Street is in the urban area of Taizhou, with the Jiaojiang River to the north. Jiazhi Old Street is the key to the revival of the old town of Jiazhi and one of the core elements of the layout of Jiaojiang city. It is an important witness to the historical and cultural changes of Jiaojiang, and an important vehicle for passing on traditional culture and for economic development. The old street extends north to Gongren West Road and south to South Plaza, and borders Jiazhong Road to the east.\n\nThe lighting design principles for Jiazhi Old Street are respect for the environment, respect for its culture, and rational lighting, with the aim of \"a new face for an old place, the old street lit again\". The lighting plan reshapes the night-time pattern of Jiazhi Old Street within the city. It rejects excessive illumination, using mainly warm light with accents of cool light to balance a sense of historical depth with a modern atmosphere, creating a lively night-time cultural tourism lighting scene that is \"calm amid the bustle, with rhythm amid the calm\", and a new commercial landmark that showcases the character of the city.",
+    "cn": "葭沚老街位于台州市区，北侧林椒江。葭沚老街是葭沚老城复兴的关键点，同时也是椒江城格局的核心构成之一，是椒江历史文化变迁的重要见证地，也是传统文化传承及经济发展的重要载体，葭沚老街范围北至工人西路，南至南广场，东临葭中路。\n\n葭沚老街灯光设计原则为尊重环境，尊重人文，理性照明，旨在“旧貌新颜•老街重光”，通过照明规划重塑葭沚老街在城市中的夜晚格局，拒绝过度亮化，以暖光为主、冷光点缀，平衡历史厚重感与现代氛围感，打造 “闹中有静、静中有韵” 烟火气的夜间文旅灯光场景，彰显城市气质的商业新地标。"
+  },
+  "cover": {
+    "id": "2200abde7b7afa2e",
+    "width": 1920,
+    "height": 937
+  },
+  "images": [
+    {
+      "id": "2200abde7b7afa2e",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "1a8e48a4f49db9e0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "e4659fe364a00ecd",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "a4667592337513eb",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "fa19815c05b8626a",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "84158bcf4dcd19a7",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "0c690dd5ad84091c",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "exhibition-building-lighting-standard-review",
+  "date": "2023-03-29",
+  "title": {
+    "en": "In brief: Draft Lighting Design Standard for Exhibition Buildings Passes Review",
+    "cn": "简讯！《会展建筑照明设计标准(送审稿)》顺利通过审查"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The review meeting for the Lighting Design Standard for Exhibition Buildings (draft for review), compiled with Shanghai Maisuo Lighting Design Consulting Co., Ltd. and Jianke Huanneng Technology Co., Ltd. as chief editors and ATL Lighting Design as one of the participating editors, was successfully held in Beijing on 27 March 2023.",
+        "cn": "由上海麦索照明设计咨询有限公司和建科环能科技有限公司作为主编单位进行编写 ,上海艾特照明设计有限公司作为参编单位之一参与编写的《会展建筑照明设计标准(送审稿)》审查会于 2023 年 3 月 27日在北京顺利召开。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The meeting was organised by the Building Environment and Energy Efficiency Committee of the China Association for Engineering Construction Standardization, and was attended by the review experts and the main members of the drafting group. A review panel of nine experts was formed, led by Professor-level Senior Engineer Wang Meng, with Professor Wang Lixiong as deputy leader.",
+        "cn": "会议由中国工程建设标准化协会建筑环境与节能专业委员会组织，审查专家以及编制组主要成员参与本次会议。会议组成了以汪猛教授级高工为组长、王立雄教授为副组长，共9名专家的审查专家组。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The standard applies to the lighting design of all kinds of exhibition buildings, whether new, renovated or extended. It sets out design principles based on safety, protection, comfort, presentation, energy saving and ease of maintenance, and provides detailed procedures for specialist design, making it important for guiding indoor and outdoor lighting projects in exhibition buildings.",
+        "cn": "本标准使用于新建、改建、扩建等各类会展建筑的照明设计，提出了基于安全、保护、舒适、呈现、节能和维护便利的设计原则，并提供了细致的专项设计程序，对于引导会展建筑室内外照明工程具有重要意义。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

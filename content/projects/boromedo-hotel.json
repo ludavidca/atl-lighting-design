@@ -1,0 +1,118 @@
+{
+  "slug": "boromedo-hotel",
+  "category": "hospitality",
+  "year": 2016,
+  "title": {
+    "en": "Boromedo Hotel",
+    "cn": "君来波罗蜜多酒店"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "description": {
+    "en": "Boromedo Hotel and International Conference Center is in the Zen town of Lingshan, Wuxi. It is a recreational resort hotel with a Buddhist and Zen culture theme.  It is also the permanent site to host the World Buddhist Forum. The hotel has more than 400 guest rooms and 13 conference rooms. The largest banquet hall is 1,500 square meters, which can accommodate nearly 1,000 people.\n\nThe interior design theme contains three key elements: Flower, Smile, and Bay. In the public spaces, the guest rooms and the conference center, natural elements, such as mountains and clouds, ran through the outline of the interior decorative components. Ancient elements such as cloud panels, bamboo knots and square lanterns were worked into lighting fixtures and furniture.           \n\nLighting was carefully designed for every space. All of the lighting fixtures were equipped with high efficiency, energy saving and low glare LEDs. The color rendering of the LED light source was more than 90, providing a high-quality lighting environment. The design not only enhanced visual comfort but also highlighted the artistic expression of the space and created a comfortable Zen atmosphere for every visitor.\n\nThe hotel lobby, public corridors, elevator halls, and other public spaces used an intelligent lighting dimming control system that can be programmed to adapt to the changing natural environment.  This system met many different functional needs, while maximizing energy saving.",
+    "cn": "拈花湾波罗蜜多酒店与国际会议中心，曾作为第四届世界佛教论坛核心接待载体，承担会议与住宿保障。建筑依山而建，以“圆融”为理念，打造形似土楼的半环形格局。\n\n灯光设计秉持“少即是多”原则，在避免干扰宾客的同时，精准诠释建筑形态与禅意内核。酒店设有415间客房，5000㎡宴会中心，并配备泳池、健身、棋牌等完善配套。室内以清净禅境为主题，灯光通过合理光分布与细腻光色对比，营造静谧疗愈的光环境。\n\n建筑以石木材质为主、顶部虚实相生，设计多采用间接泛光手法，还原材质本真质感。立面照明强化建筑横向延伸感，重点塑造门头视觉焦点，多角度呈现建筑静雅之美。整体照明紧扣建筑结构，统筹远景与近景、室内与室外，实现光影与禅意空间的和谐统一。"
+  },
+  "cover": {
+    "id": "7f164005cd08eb0d",
+    "width": 1920,
+    "height": 1246
+  },
+  "images": [
+    {
+      "id": "7f164005cd08eb0d",
+      "width": 1920,
+      "height": 1246
+    },
+    {
+      "id": "bbead1e2265732bb",
+      "width": 4928,
+      "height": 3280
+    },
+    {
+      "id": "780055d5af3f577e",
+      "width": 4928,
+      "height": 2808
+    },
+    {
+      "id": "59f69e7e1a9ca3e9",
+      "width": 4928,
+      "height": 3280
+    },
+    {
+      "id": "ac98c7655e37bcc7",
+      "width": 1600,
+      "height": 1065
+    },
+    {
+      "id": "5567d6bdef04a83e",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "id": "efa19dbc2ce6011c",
+      "width": 1600,
+      "height": 1065
+    },
+    {
+      "id": "212f01fa0ed45eab",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "id": "b80d3eb173ecaa0d",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "99c4f1dfed20a538",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "96a413a876a76201",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "8a794d7f3a54f233",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "a775e6382492cb4e",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "a151f48cc09d9890",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "57f56b5e122f1405",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "3d47d3e7cafec0e6",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "cd83f2926be05cfe",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}
