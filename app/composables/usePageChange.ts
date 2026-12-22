@@ -11,6 +11,7 @@ const DIRECT_AFTER = 80
 const RELANG_AFTER = 340
 const CLICK_AGE = 1000
 const WAIT_CAP = 2000
+const ABANDON = 1000
 
 const kindOf = (path: string) => {
   const [section = '', slug] = pathWithoutLocale(path).split('/').filter(Boolean)
@@ -53,6 +54,7 @@ export function pageMotion(move: {
   return to === 'news' || to === 'awards' ? 'direct' : 'fade'
 }
 
+const noop = () => undefined
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export function usePageChange() {
@@ -66,6 +68,8 @@ export function usePageChange() {
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
   let opened: { list: string; index: number } | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  let headStart: { path: string } | undefined
+  let abandon: ReturnType<typeof setTimeout> | undefined
 
   const pageShown = () =>
     Promise.race([
@@ -88,7 +92,41 @@ export function usePageChange() {
     const here = link.pathname === location.pathname && link.search === location.search
     if (here && !link.hash && !kindOf(link.pathname).endsWith('/'))
       window.scrollTo({ top: 0, behavior: motionOff() ? 'instant' : 'smooth' })
+    if (!samePage(link.pathname, location.pathname) && plainClick(event, link)) startEarly(link)
   }
+  const plainClick = (event: MouseEvent, link: HTMLAnchorElement) =>
+    event.button === 0 &&
+    !event.defaultPrevented &&
+    !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) &&
+    link.target !== '_blank' &&
+    !link.hasAttribute('download')
+  function startEarly(link: HTMLAnchorElement) {
+    const motion = pageMotion({
+      from: location.pathname,
+      to: link.pathname,
+      reduced: motionOff(),
+      clickedPhoto: !!link.querySelector('img'),
+    })
+    if (motion !== 'fade' && motion !== 'direct' && motion !== 'relang') return
+    root().classList.add(...(motion === 'relang' ? ['relanging', 'relang'] : ['leaving']))
+    headStart = { path: link.pathname }
+    clearTimeout(abandon)
+    abandon = setTimeout(dropHeadStart, ABANDON)
+  }
+  function dropHeadStart() {
+    headStart = undefined
+    root().classList.remove('leaving', 'relanging', 'relang')
+  }
+  function fadeOf(selector: string) {
+    clearTimeout(abandon)
+    headStart = undefined
+    const fade = document
+      .querySelector(selector)
+      ?.getAnimations()
+      .find((a) => a.playState === 'running')
+    return fade ? fade.finished.then(noop, noop) : wait(QUICK)
+  }
+
   onMounted(() => {
     window.addEventListener('popstate', onPopState)
     document.addEventListener('click', onClick, true)
@@ -108,7 +146,7 @@ export function usePageChange() {
     const html = root()
     clearTimeout(timer)
     html.classList.add('leaving')
-    return wait(QUICK).then(() => {
+    return fadeOf('.site-main').then(() => {
       void pageShown().then(() => {
         if (direct) html.classList.add('direct')
         timer = setTimeout(() => {
@@ -125,7 +163,7 @@ export function usePageChange() {
     const html = root()
     clearTimeout(timer)
     html.classList.add('relanging', 'relang')
-    return wait(QUICK).then(() => {
+    return fadeOf('.site').then(() => {
       void pageShown().then(() => {
         timer = setTimeout(() => {
           html.classList.remove('relang')
@@ -188,6 +226,7 @@ export function usePageChange() {
     const plan = scrollPlan({ from: from.path, to: to.path, hash: to.hash, history })
     plans.set(to, plan)
     if (from.matched.length) listTops.set(from.path, window.scrollY)
+    if (headStart && samePage(headStart.path, to.path)) clearTimeout(abandon)
     if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
   })
 
@@ -212,7 +251,10 @@ export function usePageChange() {
   })
 
   const stopScroll = router.afterEach((to, _from, failure) => {
-    if (failure) return
+    if (failure) {
+      if (headStart) dropHeadStart()
+      return
+    }
     const plan = plans.get(to)
     if (plan === 'top-early') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     if (plan === 'list') {
@@ -227,5 +269,6 @@ export function usePageChange() {
     stopMotion()
     stopScroll()
     clearTimeout(timer)
+    clearTimeout(abandon)
   })
 }

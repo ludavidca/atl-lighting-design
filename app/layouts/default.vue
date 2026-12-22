@@ -47,10 +47,6 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
   overflow-x: clip;
 }
 
-.site > :deep(.site-header) {
-  view-transition-name: site-header;
-}
-
 .site-main {
   flex: 1;
   padding-bottom: var(--s5);

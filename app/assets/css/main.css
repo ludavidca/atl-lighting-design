@@ -125,8 +125,10 @@ button {
   outline-offset: -2px;
 }
 
-:is(a, button):hover {
-  color: var(--hi);
+@media (hover: hover) {
+  :is(a, button):hover {
+    color: var(--hi);
+  }
 }
 
 .kicker {
@@ -250,6 +252,10 @@ html.carry-lost::view-transition-old(carry) {
 
 ::view-transition-new(carry-cap) {
   animation: fade-in 240ms var(--out) 400ms both;
+}
+
+html.vt-page .site > .site-header {
+  view-transition-name: site-header;
 }
 
 ::view-transition-group(site-header) {

@@ -74,7 +74,27 @@ function onKey(event: KeyboardEvent) {
 
 const full = ref(false)
 const settled = ref(false)
-onMounted(() => requestAnimationFrame(() => (settled.value = true)))
+let entry = false
+function onPop() {
+  if (!entry || !full.value || (history.state as { fullScreen?: boolean } | null)?.fullScreen)
+    return
+  entry = false
+  closeFull()
+}
+function askClose() {
+  if (entry) {
+    entry = false
+    history.back()
+  }
+  closeFull()
+}
+onMounted(() => {
+  requestAnimationFrame(() => (settled.value = true))
+  window.addEventListener('popstate', onPop)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPop)
+})
 let opener: HTMLElement | null = null
 
 const shotIn = (scope: string) =>
@@ -111,18 +131,16 @@ function openFull(event: MouseEvent) {
     () => shotIn('.full'),
     'vt-open',
   )
+  history.pushState({ ...history.state, fullScreen: true }, '')
+  entry = true
 }
 
-const closing = ref(false)
-async function closeFull() {
+function closeFull() {
   const back = opener?.isConnected ? opener : frame.value
-  closing.value = true
-  await nextTick()
   carry(
     shotIn('.full'),
     () => {
       full.value = false
-      closing.value = false
       void nextTick(() => back?.focus({ preventScroll: true }))
     },
     () => shotIn('.frame'),
@@ -241,8 +259,7 @@ async function closeFull() {
       :photos="photos"
       :shots="shots"
       :label="label"
-      :closing="closing"
-      @close="closeFull"
+      @close="askClose"
     />
   </div>
 </template>

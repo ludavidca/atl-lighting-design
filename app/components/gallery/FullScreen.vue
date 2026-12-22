@@ -5,7 +5,6 @@ const props = defineProps<{
   photos: Image[]
   shots: { n: number; photo: Image }[]
   label: (n: number) => string
-  closing?: boolean
 }>()
 const index = defineModel<number>('index', { required: true })
 const emit = defineEmits<{ close: [] }>()
@@ -125,7 +124,6 @@ onBeforeUnmount(() => {
     :data-turn="sideways === 'turned' || undefined"
     :data-wide="view.wide || undefined"
     :data-near="thumbs.near.value || undefined"
-    :data-closing="closing || undefined"
     @cancel.prevent="emit('close')"
     @keydown="onKey"
     @touchstart.passive="swipe.onTouchStart"
@@ -264,10 +262,6 @@ button {
   font-size: 30px;
   font-weight: 300;
   line-height: 1;
-}
-
-.full[data-closing] :is(.close, .arrow, .count, .turn, .thumbs) {
-  visibility: hidden;
 }
 
 .arrow {

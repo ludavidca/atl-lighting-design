@@ -264,6 +264,32 @@ test.describe('viewer motion', () => {
     together(closed.filter((m) => m.pseudo))
   })
 
+  test(
+    'Back closes full screen with the same carry and stays on the page',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await open(page)
+      const url = page.url()
+      await main(page).locator('.go-full').click()
+      await expect(page.locator('dialog.full[open]')).toBeVisible()
+      await carried(page)
+      const closed = await recordMotion(page, async () => {
+        await page.goBack()
+        await expect(page.locator('dialog.full')).toHaveCount(0)
+        await carried(page)
+      })
+      expect(page.url()).toBe(url)
+      expect(viewTransition(closed)).toEqual(
+        expect.arrayContaining([
+          ['::view-transition-group(carry)', '-ua-view-transition-group-anim-carry', 640, 0, OUT],
+          ['::view-transition-old(root)', 'fade-out', 320, 0, SOFT],
+        ]),
+      )
+      await page.goBack()
+      await expect(page).not.toHaveURL(url)
+    },
+  )
+
   test('in full screen the next photo dissolves through added light in 320ms and thumbnails answer in 160ms', async ({
     page,
   }) => {
