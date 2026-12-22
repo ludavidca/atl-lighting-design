@@ -1,0 +1,69 @@
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { defineNuxtModule } from '@nuxt/kit'
+import subsetFont from 'subset-font'
+import { readContent } from '../scripts/lib/content-files.ts'
+import { fontCharacters } from './font-characters.ts'
+
+const require = createRequire(import.meta.url)
+
+const FACES = [
+  {
+    family: 'Noto Serif SC',
+    weight: 500,
+    name: 'noto-serif-sc-500',
+    source: require.resolve('@expo-google-fonts/noto-serif-sc/500Medium/NotoSerifSC_500Medium.ttf'),
+  },
+  {
+    family: 'Noto Sans SC',
+    weight: 400,
+    name: 'noto-sans-sc-400',
+    source: require.resolve('@expo-google-fonts/noto-sans-sc/400Regular/NotoSansSC_400Regular.ttf'),
+  },
+  {
+    family: 'Noto Sans SC',
+    weight: 500,
+    name: 'noto-sans-sc-500',
+    source: require.resolve('@expo-google-fonts/noto-sans-sc/500Medium/NotoSansSC_500Medium.ttf'),
+  },
+]
+
+const fontFace = ({ family, weight, name }: (typeof FACES)[number]) =>
+  `@font-face{font-family:'${family}';font-style:normal;font-weight:${String(weight)};font-display:swap;src:url('./${name}.woff2') format('woff2')}`
+
+export default defineNuxtModule({
+  meta: { name: 'cn-fonts' },
+  async setup(_options, nuxt) {
+    const root = nuxt.options.rootDir
+    const content = readContent(nuxt.options.alias['#content'] ?? join(root, 'content'))
+    if (content.kind === 'links') {
+      throw new Error(`Content must not be a symbolic link: ${content.paths.join(', ')}`)
+    }
+    const characters = fontCharacters([
+      ...Object.values(content.files),
+      readFileSync(join(root, 'i18n/locales/cn.json'), 'utf8'),
+    ])
+
+    const key = createHash('sha256')
+      .update(characters)
+      .update(FACES.map(({ source }) => source).join())
+      .digest('hex')
+      .slice(0, 16)
+    const cache = join(root, 'node_modules/.cache/cn-fonts')
+    const dir = join(cache, key)
+    nuxt.options.alias['#cn-fonts'] = dir
+    if (existsSync(join(dir, 'faces.css'))) return
+
+    rmSync(cache, { recursive: true, force: true })
+    mkdirSync(dir, { recursive: true })
+    for (const face of FACES) {
+      const subset = await subsetFont(readFileSync(face.source), characters, {
+        targetFormat: 'woff2',
+      })
+      writeFileSync(join(dir, `${face.name}.woff2`), subset)
+    }
+    writeFileSync(join(dir, 'faces.css'), FACES.map(fontFace).join('\n'))
+  },
+})
