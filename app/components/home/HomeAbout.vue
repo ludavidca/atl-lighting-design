@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { Home } from '~~/shared/schema/content'
 
-defineProps<{ home: Omit<Home, 'slides'> }>()
+const props = defineProps<{ home: Omit<Home, 'slides'> }>()
 
 const { t, locale } = useI18n()
+const positions = computed(() =>
+  locale.value === 'cn' ? (props.home.designer.positions?.cn ?? []) : [],
+)
 const say = useLocalText()
 </script>
 
@@ -55,15 +58,15 @@ const say = useLocalText()
           <p v-if="locale === 'en'" class="kicker">{{ t('home.ledBy') }}</p>
           <h3>{{ say(home.designer.name) }}</h3>
           <p v-if="home.designer.role" class="kicker role">{{ say(home.designer.role) }}</p>
-          <p v-for="(line, n) in home.designer.bio" :key="n" class="bio">{{ say(line) }}</p>
+          <p v-for="(line, n) in home.designer.bio[locale]" :key="n" class="bio">{{ line }}</p>
         </div>
       </div>
-      <div v-if="home.designer.positions.length" class="positions">
+      <div v-if="positions.length" class="positions">
         <h3 class="kicker">{{ t('home.positions') }}</h3>
         <ul>
-          <li v-for="(position, n) in home.designer.positions" :key="n">
-            <span>{{ say(position.organisation) }}</span>
-            <span class="title">{{ say(position.title) }}</span>
+          <li v-for="(position, n) in positions" :key="n">
+            <span>{{ position.organisation }}</span>
+            <span class="title">{{ position.title }}</span>
           </li>
         </ul>
       </div>
@@ -166,10 +169,6 @@ li p {
 
 .bio {
   color: var(--ink-2);
-}
-
-.bio + .bio {
-  margin-top: var(--s1);
 }
 
 .designers .split.alone {

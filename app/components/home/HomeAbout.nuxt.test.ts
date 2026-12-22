@@ -8,29 +8,26 @@ const home = {
   figures: [],
   designer: {
     name: { en: 'Richard Wang', cn: '汪建平' },
-    bio: [
-      { en: 'More than 30 years in lighting', cn: '深耕照明行业30余年' },
-      { en: 'National Class 1 Lighting Designer', cn: '国家一级照明设计师' },
-    ],
-    positions: [
-      {
-        organisation: { en: 'Shanghai Illuminating Engineering Society', cn: '上海市照明学会' },
-        title: { en: 'Council member', cn: '理事' },
-      },
-    ],
+    bio: {
+      en: ['Fudan University MSc.'],
+      cn: ['复旦大学光源与照明工程系硕士', '深耕照明行业30余年'],
+    },
+    positions: { cn: [{ organisation: '上海市照明学会', title: '理事' }] },
   },
 }
 
 describe('HomeAbout', () => {
-  it('shows each bio line on its own and each appointment as organisation and title', async () => {
+  it('shows the bio lines of the page language, and the appointments on the Chinese page only', async () => {
     const wrapper = await mountSuspended(HomeAbout, { props: { home } })
-    expect(wrapper.findAll('.bio').map((line) => line.text())).toEqual([
-      'More than 30 years in lighting',
-      'National Class 1 Lighting Designer',
-    ])
-    expect(wrapper.findAll('.positions li span').map((cell) => cell.text())).toEqual([
-      'Shanghai Illuminating Engineering Society',
-      'Council member',
-    ])
+    const lines = () => wrapper.findAll('.bio').map((line) => line.text())
+    const cells = () => wrapper.findAll('.positions li span').map((cell) => cell.text())
+    expect(lines()).toEqual(['Fudan University MSc.'])
+    expect(cells()).toEqual([])
+
+    await useNuxtApp().$i18n.setLocale('cn')
+    await nextTick()
+    expect(lines()).toEqual(['复旦大学光源与照明工程系硕士', '深耕照明行业30余年'])
+    expect(cells()).toEqual(['上海市照明学会', '理事'])
+    await useNuxtApp().$i18n.setLocale('en')
   })
 })

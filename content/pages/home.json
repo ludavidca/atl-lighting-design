@@ -80,92 +80,48 @@
       "en": "Founder and Chief Designer",
       "cn": "创始人兼总设计师"
     },
-    "bio": [
-      {
-        "en": "Master's degree in Light Sources and Illuminating Engineering, Fudan University",
-        "cn": "复旦大学光源与照明工程系硕士"
-      },
-      {
-        "en": "More than 30 years in the lighting industry",
-        "cn": "深耕照明行业30余年"
-      },
-      {
-        "en": "National Class 1 Lighting Designer",
-        "cn": "国家一级照明设计师"
-      }
-    ],
-    "positions": [
-      {
-        "organisation": {
-          "en": "China Lighting Designers Working Committee",
-          "cn": "中国照明设计师工作委员会"
+    "bio": {
+      "en": [
+        "Fudan University MSc. Joined Philips Lighting in 1995. MBA from HKU and Fudan. AALD senior fellow and CIE China director."
+      ],
+      "cn": [
+        "复旦大学光源与照明工程系硕士",
+        "深耕照明行业30余年",
+        "国家一级照明设计师"
+      ]
+    },
+    "positions": {
+      "cn": [
+        {
+          "organisation": "中国照明设计师工作委员会",
+          "title": "委员"
         },
-        "title": {
-          "en": "Member",
-          "cn": "委员"
-        }
-      },
-      {
-        "organisation": {
-          "en": "Low-Carbon Lighting Research Centre, Chinese Society for Urban Studies",
-          "cn": "中国城市科学研究会低碳照明研究中心"
+        {
+          "organisation": "中国城市科学研究会低碳照明研究中心",
+          "title": "委员"
         },
-        "title": {
-          "en": "Member",
-          "cn": "委员"
-        }
-      },
-      {
-        "organisation": {
-          "en": "Shanghai Illuminating Engineering Society",
-          "cn": "上海市照明学会"
+        {
+          "organisation": "上海市照明学会",
+          "title": "理事"
         },
-        "title": {
-          "en": "Council member",
-          "cn": "理事"
-        }
-      },
-      {
-        "organisation": {
-          "en": "Cultural Tourism and Art Lighting Committee, Shanghai Illuminating Engineering Society",
-          "cn": "上海市照明学会文旅艺术照明委员会"
+        {
+          "organisation": "上海市照明学会文旅艺术照明委员会",
+          "title": "副主任"
         },
-        "title": {
-          "en": "Deputy director",
-          "cn": "副主任"
-        }
-      },
-      {
-        "organisation": {
-          "en": "Lighting Designers Committee, Shanghai Illuminating Engineering Society",
-          "cn": "上海市照明学会照明设计师专业委员会"
+        {
+          "organisation": "上海市照明学会照明设计师专业委员会",
+          "title": "副主任"
         },
-        "title": {
-          "en": "Deputy director",
-          "cn": "副主任"
-        }
-      },
-      {
-        "organisation": {
-          "en": "Standard for Urban Night Scene Lighting Design (JGJ/T 163), revision",
-          "cn": "《城市夜景照明设计标准》JGJ/T163修编"
+        {
+          "organisation": "《城市夜景照明设计标准》JGJ/T163修编",
+          "title": "咨询专家"
         },
-        "title": {
-          "en": "Consulting expert",
-          "cn": "咨询专家"
+        {
+          "organisation": "《LED室内照明应用技术要求》GB/T31831-2025",
+          "title": "起草人"
         }
-      },
-      {
-        "organisation": {
-          "en": "Technical Requirements for LED Indoor Lighting Applications (GB/T 31831-2025)",
-          "cn": "《LED室内照明应用技术要求》GB/T31831-2025"
-        },
-        "title": {
-          "en": "Drafter",
-          "cn": "起草人"
-        }
-      }
-    ],
+      ]
+    },
     "caption": {
       "en": "Richard Wang (centre) with our principal designers",
       "cn": "汪建平（中）与主创设计师"
