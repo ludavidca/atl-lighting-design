@@ -137,6 +137,12 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   pointer-events: none;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .logo img {
   display: block;
   width: 176px;

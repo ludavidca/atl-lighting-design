@@ -8,7 +8,6 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
-const year = useState('build-year', () => new Date().getFullYear())
 usePageChange()
 
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
@@ -36,7 +35,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
     <main id="main" class="site-main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter :owner="t('site.owner', { year })" :places="t('site.places')" />
+    <SiteFooter :owner="t('site.owner')" :places="t('site.places')" />
   </div>
 </template>
 

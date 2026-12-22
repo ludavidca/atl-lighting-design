@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "ATL Lighting Design",
-    "owner": "© {year} ATL Lighting Design",
+    "owner": "© ATL Lighting Design",
     "places": "Shanghai · Xi’an · Calgary"
   },
   "nav": {
@@ -17,7 +17,7 @@
   },
   "projects": {
     "all": "All",
-    "categories": "Categories",
+    "categories": "Category",
     "category": "Category",
     "location": "Location",
     "year": "Year",
@@ -63,7 +63,7 @@
     }
   },
   "contact": {
-    "map": "Open {name} in a map app",
+    "map": "Open in maps: {address}",
     "careers": "Join Us",
     "mapWord": "Map"
   },

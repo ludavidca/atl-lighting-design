@@ -141,6 +141,12 @@ watch(
   justify-content: space-between;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .logo img {
   display: block;
   width: 55px;
@@ -173,10 +179,6 @@ watch(
 .links a {
   color: var(--ink-3);
   transition: color 0.2s var(--soft);
-}
-
-.links a:hover {
-  color: var(--hi);
 }
 
 .links a.on {
