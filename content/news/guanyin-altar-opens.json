@@ -1,0 +1,49 @@
+{
+  "slug": "guanyin-altar-opens",
+  "date": "2020-11-16",
+  "title": {
+    "en": "Congratulations on the Opening of the Guanyin Altar",
+    "cn": "祝贺观音圣坛正式开园"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "On 14 November 2020, a grand opening ceremony for the Guanyin Culture Park was held at Zhujiajian, Zhoushan.",
+        "cn": "2020年11月14日，舟山朱家尖迎来了盛大的观音文化园开园仪式。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The park's main building, the Guanyin Altar, is a magnificent Buddhist building of the new era, expressing the idea that the altar is Guanyin. ATL Lighting Design was responsible for the overall interior lighting design of the Guanyin Altar, work that took five years…",
+        "cn": "观音园内主体建筑观音圣坛是一座宏伟的新时代佛教建筑，寓意着圣坛即观音，艾特照明承担观音圣坛室内整体灯光设计工作，历时五年…"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The lighting concept is “Guanyin at the altar, the Buddha's light shining on all worlds”. By simulating the entry of natural light and the rhythm of changing light colours, it creates a clear, soft and sacred atmosphere. The main challenges of the lighting design were the complexity of the spatial forms and the variety of decorative materials: while creating a solemn and bright atmosphere, the lighting had to ensure the luminaires fit perfectly with the statues and the structure.",
+        "cn": "灯光设计理念为“圣坛观世音、佛光照大千”，通过模拟自然光线的引入，以及光色色彩的律动，营造明净、柔和、神圣的空间氛围。灯光设计的难点在于空间形式的复杂性，以及装饰材质的多样性，营造庄严光明的环境氛围的同时，要保证灯具与造像、结构的完美结合。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Mount Sumeru also has integrated smart control, so scenes can be recalled at the touch of a button to show the lighting in different states.",
+        "cn": "同时须弥山进行整体智能控制，可以一键式场景调用，呈现不同状态下的灯光效果。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

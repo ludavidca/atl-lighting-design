@@ -10,3 +10,4 @@ playwright-report
 package-lock.json
 functions/package-lock.json
 *.md
+tests/fixtures/migrate/source/cn

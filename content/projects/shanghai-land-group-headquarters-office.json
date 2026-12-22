@@ -1,0 +1,113 @@
+{
+  "slug": "shanghai-land-group-headquarters-office",
+  "category": "commercial",
+  "year": 2012,
+  "title": {
+    "en": "Shanghai Land Group Headquarters Office",
+    "cn": "上海房地产经营（集团）办公室"
+  },
+  "location": {
+    "en": "Shanghai, China",
+    "cn": "中国上海"
+  },
+  "description": {
+    "en": "The sales headquarters of Shanghai Real Estate Group is located in the Hongqiao Financial Center Building. The interior design style is bright and simplistic.        \n\nConsidering that the office building has a nice view with good natural light, ATL consultants selected the efficient T5 DALI intelligent dimming system with daylight sensors to form a bright, efficient and energy-saving office lighting environment. A dynamic illumination system was specially designed for the reception area. The light color temperature is easily changed from 2700K to 5600K to create an environment that adapted to the rhythm of the human biological clock, changing slowly throughout the day.\n\nThe lighting control system in the meeting room space could also control the curtains to set the scene for conference discussions or for presentations with projections. When the sensor detects no human activity, the conference room lights automatically shut off to save energy.",
+    "cn": "上海房地产经营(集团)有限公司总部（以下简称“上房集团”）位于上海市虹桥路1438号27楼，地段繁华的古北财富中心办公楼高区楼层，办公室总面积2530平方米。作为上海老牌的房地产公司，其总部不仅是集团高层日常办公的地方，更是展示集团实力和品味的重要标志。\n\n照明设计在整个室内设计环节中的重要性更显得不同寻常，灯光目标：1.灯光品质的高要求；2.灯光多样性的丰富呈现；3.先进智能系统的展示应用以及高效节能的人性化使用感受。\n\n基于室内设计师简约细腻、精致品味的设计理念，照明设计遵循以人为本、技术领先、节能低碳的原则，灯光设计采用先进的LED灯具结合DALI智能控制系统，营造一个与国际大都市高端企业形象相一致的现代、舒适、节能的高质量室内光照环境。"
+  },
+  "cover": {
+    "id": "2810565a279f96dd",
+    "width": 1600,
+    "height": 1200
+  },
+  "images": [
+    {
+      "id": "2810565a279f96dd",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "id": "dfd898b447a0b540",
+      "width": 6240,
+      "height": 4680
+    },
+    {
+      "id": "2eff426e8170de7a",
+      "width": 4592,
+      "height": 3448
+    },
+    {
+      "id": "736c250d5758b053",
+      "width": 5408,
+      "height": 4056
+    },
+    {
+      "id": "fc07570335670c5a",
+      "width": 6037,
+      "height": 4528
+    },
+    {
+      "id": "d31c0edae551bf52",
+      "width": 6219,
+      "height": 4664
+    },
+    {
+      "id": "03823dd29cafd50d",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f8465ac0db9f5f1e",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9b042c11a84c1f8d",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "a23349be9b2b95de",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "ee64370a9dda1d23",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f67823dac42640bb",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "8555a4bdb6a373a8",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "16bfd8d7b8758fa0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "f1aeb34467da0ef8",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "904ff1adb2eed230",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "location.cn"
+  ],
+  "source": [
+    "en-site",
+    "cn-site",
+    "drive"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "cies-award-2017-indoor-first-prize",
+  "date": "2017-09-11",
+  "title": {
+    "en": "Good news: First Prize, Indoor Lighting Design, 12th CIES China Lighting Awards",
+    "cn": "【获奖喜讯】中国照明学会举办的第十二届“中照照明奖”照明工程设计室内组一等奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Warm congratulations to ATL Lighting Design, whose interior lighting project for the Usnisa Palace on Niushou Mountain, Nanjing, has won First Prize in the Indoor Lighting Design category of the 12th CIES China Lighting Awards, held by the China Illuminating Engineering Society (CIES).",
+        "cn": "热烈祝贺艾特照明设计出品的“南京牛首山佛顶宫室内照明工程”荣获中国照明学会举办的第十二届“中照照明奖”照明工程设计室内组一等奖。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "• The Usnisa Palace on Niushou Mountain lies in Jiangning District, within the scenic area on the southern outskirts of Nanjing. The palace has a total floor area of nearly 100,000 square metres. The main building has nine levels, six of them built underground in a former mine pit, on a grand scale and with remarkable architecture. The interior design makes extensive use of traditional Chinese building crafts and draws on elements of cave-temple culture from different stages in the development of Buddhism, aiming to create a palace of Buddhist culture and art in which heaven and humanity are one.",
+        "cn": "•南京牛首山佛顶宫项目位于南京市南郊风景区江宁区境内，整个佛顶宫总建筑面积近10万平方米，主体建筑共9层，地下利用矿坑建设了6层，规模宏大、建筑奇伟。佛顶宫室内设计大量采用了各种中国传统的营造技艺，选择佛教不同发展阶段的石窟文化元素作为创作素材，旨在打造一个天人合一的佛教文化艺术宫。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The palace's nine levels fall into three parts according to their atmosphere, each led by a core space. From top to bottom these are the Zen State Scenery, the Sarira Hall and the Sarira Treasure Palace, and the atmosphere moves from the modern Zen “landscape of the human world” to the solemn, sublime “heavenly palace of the Buddha realm”, ending in the mysterious and profound “Buddha seed of the universe”. The lighting design serves this overall aim of the interior design and carries the important task of creating a different atmosphere in each of the three spaces. Because the Buddha's parietal bone relic is a national Grade One cultural relic, the lighting design also had to meet the lighting requirements for the conservation of cultural relics.",
+        "cn": "整个佛顶宫分为九层，依据空间气氛分为三大部分，分别由三大核心空间引领，由上而下，依次为禅境大观、舍利大殿、舍利藏宫，其气氛从现代禅意的“人间山水”过渡到庄严殊胜的“佛国天宫”，最后归结为神秘幽远的“宇宙佛种”。灯光设计服务于这一室内设计的总体目标，承担起营造这三大空间不同环境氛围的重要责任，同时考虑到佛顶骨舍利作为国家一级文物，灯光设计必须满足文物保护的照明要求。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

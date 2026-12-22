@@ -1,0 +1,107 @@
+{
+  "awards": {
+    "confucian-palace": {
+      "awards": [
+        "IES Illumination Award of Excellence – IES 2020",
+        "1st Prize of Indoor Lighting Design – CIES 2019"
+      ],
+      "category": "arts-and-culture",
+      "image": "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/confucian-palace-1.jpg"
+    },
+    "jinling-town": {
+      "awards": ["1st Prize of Outdoor Lighting Design – CIES 2022"],
+      "category": "city-and-landscape",
+      "image": "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/jinling-town-1.jpg"
+    },
+    "usnisa-palace": {
+      "awards": ["1st Prize of Indoor Lighting Design - CIES 2017"],
+      "category": "arts-and-culture",
+      "image": "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/usnisa-palace-1.jpg"
+    }
+  },
+  "news": {
+    "2020-IES-illumination-award-of-excellence": {
+      "article": "ATL design team was recognized by IES for 2020 IES Illumination Award of Excellence in the lighting design of Confucian Palace. Composed of auditoriums, amenities and five traditional halls, the 65,000-sq palace built to honor Confucius and his disciples required lighting that could provide various scenes to fulfill the functions of each space, while also highlighting elements of the interior design that symbolize Confucius’s influence on Chinese people and culture.",
+      "date": "\"2020-08-24 00:00:00\"",
+      "images": [
+        "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/2020-ies-illumination-award-of-excellence-1.jpg"
+      ]
+    }
+  },
+  "projects": {
+    "arts-and-culture": {
+      "confucian-palace": {
+        "description": "Located in the birthplace of Confucius, Nishan, about 25 kilometers southeast of Qufu, China, the Confucian Palace was built to honor Confucius and his disciples, and to demonstrate Confucianism and related Chinese cultures.\n\nThe lighting design covers a 65,000 sqm interior space, composed of traditional halls, auditoriums and amenities. Five functional halls are named after the Five Virtues of Confucianism: the halls of Benevolence, Righteousness, Courtesy, Wisdom and Loyalty. The ancient Chinese-style architectural structures, such as columns, Tou-kung and beams are extensively adopted in the Palace.\n\nThe challenge of lighting design is not only to provide various lighting scenes to fulfill multiple functions of each space, but also to highlight Confucius’ profound influence on Chinese people and culture through the interior design of the Palace. The lighting seamlessly integrates with traditional Chinese-style architecture, while adds another unique impressive layer.   \n\nThousands of customized Chinese traditional LED candlesticks controlled by a DMX521 system flicker throughout the Palace and symbolize “The Light of Confucianism Shines Forever”. Dozens of LED candle pendants are used in the Hall of Benevolence to create the ambience of a traditional Chinese library. Together with a large media screen, each LED candle in the pendants and every LED lighted bookshelf can be synchronized to present a five-minute light show called “The Power of Benevolence”.  \n\nFour distinctive small halls of Righteousness, Courtesy, Wisdom and Loyalty represent four legendary beasts in Chinese culture. Lighting matches interior decoration to create four different color atmospheres for the four halls respectively.  \n\nTo comply with energy code, luminaires are equipped with >100lm/w LED modules, and most of them are managed by lighting control systems with energy-saving mode. Meanwhile, customized and concealed luminaries are requested to use replaceable LED modules for both initial and maintenance cost considerations",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-1.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-2.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-3.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-4.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-6.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/confucian-palace-7.jpg"
+        ],
+        "location": "Nishan, China",
+        "time": 2019
+      },
+      "silk-road-street": {
+        "description": "The “Silk Road” Street is a large-scale commercial and tourism district in Xi’an city, China. It locates at the historic site – West Market of Chang’an City in Tang dynasty (AD 618 – 907), southwestern part of Xi’an Ancient City Wall. The total planned area of the project is about 33 hectares.\n\nATL consultants created “comfortable, charming and memorable” as the lighting design theme for “Silk Road” street, a first-class commercial tourism block with exotic cultural characteristics. The India Square is an entrance area for visitors, standing a memorial pavilion with prominent Indian architectural style. The elephant relief on the stairs and the Kumarajiva statue on the square are the most important landscapes. The main purpose of the lighting is to cast the elephant relief and the image of Kumarajiva statue with surface illumination level, while the floodlights highlight the pillars and top cover of the memorial pavilion. Meanwhile, the floodlights in the lower part of the top cover provide a basic safety illumination. The building facades and railings on the square are illuminated by accent lighting, creating a special atmosphere, and a holistic view for visitors in the distance.",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-1.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-2.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-3.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-4.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-5.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/silk-road-street-6.jpg"
+        ],
+        "location": "Xi'an, China",
+        "time": 2014
+      },
+      "thousand-buddha-hall-specchar-usnisa-palace": {
+        "description": "The five-story Thousand Buddha Hall on the ground floor of the Unisian Palace is the core visiting space. In the center of the Thousand Buddha Hall, there is a sacred pagoda of the Buddha’s skeleton. It is named as the Great Sacrifice Pagoda, which is the largest indoor Chinese-Tibetan world Pagoda in China. It is surrounded by a thousand statues of Bodhisattva and flying apsaras, creating a magnificent “Buddha’s Heavenly Boundary”.\n\nThe Lighting design is to address the basic visiting function, and more important, to highlight the core of Unisian Palace, the Great Sacrificed Pagonda, and the thousand Buddha statues. Due to the unique space of the hall, the shape of statues, and the three-story platform of the pagoda, an ultra-narrow beam LED lighting projection system in a long distance is adopted. With the intelligent control function, it creates different levels of space atmosphere by outlining the decorative facade through a variety of lighting scenes setup.",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-1.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-2.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-3.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/thousand-buddha-hall-%E2%80%93-usnisa-palace-4.jpg"
+        ],
+        "location": "Nanjing, China",
+        "time": 2016
+      },
+      "usnisa-palace": {
+        "description": "Nanjing Niushou Mountain is famous for its origin of Niutou Sect of Chinese Zen Buddhism Culture, which has flourished for more than 1,700 years. Built in 2017, Usnisa Palace locates in the west peak of Niushou Mountain. It is 220 meters long, 160 meters wide and 90 meters high. The single construction area covers about 136,000 square meters.\n\nThe inside space of Usnisa Palace consists of 9 floors, with 6 floors underground and 3 floors above ground. The interior designer adopted many traditional Chinese construction techniques. The grotto culture elements in different stages of Buddhist development are selected as the creative materials, forming a Buddhist cultural and artistic space of the unity of heaven and human. The whole Usnisa Palace composes of three core spaces: Zen State Scenery, Great Usnisa Hall and Usnisa Worship Palace. In addition, it includes functions of convention, exhibition, catering and other commerce spaces.\n\nTo create different atmospheres of Zen cultures in three core spaces, ATL lighting consultants worked closely with interior designer, adopting and combining different leading-edge lighting technologies, e.g. daylighting, DALI and DMX controls and LED illumination in super large scale. The detailed lighting design solutions are illustrated in each space.  ",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/usnisa-palace-2.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/usnisa-palace-3.jpg"
+        ],
+        "location": "Nanjing, China",
+        "time": 2016
+      },
+      "zen-state-scenery-specchar-usnisa-palace": {
+        "description": "To create a large-scale comprehensive tourist space, Zen State Scenery takes the concept of “human landscape” to integrate natural landscape, Buddhist holy land and humanistic landscape.\n\nIn the center of the hall, a white marble statue of Sakyamuni is lying on a lotus base. ATL consultants considered two main aspects for the lighting design of Zen landscape, one was to meet the functional lighting for the tourist space, the other was to provide a phenomenal effect for Buddhist rituals and performances. ATL consultants developed a solution, a combination of artificial and natural lighting, a changeable divine sky on the top of the hall. It is a daylighting dome, to provide natural sunshine in sunny days, and meanwhile, energy-saving and long lifetime LED high-power spotlights are used to provide comfortable and safe basic lighting for the space under gloomy days and evening. During performance time, dome luminous film can simulate the morning and dusk in a short time to restore the sky at different times. The LED can change color and color temperature, showing a fresh and bright morning, or to simulate the blue sky and white clouds at noon. In Buddhist ritual moments, it can simulate the scene of Buddha Star Nirvana as well.\n\nDALI control technology is used in the solution, which guarantees the stability of lighting fixtures in large space. It enhances lifetime, implements the monitoring of the operation status and reduces the maintenance cost. The lighting management system combines centralized master control with scene and timing control. It is integrated with stage and sound management system to create a real “Human Landscape”.",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-1.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-2.png",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-3.jpg"
+        ],
+        "location": "Nanjing, China",
+        "time": 2016
+      }
+    },
+    "city-and-landscape": {
+      "jinling-town": {
+        "description": "Located in Nanjing, China, as the initial phase of Jinling Town, Yan Ji Li is a tourist attraction that reproduces the cultural and architectural legacies of ancient China. The theme park contains Six-Dynasties-style buildings, which include a museum, a hotel, a traditional street market, gardens, creeks, and ponds. The interior and exterior of the buildings, the day and night scenes of the streets, and the landscapes are creatively designed to immerse visitors in the rich culture and elegant lifestyle of the Six Dynasties.",
+        "images": [
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/jinling-town-1.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/jinling-town-2.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/jinling-town-3.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/jinling-town-4.jpg",
+          "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/jinling-town-5.jpg"
+        ],
+        "location": "Nanjing, China",
+        "time": 2020
+      }
+    },
+    "commercial": {},
+    "hospitality": {}
+  }
+}

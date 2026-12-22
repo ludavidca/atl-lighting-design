@@ -1,0 +1,60 @@
+{
+  "slug": "completion-of-the-confucian-palace",
+  "date": "2019-03-01",
+  "title": {
+    "en": "Completion of the Confucian Palace",
+    "cn": "儒宫"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Working together with Architects, interior designers, lighting suppliers, and contractors for three years, ATL Lighting Design has completed another masterpiece, Confucian Palace, which is located in the hometown of Confucius, Qufu, Shandong province.",
+        "cn": "通过与建筑师、室内设计师、照明供应商及承包商共同合作了三年时间，ATL照明设计公司又完成了一项杰作项目一一位于孔子故里山东省曲阜市的儒宫。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a3694a35d640fcf7",
+        "width": 5088,
+        "height": 3239
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "6ca6dde48341ae20",
+        "width": 3015,
+        "height": 1997
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "be3f8ad2c4ca740d",
+        "width": 2964,
+        "height": 1850
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "efc330e425eb579d",
+        "width": 3055,
+        "height": 1969
+      }
+    }
+  ],
+  "cover": {
+    "id": "a3694a35d640fcf7",
+    "width": 5088,
+    "height": 3239
+  },
+  "hidden": false,
+  "machineTranslated": [],
+  "source": [
+    "en-site",
+    "cn-site"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "two-projects-win-6th-magnolia-awards",
+  "date": "2026-06-24",
+  "title": {
+    "en": "Good News: Two of Our Projects Win the 6th Shanghai Magnolia Lighting Design Awards",
+    "cn": "喜讯！我司两大项目荣获第六届白玉兰照明设计奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Bodu: New Vision night-time lighting design",
+        "cn": "亳都·新象夜景照明设计"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Bodu: New Vision is Zhengzhou's first street quarter themed on Central Plains culture. Located at the heart of the Shang dynasty capital site, next to the ancient city walls and the Confucian temple, it is made up of a number of themed courtyards with grey brick walls and upturned eaves. The project carries on three thousand years of Shang capital heritage and blends in immersive cultural tourism experiences, creating a mixed-use, vibrant space where historic settings and modern commerce coexist, and setting a benchmark for urban renewal and cultural revival.",
+        "cn": "亳都・新象是郑州首个中原文化主题街区，地处商代都城遗址核心，毗邻古城垣与文庙，由若干座青砖飞檐主题院落构成。项目传承三千年商都文脉，融合沉浸式文旅体验，打造历史场景与现代商业共生的复合活力空间，为城市更新与文化复兴提供标杆范本。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Themed “Blending Past and Present, Letting Culture Carry the Way”, the lighting design expresses the beauty of the architecture and explores the historical roots of the Shang culture of the Central Plains. “Bustle outside”: in the squares, lanes, buildings and commercial spaces, layers of light overlap and interact, creating a varied, well-layered commercial atmosphere. “Calm inside”: inside the courtyards the lighting is softer, mainly functional, with stronger contrast between light and dark. “Warmth at home”: the overall atmosphere inside the courtyards lets visitors enjoy a quiet, cosy stay.",
+        "cn": "照明设计以“融古汇今，文以载道”为主题，灯光表现建筑之美，探寻中原商文化历史之源，“出则繁华”-广场、巷道、建筑、商业空间内各灯光相互叠加、影响，形成错落有致、层次分明的商业氛围;“入则宁静”，院落内部灯光环境相对柔和，以满足功能性照明为主，明暗对比较强;“居则温馨”，院落内部的整体氛围使游客在内部享受宁静温馨的住宿氛围。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Minnan Time and Light Experience interior lighting design",
+        "cn": "屿见闽南·时光幻境室内照明设计"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "Minnan Time and Light Experience is made up of three performance zones, eight street districts and 116 historic buildings, recreating the prosperity of Minnan in scenes such as “Everyday Minnan”, “Nanyang Minnan”, “Song-dynasty Minnan” and “Maritime Silk Road Minnan”. The streets combine immersive settings with moving performances to express the core spirit of Minnan culture: openness, inclusiveness and shared beauty.",
+        "cn": "屿见闽南•时光幻境景区由三大演区、八大街区，116栋历史建筑组合而成，再现“烟火闽南”、“南洋闽南”、“宋韵闽南”、“海丝闽南”等闽南繁荣景象。街区以极致场景+动人演艺相结合，来表达闽南文化的“开放包容、美美与共”的精神内核。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "As China's first immersive Minnan cultural tourism attraction, the project innovatively shapes the facade lighting with the logic of interior light and shadow, integrating functional, ambient, performance and architectural lighting. Using tunable brightness and colour, it sets up separate day and night lighting environments, with custom dynamic performance lighting that coordinates everyday lighting with performance effects and switches seamlessly between the two scenes. Three threads, circulation, story and emotion, build a complete immersive light experience.",
+        "cn": "作为国内首个闽南沉浸式文旅景区，项目创新以室内光影逻辑塑造建筑立面灯光，整合功能、氛围、演艺与建筑照明。依托调光调色技术设置昼夜双光环境，定制专属动态演艺灯光，统筹日常照明与演艺特效，实现双场景无缝切换，以动线、故事、情绪三线构筑完整沉浸光影体验。"
+      }
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "body.0.text.en",
+    "body.1.text.en",
+    "body.2.text.en",
+    "body.3.text.en",
+    "body.4.text.en",
+    "body.5.text.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

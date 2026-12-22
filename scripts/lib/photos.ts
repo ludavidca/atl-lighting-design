@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { Image } from '../../shared/schema/content.ts'
+import sharp from 'sharp'
+import { rotatedSize, type Image } from '../../shared/schema/content.ts'
 import {
   photoFolder,
   photoWidths,
   PHOTO_FORMATS,
   type Reference,
 } from '../../shared/schema/photos.ts'
-import { blank, render } from '../../functions/src/photos/resize.ts'
 import type { PhotoStore } from '../../functions/src/photos/store.ts'
 
 export function photoFiles(image: Image): string[] {
@@ -35,15 +35,28 @@ export async function fetchPhotos(
   const result: Result = { downloaded: 0, missing: [] }
   const folders = new Map(references.map((reference) => [photoFolder(reference.image), reference]))
   rmSync(out, { recursive: true, force: true })
+  const isCached = (folder: string, image: Image) =>
+    photoFiles(image).every((name) => existsSync(join(cache, folder, name)))
+
+  if (source.kind === 'samples') {
+    const queue = [...folders].filter(([folder, { image }]) => !isCached(folder, image))
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          const [folder, { image }] = next
+          const files = await sample(image)
+          for (const [name, data] of files) save(join(cache, folder, name), data)
+          result.downloaded += files.length
+        }
+      }),
+    )
+  }
 
   for (const [folder, reference] of folders) {
     const names = photoFiles(reference.image)
     const cached = join(cache, folder)
-    if (!names.every((name) => existsSync(join(cached, name)))) {
-      const files =
-        source.kind === 'store'
-          ? await download(source.store, folder, names)
-          : await sample(reference.image)
+    if (source.kind === 'store' && !isCached(folder, reference.image)) {
+      const files = await download(source.store, folder, names)
       if (!files) {
         result.missing.push(reference)
         continue
@@ -67,14 +80,33 @@ async function download(store: PhotoStore, folder: string, names: string[]) {
   return files
 }
 
-async function sample(image: Image): Promise<[string, Buffer][]> {
-  const shade = createHash('sha256').update(image.id).digest('hex').slice(0, 6)
-  const original = await blank(image.width, image.height, `#${shade}`)
-  const { files, meta } = await render(original, image)
-  return [
-    ...files.map(({ name, data }): [string, Buffer] => [name, data]),
-    ['meta.json', Buffer.from(JSON.stringify(meta))],
-  ]
+export async function sample(image: Image): Promise<[string, Buffer][]> {
+  const background = `#${createHash('sha256').update(image.id).digest('hex').slice(0, 6)}`
+  const { width, height } = image.crop ?? rotatedSize(image)
+  const solid = (size: number) =>
+    sharp({
+      create: {
+        width: size,
+        height: Math.max(1, Math.round((height * size) / width)),
+        channels: 3,
+        background,
+      },
+    })
+  const files: [string, Buffer][] = []
+  for (const size of photoWidths(image)) {
+    for (const format of PHOTO_FORMATS) {
+      const encoded =
+        format === 'avif' ? solid(size).avif({ effort: 0 }) : solid(size).webp({ effort: 0 })
+      files.push([`${String(size)}.${format}`, await encoded.toBuffer()])
+    }
+  }
+  const placeholder = await solid(16).webp().toBuffer()
+  const meta = {
+    width,
+    height,
+    placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
+  }
+  return [...files, ['meta.json', Buffer.from(JSON.stringify(meta))]]
 }
 
 export async function uploadedIds(store: PhotoStore): Promise<Set<string>> {

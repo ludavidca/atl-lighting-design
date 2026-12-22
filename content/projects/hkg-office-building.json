@@ -1,0 +1,72 @@
+{
+  "slug": "hkg-office-building",
+  "category": "commercial",
+  "title": {
+    "en": "HKG Office Building",
+    "cn": "HKG办公楼"
+  },
+  "location": {
+    "en": "Shanghai, China",
+    "cn": "中国上海"
+  },
+  "description": {
+    "en": "The project is on Xinfeng Road in Jing'an District, central Shanghai. Building boldly on the original design, we brought in modern office concepts, setting a high standard for the quality of office lighting.\n\nComfortable, appropriate illuminance is the foundation of a modern office. The design focuses on integrating artificial lighting with daylight to create a soft, balanced, healthy and comfortable light environment. Following the character of each space and a hierarchy of primary and secondary lighting, it creates an office atmosphere that offers both comfort and privacy. The colour temperature and brightness of the lighting can also be adjusted intelligently as daylight changes, precisely matching users' lighting needs across different scenarios.",
+    "cn": "项目位于上海市中心静安区新丰路，我们在原有设计基础上大胆创新，融入现代办公理念，对办公照明品质提出了较高要求。\n\n舒适合理的照度是现代办公空间的基础，设计着重将人工照明与自然采光有机结合，营造柔和均衡、健康舒适的光环境。依据不同空间特性与主次照明逻辑，打造兼具舒适度与私密性的办公氛围。同时可随自然光变化，智能调节灯光色温与亮度，精准适配使用者多元场景下的光线需求。"
+  },
+  "cover": {
+    "id": "a75ac476b3a8b8b0",
+    "width": 1920,
+    "height": 937
+  },
+  "images": [
+    {
+      "id": "a75ac476b3a8b8b0",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "432e99e791fb0638",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "c91f612c7f815e19",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "ca1d5c3aea81cfad",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9ea75884439ccd8d",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "2bfd2862801018ff",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "093af2b9f5ef6ba5",
+      "width": 1920,
+      "height": 937
+    },
+    {
+      "id": "9b97b803adb3cb76",
+      "width": 1920,
+      "height": 937
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "description.en"
+  ],
+  "source": [
+    "cn-site"
+  ]
+}

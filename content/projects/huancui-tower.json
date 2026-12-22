@@ -1,0 +1,49 @@
+{
+  "slug": "huancui-tower",
+  "category": "arts-and-culture",
+  "year": 2013,
+  "title": {
+    "en": "Huancui Tower",
+    "cn": "环翠楼"
+  },
+  "location": {
+    "en": "Weihai, China",
+    "cn": "中国威海"
+  },
+  "description": {
+    "en": "Huancui Tower is located at the top of Huancui Hill Park in Weihai city. It is a new pavilion-style building complex that imitates the Ming Dynasty (AD 1368 – 1644) architectural style. It is a landmark building in Weihai, hosting cultural and artistic exhibitions and functions.  Huancui Tower also displays Chinese calligraphy, paintings and woodcarvings.\n\nThe lighting design scope included the main tower, two wing buildings, the entrance steps, surrounding walls and landscape. Working closely with the architect and owner, ATL designers created a lighting plan of hiding LED lighting fixtures in architectural structures and components. The projection lamps illuminating the roof were customized LED fixtures in the shape of the glazed tiles. The fixtures illuminate the tile surface, while the colour-changeable lights at the top are diffusely reflected. The floodlight of the main tower is a 2700K warm color light.\n\nIn consultation with interior designers, ATL created a warm and comfortable space with warm white light of 3000K. 2700K decorative LED lighting strips were used throughout for contrast.  \n\nIn Weihai, Huancui Tower is a beautiful lookout location. With this lighting effect, Huancui Tower has also become a popular nightscape to visit.",
+    "cn": "环翠楼位于威海市环翠楼公园山顶，是一座仿明代（公元1368—1644年）建筑风格的新建楼阁式建筑群。它是威海的地标性建筑，承办文化艺术展览及各类活动。环翠楼内还陈列有中国书法、绘画和木雕作品。\n\n灯光设计范围包括主楼、两座配楼、入口台阶、围墙及景观。ATL设计师与建筑师和业主密切合作，制定了将LED灯具隐藏于建筑结构和构件中的照明方案。照亮屋顶的投光灯为定制的琉璃瓦造型LED灯具。灯具照亮瓦面，顶部的变色灯光则形成漫反射。主楼泛光照明采用2700K暖色光。\n\nATL与室内设计师协商，以3000K暖白光营造出温暖舒适的空间，并通篇采用2700K装饰性LED灯带形成对比。\n\n在威海，环翠楼是一处美丽的观景胜地。凭借这一灯光效果，环翠楼也成为了热门的夜景游览地。"
+  },
+  "cover": {
+    "id": "2b1970f45ce68b58",
+    "width": 1600,
+    "height": 1199
+  },
+  "images": [
+    {
+      "id": "2b1970f45ce68b58",
+      "width": 1600,
+      "height": 1199
+    },
+    {
+      "id": "fee455f47575235e",
+      "width": 1600,
+      "height": 1199
+    },
+    {
+      "id": "0883096b044f0a78",
+      "width": 1600,
+      "height": 1199
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.cn",
+    "location.cn",
+    "description.cn"
+  ],
+  "source": [
+    "en-site",
+    "drive"
+  ]
+}

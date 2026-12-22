@@ -1,0 +1,43 @@
+{
+  "slug": "huishan-yingyue-li",
+  "category": "city-and-landscape",
+  "title": {
+    "en": "Huishan Old Town (Yingyue Li)",
+    "cn": "惠山古镇 · 映月里"
+  },
+  "location": {
+    "en": "Wuxi, China",
+    "cn": "中国无锡"
+  },
+  "cover": {
+    "id": "9b8e648876f61d25",
+    "width": 487,
+    "height": 302
+  },
+  "images": [
+    {
+      "id": "9b8e648876f61d25",
+      "width": 487,
+      "height": 302
+    },
+    {
+      "id": "df148e7b2b3b696c",
+      "width": 1920,
+      "height": 1246
+    },
+    {
+      "id": "8218c0f1f060805b",
+      "width": 3981,
+      "height": 2899
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en"
+  ],
+  "source": [
+    "cn-site",
+    "drive"
+  ]
+}
