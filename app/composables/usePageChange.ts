@@ -19,7 +19,7 @@ const kindOf = (path: string) => {
 
 const samePage = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '')
 
-export function isBack(from: string, to: string) {
+function isBack(from: string, to: string) {
   const a = kindOf(from)
   const b = kindOf(to)
   return (
