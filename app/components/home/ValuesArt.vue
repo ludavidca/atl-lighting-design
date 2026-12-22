@@ -1,16 +1,17 @@
 <script setup lang="ts">
-const ART = { width: 2200, height: 1662 }
+const ART = { width: 2200, height: 1662, scale: 1.136, shift: 0.0697 }
 const TILES = [
   { tile: 'peopleCentric', word: 'art', box: [640, 114, 1571, 802] },
   { tile: 'purposeDriven', word: 'technology', box: [135, 841, 1064, 1529] },
   { tile: 'sustainability', word: 'lighting', box: [1093, 843, 2072, 1532] },
 ] as const
 
-const place = ([left, top, right, bottom]: readonly number[]) => ({
-  left: `${String(((left ?? 0) / ART.width) * 100)}%`,
-  top: `${String(((top ?? 0) / ART.height) * 100)}%`,
-  width: `${String((((right ?? 0) - (left ?? 0)) / ART.width) * 100)}%`,
-  height: `${String((((bottom ?? 0) - (top ?? 0)) / ART.height) * 100)}%`,
+const percent = (value: number) => `${String(value * 100)}%`
+const place = ([left = 0, top = 0, right = 0, bottom = 0]: readonly number[]) => ({
+  left: percent((left / ART.width) * ART.scale - ART.shift),
+  top: percent(top / ART.height),
+  width: percent(((right - left) / ART.width) * ART.scale),
+  height: percent((bottom - top) / ART.height),
 })
 
 const files = import.meta.glob<string>('~/assets/images/values/*/*.{avif,webp}', {
@@ -109,10 +110,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .values-art {
   position: relative;
-  width: 113.6%;
-  max-width: none;
-  margin-left: -6.97%;
-  aspect-ratio: 2200 / 1662;
+  aspect-ratio: 2200 / calc(1662 * 1.136);
 }
 
 .tile {
