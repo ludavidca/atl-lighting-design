@@ -169,7 +169,12 @@ export const home = z.strictObject({
   designer: z.strictObject({
     name: text,
     role: text.optional(),
-    bio: prose,
+    bio: z.strictObject({ en: list(words(2000), 50).min(1), cn: list(words(2000), 50).min(1) }),
+    positions: z
+      .strictObject({
+        cn: list(z.strictObject({ organisation: words(300), title: words(300) }), 50),
+      })
+      .optional(),
     photo: image.optional(),
     caption: text.optional(),
   }),

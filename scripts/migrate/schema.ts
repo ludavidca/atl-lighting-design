@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { awards } from '../../shared/schema/content.ts'
+import { awards, image } from '../../shared/schema/content.ts'
 
 const bilingual = z.strictObject({ en: z.string(), cn: z.string() })
 
@@ -128,6 +128,7 @@ export const pages = z.strictObject({
   slides: z.array(z.string()),
   homePhoto: z.string(),
   designerPhoto: z.string(),
+  designerPhotoFocus: image.shape.focus,
   officePhotos: z.record(z.string(), z.string()),
   home: z.looseObject({ designer: z.record(z.string(), z.unknown()) }),
   contact: page,
