@@ -53,6 +53,9 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot name="outside" />
         <p class="frame-foot">
+          <NuxtLink v-if="screen !== 'phone'" class="btn quiet" to="/admin/help">{{
+            w('troubleSigningIn')
+          }}</NuxtLink>
           <button class="btn quiet" type="button" @click="emit('language')">
             {{ w('otherLanguage') }}
           </button>
@@ -65,9 +68,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
             {{ w('useAnotherEmail') }}
           </button>
         </p>
-        <p class="love">
-          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
-        </p>
+        <LoveLine :lang="lang" />
       </div>
     </div>
     <div v-else-if="screen === 'loading'" class="centre" role="status">
@@ -100,7 +101,15 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
           </span>
         </template>
         <div class="gap" />
-        <slot name="help" />
+        <NuxtLink
+          class="item"
+          :class="{ on: section === 'help' }"
+          :aria-current="section === 'help' ? 'page' : undefined"
+          to="/admin/help"
+          :title="w('help')"
+        >
+          <EditorIcon name="help" /><span>{{ w('help') }}</span>
+        </NuxtLink>
         <button class="item" type="button" :title="w('otherLanguage')" @click="emit('language')">
           <b class="lang-mark">{{ w('otherLanguageShort') }}</b><span>{{
             w('otherLanguage')
@@ -109,9 +118,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         <button class="item" type="button" :title="w('signOut')" @click="emit('signOut')">
           <EditorIcon name="logout" /><span>{{ w('signOut') }}</span>
         </button>
-        <p class="love">
-          {{ w('love') }} <span aria-hidden="true">{{ w('heart') }}</span>
-        </p>
+        <LoveLine :lang="lang" />
       </nav>
       <div class="page">
         <header class="top">
@@ -138,7 +145,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </header>
         <div v-if="!online" class="banner warn" role="status">
           <EditorIcon name="offline" /><span>{{ w('offline') }}</span>
-          <slot name="help-link" />
+          <NuxtLink class="btn quiet" to="/admin/help">{{ w('whatToDo') }}</NuxtLink>
         </div>
         <div v-else-if="loadFailed" class="banner warn" role="status">
           <EditorIcon name="alert" /><span>{{ w('loadFailed') }}</span>

@@ -298,6 +298,17 @@ export const words = {
   stepSending: { en: '1 · Sending changes', cn: '1 · 发送修改' },
   stepBuilding: { en: '2 · Building the website', cn: '2 · 生成网站' },
   stepLive: { en: '3 · Live', cn: '3 · 上线' },
+
+  help: { en: 'Help', cn: '帮助' },
+  helpLede: { en: 'Start here if something goes wrong.', cn: '遇到问题先看这里。' },
+  helpSheetTitle: { en: 'Website editor: what to do', cn: '网站编辑：遇到问题怎么办' },
+  troubleSigningIn: { en: 'Trouble signing in?', cn: '登录不了？' },
+  whatToDo: { en: 'What to do', cn: '怎么办？' },
+  backToSignIn: { en: 'Back to sign in', cn: '回到登录' },
+  printSheet: { en: 'Print this page', cn: '打印这一页' },
+  editorAddress: { en: 'Editor address', cn: '编辑网址' },
+  signInEmail: { en: 'Sign-in email', cn: '登录邮箱' },
+  registeredEmail: { en: 'the registered editor email', cn: '登记的编辑邮箱' },
 } satisfies Record<string, Text>
 
 export type WordKey = keyof typeof words
