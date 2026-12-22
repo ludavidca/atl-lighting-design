@@ -4,6 +4,15 @@ export type CarryEnding = 'carry-new' | 'carry-old' | 'carry-lost' | 'plain'
 const KINDS: CarryKind[] = ['vt-page', 'vt-open', 'vt-close']
 const ENDINGS: CarryEnding[] = ['carry-new', 'carry-old', 'carry-lost']
 const SETTLE = 70
+const DECODE_CAP = 400
+
+function decoded(img: HTMLImageElement | null) {
+  if (!img || (img.complete && img.naturalWidth)) return Promise.resolve()
+  return Promise.race([
+    img.decode().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, DECODE_CAP)),
+  ])
+}
 
 interface Size {
   width: number
@@ -158,6 +167,8 @@ export function carryPhoto(
     await new Promise((resolve) => setTimeout(resolve, SETTLE))
     if (finishLast !== end) return
     const found = await find()
+    await decoded(found)
+    if (finishLast !== end) return
     to = found && onScreen(found) ? found : null
     const toWhole = !!to && fitWhole(to, restores)
     if (to && !toWhole) holdStill(to, restores)

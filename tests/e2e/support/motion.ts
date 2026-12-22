@@ -32,7 +32,7 @@ function install() {
   window.__motion = state
   const look = () => {
     for (const animation of document.getAnimations()) {
-      if (state.seen.has(animation)) continue
+      if (state.seen.has(animation) || animation.playState === 'paused') continue
       state.seen.add(animation)
       const effect = animation.effect as KeyframeEffect | null
       if (!effect) continue
@@ -40,13 +40,11 @@ function install() {
       const frames = effect.getKeyframes()
       const transition = animation as Animation & { transitionProperty?: string }
       const css = animation as Animation & { animationName?: string }
-      const property =
-        transition.transitionProperty ??
-        css.animationName ??
-        Object.keys(frames[0] ?? {})
-          .filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k))
-          .join(',')
-      const keyed = transition.transitionProperty ?? Object.keys(frames[0] ?? {})[0] ?? ''
+      const animated = Object.keys(frames[0] ?? {}).filter(
+        (k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k),
+      )
+      const property = transition.transitionProperty ?? css.animationName ?? animated.join(',')
+      const keyed = transition.transitionProperty ?? animated.at(0) ?? ''
       const value = (frame: Keyframe | undefined) => {
         const v = frame?.[keyed.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())]
         return typeof v === 'string' || typeof v === 'number' ? String(v) : null
@@ -83,7 +81,9 @@ export async function settled(page: Page) {
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .filter(
+          (a) => a.playState !== 'paused' && a.effect?.getComputedTiming().endTime !== Infinity,
+        )
         .map((a) => a.finished.catch(() => undefined)),
     ),
   )

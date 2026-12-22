@@ -63,10 +63,16 @@ function hold() {
   holdUntil = Date.now() + HOLD
 }
 
-function step(by: number) {
+async function step(by: number) {
   hold()
   pace.value = 'asked'
-  index.value = stepIndex(index.value, by, total.value)
+  const to = stepIndex(index.value, by, total.value)
+  if (!kept.value.has(to)) {
+    kept.value.add(to)
+    await nextTick()
+    await new Promise(requestAnimationFrame)
+  }
+  index.value = to
 }
 
 function togglePause() {
@@ -104,8 +110,8 @@ onBeforeUnmount(() => {
 })
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === 'ArrowLeft') step(-1)
-  else if (event.key === 'ArrowRight') step(1)
+  if (event.key === 'ArrowLeft') void step(-1)
+  else if (event.key === 'ArrowRight') void step(1)
   else return
   event.preventDefault()
 }
@@ -120,7 +126,7 @@ function onTouchEnd(event: TouchEvent) {
   if (!touch || !point) return
   const by = swipeStep({ x: point.clientX - touch.x, y: point.clientY - touch.y })
   touch = undefined
-  if (by) step(by)
+  if (by) void step(by)
 }
 
 function toAbout(event: MouseEvent) {

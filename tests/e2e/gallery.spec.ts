@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import fixture from '../fixtures/gallery/photos.json' with { type: 'json' }
-import { recordTransition } from './support/transitions'
 import { DEV } from './support/servers'
 import { box, viewportWidth } from './support/layout'
+import { find, OUT, recordMotion, settled, SOFT, type Motion } from './support/motion'
 
 const GALLERY = `${DEV}/dev/gallery`
 const main = (page: Page) => page.locator('.main')
@@ -13,6 +13,21 @@ async function open(page: Page) {
   await page.goto(GALLERY)
   await page.waitForLoadState('networkidle')
 }
+
+const opacity = (list: Motion[], target: RegExp | string) =>
+  find(list, target, 'opacity').map((m) => [m.duration, m.delay, m.easing, m.from, m.to])
+const viewTransition = (list: Motion[]) =>
+  list
+    .filter((m) => /^::view-transition-(group\(carry|old\(root|new\(root)\)$/.test(m.pseudo ?? ''))
+    .map((m) => [m.pseudo, m.property, m.duration, m.delay, m.easing])
+const together = (list: Motion[]) => {
+  const starts = list.map((m) => m.start)
+  expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(40)
+}
+const carried = (page: Page) =>
+  page.waitForFunction(() => !document.documentElement.matches('.vt-open, .vt-close'))
+const sinceWatching = (page: Page) =>
+  page.evaluate(() => performance.now() - (window.__motion?.origin ?? 0))
 
 async function swipe(page: Page, selector: string, dx: number) {
   const target = page.locator(selector)
@@ -147,23 +162,179 @@ test.describe('viewer', () => {
       await expect(count(page)).toHaveText('4 / 6')
     },
   )
+})
 
-  test('full screen opens and closes without a flash', async ({ page }, testInfo) => {
+test.describe('viewer motion', () => {
+  test('stepping crossfades the two photos in 320ms and moves the lit thumbnail with them', async ({
+    page,
+  }) => {
     await open(page)
-    const opened = await recordTransition(
-      page,
-      () => main(page).locator('.go-full').click(),
-      { expectedMs: 640 },
-      testInfo,
+    const list = await recordMotion(page, async () => {
+      await main(page).locator('.next').click()
+      await expect(count(page)).toHaveText('2 / 6')
+    })
+    const shots = find(list, '.shot', 'opacity')
+    expect(opacity(shots, '.shot')).toEqual(
+      expect.arrayContaining([
+        [320, 0, SOFT, '1', '0'],
+        [320, 0, SOFT, '0', '1'],
+      ]),
     )
-    expect(opened).toEqual([])
-    const closed = await recordTransition(
-      page,
-      () => page.locator('dialog.full[open] .close').click(),
-      { expectedMs: 640 },
-      testInfo,
+    expect(shots).toHaveLength(2)
+    together(shots)
+    expect(opacity(list, /^button/)).toEqual(
+      expect.arrayContaining([
+        [320, 0, SOFT, '1', '0.6'],
+        [320, 0, SOFT, '0.6', '1'],
+      ]),
     )
-    expect(closed).toEqual([])
+    expect(opacity(list, /^button/)).toHaveLength(2)
+  })
+
+  test('the thumbnail row fades up near the bottom, away 300ms after the pointer leaves, and a picked thumbnail lights in 160ms', async ({
+    page,
+  }) => {
+    await open(page)
+    const frame = await box(main(page).locator('.frame'))
+    const x = frame.x + frame.width / 2
+    await page.mouse.move(x, frame.y + frame.height / 2)
+    await settled(page)
+    const shown = await recordMotion(page, async () => {
+      await page.mouse.move(x, frame.y + frame.height - 10)
+      await expect(main(page)).toHaveAttribute('data-near', 'true')
+    })
+    expect(opacity(shown, 'div.thumbs')).toEqual([[240, 0, SOFT, '0', '1']])
+
+    const thumb = main(page).locator('.thumbs button').nth(3)
+    expect(await recordMotion(page, () => thumb.hover())).toEqual([])
+    const picked = await recordMotion(page, async () => {
+      await thumb.click()
+      await expect(count(page)).toHaveText('4 / 6')
+    })
+    expect(opacity(picked, /^button/)).toEqual(
+      expect.arrayContaining([
+        [160, 0, SOFT, '0.6', '1'],
+        [320, 0, SOFT, '1', '0.6'],
+      ]),
+    )
+    expect(opacity(picked, /^button/)).toHaveLength(2)
+
+    let left = 0
+    const hidden = await recordMotion(page, async () => {
+      await page.mouse.move(x, frame.y + 20)
+      left = await sinceWatching(page)
+      await expect(main(page)).not.toHaveAttribute('data-near', 'true')
+    })
+    expect(opacity(hidden, 'div.thumbs')).toEqual([[240, 0, SOFT, '1', '0']])
+    expect(
+      Math.abs(find(hidden, 'div.thumbs', 'opacity')[0].start - left - 300),
+    ).toBeLessThanOrEqual(40)
+  })
+
+  test('full screen opens and closes by carrying the photo for 640ms while the page fades for 320ms', async ({
+    page,
+  }) => {
+    await open(page)
+    const opened = await recordMotion(page, async () => {
+      await main(page).locator('.go-full').click()
+      await expect(page.locator('dialog.full[open]')).toBeVisible()
+      await carried(page)
+    })
+    expect(viewTransition(opened)).toEqual(
+      expect.arrayContaining([
+        ['::view-transition-group(carry)', '-ua-view-transition-group-anim-carry', 640, 0, OUT],
+        ['::view-transition-new(root)', 'fade-in', 320, 0, OUT],
+      ]),
+    )
+    expect(viewTransition(opened)).toHaveLength(2)
+    together(opened.filter((m) => m.pseudo))
+
+    const closed = await recordMotion(page, async () => {
+      await page.locator('dialog.full[open] .close').click()
+      await expect(page.locator('dialog.full')).toHaveCount(0)
+      await carried(page)
+    })
+    expect(viewTransition(closed)).toEqual(
+      expect.arrayContaining([
+        ['::view-transition-group(carry)', '-ua-view-transition-group-anim-carry', 640, 0, OUT],
+        ['::view-transition-old(root)', 'fade-out', 320, 0, SOFT],
+      ]),
+    )
+    expect(viewTransition(closed)).toHaveLength(2)
+    together(closed.filter((m) => m.pseudo))
+  })
+
+  test('in full screen the next photo dissolves through added light in 320ms and thumbnails answer in 160ms', async ({
+    page,
+  }) => {
+    await open(page)
+    await main(page).locator('.go-full').click()
+    const dialog = page.locator('dialog.full[open]')
+    await expect(dialog).toBeVisible()
+    await carried(page)
+    await settled(page)
+
+    let blend: string[] = []
+    const list = await recordMotion(page, async () => {
+      await dialog.locator('.next').click()
+      blend = await dialog
+        .locator('.stage')
+        .evaluate((stage) =>
+          [...stage.querySelectorAll('.shot')]
+            .filter((shot) => shot.getAnimations().length > 0)
+            .map((shot) => getComputedStyle(shot).mixBlendMode),
+        )
+      await expect(dialog.locator('.count')).toHaveText('2 / 6')
+    })
+    expect(blend).toEqual(['plus-lighter', 'plus-lighter'])
+    const shots = find(list, '.shot', 'opacity')
+    expect(opacity(shots, '.shot')).toEqual(
+      expect.arrayContaining([
+        [320, 0, SOFT, '1', '0'],
+        [320, 0, SOFT, '0', '1'],
+      ]),
+    )
+    expect(shots.every((m) => m.duration === 320 && m.easing === SOFT)).toBe(true)
+    together(shots)
+    expect(opacity(list, /^button/)).toEqual(
+      expect.arrayContaining([
+        [160, 0, SOFT, '1', '0.6'],
+        [160, 0, SOFT, '0.6', '1'],
+      ]),
+    )
+
+    const area = await box(dialog)
+    await page.mouse.move(area.x + 20, area.y + area.height - 30)
+    await expect(dialog).toHaveAttribute('data-near', 'true')
+    await settled(page)
+    const hovered = await recordMotion(page, () => dialog.locator('.thumbs button').nth(4).hover())
+    expect(opacity(hovered, /^button/)).toEqual([[160, 0, SOFT, '0.6', '0.85']])
+  })
+})
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('the viewer and full screen change without any animation', async ({ page }) => {
+    await open(page)
+    expect(
+      await recordMotion(page, async () => {
+        await main(page).locator('.next').click()
+        await expect(count(page)).toHaveText('2 / 6')
+      }),
+    ).toEqual([])
+    expect(
+      await recordMotion(page, async () => {
+        await main(page).locator('.go-full').click()
+        await expect(page.locator('dialog.full[open]')).toBeVisible()
+      }),
+    ).toEqual([])
+    expect(
+      await recordMotion(page, async () => {
+        await page.locator('dialog.full[open] .close').click()
+        await expect(page.locator('dialog.full')).toHaveCount(0)
+      }),
+    ).toEqual([])
   })
 })
 
@@ -237,7 +408,6 @@ test.describe('loading', () => {
       await page.evaluate((to) => {
         window.scrollTo({ top: to, behavior: 'instant' })
       }, y)
-      await page.waitForTimeout(250)
       unloaded.push(
         ...(await page.evaluate(() =>
           [...document.querySelectorAll<HTMLImageElement>('.tile img')]
@@ -248,6 +418,16 @@ test.describe('loading', () => {
             .filter((img) => !img.complete || img.naturalWidth === 0)
             .map((img) => `${img.alt} at ${String(scrollY)}`),
         )),
+      )
+      await page.waitForFunction(
+        (ahead) =>
+          [...document.querySelectorAll<HTMLImageElement>('.tile img')]
+            .filter((img) => {
+              const box = img.getBoundingClientRect()
+              return box.bottom > 0 && box.top < innerHeight + ahead
+            })
+            .every((img) => img.complete && img.naturalWidth > 0),
+        stride,
       )
     }
     expect(unloaded).toEqual([])
