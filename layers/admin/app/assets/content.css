@@ -166,3 +166,6 @@
   color: var(--ink-2);
   font-weight: 500;
 }
+.editor .empty + .sec {
+  margin-top: var(--s3);
+}
