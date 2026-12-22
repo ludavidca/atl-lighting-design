@@ -1,20 +1,11 @@
 import { motionOff, onScreen } from './carry'
+import { keptPlaces, type Place } from './motionRules'
 
 const SETTLE = 60
 const NAMES_OUT = 120
 const NAMES_IN = 160
 const DISSOLVE = 320
 const SOFT = 'cubic-bezier(.4,0,.2,1)'
-
-export interface Place {
-  photo: string
-  box: string
-}
-
-export function keptPlaces(before: Place[], after: Place[]) {
-  const was = new Set(before.map((p) => `${p.photo} ${p.box}`))
-  return after.filter((p) => was.has(`${p.photo} ${p.box}`))
-}
 
 const placeOf = (tile: Element): Place => {
   const r = tile.getBoundingClientRect()

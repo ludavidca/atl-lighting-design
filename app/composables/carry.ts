@@ -1,5 +1,4 @@
-export type CarryKind = 'vt-page' | 'vt-open' | 'vt-close'
-export type CarryEnding = 'carry-new' | 'carry-old' | 'carry-lost' | 'plain'
+import { carryEnding, paintedBox, samePhoto, type CarryEnding, type CarryKind } from './motionRules'
 
 const KINDS: CarryKind[] = ['vt-page', 'vt-open', 'vt-close']
 const ENDINGS: CarryEnding[] = ['carry-new', 'carry-old', 'carry-lost']
@@ -12,47 +11,6 @@ function decoded(img: HTMLImageElement | null) {
     img.decode().catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, DECODE_CAP)),
   ])
-}
-
-interface Size {
-  width: number
-  height: number
-}
-
-export interface Painted {
-  width: number
-  height: number
-  left: number
-  top: number
-}
-
-export function paintedBox(box: Size, natural: Size, at: [number, number]): Painted {
-  const k = Math.min(box.width / natural.width, box.height / natural.height)
-  const width = natural.width * k
-  const height = natural.height * k
-  return {
-    width,
-    height,
-    left: (box.width - width) * at[0],
-    top: (box.height - height) * at[1],
-  }
-}
-
-const photoId = (src: string) => /\/photos\/([^/]+)\//.exec(src)?.[1] ?? src
-
-export function samePhoto(a: string, b: string) {
-  return photoId(a) === photoId(b)
-}
-
-export function carryEnding(move: {
-  found: boolean
-  fromWhole: boolean
-  toWhole: boolean
-  sameSource: boolean
-}): CarryEnding {
-  if (!move.found) return 'carry-lost'
-  if (move.toWhole) return move.sameSource ? 'carry-new' : 'plain'
-  return move.fromWhole ? 'carry-old' : 'plain'
 }
 
 export function motionOff() {

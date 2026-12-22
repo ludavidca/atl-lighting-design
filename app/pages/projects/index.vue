@@ -59,9 +59,14 @@ const buttonName = computed(() =>
   ),
 )
 
+let turn = 0
 async function choose(id: string | null) {
-  memory.value = id
-  const change = () => router.replace({ query: id ? { ...route.query, category: id } : {} })
+  const mine = ++turn
+  const here = route.path
+  const change = () => {
+    memory.value = id
+    return router.replace({ query: id ? { ...route.query, category: id } : {} })
+  }
   const grid = page.value?.querySelector<HTMLElement>('.grid')
   if (!grid || motionOff()) {
     await change()
@@ -73,6 +78,7 @@ async function choose(id: string | null) {
     next.map((project, i) => preparePhoto(project.cover, TILE_SIZES[sizes[i] ?? 'small'])),
     READY_CAP,
   )
+  if (mine !== turn || route.path !== here) return
   await dissolveGrid(grid, change)
 }
 </script>

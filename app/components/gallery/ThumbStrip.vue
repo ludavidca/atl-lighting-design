@@ -55,6 +55,7 @@ button {
 }
 
 button:hover {
+  opacity: 0.8;
   transition-duration: var(--quick);
 }
 

@@ -218,6 +218,25 @@ test.describe('projects', () => {
     await expect(tiles(page).last().locator('.place')).toHaveText('Hanzhong, China')
   })
 
+  test('the last category chosen wins while photos are still loading', async ({ page }) => {
+    await page.goto(`${DEV}/projects`)
+    await page.waitForLoadState('networkidle')
+    const all = await tiles(page).count()
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route('**/photos/**', async (route) => {
+      await held
+      await route.continue()
+    })
+    await chooseCategory(page, 'Hospitality')
+    await chooseCategory(page, 'All')
+    release()
+    await expect(page).toHaveURL(/\/projects$/)
+    await expect(tiles(page)).toHaveCount(all)
+  })
+
   test(
     'choosing a category dissolves a still of the old grid over the new one, fading only the labels of tiles that moved',
     { tag: '@phone' },

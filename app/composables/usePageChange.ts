@@ -1,6 +1,6 @@
 import type { RouteLocationNormalized } from 'vue-router'
 import { carryPhoto, canCarry, motionOff } from './carry'
-import { DEFAULT_LOCALE, LOCALES } from '~~/shared/schema/locales'
+import { DEFAULT_LOCALE, LOCALES } from '../../shared/schema/locales'
 import { isLanguageSwitch, pathWithoutLocale } from './useSiteNav'
 
 export type ScrollPlan = 'top-early' | 'keep' | 'list' | 'router'
@@ -87,12 +87,12 @@ export function usePageChange() {
   }
   const onClick = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
-    if (!link || link.origin !== location.origin) return
+    if (!link || link.origin !== location.origin || !plainClick(event, link)) return
     clicked = { link, at: performance.now() }
     const here = link.pathname === location.pathname && link.search === location.search
     if (here && !link.hash && !kindOf(link.pathname).endsWith('/'))
       window.scrollTo({ top: 0, behavior: motionOff() ? 'instant' : 'smooth' })
-    if (!samePage(link.pathname, location.pathname) && plainClick(event, link)) startEarly(link)
+    if (!samePage(link.pathname, location.pathname)) startEarly(link)
   }
   const plainClick = (event: MouseEvent, link: HTMLAnchorElement) =>
     event.button === 0 &&
@@ -210,7 +210,7 @@ export function usePageChange() {
   ) {
     const back = isBack(from.path, to.path)
     const photo = back ? viewerPhoto() : clickedPhoto
-    if (!canCarry(photo)) return leave(false)
+    if (!canCarry(photo)) return leave(['news', 'awards'].includes(kindOf(to.path)))
     if (!back) {
       const link = photo.closest('a')
       opened = link ? { list: from.path, index: listItems().indexOf(link) } : undefined

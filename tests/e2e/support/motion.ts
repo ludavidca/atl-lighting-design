@@ -17,7 +17,14 @@ export interface Motion {
 
 declare global {
   interface Window {
-    __motion?: { seen: WeakSet<Animation>; list: Motion[]; origin: number; stop: boolean }
+    __motion?: {
+      seen: WeakSet<Animation>
+      list: Motion[]
+      origin: number
+      stop: boolean
+      look: () => void
+    }
+    __motionHooked?: boolean
   }
 }
 
@@ -28,7 +35,13 @@ function install() {
     const classes = [...node.classList].map((c) => `.${c}`).join('')
     return `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ''}${classes}`
   }
-  const state = { seen: new WeakSet<Animation>(), list: [] as Motion[], origin: 0, stop: false }
+  const state = {
+    seen: new WeakSet<Animation>(),
+    list: [] as Motion[],
+    origin: 0,
+    stop: false,
+    look: (): void => undefined,
+  }
   window.__motion = state
   const look = () => {
     for (const animation of document.getAnimations()) {
@@ -66,6 +79,31 @@ function install() {
       })
     }
     if (!state.stop) requestAnimationFrame(look)
+  }
+  state.look = look
+  if (!window.__motionHooked) {
+    window.__motionHooked = true
+    const lookNow = () => {
+      const current = window.__motion
+      if (current && !current.stop) current.look()
+    }
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')?.value as (
+      this: Element,
+      ...args: Parameters<Element['animate']>
+    ) => Animation
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      const animation = original.apply(this, args)
+      queueMicrotask(lookNow)
+      return animation
+    }
+    const startTransition = document.startViewTransition.bind(document)
+    document.startViewTransition = (update?: ViewTransitionUpdateCallback) => {
+      const transition = startTransition(update)
+      void transition.ready.then(lookNow, () => undefined)
+      return transition
+    }
+    for (const type of ['animationstart', 'transitionrun', 'transitionstart'])
+      document.addEventListener(type, lookNow, true)
   }
   state.origin = performance.now()
   requestAnimationFrame(look)

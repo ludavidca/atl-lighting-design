@@ -1,32 +1,10 @@
 import type { Ref } from 'vue'
-
-export type SceneState = 'new' | 'armed' | 'played'
-export type SceneAction = 'arm' | 'finish' | 'play' | 'none'
-
-interface Box {
-  top: number
-  bottom: number
-}
+import { sceneAction, type SceneState } from './motionRules'
 
 const OUT = 'cubic-bezier(.2,.7,.2,1)'
 const SOFT = 'cubic-bezier(.4,0,.2,1)'
 const LINE = 0.94
 const STAGGER_CAP = 300
-
-export function sceneAction(
-  state: SceneState,
-  box: Box,
-  viewport: number,
-  line: number,
-  atEnd: boolean,
-): SceneAction {
-  if (box.top >= viewport) return state === 'armed' ? 'none' : 'arm'
-  if (box.bottom <= 0) return state === 'armed' ? 'finish' : 'none'
-  if (state === 'new') return 'finish'
-  if (state !== 'armed') return 'none'
-  const met = atEnd || (box.top < viewport * line && box.bottom > viewport * (1 - line))
-  return met ? 'play' : 'none'
-}
 
 type Step = [Element, Keyframe[], KeyframeAnimationOptions]
 
