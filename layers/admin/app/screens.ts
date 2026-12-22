@@ -1,4 +1,4 @@
-export type Screen = 'phone' | 'loading' | 'sign-in' | 'denied' | 'editor'
+export type Screen = 'phone' | 'loading' | 'unavailable' | 'sign-in' | 'denied' | 'editor'
 
 export type Section = 'projects' | 'news' | 'awards' | 'home' | 'contact' | 'publish'
 
@@ -9,5 +9,13 @@ export type SignInStep =
   | { kind: 'need-email' }
   | { kind: 'expired' }
   | { kind: 'denied'; email: string }
+
+export type Device = 'computer' | 'phone'
+
+export interface PreviewView {
+  lang: 'en' | 'cn'
+  device: Device
+  content: 'draft' | 'earlier'
+}
 
 export type SiteStatus = 'changes' | 'publishing' | 'failed' | 'up-to-date'

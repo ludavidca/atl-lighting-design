@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '../assets/editor.css'
 import '../assets/content.css'
-import type { Screen, Section, SiteStatus } from '../screens'
+import type { Device, PreviewView, Screen, Section, SiteStatus } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 import type { IconName } from './EditorIcon.vue'
 
@@ -14,9 +14,18 @@ const props = defineProps<{
   status: SiteStatus
   online: boolean
   loadFailed: boolean
+  preview: PreviewView | null
 }>()
 
-const emit = defineEmits<{ language: []; signOut: []; reload: [] }>()
+const emit = defineEmits<{
+  language: []
+  signOut: []
+  reload: []
+  preview: []
+  previewLanguage: [lang: Lang]
+  previewDevice: [device: Device]
+  closePreview: []
+}>()
 
 const w = (key: WordKey) => words[key][props.lang]
 
@@ -65,6 +74,12 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
     <div v-else-if="screen === 'loading'" class="centre" role="status">
       <p class="muted">{{ w('loading') }}</p>
     </div>
+    <div v-else-if="screen === 'unavailable'" class="centre" role="alert">
+      <div class="panel">
+        <h1>{{ w('unavailableTitle') }}</h1>
+        <p class="soft">{{ w('unavailableBody') }}</p>
+      </div>
+    </div>
     <template v-else>
       <nav class="side" :aria-label="w('mainMenu')">
         <NuxtLink class="brand" to="/admin">
@@ -108,6 +123,9 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
             <span class="state" :class="{ warn: status === 'failed' }">
               <EditorIcon :name="status === 'failed' ? 'warn' : 'check'" />{{ w(STATUS[status]) }}
             </span>
+            <button class="btn" type="button" @click="emit('preview')">
+              <EditorIcon name="eye" />{{ w('preview') }}
+            </button>
             <NuxtLink
               v-if="section !== 'publish'"
               class="btn"
@@ -131,6 +149,14 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot />
       </div>
+      <PreviewPanel
+        v-if="preview"
+        :lang="lang"
+        :view="preview"
+        @language="(next: Lang) => emit('previewLanguage', next)"
+        @device="(next: Device) => emit('previewDevice', next)"
+        @close="emit('closePreview')"
+      />
     </template>
   </div>
 </template>

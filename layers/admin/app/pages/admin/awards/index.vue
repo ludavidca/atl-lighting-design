@@ -123,32 +123,32 @@ const choosing = ref(false)
         </button>
       </div>
     </main>
-    <div v-if="choosing && file" class="scrim" @click.self="choosing = false">
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="intl-title">
-        <button class="iconbtn x" type="button" :aria-label="w('close')" @click="choosing = false">
-          <EditorIcon name="close" />
+    <EditorDialog
+      v-if="choosing && file"
+      :close="w('close')"
+      labelledby="intl-title"
+      @close="choosing = false"
+    >
+      <h2 id="intl-title">{{ w('whichInternational') }}</h2>
+      <p>{{ w('internationalHelp') }}</p>
+      <div class="menu-list">
+        <button
+          v-for="body in file.bodies"
+          :key="body.id"
+          class="switch"
+          type="button"
+          role="switch"
+          :aria-checked="body.international"
+          @click="editor.edit((draft) => setInternational(draft, body.id, !body.international))"
+        >
+          <i /><span>{{ body.name[frame.lang] }}</span>
         </button>
-        <h2 id="intl-title">{{ w('whichInternational') }}</h2>
-        <p>{{ w('internationalHelp') }}</p>
-        <div class="menu-list">
-          <button
-            v-for="body in file.bodies"
-            :key="body.id"
-            class="switch"
-            type="button"
-            role="switch"
-            :aria-checked="body.international"
-            @click="editor.edit((draft) => setInternational(draft, body.id, !body.international))"
-          >
-            <i /><span>{{ body.name[frame.lang] }}</span>
-          </button>
-        </div>
-        <div class="foot">
-          <button class="btn primary" type="button" @click="choosing = false">
-            {{ w('done') }}
-          </button>
-        </div>
       </div>
-    </div>
+      <div class="foot">
+        <button class="btn primary" type="button" @click="choosing = false">
+          {{ w('done') }}
+        </button>
+      </div>
+    </EditorDialog>
   </EditorFrame>
 </template>

@@ -138,9 +138,6 @@
   gap: var(--s3);
   align-items: flex-end;
 }
-.editor .dialog.wide {
-  width: min(560px, 100%);
-}
 .editor .diff-head {
   font-size: 13px;
   font-weight: 500;

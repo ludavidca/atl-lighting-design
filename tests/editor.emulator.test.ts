@@ -8,7 +8,8 @@ const PROJECT_ID = 'demo-atl-lighting-design'
 const TOKEN = 'fake-emulator-token'
 const SECRETS = 'functions/.secret.local'
 const auth = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}`
-const functionsUrl = `http://127.0.0.1:5001/${PROJECT_ID}/us-central1`
+const functionsPort = process.env.ATL_EMULATOR_PORTS?.split(',')[1] ?? '5001'
+const functionsUrl = `http://127.0.0.1:${functionsPort}/${PROJECT_ID}/us-central1`
 
 const content = readContent('tests/fixtures/content')
 if (content.kind !== 'read') throw new Error('fixture content has links')
@@ -92,7 +93,7 @@ describe('editor functions in the emulator', () => {
       }),
     }
     for (const [who, idToken] of Object.entries(callers)) {
-      for (const name of ['loadContent', 'publish', 'publishStatus']) {
+      for (const name of ['loadContent', 'listVersions', 'publish', 'publishStatus']) {
         const { status } = await call(name, null, idToken)
         expect([401, 403], `${who} calling ${name}`).toContain(status)
       }

@@ -1,5 +1,6 @@
-import { computed, onMounted, ref } from 'vue'
-import type { Screen, Section, SignInStep, SiteStatus } from '../screens'
+import { computed, onMounted, ref, watchEffect } from 'vue'
+import type { PreviewPage } from '../logic/preview'
+import type { PreviewView, Screen, Section, SignInStep, SiteStatus } from '../screens'
 import type { WordKey } from '../words'
 import { startEditor, useEditor } from './editor'
 
@@ -13,6 +14,14 @@ let watchingSize = false
 export function useEditorPage(section: Section, back?: { to: string; label: WordKey }) {
   const editor = useEditor()
   const router = useRouter()
+  const route = useRoute()
+  const previewPage = (): PreviewPage =>
+    typeof route.params.slug === 'string'
+      ? { kind: 'project', slug: route.params.slug }
+      : { kind: 'projects' }
+  watchEffect(() => {
+    if (editor.preview.value) editor.writePreview(previewPage())
+  })
 
   async function checkLink() {
     if (linkChecked) return
@@ -40,6 +49,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
     if (handheld.value) return 'phone'
     const kind = editor.account.value.kind
     if (kind === 'loading') return 'loading'
+    if (kind === 'unavailable') return 'unavailable'
     if (kind === 'signed-out') return 'sign-in'
     if (kind === 'denied') return 'denied'
     return editor.draft.value ? 'editor' : 'loading'
@@ -70,6 +80,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       status: status.value,
       online: editor.online.value,
       loadFailed: editor.loading.value === 'failed',
+      preview: editor.preview.value?.view ?? null,
     })),
     signInStep,
     onFrame: {
@@ -82,6 +93,20 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       },
       reload: () => {
         void editor.load()
+      },
+      preview: () => {
+        editor.showDraftPreview()
+      },
+      previewLanguage: (lang: PreviewView['lang']) => {
+        const view = editor.preview.value?.view
+        if (view) editor.setPreviewView({ ...view, lang })
+      },
+      previewDevice: (device: PreviewView['device']) => {
+        const view = editor.preview.value?.view
+        if (view) editor.setPreviewView({ ...view, device })
+      },
+      closePreview: () => {
+        editor.setPreviewView(null)
       },
     },
     onSignIn: {

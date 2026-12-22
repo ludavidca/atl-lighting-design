@@ -108,6 +108,8 @@ export const words = {
   fillYear: { en: 'Please fill in', cn: '请填写年份' },
   projectOne: { en: 'project', cn: '个案例' },
   projectsCount: { en: 'projects', cn: '个案例' },
+  oneProject: { en: '1 project', cn: '1 个案例' },
+  chevron: { en: '›', cn: '›' },
   untitledProject: { en: 'Untitled project', cn: '未命名案例' },
   hidden: { en: 'Hidden', cn: '网站上不显示' },
   newNotLive: { en: 'New, not on the website yet', cn: '新的，还没上网站' },
@@ -125,7 +127,8 @@ export const words = {
     cn: '拖动换顺序。封面是案例列表里显示的那张。',
   },
   addOnePhoto: { en: 'Add at least one photo', cn: '至少放一张照片' },
-  notAdded: { en: 'These files were not added:', cn: '这些文件没有加进来：' },
+  notAdded: { en: 'Some files were not added', cn: '有些文件没有加上' },
+  gotIt: { en: 'Got it', cn: '知道了' },
   details: { en: 'Details', cn: '基本信息' },
   fieldName: { en: 'Name', cn: '名称' },
   fieldPlace: { en: 'Place', cn: '地点' },
@@ -149,18 +152,25 @@ export const words = {
   hiddenKept: { en: 'Hidden (kept here)', cn: '不显示（资料保留）' },
   shownOnWebsite: { en: 'Shown on the website', cn: '显示在网站上' },
   deleteProject: { en: 'Delete this project', cn: '删除这个案例' },
-  deleteProjectTitle: { en: 'Delete this project?', cn: '删除这个案例？' },
+  deleteProjectTitle: { en: 'Delete “{name}”?', cn: '删除「{name}」？' },
   deleteProjectBody: {
-    en: 'It goes from the website and from here when you publish. There is no bin. Hiding keeps everything.',
-    cn: '发布后，网站上和这里都不会再有它，也没有回收站。隐藏可以保留全部资料。',
+    en: 'The project and its {count} photos leave the website when you publish. If you only want it off the site for now, hide it instead.',
+    cn: '这个案例和它的 {count} 张照片会从网站上消失（发布后）。如果只是暂时不想展示，可以选“只是不显示”。',
   },
+  deleteProjectOk: { en: 'Delete project', cn: '删除案例' },
   delete: { en: 'Delete', cn: '删除' },
   cancel: { en: 'Cancel', cn: '取消' },
-  hideInstead: { en: 'Hide instead', cn: '改为隐藏' },
+  hideInstead: { en: 'Hide instead', cn: '只是不显示' },
 
   cover: { en: 'Cover', cn: '封面' },
   coverShown: { en: 'Shown in the list', cn: '列表里显示这张' },
   makeCover: { en: 'Make cover', cn: '设为封面' },
+  openPhoto: { en: 'Open photo', cn: '查看照片' },
+  photoOf: { en: 'Photo {n} of {total}', cn: '照片 {n} / {total}' },
+  previousPhoto: { en: 'Previous', cn: '上一张' },
+  nextPhoto: { en: 'Next', cn: '下一张' },
+  moveEarlier: { en: 'Move earlier', cn: '往前排' },
+  moveLater: { en: 'Move later', cn: '往后排' },
   crop: { en: 'Crop', cn: '裁剪' },
   cropPhoto: { en: 'Crop photo', cn: '裁剪照片' },
   dragOrArrows: { en: 'Drag to reorder, or use the arrow keys', cn: '拖动换顺序，也可以用方向键' },
@@ -218,7 +228,10 @@ export const words = {
     en: 'This category still has projects. Move them to another category first.',
     cn: '这个分类里还有案例，请先把它们换到别的分类。',
   },
-  iconsAskDavid: { en: 'For a new icon, ask David.', cn: '需要新的图标，请告诉 David。' },
+  iconsAskDavid: {
+    en: 'For a new icon, ask David. Icons only show if the website ends up using them.',
+    cn: '需要新的图标，请告诉 David。图标只有在网站决定使用时才会显示。',
+  },
 
   projectOrder: { en: 'Project order', cn: '案例顺序' },
   publishLede: {
@@ -234,9 +247,31 @@ export const words = {
     cn: '发布没有成功：网站还是原来的样子，这次的修改还没上线。请联系 David。',
   },
   conflict: {
-    en: 'Not published: someone changed the same item elsewhere after you opened it. Your changes are still here. Ask David.',
-    cn: '发布没有成功：你打开之后，有人在别处改过同一项内容。你的修改还保存在这里。请联系 David。',
+    en: 'Not published: someone changed the same item elsewhere after you opened it. Your changes are still here.',
+    cn: '发布没有成功：你打开之后，有人在别处改过同一项内容。你的修改还保存在这里。',
   },
+  unavailableTitle: { en: 'The editor cannot start', cn: '编辑器打不开' },
+  unavailableBody: {
+    en: 'It could not reach its service. Check the connection and reload the page. If it keeps happening, ask David.',
+    cn: '连不上编辑服务。请检查网络后刷新页面。如果一直这样，请联系 David。',
+  },
+  preview: { en: 'Preview', cn: '预览' },
+  previewNotPublished: { en: 'Preview: not published yet', cn: '预览：还没有发布' },
+  previewEarlier: { en: 'Preview: an earlier version', cn: '预览：以前的版本' },
+  previewLanguage: { en: 'Website language', cn: '网站语言' },
+  previewDevice: { en: 'Screen', cn: '屏幕' },
+  computer: { en: 'Computer', cn: '电脑' },
+  phone: { en: 'Phone', cn: '手机' },
+  chinese: { en: '中文', cn: '中文' },
+  english: { en: 'English', cn: 'English' },
+  backToEditing: { en: 'Back to editing', cn: '返回编辑' },
+  discardMine: { en: 'Discard my changes and load the latest', cn: '放弃我的修改，载入最新内容' },
+  discardTitle: { en: 'Discard your changes?', cn: '放弃你的修改？' },
+  discardBody: {
+    en: 'Every change not yet published on this computer is removed, and the editor shows the website as it is now.',
+    cn: '这台电脑上还没发布的修改都会删掉，编辑器显示网站现在的内容。',
+  },
+  discard: { en: 'Discard', cn: '放弃修改' },
   refusedByCheck: {
     en: 'Not published: the check found a problem. Your changes are still here.',
     cn: '发布没有成功：检查发现了问题。你的修改还保存在这里。',
@@ -246,6 +281,8 @@ export const words = {
   changeDeleted: { en: 'Deleted', cn: '删除' },
   neededFirst: { en: 'Needed before publishing', cn: '发布前要补上' },
   fix: { en: 'Fix', cn: '去填' },
+  stillNeeds: { en: '{name} still needs: {fields}', cn: '「{name}」还缺：{fields}' },
+  listSeparator: { en: ', ', cn: '、' },
   waitForUploads: {
     en: 'Photos are still uploading. Publishing waits for them.',
     cn: '还有照片在上传，等传完才能发布。',
@@ -404,6 +441,7 @@ export const words = {
     cn: '每次发布都会留一个版本。恢复会把文字和照片放回那次发布后的样子，作为一次新的发布；之后的版本都还在，可以再恢复回来。',
   },
   onWebsiteNow: { en: 'On the website now', cn: '网站现在的版本' },
+  previewThis: { en: 'Preview this version', cn: '预览这个版本' },
   restoreThis: { en: 'Restore this version', cn: '恢复到这个版本' },
   showEarlier: { en: 'Show earlier versions', cn: '显示以前的版本' },
   versionsFailed: {
@@ -446,3 +484,6 @@ export const words = {
 } satisfies Record<string, Text>
 
 export type WordKey = keyof typeof words
+
+export const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all))

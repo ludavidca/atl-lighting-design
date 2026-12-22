@@ -1,0 +1,29 @@
+{
+  "slug": "magnolia-award-xirang",
+  "date": "2025-01-09",
+  "title": {
+    "en": "Good News: Our Xirang Hotel Project Wins at the 5th Magnolia Lighting Awards",
+    "cn": "喜讯！我司息壤酒店项目荣获第五届白玉兰照明奖"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The Magnolia Lighting Award, founded in 2018, is an authoritative science and technology award for the lighting industry established by the Shanghai Illuminating Engineering Society.",
+        "cn": "白玉兰照明奖创立于2018年，是上海市照明学会设立的照明行业权威科技奖项。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The Xirang Hotel project received the award for outdoor lighting design.",
+        "cn": "息壤酒店项目荣获户外照明设计奖。"
+      }
+    }
+  ],
+  "cover": {
+    "id": "4b8e2f6a0c1d9357",
+    "width": 2400,
+    "height": 1600
+  }
+}

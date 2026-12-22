@@ -48,7 +48,7 @@ const fieldPaths = unique(
   200,
 ).default([])
 
-const year = z.number().int().min(1990).max(2100)
+export const year = z.number().int().min(1990).max(2100)
 const unit = z.number().min(0).max(1)
 const pixel = z.number().int().max(20_000)
 
@@ -182,11 +182,11 @@ export const site = z.strictObject({ tabTitle: text, footer: text })
 export type Text = z.infer<typeof text>
 export type Image = z.infer<typeof image>
 export type Project = z.infer<typeof project>
+export type News = z.infer<typeof news>
 export type Order = z.infer<typeof order>
 export type Awards = z.infer<typeof awards>
 export type Categories = z.infer<typeof categories>
 export type Offices = z.infer<typeof offices>
 export type Home = z.infer<typeof home>
-export type News = z.infer<typeof news>
 export type Contact = z.infer<typeof contact>
 export type Site = z.infer<typeof site>

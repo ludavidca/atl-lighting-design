@@ -11,7 +11,7 @@ import {
   yearGroups,
   type ProjectFile,
 } from '../../logic/editing'
-import { readFile } from '../../logic/draft'
+import { readContentFile } from '../../logic/draft'
 import { useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
 
@@ -21,7 +21,10 @@ useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 const { editor, frame, signInStep, onFrame, onSignIn } = useEditorPage('projects')
 const w = (key: WordKey) => words[key][editor.lang.value]
 
-const category = ref<string | null>(null)
+const route = useRoute()
+const category = ref<string | null>(
+  typeof route.query.category === 'string' ? route.query.category : null,
+)
 const query = ref('')
 const hint = ref(true)
 
@@ -50,7 +53,7 @@ const groups = computed(() => {
   const draft = editor.draft.value
   if (!draft) return []
   const shown = findProjects(listProjects(draft), category.value, query.value)
-  return yearGroups(shown, (readFile(draft, 'order.json') ?? {}) as Record<string, string[]>).map(
+  return yearGroups(shown, readContentFile(draft, 'order.json') ?? {}).map(
     ({ year, projects }) => ({ year, items: projects.map(card) }),
   )
 })

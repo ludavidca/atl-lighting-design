@@ -3,8 +3,12 @@ import type { Version } from '~~/shared/schema/publish'
 import { publishedBy } from '../logic/restore'
 import { words, type Lang, type WordKey } from '../words'
 
-const props = defineProps<{ versions: Version[] | 'loading' | 'failed'; lang: Lang }>()
-const emit = defineEmits<{ restore: [version: Version]; retry: [] }>()
+const props = defineProps<{
+  versions: Version[] | 'loading' | 'failed'
+  lang: Lang
+  opening: boolean
+}>()
+const emit = defineEmits<{ preview: [version: Version]; restore: [version: Version]; retry: [] }>()
 
 const w = (key: WordKey) => words[key][props.lang]
 const SHOWN = 6
@@ -48,9 +52,24 @@ const who = (version: Version) => publishedBy(version.message) ?? w('otherUpdate
           <b>{{ when(version.at) }} · {{ who(version) }}</b>
           <span v-if="index === 0" class="now">{{ w('onWebsiteNow') }}</span>
         </div>
-        <button v-if="index > 0" class="btn quiet" type="button" @click="emit('restore', version)">
-          <EditorIcon name="undo" />{{ w('restoreThis') }}
-        </button>
+        <template v-if="index > 0">
+          <button
+            class="btn quiet"
+            type="button"
+            :disabled="opening"
+            @click="emit('preview', version)"
+          >
+            <EditorIcon name="eye" />{{ w('previewThis') }}
+          </button>
+          <button
+            class="btn quiet"
+            type="button"
+            :disabled="opening"
+            @click="emit('restore', version)"
+          >
+            <EditorIcon name="undo" />{{ w('restoreThis') }}
+          </button>
+        </template>
       </div>
       <button
         v-if="!all && versions.length > SHOWN"

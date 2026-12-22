@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { Version } from '~~/shared/schema/publish'
-import { readFile, type Draft } from '../../logic/draft'
+import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
 import { summarise } from '../../logic/restore'
-import type { ProjectFile } from '../../logic/editing'
 import type { NewsFile } from '../../logic/news'
-import { canPublish, changeLines, type ChangeLine } from '../../logic/publishing'
+import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
-import { words, type WordKey } from '../../words'
+import { fill, words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
@@ -58,9 +57,7 @@ function projectName(slug: string): string {
   const draft = editor.draft.value
   if (!draft) return slug
   const path = `projects/${slug}.json`
-  const current = readFile(draft, path) as ProjectFile | null
-  const old = draft.base.files[path]
-  const project = current ?? (old ? (JSON.parse(old.text) as ProjectFile) : undefined)
+  const project = readProject(draft, path) ?? readProject(startDraft(draft.base), path)
   return project?.title[editor.lang.value] || project?.title.en || w('untitledProject')
 }
 
@@ -95,6 +92,12 @@ function fieldName(field: string): string {
   return `${w(FIELDS[key] ?? 'fieldName')}${side}`
 }
 
+const discarding = ref(false)
+async function discard() {
+  discarding.value = false
+  await editor.discardAndReload()
+}
+
 function lineTitle(line: ChangeLine): string {
   if (line.project) return projectName(line.project)
   const news = newsTitle(line.path)
@@ -110,13 +113,16 @@ const KIND: Record<ChangeLine['kind'], WordKey> = {
 }
 
 const blockers = computed(() =>
-  editor.found.value.map((problem) => {
-    const slug = /^projects\/([^/]+)\.json$/.exec(problem.file)?.[1]
+  missingByFile(editor.found.value).map(({ file, fields }) => {
+    const slug = /^projects\/([^/]+)\.json$/.exec(file)?.[1]
+    const name = slug ? projectName(slug) : lineTitle({ path: file, kind: 'edited' })
     return {
-      key: `${problem.file}:${problem.field}`,
-      title: slug ? projectName(slug) : lineTitle({ path: problem.file, kind: 'edited' }),
-      text: `${fieldName(problem.field)}${w('colon')}${problem.message[editor.lang.value]}`,
-      to: slug ? `/admin/projects/${slug}` : pageFor(problem.file),
+      key: file,
+      text: fill(w('stillNeeds'), {
+        name,
+        fields: [...new Set(fields.map(fieldName))].join(w('listSeparator')),
+      }),
+      to: slug ? `/admin/projects/${slug}` : pageFor(file),
     }
   }),
 )
@@ -156,14 +162,23 @@ watch(
   { immediate: true },
 )
 
-async function prepare(version: Version) {
+const opening = ref(false)
+async function open(load: () => Promise<unknown>) {
+  opening.value = true
   try {
-    const prepared = await editor.prepareRestore(version.commit)
-    restoring.value = prepared ? { kind: 'confirm', version, prepared } : { kind: 'idle' }
+    await load()
   } catch {
-    restoring.value = { kind: 'idle' }
     versions.value = 'failed'
   }
+  opening.value = false
+}
+
+function prepare(version: Version) {
+  restoring.value = { kind: 'idle' }
+  return open(async () => {
+    const prepared = await editor.prepareRestore(version.commit)
+    if (prepared) restoring.value = { kind: 'confirm', version, prepared }
+  })
 }
 
 function askRestore(version: Version) {
@@ -248,6 +263,9 @@ const inProgress = computed(() =>
       </div>
       <div v-else-if="state.kind === 'conflict'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ w('conflict') }}</span>
+        <button class="btn" type="button" @click="discarding = true">
+          {{ w('discardMine') }}
+        </button>
       </div>
       <div v-else-if="state.kind === 'unreachable'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ state.message[frame.lang] }}</span>
@@ -282,16 +300,14 @@ const inProgress = computed(() =>
             <NuxtLink v-if="item.to" class="row" :to="item.to">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
               {{ w('fix') }}<EditorIcon name="right" />
             </NuxtLink>
             <div v-else class="row">
               <span class="bad"><EditorIcon name="alert" /></span>
               <span class="txt"
-                ><b>{{ item.title }}</b
-                ><span>{{ item.text }}</span></span
+                ><b>{{ item.text }}</b></span
               >
             </div>
           </template>
@@ -312,6 +328,8 @@ const inProgress = computed(() =>
       <EarlierVersions
         :versions="versions"
         :lang="frame.lang"
+        :opening="opening"
+        @preview="(version) => open(() => editor.previewVersion(version.commit))"
         @restore="askRestore"
         @retry="loadVersions"
       />
@@ -322,6 +340,7 @@ const inProgress = computed(() =>
       :body="w('unpublishedBody')"
       :ok="w('discardAndRestore')"
       :cancel="w('publishFirst')"
+      :close="w('close')"
       danger
       @ok="restoring.kind === 'drafts' && prepare(restoring.version)"
       @cancel="restoring = { kind: 'idle' }"
@@ -332,59 +351,62 @@ const inProgress = computed(() =>
       :body="w('newerBody')"
       :ok="w('done')"
       :cancel="w('close')"
+      :close="w('close')"
       @ok="restoring = { kind: 'idle' }"
       @cancel="restoring = { kind: 'idle' }"
     />
-    <div
+    <EditorDialog
       v-if="restoring.kind === 'confirm' && summary"
-      class="scrim"
-      @click.self="restoring = { kind: 'idle' }"
+      :close="w('close')"
+      labelledby="restore-title"
+      @close="restoring = { kind: 'idle' }"
     >
-      <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="restore-title">
-        <button
-          class="iconbtn x"
-          type="button"
-          :aria-label="w('close')"
-          @click="restoring = { kind: 'idle' }"
-        >
-          <EditorIcon name="close" />
-        </button>
-        <h2 id="restore-title">{{ w('restoreTitle') }}</h2>
-        <p>
-          {{
-            summary.back.length + summary.revert.length + summary.gone.length
-              ? w('restoreCompare')
-              : w('restoreSame')
-          }}
-        </p>
-        <template v-for="item in SUMMARY" :key="item.part">
-          <template v-if="summary[item.part].length">
-            <h3 class="diff-head">{{ w(item.label) }}</h3>
-            <div v-for="path in summary[item.part]" :key="path" class="row diff-row">
-              <span class="muted"><EditorIcon :name="item.icon" /></span>
-              <div class="txt">
-                <b>{{ restoreLabel(restoring.prepared, path) }}</b>
-              </div>
+      <h2 id="restore-title">{{ w('restoreTitle') }}</h2>
+      <p>
+        {{
+          summary.back.length + summary.revert.length + summary.gone.length
+            ? w('restoreCompare')
+            : w('restoreSame')
+        }}
+      </p>
+      <template v-for="item in SUMMARY" :key="item.part">
+        <template v-if="summary[item.part].length">
+          <h3 class="diff-head">{{ w(item.label) }}</h3>
+          <div v-for="path in summary[item.part]" :key="path" class="row diff-row">
+            <span class="muted"><EditorIcon :name="item.icon" /></span>
+            <div class="txt">
+              <b>{{ restoreLabel(restoring.prepared, path) }}</b>
             </div>
-          </template>
+          </div>
         </template>
-        <p class="note soft">
-          <EditorIcon name="history" /><span>{{ w('restoreNote') }}</span>
-        </p>
-        <div class="foot">
-          <button class="btn" type="button" @click="restoring = { kind: 'idle' }">
-            {{ w('cancel') }}
-          </button>
-          <button
-            class="btn primary"
-            type="button"
-            :disabled="!(summary.back.length + summary.revert.length + summary.gone.length)"
-            @click="restoring.kind === 'confirm' && restore(restoring.prepared)"
-          >
-            <EditorIcon name="undo" />{{ w('restoreAndPublish') }}
-          </button>
-        </div>
+      </template>
+      <p class="note soft">
+        <EditorIcon name="history" /><span>{{ w('restoreNote') }}</span>
+      </p>
+      <div class="foot">
+        <button class="btn" type="button" @click="restoring = { kind: 'idle' }">
+          {{ w('cancel') }}
+        </button>
+        <button
+          class="btn primary"
+          type="button"
+          :disabled="!(summary.back.length + summary.revert.length + summary.gone.length)"
+          @click="restoring.kind === 'confirm' && restore(restoring.prepared)"
+        >
+          <EditorIcon name="undo" />{{ w('restoreAndPublish') }}
+        </button>
       </div>
-    </div>
+    </EditorDialog>
+    <ConfirmDialog
+      v-if="discarding"
+      :title="w('discardTitle')"
+      :body="w('discardBody')"
+      :ok="w('discard')"
+      :cancel="w('cancel')"
+      :close="w('close')"
+      danger
+      @ok="discard"
+      @cancel="discarding = false"
+    />
   </EditorFrame>
 </template>
