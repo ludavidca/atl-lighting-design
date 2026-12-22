@@ -84,7 +84,7 @@ export PHOTO_BUCKET=$(gh variable get PHOTO_BUCKET)
 npm run backup -- /Volumes/<drive>/atl-photos
 ```
 
-It checks every photo already on the drive against `checksums.json` in the same folder, copies the ones that are missing or damaged, and lists any it could not copy (run it again for those). Keep `checksums.json`: a restore needs it. Content needs no backup of its own: every clone of the repo has its whole history.
+It checks every photo already on the drive against `checksums.json` in the same folder, copies the ones that are missing or damaged, and lists any it could not copy (run it again for those). It also lists a damaged copy of a photo that is no longer in Storage: replace that one from another backup. Keep `checksums.json`: a restore needs it. Content needs no backup of its own: every clone of the repo has its whole history.
 
 ## Renew the GitHub token
 

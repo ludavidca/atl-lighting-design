@@ -62,6 +62,16 @@ describe('photo backup', () => {
     expect(readFileSync(join(folder, 'a1'))).toEqual(live.get('a1')?.data)
   })
 
+  it('reports a damaged copy of a photo that is no longer in Storage', async () => {
+    const { live, store, folder } = setUp({ a1: 3, b2: 5 })
+    await backupOriginals(store, folder)
+    live.clear()
+    writeFileSync(join(folder, 'a1'), 'damaged')
+
+    const { failed } = await backupOriginals(store, folder)
+    expect(failed.map(({ id }) => id)).toEqual(['a1'])
+  })
+
   it.each([
     ['a1', 'already-there'],
     ['zz', 'not-in-backup'],

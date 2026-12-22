@@ -41,7 +41,14 @@ export async function backupOriginals(store: OriginalStore, folder: string): Pro
   mkdirSync(folder, { recursive: true })
   const known = readChecksums(folder)
   const result: BackupResult = { copied: [], skipped: 0, failed: [] }
-  for (const { id, type } of await store.list()) {
+  const stored = await store.list()
+  const inStorage = new Set(stored.map(({ id }) => id))
+  for (const [id, copy] of Object.entries(known)) {
+    if (copy && !inStorage.has(id) && !isIntact(join(folder, id), copy.sha256)) {
+      result.failed.push({ id, reason: 'damaged or missing copy, and no longer in Storage' })
+    }
+  }
+  for (const { id, type } of stored) {
     if (!ID.test(id)) continue
     const target = join(folder, id)
     const sum = known[id]?.sha256
