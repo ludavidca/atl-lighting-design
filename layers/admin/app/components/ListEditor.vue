@@ -2,13 +2,16 @@
 import { moveItem, removeAt } from '../logic/lists'
 import { words, type Lang, type WordKey } from '../words'
 
-const props = defineProps<{ items: T[]; lang: Lang }>()
+const props = withDefaults(
+  defineProps<{ items: T[]; lang: Lang; layout?: 'boxes' | 'rows' | 'tiles' }>(),
+  { layout: 'boxes' },
+)
 const emit = defineEmits<{ move: [from: number, to: number]; remove: [index: number] }>()
 
 const w = (key: WordKey) => words[key][props.lang]
 const dragging = ref<number>()
-const removing = ref<number>()
-const MOVES: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 }
+const MOVES: Record<string, number> = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }
+const ITEM = { boxes: 'listedit', rows: 'listrow', tiles: 'tile' }
 
 let made = 0
 const keys = shallowRef<number[]>([])
@@ -44,58 +47,43 @@ function onDrop(index: number) {
   dragging.value = undefined
 }
 
-function remove() {
-  const index = removing.value
-  removing.value = undefined
-  if (index === undefined) return
+function remove(index: number) {
   keys.value = removeAt(keys.value, index)
   emit('remove', index)
 }
 </script>
 
 <template>
-  <div>
+  <div class="itemlist" :class="{ tiles: layout === 'tiles' }">
     <div
       v-for="(item, index) in items"
       :key="keys[index]"
-      class="listedit"
-      :class="{ dragging: dragging === index }"
+      class="listitem"
+      :class="[ITEM[layout], { dragging: dragging === index }]"
+      :draggable="layout === 'tiles'"
+      @dragstart="layout === 'tiles' && (dragging = index)"
+      @dragend="dragging = undefined"
       @dragover.prevent
       @drop.prevent="onDrop(index)"
     >
       <div class="grow"><slot :item="item" :index="index" /></div>
       <div class="col-acts">
+        <slot name="acts" :item="item" :index="index" />
         <button
           class="iconbtn"
           type="button"
           draggable="true"
           :aria-label="w('dragOrArrows')"
           @dragstart="dragging = index"
-          @dragend="dragging = undefined"
           @keydown="onKey($event, index)"
         >
           <EditorIcon name="drag" />
         </button>
-        <button
-          class="iconbtn"
-          type="button"
-          :aria-label="w('removeItem')"
-          @click="removing = index"
-        >
+        <button class="iconbtn" type="button" :aria-label="w('removeItem')" @click="remove(index)">
           <EditorIcon name="trash" />
         </button>
       </div>
     </div>
-    <ConfirmDialog
-      v-if="removing !== undefined"
-      :title="w('removeItemTitle')"
-      :body="w('removeItemBody')"
-      :ok="w('removeItem')"
-      :cancel="w('cancel')"
-      :close="w('close')"
-      danger
-      @ok="remove"
-      @cancel="removing = undefined"
-    />
+    <slot name="end" />
   </div>
 </template>

@@ -58,7 +58,7 @@ const bodyProblems = (index: number) => ({
   cn: problemFor(found.value, `bodies.${String(index)}.name.cn`),
 })
 function removeBody(id: string) {
-  editor.edit((draft) => {
+  editor.remove((draft) => {
     const next = deleteBody(draft, id)
     inUse.value = next === 'in-use' ? id : undefined
     return next === 'in-use' ? draft : next
@@ -95,7 +95,7 @@ function closeBodies() {
         :groups="groups"
         :lang="frame.lang"
         sortable
-        unit="awards"
+        layout="rows"
         @move="
           (id, year, index) =>
             year !== null && editor.edit((draft) => moveAward(draft, id, year, index))
@@ -123,9 +123,11 @@ function closeBodies() {
                 <span v-if="item.result === 'shortlisted'" class="muted">{{
                   w('shortlisted')
                 }}</span>
-                <span class="muted">{{
-                  bodyOf(item.body)?.international ? w('shownBoth') : w('shownChinese')
-                }}</span>
+                <span class="muted"
+                  ><EditorIcon name="eye" />{{
+                    bodyOf(item.body)?.international ? w('bothSites') : w('chineseOnly')
+                  }}</span
+                >
               </span>
             </NuxtLink>
             <EditorIcon name="right" />
@@ -135,9 +137,6 @@ function closeBodies() {
       <div v-else class="empty">
         <h2>{{ w('noAwards') }}</h2>
         <p>{{ w('noAwardsBody') }}</p>
-        <button class="btn primary" type="button" @click="add">
-          <EditorIcon name="plus" />{{ w('addAward') }}
-        </button>
       </div>
     </main>
     <EditorDialog

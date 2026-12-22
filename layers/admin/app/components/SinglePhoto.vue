@@ -30,8 +30,7 @@ function chosen(event: Event) {
 </script>
 
 <template>
-  <div class="field">
-    <span class="lab">{{ label }}</span>
+  <div class="field" role="group" :aria-label="label">
     <div class="photo-one">
       <div v-if="photo || !jobs.length" class="frame">
         <img v-if="photo && url" :src="url" alt="" />
@@ -47,7 +46,7 @@ function chosen(event: Event) {
       />
       <div class="acts">
         <label class="btn">
-          <EditorIcon name="upload" />{{ photo ? w('replacePhoto') : w('uploadPhoto') }}
+          <EditorIcon name="photo" />{{ photo ? w('replacePhoto') : w('uploadPhoto') }}
           <input
             type="file"
             class="sr"
@@ -56,7 +55,7 @@ function chosen(event: Event) {
             @change="chosen"
           />
         </label>
-        <button v-if="photo" class="btn quiet" type="button" @click="emit('crop')">
+        <button v-if="photo" class="btn" type="button" @click="emit('crop')">
           <EditorIcon name="crop" />{{ w('crop') }}
         </button>
         <button v-if="photo && removable" class="btn quiet" type="button" @click="emit('remove')">

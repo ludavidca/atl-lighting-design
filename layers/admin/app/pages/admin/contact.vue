@@ -5,7 +5,7 @@ import { addOffice, readPage, setCareers, updatePage, type Office } from '../../
 import { fieldProblems, problemFor } from '../../logic/publishing'
 import { typed, type Side } from '../../logic/text'
 import { usePhotoTools } from '../../services/crop'
-import { useEditorPage } from '../../services/page'
+import { focusNewest, useEditorPage } from '../../services/page'
 import { words, type WordKey } from '../../words'
 
 definePageMeta({ i18n: false, layout: false })
@@ -33,18 +33,22 @@ const sides = (file: keyof typeof found, field: string) => ({
   en: problemFor(found[file].value, `${field}.en`),
   cn: problemFor(found[file].value, `${field}.cn`),
 })
-function setContact(update: (page: Contact) => Contact) {
-  editor.edit((draft) => updatePage(draft, 'pages/contact.json', update))
+function setContact(update: (page: Contact) => Contact, run = editor.edit) {
+  run((draft) => updatePage(draft, 'pages/contact.json', update))
 }
 function setSite(update: (page: Site) => Site) {
   editor.edit((draft) => updatePage(draft, 'pages/site.json', update))
 }
-function setOffice(id: string, update: (office: Office) => Office) {
-  editor.edit((draft) =>
+function setOffice(id: string, update: (office: Office) => Office, run = editor.edit) {
+  run((draft) =>
     updatePage(draft, 'offices.json', (list) =>
       list.map((office) => (office.id === id ? update(office) : office)),
     ),
   )
+}
+function newOffice() {
+  editor.edit((draft) => updatePage(draft, 'offices.json', addOffice))
+  void focusNewest('c-offices')
 }
 </script>
 
@@ -60,10 +64,21 @@ function setOffice(id: string, update: (office: Office) => Office) {
           <p class="lede">{{ w('contactHelp') }}</p>
         </div>
       </div>
+      <JumpBar
+        :label="w('onThisPage')"
+        :sections="[
+          { id: 'c-offices', label: w('offices') },
+          { id: 'c-careers', label: w('careers') },
+          { id: 'c-site', label: w('siteText') },
+        ]"
+      />
 
       <section id="c-offices" class="sec">
         <header>
           <h2>{{ w('offices') }}</h2>
+          <button class="btn quiet" type="button" @click="newOffice">
+            <EditorIcon name="plus" />{{ w('addOffice') }}
+          </button>
         </header>
         <BilingualField
           id="page-heading"
@@ -87,7 +102,7 @@ function setOffice(id: string, update: (office: Office) => Office) {
           "
           @remove="
             (index) =>
-              editor.edit((draft) =>
+              editor.remove((draft) =>
                 updatePage(draft, 'offices.json', (list) => removeAt(list, index)),
               )
           "
@@ -162,20 +177,11 @@ function setOffice(id: string, update: (office: Office) => Office) {
               removable
               @add="(files) => editor.replaceFile(`office:${office.id}`, files)"
               @crop="photos.crop(office.photo)"
-              @remove="setOffice(office.id, ({ photo: _gone, ...item }) => item)"
+              @remove="setOffice(office.id, ({ photo: _gone, ...item }) => item, editor.remove)"
               v-on="photos.onUploads"
             />
           </template>
         </ListEditor>
-        <p>
-          <button
-            class="btn quiet"
-            type="button"
-            @click="editor.edit((draft) => updatePage(draft, 'offices.json', addOffice))"
-          >
-            <EditorIcon name="plus" />{{ w('addOffice') }}
-          </button>
-        </p>
       </section>
 
       <section id="c-careers" class="sec">
@@ -230,7 +236,7 @@ function setOffice(id: string, update: (office: Office) => Office) {
             setContact((page) => {
               const { photo: _gone, ...careers } = page.careers
               return { ...page, careers }
-            })
+            }, editor.remove)
           "
           v-on="photos.onUploads"
         />

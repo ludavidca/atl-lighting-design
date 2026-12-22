@@ -51,7 +51,7 @@ const projects = useProjectChoices(editor)
 const linked = computed(() =>
   (award.value?.projects ?? []).map(
     (slug) =>
-      projects.value.find((item) => item.slug === slug) ?? { slug, name: slug, url: undefined },
+      projects.value.find((item) => item.id === slug) ?? { id: slug, name: slug, photo: undefined },
   ),
 )
 const coverFallback = computed(() => {
@@ -105,7 +105,7 @@ function saveBody() {
 const asking = ref(false)
 async function remove() {
   asking.value = false
-  editor.edit((draft) => deleteAward(draft, id.value))
+  editor.remove((draft) => deleteAward(draft, id.value))
   await navigateTo('/admin/awards')
 }
 </script>
@@ -134,25 +134,32 @@ async function remove() {
         <header>
           <h2>{{ w('whichProjects') }}</h2>
         </header>
-        <div v-for="project in linked" :key="project.slug" class="row">
-          <span class="thumb"><img v-if="project.url" :src="project.url" alt="" /></span>
+        <div v-for="(project, at) in linked" :key="project.id" class="row">
+          <span class="thumb"
+            ><img v-if="photos.url(project.photo)" :src="photos.url(project.photo)" alt=""
+          /></span>
           <div class="txt">
             <b>{{ project.name }}</b>
           </div>
           <button
             class="btn quiet"
             type="button"
-            @click="change((item) => toggleProject(item, project.slug))"
+            @click="change((item) => toggleProject(item, project.id))"
           >
             {{ w('remove') }}
+          </button>
+          <button v-if="at === 0" class="btn quiet" type="button" @click="picking = true">
+            {{ w('chooseProjects') }}
           </button>
         </div>
         <div v-if="!linked.length" class="row">
           <div class="txt">
             <b>{{ w('noProjectLinked') }}</b>
           </div>
+          <button class="btn quiet" type="button" @click="picking = true">
+            {{ w('chooseProjects') }}
+          </button>
         </div>
-        <button class="btn" type="button" @click="picking = true">{{ w('chooseProjects') }}</button>
       </section>
 
       <section class="sec">
@@ -254,7 +261,9 @@ async function remove() {
           :removable="!!award.image"
           @add="(files) => editor.replaceFile(target, files)"
           @crop="photos.crop(award.image ?? coverFallback)"
-          @remove="change(({ image: _gone, ...item }) => item)"
+          @remove="
+            editor.remove((draft) => updateAward(draft, id, ({ image: _gone, ...item }) => item))
+          "
           v-on="photos.onUploads"
         />
       </section>
@@ -265,19 +274,24 @@ async function remove() {
         </button>
       </section>
     </main>
-    <ProjectPicker
+    <PickDialog
       v-if="picking && award"
       :title="w('pickProjects')"
-      :projects="projects"
+      :choices="projects"
       :selected="award.projects ?? []"
+      :url="photos.url"
       :lang="frame.lang"
-      @toggle="(slug) => change((item) => toggleProject(item, slug))"
+      @pick="({ id: slug }) => change((item) => toggleProject(item, slug))"
       @close="picking = false"
-    />
+    >
+      <template #foot>
+        <button class="btn primary" type="button" @click="picking = false">{{ w('done') }}</button>
+      </template>
+    </PickDialog>
     <ConfirmDialog
       v-if="asking"
-      :title="w('deleteAwardTitle')"
-      :body="w('deleteAwardBody')"
+      :title="w('deleteTitle')"
+      :body="w('deleteBodyText')"
       :ok="w('delete')"
       :cancel="w('cancel')"
       :close="w('close')"

@@ -68,13 +68,6 @@
   padding: 2px;
   margin-top: var(--s3);
 }
-.editor .pickgrid button {
-  position: relative;
-  aspect-ratio: 3/2;
-  border-radius: var(--r);
-  background: var(--fill);
-  overflow: hidden;
-}
 .editor .pickgrid button[aria-pressed='true'] {
   outline: 2px solid var(--red);
 }
@@ -83,17 +76,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-.editor .pickgrid span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 16px 9px 6px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-  font-size: 12px;
-  line-height: 1.35;
-  text-align: left;
 }
 .editor .pickgrid .picked {
   position: absolute;
@@ -122,29 +104,111 @@
   grid-template-columns: 120px minmax(0, 1fr);
   gap: var(--s3);
 }
-.editor .award-list {
-  display: grid;
-  gap: 6px;
-  min-height: 48px;
-}
-.editor .award-list.over {
-  outline: 1px dashed var(--line);
-  border-radius: var(--r);
-}
 .editor .listedit .photo-one .frame,
 .editor .listedit .block-photo {
   background: var(--fill-2);
 }
-.editor .row .flags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
 .editor .date-field {
   max-width: 260px;
 }
-.editor .slide-row {
+.editor .sec[id] {
+  scroll-margin-top: 90px;
+}
+.editor .tile > .col-acts {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 4px;
+  min-height: 38px;
+}
+.editor .tile-name {
+  margin-right: auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.editor .tile-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor .listrow {
   display: flex;
-  gap: var(--s3);
+  gap: var(--s2);
+  align-items: flex-start;
+}
+.editor .listrow > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.editor .listrow > .col-acts {
+  flex-direction: row;
+  padding-top: 30px;
+}
+.editor .listrow .pair,
+.editor .listrow .field {
+  margin-bottom: 0;
+}
+.editor .listrow + .listrow {
+  margin-top: var(--s3);
+}
+.editor .award-list {
+  align-self: start;
+  min-height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--card);
+}
+.editor .award-list.over {
+  box-shadow: 0 0 0 2px var(--line-2);
+}
+.editor .award-list .sortable + .sortable {
+  border-top: 1px solid var(--line);
+}
+.editor .award-list .row:hover {
+  background: var(--fill);
+}
+.editor .row .txt .flags {
+  display: flex;
+  font-size: 12px;
+}
+.editor .row .txt .flags span {
+  font-size: 12px;
+}
+.editor .row .txt .flags .warn {
+  color: var(--warn);
+}
+.editor .picktools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--s3);
+}
+.editor .pickgrid button {
+  position: relative;
+  display: flex;
   align-items: flex-end;
+  min-height: 88px;
+  border-radius: var(--r);
+  background: var(--fill);
+  overflow: hidden;
+}
+.editor .pickgrid img {
+  position: absolute;
+  inset: 0;
+}
+.editor .pickgrid span {
+  position: relative;
+  width: 100%;
+  padding: 16px 9px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+.editor .itemlist {
+  margin-bottom: var(--s3);
+}
+.editor .listedit .photo-one > .acts .btn:not(.quiet) {
+  background: var(--fill-2);
 }

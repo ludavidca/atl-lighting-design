@@ -66,12 +66,8 @@ function setDate(event: Event) {
 const asking = ref(false)
 async function remove() {
   asking.value = false
-  editor.edit((draft) => deleteNews(draft, slug.value))
+  editor.remove((draft) => deleteNews(draft, slug.value))
   await navigateTo('/admin/news')
-}
-function hideInstead() {
-  asking.value = false
-  change((item) => ({ ...item, hidden: true }))
 }
 </script>
 
@@ -122,7 +118,10 @@ function hideInstead() {
           :items="article.body"
           :lang="frame.lang"
           @move="(from, to) => change((item) => moveBlock(item, from, to))"
-          @remove="(index) => change((item) => removeBlock(item, index))"
+          @remove="
+            (index) =>
+              editor.remove((draft) => updateNews(draft, slug, (item) => removeBlock(item, index)))
+          "
         >
           <template #default="{ item: block, index }">
             <BilingualField
@@ -195,37 +194,30 @@ function hideInstead() {
       </section>
 
       <section class="sec">
-        <header>
-          <h2>{{ w('onWebsite') }}</h2>
-        </header>
-        <div class="danger-zone">
-          <button
-            class="switch"
-            type="button"
-            role="switch"
-            :aria-checked="!article.hidden"
-            @click="change((item) => ({ ...item, hidden: !item.hidden }))"
-          >
-            <i /><span>{{ article.hidden ? w('hiddenKept') : w('shownOnWebsite') }}</span>
-          </button>
-          <button class="btn del" type="button" @click="asking = true">
-            <EditorIcon name="trash" />{{ w('deleteArticle') }}
-          </button>
-        </div>
+        <button
+          class="switch"
+          type="button"
+          role="switch"
+          :aria-checked="!article.hidden"
+          @click="change((item) => ({ ...item, hidden: !item.hidden }))"
+        >
+          <i /><span>{{ article.hidden ? w('hiddenKept') : w('shownOnWebsite') }}</span>
+        </button>
+        <button class="btn del" type="button" @click="asking = true">
+          <EditorIcon name="trash" />{{ w('deleteArticle') }}
+        </button>
       </section>
     </main>
     <ConfirmDialog
       v-if="asking && article"
-      :title="w('deleteArticleTitle')"
-      :body="w('deleteArticleBody')"
+      :title="w('deleteTitle')"
+      :body="w('deleteBodyText')"
       :ok="w('delete')"
       :cancel="w('cancel')"
       :close="w('close')"
-      :alternative="article.hidden ? undefined : w('hideInstead')"
       danger
       @ok="remove"
       @cancel="asking = false"
-      @alternative="hideInstead"
     />
     <CropDialog v-if="cropDialog" v-bind="cropDialog" v-on="photos.onCrop" />
   </EditorFrame>
