@@ -100,6 +100,10 @@
   .editor .help .vpn .ic {
     display: none;
   }
+  .editor .helpgrid {
+    columns: 2;
+    column-gap: 8mm;
+  }
   .editor .helpgrid .sec {
     padding: 0;
     margin-bottom: 4.5mm;
