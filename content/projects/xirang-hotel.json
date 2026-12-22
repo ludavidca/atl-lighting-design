@@ -99,6 +99,7 @@
   "machineTranslated": [
     "title.en",
     "location.en",
+    "address.en",
     "description.en"
   ],
   "source": [

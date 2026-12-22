@@ -229,9 +229,9 @@
         "xirang-hotel"
       ],
       "image": {
-        "id": "eda2cb671b083cc5",
-        "width": 5266,
-        "height": 3944
+        "id": "f39f5c9d92837e81",
+        "width": 8138,
+        "height": 5728
       },
       "source": [
         "cn-site"
@@ -791,27 +791,6 @@
       ]
     },
     {
-      "id": "aald-2016-boromedo-hotel",
-      "year": 2016,
-      "name": {
-        "en": "Bronze, Asia Lighting Design Awards",
-        "cn": "亚洲照明设计奖铜奖"
-      },
-      "body": "aald",
-      "result": "won",
-      "projects": [
-        "boromedo-hotel"
-      ],
-      "image": {
-        "id": "7f164005cd08eb0d",
-        "width": 1920,
-        "height": 1246
-      },
-      "source": [
-        "cn-site"
-      ]
-    },
-    {
       "id": "aald-2016-nianhua-bay",
       "year": 2016,
       "name": {
@@ -834,6 +813,27 @@
       ]
     },
     {
+      "id": "aald-2016-boromedo-hotel",
+      "year": 2016,
+      "name": {
+        "en": "Bronze, Asia Lighting Design Awards",
+        "cn": "亚洲照明设计奖铜奖"
+      },
+      "body": "aald",
+      "result": "won",
+      "projects": [
+        "boromedo-hotel"
+      ],
+      "image": {
+        "id": "7f164005cd08eb0d",
+        "width": 1920,
+        "height": 1246
+      },
+      "source": [
+        "cn-site"
+      ]
+    },
+    {
       "id": "green-lighting-2014-five-seal-mandala",
       "year": 2014,
       "name": {
@@ -846,9 +846,9 @@
         "five-seal-mandala"
       ],
       "image": {
-        "id": "3eef10fd6d6ffaef",
-        "width": 1600,
-        "height": 1067
+        "id": "2db4a6eea2f96dc3",
+        "width": 600,
+        "height": 500
       },
       "source": [
         "cn-site"

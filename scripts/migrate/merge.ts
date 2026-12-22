@@ -71,6 +71,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const CITY_PREFIX = /^(北京|上海|南京|苏州|无锡|郑州|西安|杭州)\s+/
 
 const SAME_STORY = 0.3
+const SAME_FRAMING = 0.9
 
 const pairsOf = (text: string) => {
   const letters = Array.from(
@@ -128,6 +129,10 @@ export function merge(
   const approved = new Map(prototype.projects.map((project) => [project.slug, project]))
   const stories = new Map(prototype.news.map((story) => [story.slug, story]))
   const exact = new Set(prototype.exact)
+  const framed = new Set([
+    ...prototype.projects.flatMap(({ photos }) => photos),
+    ...prototype.awards.flatMap(({ picture }) => (picture ? [picture] : [])),
+  ])
   const mistyped = [
     ...prototype.projects.filter(
       ({ slug }) => !matches.projects.some((match) => match.slug === slug),
@@ -234,6 +239,10 @@ export function merge(
     return first !== undefined && second !== undefined && sameShot(first, second)
   }
 
+  const widens = (a: Downloaded, b: Downloaded) => {
+    const [first, second] = [shots.get(a.sha256), shots.get(b.sha256)]
+    return first !== undefined && second !== undefined && shows(first, second) < SAME_FRAMING
+  }
   const lit = (a: Downloaded, b: Downloaded) => {
     const [first, second] = [shots.get(a.sha256), shots.get(b.sha256)]
     return first !== undefined && second !== undefined && relit(first, second)
@@ -251,6 +260,7 @@ export function merge(
           return kept
         if (lit(first, other)) return kept
         const candidate = largest(other)
+        if (framed.has(url) && widens(candidate, photo)) return kept
         top = Math.max(top, longSide(candidate))
         return sharper(candidate, kept, top) ? candidate : kept
       }, start)
@@ -272,9 +282,13 @@ export function merge(
   const images = (urls: string[], item: string, related: string[] = []) => {
     const pool = photosAt([...urls, ...related])
     const seen = new Set<string>()
+    const chosen: Downloaded[] = []
     return urls.flatMap((url) => {
       const found = image(url, item, pool)
       if (!found || seen.has(found.id)) return []
+      const photo = used.get(found.id)
+      if (photo && chosen.some((each) => sameAs(each, photo))) return []
+      if (photo && (framed.has(url) || exact.has(url))) chosen.push(photo)
       seen.add(found.id)
       return [found]
     })
@@ -310,6 +324,7 @@ export function merge(
       cn: `中国${city ?? ''}`,
     }
     machine.push(v1 ? 'location.cn' : 'location.en')
+    if (shown?.address) machine.push(v1 ? 'address.cn' : 'address.en')
     if (shown)
       notes.push(
         'Title, location, year, category, description and photo order follow the approved prototype',
@@ -342,8 +357,7 @@ export function merge(
         ...machine.filter((path) => !path.startsWith('description.')),
       )
       if (!v1 || shown.translated?.includes('description.en')) machine.push('description.en')
-      if ((!cn && !match.drive) || shown.translated?.includes('description.cn'))
-        machine.push('description.cn')
+      if (!cn && !match.drive) machine.push('description.cn')
     }
     if (!description) notes.push('No description')
 
@@ -365,9 +379,11 @@ export function merge(
         return all.indexOf(url) === index && !(photo && isDownloaded(photo) && isUnwanted(photo))
       },
     )
-    const gallery = images(urls, match.slug).filter((picture) => {
+    const gallery = images(urls, match.slug).filter((picture, index) => {
       const photo = used.get(picture.id)
-      return !(photo && isUnwanted(photo))
+      if (!photo || isUnwanted(photo)) return !photo
+      const extra = shown !== undefined && index >= shown.photos.length
+      return !(extra && shots.get(photo.sha256)?.bars === true)
     })
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),
@@ -416,26 +432,23 @@ export function merge(
       .flatMap((block) => (block.type === 'paragraph' ? [block.text] : []))
       .join('\n\n')
     const drafted = told?.paragraphs.cn?.join('\n\n')
-    const lines = paragraphsOf(site)
-    const pairs =
-      told === undefined ||
-      (lines.length === told.paragraphs.en.length &&
-        lines.every(
-          (line, index) =>
-            told.paragraphs.cn === undefined ||
-            likeness(line, told.paragraphs.cn[index] ?? '') >= SAME_STORY,
-        ))
-    const zh = v1 ? ((pairs ? site : undefined) ?? drafted ?? site) : (drafted ?? site)
-    const chinese = v1 ? zh === site && site !== undefined : zh !== undefined
+    const zh = drafted ?? site
+    const original = (line: string, theirs: string[]) =>
+      !v1 || theirs.some((own) => likeness(own, line) >= SAME_STORY)
     const titleEn =
       told?.title.en ??
       match.title?.en ??
       (cn ? translate(`${key}:title.en`, 'cn', cn.title) : undefined)
+    const shownTitle = told?.title.cn ?? cn?.title
     const titleCn =
-      (v1 ? (cn?.title ?? told?.title.cn) : (told?.title.cn ?? cn?.title)) ??
+      shownTitle ??
       (match.title?.en ? translate(`${key}:title.cn`, 'en', match.title.en) : undefined)
     if (!v1) machine.push('title.en')
-    if (!(v1 ? cn : (told?.title.cn ?? cn))) machine.push('title.cn')
+    if (
+      shownTitle === undefined ||
+      (told?.title.cn !== undefined && !original(told.title.cn, cn ? [cn.title] : []))
+    )
+      machine.push('title.cn')
     const textEn = en ?? (zh ? translate(`${key}:body.0.text.en`, 'cn', zh) : undefined)
     const textCn = zh ?? (en ? translate(`${key}:body.0.text.cn`, 'en', en) : undefined)
     const linesEn = paragraphsOf(textEn)
@@ -447,7 +460,11 @@ export function merge(
         const pairCn = linesCn.at(index)
         const block = `body.${String(index)}.text`
         if (!v1 || pairEn === undefined) machine.push(`${block}.en`)
-        if (!chinese || pairCn === undefined) machine.push(`${block}.cn`)
+        if (
+          pairCn === undefined ||
+          (drafted !== undefined && !original(pairCn, paragraphsOf(site)))
+        )
+          machine.push(`${block}.cn`)
         return {
           type: 'paragraph' as const,
           text: {
@@ -457,12 +474,7 @@ export function merge(
         }
       },
     )
-    const pictures = images(
-      [...(told?.photos ?? []), ...(v1?.images ?? [])].filter(
-        (url, index, all) => all.indexOf(url) === index,
-      ),
-      match.slug,
-    )
+    const pictures = images(told?.photos.length ? told.photos : (v1?.images ?? []), match.slug)
     const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),

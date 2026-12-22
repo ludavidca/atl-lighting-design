@@ -80,7 +80,7 @@ export const prototype = z.strictObject({
       category: slug,
       description: paragraphs,
       photos: z.array(z.string()),
-      translated: z.array(z.enum(['description.en', 'description.cn'])).optional(),
+      translated: z.array(z.enum(['description.en'])).optional(),
     }),
   ),
   awards: z.array(

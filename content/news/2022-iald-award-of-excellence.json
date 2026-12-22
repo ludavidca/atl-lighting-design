@@ -3,7 +3,7 @@
   "date": "2022-06-09",
   "title": {
     "en": "2022 IALD Award of Excellence",
-    "cn": "喜讯！观音圣坛荣获国际照明设计大奖"
+    "cn": "荣获2022年IALD卓越设计奖"
   },
   "body": [
     {
@@ -36,6 +36,7 @@
   },
   "hidden": false,
   "machineTranslated": [
+    "title.cn",
     "body.0.text.cn",
     "body.1.text.cn"
   ],
