@@ -13,6 +13,7 @@
   ],
   "homePhoto": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/CarouselImages%2F3.jpg?alt=media",
   "designerPhoto": "http://www.atl-design.com/uploadpic/image/202603/20260331175054_95825.jpg",
+  "designerPhotoFocus": { "x": 0.5, "y": 0.05 },
   "officePhotos": {
     "shanghai": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/Contact%2Fshanghai.svg?alt=media",
     "xian": "https://firebasestorage.googleapis.com/v0/b/atllightingdesign.appspot.com/o/Contact%2Fxian.svg?alt=media",

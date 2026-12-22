@@ -340,7 +340,10 @@ export function merge(
       slides: slides.map((slide) => ({ image: slide })),
       ...pages.home,
       ...(photo ? { photo } : {}),
-      designer: { ...pages.home.designer, ...(designerPhoto ? { photo: designerPhoto } : {}) },
+      designer: {
+        ...pages.home.designer,
+        ...(designerPhoto ? { photo: { ...designerPhoto, focus: pages.designerPhotoFocus } } : {}),
+      },
     }),
     'pages/contact.json': json(pages.contact),
     'pages/site.json': json(pages.site),
