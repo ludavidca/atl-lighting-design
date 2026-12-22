@@ -24,15 +24,17 @@ export function settledHeader(y: number): HeaderState {
   return { y, run: 0, visibility: 'shown', shade: y >= TOP ? 'over' : 'clear' }
 }
 
+export function headerAfterScroll(state: HeaderState, y: number, pageMade: boolean): HeaderState {
+  return pageMade ? settledHeader(y) : nextHeaderState(state, y)
+}
+
 const SETTLE = 100
 
 export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
     const pageMade = document.documentElement.matches('.leaving, .vt-page')
-    state.value = pageMade
-      ? settledHeader(window.scrollY)
-      : nextHeaderState(state.value, window.scrollY)
+    state.value = headerAfterScroll(state.value, window.scrollY, pageMade)
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {
