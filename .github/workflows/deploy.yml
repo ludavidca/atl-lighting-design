@@ -78,4 +78,10 @@ jobs:
         env:
           SMOKE_URL: https://${{ steps.project.outputs.id }}.web.app
       - run: printf 'GITHUB_REPOSITORY=%s\n' "$GITHUB_REPOSITORY" > functions/.env
-      - run: npx firebase deploy --only functions,storage --non-interactive --force
+      - run: |
+          for attempt in 1 2; do
+            npx firebase deploy --only functions,storage --non-interactive --force && exit 0
+            grep -hE '\[status\]|"error"|\[functions\]' firebase-debug.log functions/firebase-debug.log 2>/dev/null | cut -c1-500 | tail -40 || true
+            [ "$attempt" = 1 ] && sleep 30
+          done
+          exit 1
