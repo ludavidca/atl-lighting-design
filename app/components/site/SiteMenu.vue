@@ -10,6 +10,7 @@ const props = defineProps<{
   targetLang: string
 }>()
 const emit = defineEmits<{ close: [] }>()
+const CROSS = '×'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const state = ref<'closed' | 'open' | 'closing'>('closed')
@@ -65,7 +66,7 @@ watch(
         <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
       </NuxtLink>
       <button type="button" class="close" :aria-label="$t('nav.closeMenu')" @click="close">
-        <span aria-hidden="true" class="cross" />
+        <span aria-hidden="true">{{ CROSS }}</span>
       </button>
     </div>
     <nav class="links" :aria-label="$t('nav.label')">
@@ -140,27 +141,14 @@ watch(
 }
 
 .close {
-  position: relative;
   width: 44px;
   height: 44px;
   margin-right: -13px;
   transition: color 200ms var(--soft);
-}
-
-.cross::before,
-.cross::after {
-  content: '';
-  position: absolute;
-  top: 22.75px;
-  left: 12px;
-  width: 20px;
-  height: 2.5px;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-
-.cross::after {
-  transform: rotate(-45deg);
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+  text-align: center;
 }
 
 .links {
@@ -171,7 +159,7 @@ watch(
   gap: var(--s2);
   margin-top: var(--s6);
   font-family: var(--f-display);
-  font-size: var(--fs-head);
+  font-size: 28px;
 }
 
 .links a {

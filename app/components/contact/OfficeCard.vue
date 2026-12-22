@@ -25,19 +25,23 @@ const mapLabel = computed(() => t('contact.map', { name: name.value }))
     </div>
     <span v-else class="blank" />
     <h2>{{ name }}</h2>
-    <a class="address" :href="mapLink(office)" target="_blank" rel="noopener" :title="mapLabel">
-      <address>
-        <span v-for="(line, n) in lines.slice(0, -1)" :key="n">{{ line }}</span>
-        <span>
-          {{ lines.at(-1) }}
-          <span class="sr-only">{{ mapLabel }}</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 14.5s-4.5-4.6-4.5-8a4.5 4.5 0 0 1 9 0c0 3.4-4.5 8-4.5 8Z" />
-            <circle cx="8" cy="6.5" r="1.6" />
-          </svg>
-        </span>
-      </address>
-    </a>
+    <address class="address">
+      <span v-for="(line, n) in lines.slice(0, -1)" :key="n">{{ line }}</span>
+      <span>
+        {{ lines.at(-1)
+        }}<a
+          class="pin"
+          :href="mapLink(office)"
+          target="_blank"
+          rel="noopener"
+          :aria-label="mapLabel"
+          :title="t('contact.mapWord')"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+            <circle cx="12" cy="10" r="2.3" /></svg
+        ></a>
+      </span>
+    </address>
     <ContactLinks class="reach" :email="office.email" :phone="office.phone" />
   </section>
 </template>
@@ -62,33 +66,38 @@ h2 {
 }
 
 .address {
-  display: block;
   margin-top: var(--s3);
   color: var(--ink-2);
-}
-
-.address:is(:hover, :focus-visible) {
-  color: var(--hi);
-}
-
-address {
   font-style: normal;
   line-height: 1.75;
 }
 
-address > span {
+.address > span {
   display: block;
 }
 
+.pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px 0 -12px -4px;
+  color: var(--ink-2);
+  vertical-align: middle;
+}
+
+.pin:hover,
+.pin:focus-visible {
+  color: var(--hi);
+}
+
 svg {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin-left: 0.3em;
-  vertical-align: -1px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentcolor;
-  stroke-width: 1.2;
+  stroke-width: 1.5;
 }
 
 .reach {

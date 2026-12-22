@@ -77,10 +77,7 @@ const BUILDS: Record<string, (el: HTMLElement, added: Element[]) => Step[]> = {
     return [fade(lamps, 1, 0, 1600, 160, 'both')]
   },
   shades: (el) =>
-    [...el.querySelectorAll('[data-shade]')].map((n, i) => {
-      const [node, frames, options] = fade(n, 1, 0, 900, i * 260)
-      return [node, frames, { ...options, pseudoElement: '::after' }]
-    }),
+    [...el.querySelectorAll('[data-shade]')].map((n, i) => fade(n, 1, 0, 900, i * 260)),
   rule: (el) => [draw(el), ...[...el.children].map((n, i) => rise(n, 120 + i * 80))],
   figures: (el) => [draw(el), ...[...el.children].map((n, i) => rise(n, 120 + i * 120, 0.15))],
   dim: (el) => [fade(el, 0.12, 1, 1200)],

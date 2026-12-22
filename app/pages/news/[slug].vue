@@ -4,14 +4,17 @@ const route = useRoute('news-slug___en')
 const localePath = useLocalePath()
 const lang = computed(() => locale.value)
 const slug = String(route.params.slug)
-const { data } = await useAsyncData(`news:${slug}`, async () =>
-  newsStory(newestFirst(await siteContent.news()), slug),
-)
+const { data } = await useAsyncData(`news:${slug}`, async () => {
+  const [news, contact] = await Promise.all([siteContent.news(), siteContent.file('pages/contact')])
+  const found = newsStory(newestFirst(news), slug)
+  return found && { ...found, stand: contact?.careers.photo }
+})
 if (!data.value) throw createError({ status: 404, fatal: true })
 const found = data.value
 
 const title = computed(() => found.story.title[lang.value])
-const photos = newsPhotos(found.story)
+const own = newsPhotos(found.story)
+const photos = own.length || !found.stand ? own : [found.stand]
 const links = computed(() =>
   [found.newer, found.older].map(
     (item) =>
@@ -93,7 +96,7 @@ h1 {
 }
 
 header .date {
-  margin-top: 16px;
+  margin-top: 12px;
   padding-bottom: var(--s4);
 }
 

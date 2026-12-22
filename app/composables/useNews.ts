@@ -34,14 +34,14 @@ export function newsPhotos(item: Story): Image[] {
   return all.filter((image, index) => all.findIndex((other) => other.id === image.id) === index)
 }
 
-export function newsSummary(item: Story): NewsSummary {
+export function newsSummary(item: Story, stand?: Image): NewsSummary {
   const first = item.body.find((block) => block.type === 'paragraph')
   return {
     slug: item.slug,
     date: item.date,
     title: item.title,
     excerpt: first?.text,
-    image: newsPhotos(item)[0],
+    image: newsPhotos(item)[0] ?? stand,
   }
 }
 

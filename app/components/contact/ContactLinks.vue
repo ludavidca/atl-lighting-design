@@ -27,6 +27,7 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--ink);
   overflow-wrap: anywhere;
   text-decoration: underline 1px transparent;
   text-underline-offset: 6px;

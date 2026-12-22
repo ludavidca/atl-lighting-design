@@ -64,6 +64,12 @@ describe('news', () => {
     })
   })
 
+  it('a story with no photo of its own shows the stand-in photo', () => {
+    const story = { slug: 's', date: '2024-01-01', title: { en: 'S', cn: 'S' }, body: [] }
+    expect(newsSummary(story, photo('office')).image?.id).toBe('office')
+    expect(newsSummary(story).image).toBeUndefined()
+  })
+
   it('T009-3 shows the cover first, then each photo in the text once, or none', () => {
     const many = story('many', '2024-01-01', {
       cover: photo('one'),
