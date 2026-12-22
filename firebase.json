@@ -3,7 +3,12 @@
     "public": ".output/public",
     "ignore": ["firebase.json", "**/.*"],
     "trailingSlash": false,
-    "rewrites": [{ "source": "/admin/**", "destination": "/admin/index.html" }],
+    "rewrites": [
+      { "source": "/about-news-info.php", "function": { "functionId": "oldAddress" } },
+      { "source": "/case-info.php", "function": { "functionId": "oldAddress" } },
+      { "source": "/case.php", "function": { "functionId": "oldAddress" } },
+      { "source": "/admin/**", "destination": "/admin/index.html" }
+    ],
     "headers": [
       { "source": "**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
       {
@@ -17,6 +22,316 @@
       {
         "regex": "^[^.]*$|\\.(html|json)$",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      }
+    ],
+    "redirects": [
+      { "source": "/about-lc.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/about-news.php{,/}", "destination": "/cn/news", "type": 301 },
+      { "source": "/about-team-info.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/about-team.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/about.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/bacheng-town{,/}", "destination": "/projects/bacheng-town", "type": 301 },
+      { "source": "/boromedo-hotel{,/}", "destination": "/projects/boromedo-hotel", "type": 301 },
+      { "source": "/career{,/}", "destination": "/contact", "type": 301 },
+      {
+        "source": "/club-house-of-green-wave-gallery{,/}",
+        "destination": "/projects/club-house-of-green-wave-gallery",
+        "type": 301
+      },
+      {
+        "source": "/confucian-palace{,/}",
+        "destination": "/projects/confucian-palace",
+        "type": 301
+      },
+      { "source": "/contact-zp.php{,/}", "destination": "/cn/contact", "type": 301 },
+      { "source": "/contact.php{,/}", "destination": "/cn/contact", "type": 301 },
+      { "source": "/fangxia-hotel{,/}", "destination": "/projects/fangxia-hotel", "type": 301 },
+      {
+        "source": "/five-seal-mandala{,/}",
+        "destination": "/projects/five-seal-mandala",
+        "type": 301
+      },
+      { "source": "/gou-shan-li{,/}", "destination": "/projects/gou-shan-li", "type": 301 },
+      { "source": "/guanyin-altar{,/}", "destination": "/projects/guanyin-altar", "type": 301 },
+      {
+        "source": "/gui-zhong-resort{,/}",
+        "destination": "/projects/gui-zhong-resort",
+        "type": 301
+      },
+      { "source": "/honor-info.php{,/}", "destination": "/cn/awards", "type": 301 },
+      { "source": "/honor.php{,/}", "destination": "/cn/awards", "type": 301 },
+      {
+        "source": "/huallywood-studio{,/}",
+        "destination": "/projects/huallywood-studio",
+        "type": 301
+      },
+      { "source": "/huancui-tower{,/}", "destination": "/projects/huancui-tower", "type": 301 },
+      { "source": "/index.php{,/}", "destination": "/cn/", "type": 301 },
+      {
+        "source": "/jiangning-citizen-center{,/}",
+        "destination": "/projects/jiangning-citizen-center",
+        "type": 301
+      },
+      { "source": "/jinling-town{,/}", "destination": "/projects/jinling-town", "type": 301 },
+      {
+        "source": "/junkang-spring-experience-centre{,/}",
+        "destination": "/projects/junkang-spring-experience-centre",
+        "type": 301
+      },
+      {
+        "source": "/k2-pomegranate-club{,/}",
+        "destination": "/projects/k2-pomegranate-club",
+        "type": 301
+      },
+      {
+        "source": "/lingshan-buddhist-palace{,/}",
+        "destination": "/projects/lingshan-buddhist-palace",
+        "type": 301
+      },
+      {
+        "source": "/lingshan-town-specchar-nianhua-bay{,/}",
+        "destination": "/projects/lingshan-town-nianhua-bay",
+        "type": 301
+      },
+      { "source": "/main.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/news/museum-lighting-workshop{,/}", "destination": "/news", "type": 301 },
+      {
+        "source": "/nianhua-bay-guesthouses{,/}",
+        "destination": "/projects/nianhua-bay-guesthouses",
+        "type": 301
+      },
+      {
+        "source": "/nishan-auditorium{,/}",
+        "destination": "/projects/nishan-auditorium",
+        "type": 301
+      },
+      {
+        "source": "/nishan-binshe-hotel{,/}",
+        "destination": "/projects/nishan-binshe-hotel",
+        "type": 301
+      },
+      { "source": "/projects-2{,/}", "destination": "/projects", "type": 301 },
+      {
+        "source": "/projects/arts-and-culture{,/}",
+        "destination": "/projects?category=arts-and-culture",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/confucian-palace{,/}",
+        "destination": "/projects/confucian-palace",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/five-seal-mandala{,/}",
+        "destination": "/projects/five-seal-mandala",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/guanyin-altar{,/}",
+        "destination": "/projects/guanyin-altar",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/huallywood-studio{,/}",
+        "destination": "/projects/huallywood-studio",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/huancui-tower{,/}",
+        "destination": "/projects/huancui-tower",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/lingshan-buddhist-palace{,/}",
+        "destination": "/projects/lingshan-buddhist-palace",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/silk-road-street{,/}",
+        "destination": "/projects/silk-road-street",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/thousand-buddha-hall-specchar-usnisa-palace{,/}",
+        "destination": "/projects/thousand-buddha-hall-usnisa-palace",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/usnisa-palace{,/}",
+        "destination": "/projects/usnisa-palace",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/wang-xiaohui-art-museum{,/}",
+        "destination": "/projects/wang-xiaohui-art-museum",
+        "type": 301
+      },
+      {
+        "source": "/projects/arts-and-culture/zen-state-scenery-specchar-usnisa-palace{,/}",
+        "destination": "/projects/zen-state-scenery-usnisa-palace",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape{,/}",
+        "destination": "/projects?category=city-and-landscape",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/bacheng-town{,/}",
+        "destination": "/projects/bacheng-town",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/gou-shan-li{,/}",
+        "destination": "/projects/gou-shan-li",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/gui-zhong-resort{,/}",
+        "destination": "/projects/gui-zhong-resort",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/jinling-town{,/}",
+        "destination": "/projects/jinling-town",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/lingshan-town-specchar-nianhua-bay{,/}",
+        "destination": "/projects/lingshan-town-nianhua-bay",
+        "type": 301
+      },
+      {
+        "source": "/projects/city-and-landscape/yuan-jia-village{,/}",
+        "destination": "/projects/yuan-jia-village",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial{,/}",
+        "destination": "/projects?category=commercial",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/jiangning-citizen-center{,/}",
+        "destination": "/projects/jiangning-citizen-center",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/junkang-spring-experience-centre{,/}",
+        "destination": "/projects/junkang-spring-experience-centre",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/k2-pomegranate-club{,/}",
+        "destination": "/projects/k2-pomegranate-club",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/nishan-auditorium{,/}",
+        "destination": "/projects/nishan-auditorium",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/shanghai-land-group-headquarters-office{,/}",
+        "destination": "/projects/shanghai-land-group-headquarters-office",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/show-house-specchar-lingshan-zen-town{,/}",
+        "destination": "/projects/show-house-lingshan-zen-town",
+        "type": 301
+      },
+      {
+        "source": "/projects/commercial/wutong-family-sales-center-and-showroom{,/}",
+        "destination": "/projects/wutong-family-sales-center-and-showroom",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality{,/}",
+        "destination": "/projects?category=hospitality",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/boromedo-hotel{,/}",
+        "destination": "/projects/boromedo-hotel",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/club-house-of-green-wave-gallery{,/}",
+        "destination": "/projects/club-house-of-green-wave-gallery",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/fangxia-hotel{,/}",
+        "destination": "/projects/fangxia-hotel",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/nianhua-bay-guesthouses{,/}",
+        "destination": "/projects/nianhua-bay-guesthouses",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/nishan-binshe-hotel{,/}",
+        "destination": "/projects/nishan-binshe-hotel",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/walnew-house{,/}",
+        "destination": "/projects/walnew-house",
+        "type": 301
+      },
+      {
+        "source": "/projects/hospitality/yunshu-therapy-house{,/}",
+        "destination": "/projects/yunshu-therapy-house",
+        "type": 301
+      },
+      {
+        "source": "/shanghai-land-group-headquarters-office{,/}",
+        "destination": "/projects/shanghai-land-group-headquarters-office",
+        "type": 301
+      },
+      {
+        "source": "/show-house-specchar-lingshan-zen-town{,/}",
+        "destination": "/projects/show-house-lingshan-zen-town",
+        "type": 301
+      },
+      {
+        "source": "/silk-road-street{,/}",
+        "destination": "/projects/silk-road-street",
+        "type": 301
+      },
+      {
+        "source": "/thousand-buddha-hall-specchar-usnisa-palace{,/}",
+        "destination": "/projects/thousand-buddha-hall-usnisa-palace",
+        "type": 301
+      },
+      { "source": "/usnisa-palace{,/}", "destination": "/projects/usnisa-palace", "type": 301 },
+      { "source": "/walnew-house{,/}", "destination": "/projects/walnew-house", "type": 301 },
+      {
+        "source": "/wang-xiaohui-art-museum{,/}",
+        "destination": "/projects/wang-xiaohui-art-museum",
+        "type": 301
+      },
+      {
+        "source": "/wutong-family-sales-center-and-showroom{,/}",
+        "destination": "/projects/wutong-family-sales-center-and-showroom",
+        "type": 301
+      },
+      {
+        "source": "/yuan-jia-village{,/}",
+        "destination": "/projects/yuan-jia-village",
+        "type": 301
+      },
+      {
+        "source": "/yunshu-therapy-house{,/}",
+        "destination": "/projects/yunshu-therapy-house",
+        "type": 301
+      },
+      {
+        "source": "/zen-state-scenery-specchar-usnisa-palace{,/}",
+        "destination": "/projects/zen-state-scenery-usnisa-palace",
+        "type": 301
       }
     ]
   },
