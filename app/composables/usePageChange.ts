@@ -58,6 +58,12 @@ export function pageMotion(move: {
 }
 
 const noop = () => undefined
+const nextFrame = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      resolve()
+    }),
+  )
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export function usePageChange() {
@@ -69,10 +75,11 @@ export function usePageChange() {
   const listTops = new Map<string, number>()
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
   let opened: { list: string; index: number } | undefined
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timers: ReturnType<typeof setTimeout>[] = []
   let headStart: { path: string } | undefined
   let abandon: ReturnType<typeof setTimeout> | undefined
   let latest: RouteLocationNormalized | undefined
+  const inFlight = new Set<RouteLocationNormalized>()
   let turn = 0
 
   const pageShown = () =>
@@ -123,12 +130,45 @@ export function usePageChange() {
     headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang')
   }
+  const clearTimers = () => {
+    timers.forEach(clearTimeout)
+    timers = []
+  }
   function restore() {
     turn++
-    clearTimeout(timer)
+    clearTimers()
     clearTimeout(abandon)
     headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang', 'direct')
+  }
+  function langChange() {
+    const html = root()
+    const was = html.lang
+    let watcher: MutationObserver | undefined
+    const changed = new Promise<void>((resolve) => {
+      watcher = new MutationObserver(() => {
+        if (html.lang !== was) resolve()
+      })
+      watcher.observe(html, { attributeFilter: ['lang'] })
+    })
+    return Promise.race([changed, wait(WAIT_CAP)]).finally(() => watcher?.disconnect())
+  }
+  function reveal(mine: number, direct: boolean, after: Promise<void> = Promise.resolve()) {
+    void Promise.all([pageShown().then(nextFrame), wait(SETTLE), after]).then(() => {
+      if (mine !== turn) return
+      const html = root()
+      clearTimers()
+      if (direct) html.classList.add('direct')
+      html.classList.remove('leaving', 'relang')
+      timers = [
+        setTimeout(() => {
+          html.classList.remove('direct')
+        }, DIRECT_AFTER),
+        setTimeout(() => {
+          html.classList.remove('relanging')
+        }, RELANG_AFTER),
+      ]
+    })
   }
   function fadeOf(selector: string) {
     clearTimeout(abandon)
@@ -157,35 +197,21 @@ export function usePageChange() {
   }
 
   function leave(direct: boolean) {
-    const html = root()
-    clearTimeout(timer)
-    html.classList.add('leaving')
+    clearTimers()
+    root().classList.add('leaving')
     const mine = ++turn
     return fadeOf('.site-main').then(() => {
-      void Promise.all([pageShown(), wait(SETTLE)]).then(() => {
-        if (mine !== turn) return
-        if (direct) html.classList.add('direct')
-        html.classList.remove('leaving')
-        timer = setTimeout(() => {
-          html.classList.remove('direct')
-        }, DIRECT_AFTER)
-      })
+      reveal(mine, direct)
     })
   }
 
   function relang() {
-    const html = root()
-    clearTimeout(timer)
-    html.classList.add('relanging', 'relang')
+    clearTimers()
+    root().classList.add('relanging', 'relang')
     const mine = ++turn
+    const langChanged = langChange()
     return fadeOf('.site').then(() => {
-      void Promise.all([pageShown(), wait(SETTLE)]).then(() => {
-        if (mine !== turn) return
-        html.classList.remove('relang')
-        timer = setTimeout(() => {
-          html.classList.remove('relanging')
-        }, RELANG_AFTER)
-      })
+      reveal(mine, false, langChanged)
     })
   }
 
@@ -238,6 +264,7 @@ export function usePageChange() {
 
   const stopGuard = router.beforeEach((to, from) => {
     latest = to
+    inFlight.add(to)
     const plan = scrollPlan({
       from: from.path,
       to: to.path,
@@ -261,7 +288,7 @@ export function usePageChange() {
     arrival = 'click'
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
       if (from.matched.length) restore()
-      return settleLocale(to)
+      return
     }
     const photo = takeClickedPhoto(to)
     const motion = pageMotion({
@@ -272,17 +299,19 @@ export function usePageChange() {
     })
     if (motion === 'relang') await relang()
     if (latest !== to) return
-    await settleLocale(to)
+    if (motion === 'carry' || motion === 'none') root().classList.remove('relang', 'relanging')
     if (motion === 'carry') return carry(to, from, photo)
     if (motion === 'fade' || motion === 'direct') return leave(motion === 'direct')
   }
   const stopMotion = router.beforeResolve(motionGuard)
 
   const stopScroll = router.afterEach((to, _from, failure) => {
+    inFlight.delete(to)
     if (failure) {
-      if (latest === to) restore()
+      if (!inFlight.size) restore()
       return
     }
+    void settleLocale(to)
     const plan = plans.get(to)
     if (plan === 'top-early') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     if (plan === 'list') {
@@ -296,7 +325,7 @@ export function usePageChange() {
     stopGuard()
     stopMotion()
     stopScroll()
-    clearTimeout(timer)
+    clearTimers()
     clearTimeout(abandon)
   })
 }

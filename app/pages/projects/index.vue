@@ -29,6 +29,8 @@ const category = computed(() =>
 watch(category, (id) => (memory.value = id))
 
 const shown = computed(() => inCategory(list.value.projects, category.value))
+const pending = ref<{ id: string | null } | null>(null)
+const selected = computed(() => (pending.value ? pending.value.id : category.value))
 
 const tiles = computed<Tile[]>(() =>
   shown.value.map((project) => ({
@@ -41,12 +43,12 @@ const tiles = computed<Tile[]>(() =>
 )
 
 const filters = computed<FilterItem[]>(() => [
-  { id: null, name: t('projects.all'), to: localePath('/projects'), current: !category.value },
+  { id: null, name: t('projects.all'), to: localePath('/projects'), current: !selected.value },
   ...list.value.categories.map((item) => ({
     id: item.id,
     name: item.name[locale.value],
     to: localePath({ path: '/projects', query: { category: item.id } }),
-    current: item.id === category.value,
+    current: item.id === selected.value,
   })),
 ])
 
@@ -66,7 +68,17 @@ const stopTurns = router.beforeEach(() => {
 onBeforeUnmount(stopTurns)
 async function choose(id: string | null) {
   const mine = ++turn
+  pending.value = null
   if (id === category.value) return
+  const choice = { id }
+  pending.value = choice
+  try {
+    await swapTo(id, mine)
+  } finally {
+    if (pending.value === choice) pending.value = null
+  }
+}
+async function swapTo(id: string | null, mine: number) {
   const here = router.currentRoute.value.path
   const change = () => {
     memory.value = id

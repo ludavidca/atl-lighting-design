@@ -4,6 +4,8 @@ import {
   SOFT,
   find,
   motions,
+  recordMotion,
+  settled,
   watchMotion,
   watchMotionFromLoad,
   type Motion,
@@ -298,7 +300,11 @@ test('a language switch keeps the photo and the pause, and coming back to Home r
   await expect(page.locator('.slideshow .pause i')).toHaveClass(/play/)
   await page.locator('.site-header a[href$="/projects"]').first().click()
   await expect(page).toHaveURL(/\/projects$/)
-  await page.locator('.site-header .logo').click()
-  await expect(page.locator('.slideshow .slide.current')).toBeVisible()
+  const back = await recordMotion(page, async () => {
+    await page.locator('.site-header .logo').click()
+    await expect(page.locator('.slideshow .slide.current')).toBeVisible()
+    await settled(page)
+  })
   expect(await currentSlide(page)).toBe(left)
+  expect(find(back, 'caption-enter', 'opacity')).toEqual([])
 })

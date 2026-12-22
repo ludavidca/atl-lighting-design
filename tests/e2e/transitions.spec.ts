@@ -7,6 +7,7 @@ import { DEV } from './support/servers'
 declare global {
   interface Window {
     langAt?: number
+    wordsBackAt?: number
   }
 }
 
@@ -126,18 +127,26 @@ test.describe('page changes', () => {
       const list = await recordMotion(page, async () => {
         await page.evaluate(() => {
           const origin = window.__motion?.origin ?? 0
+          const html = document.documentElement
+          const lang = html.lang
           new MutationObserver(() => {
-            window.langAt ??= performance.now() - origin
-          }).observe(document.documentElement, { attributeFilter: ['lang'] })
+            const now = performance.now() - origin
+            if (html.lang !== lang) window.langAt ??= now
+            if (window.wordsBackAt === undefined && html.classList.contains('relang')) return
+            if (html.classList.contains('relanging')) window.wordsBackAt ??= now
+          }).observe(html, { attributeFilter: ['lang', 'class'] })
         })
         await switchLanguage(page)
       })
       const [out, back] = find(list, 'div.site', 'color')
       expect(out).toMatchObject({ duration: 160, easing: OUT, to: 'rgba(0, 0, 0, 0)' })
       expect(back).toMatchObject({ duration: 320, easing: OUT, from: 'rgba(0, 0, 0, 0)' })
-      const langAt = await page.evaluate(() => window.langAt ?? 0)
+      const { langAt = 0, wordsBackAt = 0 } = await page.evaluate(() => ({
+        langAt: window.langAt,
+        wordsBackAt: window.wordsBackAt,
+      }))
       expect(langAt).toBeGreaterThanOrEqual(out.start + 160 - FRAME)
-      expect(back.start).toBeGreaterThanOrEqual(langAt - FRAME)
+      expect(wordsBackAt).toBeGreaterThanOrEqual(langAt)
       expect(fades(list)).toEqual([])
       expect(list.filter((m) => /^(img|picture)/.test(m.target) && m.property !== 'color')).toEqual(
         [],
@@ -237,18 +246,37 @@ test.describe('page changes', () => {
     await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
   })
 
-  test('a page link during a language switch keeps the language of the page it opens', async ({
-    page,
-  }) => {
-    test.skip(isPhone(page), 'the language switch sits in the phone menu')
-    await open(page, '/news')
-    await page.locator('.site > .site-header .language-switch').first().click()
-    await page.waitForFunction(() => document.documentElement.classList.contains('relang'))
-    await headerLink(page, '/news').click()
-    await expect(page).toHaveURL(/\/news$/)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.locator('html')).not.toHaveClass(/relang/)
-  })
+  for (const [start, lang, next, other] of [
+    ['/news', 'en', '/news', '/projects'],
+    ['/cn/news', 'zh-Hans', '/cn/news', '/cn/projects'],
+  ] as const)
+    for (const [label, link] of [
+      ['the same page', next],
+      ['another page', other],
+    ] as const)
+      test(`a link to ${label} during a language switch on ${start} lands in its own language, fully shown`, async ({
+        page,
+      }) => {
+        test.skip(isPhone(page), 'the language switch sits in the phone menu')
+        await open(page, start)
+        await page.locator('.site > .site-header .language-switch').first().click()
+        await page.waitForFunction(() => document.documentElement.classList.contains('relang'))
+        await page.locator(`.site > .site-header .nav a[href="${link}"]`).click()
+        await page.waitForFunction(
+          () =>
+            !document.documentElement.matches('.leaving, .direct, .relanging, .relang, .vt-page'),
+        )
+        await settled(page)
+        await expect(page).toHaveURL(new RegExp(`${link}$`))
+        await expect(page.locator('html')).toHaveAttribute('lang', lang)
+        await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+        await headerLink(page, '/contact').click()
+        await expect(page).toHaveURL(/\/contact$/)
+        await idle(page)
+        await settled(page)
+        await expect(page.locator('html')).toHaveAttribute('lang', lang)
+        await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+      })
 
   test('two quick clicks end on the page asked for, at the top and fully shown', async ({
     page,

@@ -218,46 +218,61 @@ test.describe('projects', () => {
     await expect(tiles(page).last().locator('.place')).toHaveText('Hanzhong, China')
   })
 
-  test('the last click wins while the chosen photos are still loading', async ({ page }) => {
-    const held: Promise<void>[] = []
-    let release = () => {}
-    const hold = async () => {
-      await page.unroute('**/photos/**')
-      held.length = 0
-      const gate = new Promise<void>((resolve) => {
-        release = resolve
-      })
-      await page.route('**/photos/**', (route) => {
-        held.push(gate.then(() => route.continue()))
-      })
-    }
-    const landed = async () => {
-      release()
-      await Promise.all(held)
+  test(
+    'a category shows as chosen at once, and the last click wins while its photos load',
+    { tag: '@phone' },
+    async ({ page }) => {
+      const held: Promise<void>[] = []
+      let release = () => {}
+      const hold = async () => {
+        await page.unroute('**/photos/**')
+        held.length = 0
+        const gate = new Promise<void>((resolve) => {
+          release = resolve
+        })
+        await page.route('**/photos/**', (route) => {
+          held.push(gate.then(() => route.continue()))
+        })
+      }
+      const landed = async () => {
+        release()
+        await Promise.all(held)
+        await page.waitForLoadState('networkidle')
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete))
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        )
+        await settled(page)
+      }
+
+      await page.goto(`${DEV}/projects`)
       await page.waitForLoadState('networkidle')
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete))
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      )
-      await settled(page)
-    }
+      const all = await tiles(page).count()
+      await hold()
+      await chooseCategory(page, 'Hospitality')
+      const chosen = isPhone(page)
+        ? filter(page).locator('.toggle')
+        : filter(page).locator('.row [aria-current]')
+      await expect(chosen).toHaveText('Hospitality')
+      await expect(tiles(page)).toHaveCount(all)
+      await chooseCategory(page, 'All')
+      await landed()
+      await expect(page).toHaveURL(/\/projects$/)
+      await expect(tiles(page)).toHaveCount(all)
 
-    await page.goto(`${DEV}/projects`)
-    await page.waitForLoadState('networkidle')
-    const all = await tiles(page).count()
-    await hold()
-    await chooseCategory(page, 'Hospitality')
-    await chooseCategory(page, 'All')
-    await landed()
-    await expect(page).toHaveURL(/\/projects$/)
-    await expect(tiles(page)).toHaveCount(all)
-
-    await hold()
-    await chooseCategory(page, 'Hospitality')
-    await page.locator('.site > .site-header .nav a[href$="/news"]').click()
-    await landed()
-    await expect(page).toHaveURL(/\/news$/)
-  })
+      await hold()
+      await chooseCategory(page, 'Hospitality')
+      await page
+        .locator('.site > .site-header a[href$="/news"]')
+        .first()
+        .evaluate((a: HTMLAnchorElement) => {
+          a.click()
+        })
+      await landed()
+      await expect(page).toHaveURL(/\/news$/)
+    },
+  )
 
   test(
     'choosing a category dissolves a still of the old grid over the new one, fading only the labels of tiles that moved',

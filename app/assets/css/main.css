@@ -171,9 +171,11 @@ html.direct :is(.site-main, .site-footer) {
   transition: none;
 }
 
-.js .site.waiting {
-  opacity: 0;
-  animation: lift 0s 3s forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .js .site.waiting {
+    opacity: 0;
+    animation: lift 0s 3s forwards;
+  }
 }
 
 html.relanging .site,
@@ -430,9 +432,5 @@ html.vt-close::view-transition-new(root) {
   ::view-transition-new(*) {
     transition: none !important;
     animation: none !important;
-  }
-
-  .js .site.waiting {
-    animation: lift 0s 3s forwards !important;
   }
 }

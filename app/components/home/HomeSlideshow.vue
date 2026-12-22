@@ -174,7 +174,7 @@ function toAbout(event: MouseEvent) {
       fill
     />
     <div class="shade" />
-    <Transition name="caption" appear>
+    <Transition name="caption">
       <NuxtLink
         v-if="current?.link"
         :key="index"
@@ -249,14 +249,10 @@ function toAbout(event: MouseEvent) {
   opacity: 1;
 }
 
-.js .arriving .slide:first-child {
-  opacity: 0;
-  animation: lift 0s 3s forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .js .arriving .slide:first-child {
-    animation: lift 0s 3s forwards !important;
+    opacity: 0;
+    animation: lift 0s 3s forwards;
   }
 }
 
