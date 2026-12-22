@@ -132,6 +132,12 @@ watch(
   justify-content: space-between;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .logo img {
   display: block;
   width: 55px;

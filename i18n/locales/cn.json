@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "上海艾特照明设计",
-    "owner": "© {year} 上海艾特照明设计有限公司",
+    "owner": "© 上海艾特照明设计有限公司",
     "places": "上海 · 西安 · 卡尔加里"
   },
   "nav": {
@@ -17,11 +17,11 @@
   },
   "projects": {
     "all": "全部",
-    "categories": "项目类别",
+    "categories": "类别",
     "category": "类别",
     "location": "地点",
     "year": "年份",
-    "awards": "奖项",
+    "awards": "荣誉",
     "previous": "上一个项目",
     "next": "下一个项目"
   },
@@ -63,7 +63,7 @@
     }
   },
   "contact": {
-    "map": "在地图应用中打开{name}",
+    "map": "在地图中打开：{address}",
     "careers": "招聘信息",
     "mapWord": "地图"
   },

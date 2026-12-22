@@ -9,7 +9,7 @@ const { t } = useI18n()
 const say = useLocalText()
 const name = computed(() => say(props.office.name))
 const lines = computed(() => addressLines(say(props.office.address)))
-const mapLabel = computed(() => t('contact.map', { name: name.value }))
+const mapLabel = computed(() => t('contact.map', { address: lines.value.join(', ') }))
 </script>
 
 <template>
@@ -102,6 +102,24 @@ svg {
 
 .reach {
   margin-top: var(--s3);
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .office {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-row: auto;
+    column-gap: var(--s5);
+  }
+
+  .photo,
+  .blank {
+    grid-row: 1 / -1;
+  }
+
+  h2 {
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 760px) {
