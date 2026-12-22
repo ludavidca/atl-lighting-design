@@ -15,7 +15,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `node scripts/fetch-photos.ts tests/fixtures/gallery tests/fixtures/content && ATL_CONTENT=tests/fixtures/content ATL_DEV_PAGES=1 nuxt generate && sirv node_modules/.cache/dev-site/public --port ${DEV_PORT}`,
+      command: `${process.env.E2E_PREBUILT === '1' ? '' : 'npm run build:test-site && '}sirv node_modules/.cache/dev-site/public --port ${DEV_PORT}`,
       url: `${DEV}/dev/components`,
       reuseExistingServer: false,
       timeout: 300_000,
