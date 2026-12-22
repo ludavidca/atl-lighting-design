@@ -49,7 +49,8 @@ function install() {
         const v = frame?.[keyed.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())]
         return typeof v === 'string' || typeof v === 'number' ? String(v) : null
       }
-      const easing = timing.easing !== 'linear' ? timing.easing : (frames[0]?.easing ?? 'linear')
+      const own = timing.easing ?? 'linear'
+      const easing = own !== 'linear' ? own : (frames[0]?.easing ?? 'linear')
       state.list.push({
         target: describe(effect.target),
         pseudo: effect.pseudoElement,
