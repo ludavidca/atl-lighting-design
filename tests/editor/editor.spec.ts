@@ -213,6 +213,11 @@ test(
     }
 
     await crop.click()
+    await expect(box).toBeVisible()
+    await laidOut()
+    await page.evaluate(
+      () => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))),
+    )
     const handle = await page.locator('.cropper-point.point-se').boundingBox()
     if (!handle) throw new Error('no crop handle')
     await page.mouse.move(handle.x + 1, handle.y + 1)
