@@ -54,9 +54,7 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
   <div class="editor" :lang="lang === 'cn' ? 'zh-CN' : 'en'">
     <div v-if="screen === 'phone' || screen === 'sign-in' || screen === 'denied'" class="centre">
       <div class="panel" :class="{ phone: screen === 'phone' }">
-        <div class="brand">
-          <b>{{ w('brand') }}</b><span>{{ w('editorName') }}</span>
-        </div>
+        <div class="brand"><EditorBrand :lang="lang" /></div>
         <slot name="outside" />
         <p class="frame-foot">
           <NuxtLink v-if="screen !== 'phone'" class="btn quiet" to="/admin/help">{{
@@ -78,19 +76,19 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
       </div>
     </div>
     <div v-else-if="screen === 'loading'" class="centre" role="status">
+      <div class="brand"><EditorBrand :lang="lang" /></div>
       <p class="muted">{{ w('loading') }}</p>
     </div>
     <div v-else-if="screen === 'unavailable'" class="centre" role="alert">
       <div class="panel">
+        <div class="brand"><EditorBrand :lang="lang" /></div>
         <h1>{{ w('unavailableTitle') }}</h1>
         <p class="soft">{{ w('unavailableBody') }}</p>
       </div>
     </div>
     <template v-else>
       <nav class="side" :aria-label="w('mainMenu')">
-        <NuxtLink class="brand" to="/admin">
-          <b>{{ w('brand') }}</b><span>{{ w('editorName') }}</span>
-        </NuxtLink>
+        <NuxtLink class="brand" to="/admin"><EditorBrand :lang="lang" /></NuxtLink>
         <template v-for="item in NAV" :key="item.id">
           <NuxtLink
             v-if="item.to"

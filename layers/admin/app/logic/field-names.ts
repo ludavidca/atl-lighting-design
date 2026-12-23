@@ -5,6 +5,8 @@ const NAMES: [pattern: RegExp, key: WordKey][] = [
   [/^pages\/home\.json:values\.\d+\.title/, 'valueHeading'],
   [/^pages\/home\.json:values\.\d+\.body/, 'valueText'],
   [/^pages\/home\.json:designer\.name/, 'personName'],
+  [/^pages\/home\.json:designer\.positions\.\w+\.\d+\.title/, 'positionTitle'],
+  [/^pages\/home\.json:designer\.positions\.\w+\.\d+\.organisation/, 'organisation'],
   [/^pages\/contact\.json:careers\.body/, 'careersText'],
   [/^pages\/contact\.json:careers\.email/, 'careersEmail'],
   [/^pages\/contact\.json:careers\.phone/, 'careersPhone'],

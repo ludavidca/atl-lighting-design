@@ -279,6 +279,18 @@ describe('text and machine translation', () => {
     ).toEqual([])
   })
 
+  it('the address can be confirmed, edited and emptied like the other text', () => {
+    const marked = {
+      ...project(start(), 'lakeside-office'),
+      address: { en: '1 Lake Road', cn: '湖路1号' },
+      machineTranslated: ['address.en', 'address.cn'],
+    }
+    expect(confirmTranslation(marked, 'address.en').machineTranslated).toEqual(['address.cn'])
+    const emptied = setText(setText(marked, 'address', 'en', ''), 'address', 'cn', '')
+    expect(emptied.address).toBeUndefined()
+    expect(emptied.machineTranslated).toEqual([])
+  })
+
   it('an emptied description is removed, and a half-written one names the missing language', () => {
     const draft = start()
     const cleared = updateProject(draft, 'bodu-east-lane', (project) =>
