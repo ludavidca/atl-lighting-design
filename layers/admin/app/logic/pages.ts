@@ -1,4 +1,4 @@
-import type { Contact, Home, Image, Offices, Site } from '../../../../shared/schema/content'
+import type { Contact, Home, Image, Offices, Site, Text } from '../../../../shared/schema/content'
 import { updateAward } from './awards'
 import { readFile, writeFile, type Draft } from './draft'
 import { addPhotos, slugFromName, updateProject } from './editing'
@@ -38,14 +38,30 @@ export function addOffice(offices: Offices): Offices {
   return [...offices, { id, name: blank(), address: blank(), map: 'amap', phone: '', email: '' }]
 }
 
-export type DesignerText = 'name' | 'role' | 'bio' | 'caption'
-const REQUIRED: DesignerText[] = ['name', 'bio']
+export type DesignerText = 'name' | 'role' | 'caption'
+export type Position = NonNullable<Home['designer']['positions']>['cn'][number]
 
 export function setDesigner(home: Home, field: DesignerText, side: Side, value: string): Home {
   const text = typed(home.designer[field], side, value)
   const { [field]: _old, ...rest } = home.designer
-  const kept = REQUIRED.includes(field) || text.en.trim() || text.cn.trim()
+  const kept = field === 'name' || text.en.trim() || text.cn.trim()
   return { ...home, designer: { ...rest, ...(kept && { [field]: text }) } as Home['designer'] }
+}
+
+export const bioText = (home: Home): Text => ({
+  en: home.designer.bio.en.join('\n'),
+  cn: home.designer.bio.cn.join('\n'),
+})
+
+export function setBio(home: Home, side: Side, value: string): Home {
+  const kept = value.split('\n').filter((line) => line.trim())
+  const bio = { ...home.designer.bio, [side]: kept }
+  return { ...home, designer: { ...home.designer, bio } }
+}
+
+export function setPositions(home: Home, change: (list: Position[]) => Position[]): Home {
+  const positions = { cn: change(home.designer.positions?.cn ?? []) }
+  return { ...home, designer: { ...home.designer, positions } }
 }
 
 export function linkSlide(home: Home, at: number, project: string | undefined): Home {

@@ -19,7 +19,6 @@
   --f:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', 'Microsoft YaHei',
     system-ui, sans-serif;
-  --f-brand: Marcellus, 'Songti SC', serif;
   --r-s: 8px;
   --r: 12px;
   --r-l: 18px;
@@ -279,22 +278,20 @@
 }
 .editor .brand {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
   padding: 0 12px 20px;
-  font-family: var(--f-brand);
-  font-size: 23px;
-  letter-spacing: 0.08em;
+  box-sizing: content-box;
   white-space: nowrap;
 }
-.editor .brand b {
-  font-weight: 400;
-  color: var(--red);
+.editor .brand .mark {
+  display: block;
+  width: auto;
+  height: 22px;
 }
 .editor .brand span {
-  font-family: var(--f);
   font-size: 12px;
-  letter-spacing: 0;
   color: var(--ink-3);
 }
 .editor .side a.item,
@@ -907,7 +904,6 @@
   height: min(52vh, 520px);
   border-radius: var(--r);
   overflow: hidden;
-  background: var(--bg);
 }
 .editor .cropbox img {
   display: block;
@@ -1259,6 +1255,7 @@
   min-height: 100vh;
   display: flex;
   align-items: center;
+  flex-direction: column;
   justify-content: center;
   padding: 24px;
   overflow: hidden;
@@ -1312,7 +1309,9 @@
   .editor .side .brand {
     justify-content: center;
     padding: 0 0 20px;
-    font-size: 19px;
+  }
+  .editor .side .brand .mark {
+    height: 18px;
   }
   .editor .side .brand span,
   .editor .side .item span,
@@ -1490,17 +1489,32 @@
   height: 100%;
   border: 0;
 }
+.editor .sheet-photo,
+.editor .cropbox {
+  --sheet-h: min(66vh, 640px);
+  background: repeating-conic-gradient(#8a8a8e 0 25%, #6c6c70 0 50%) 0 0 / 16px 16px;
+}
 .editor .sheet-photo {
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 3 / 2;
-  background: var(--bg);
+  max-height: var(--sheet-h);
+}
+.editor .sheet-photo.fitted {
+  aspect-ratio: auto;
+  max-height: none;
 }
 .editor .sheet-photo img {
+  display: block;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+.editor .sheet-photo.fitted img {
+  max-height: none;
+  height: auto;
+  object-fit: fill;
 }
 .editor .sheet-nav {
   display: flex;

@@ -21,13 +21,25 @@
   "cover": {
     "id": "e062f3cdd3471f89",
     "width": 5984,
-    "height": 4038
+    "height": 4038,
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 5984,
+      "height": 4009
+    }
   },
   "images": [
     {
       "id": "e062f3cdd3471f89",
       "width": 5984,
-      "height": 4038
+      "height": 4038,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 5984,
+        "height": 4009
+      }
     },
     {
       "id": "573b672ae5fb5855",
