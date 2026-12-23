@@ -90,3 +90,4 @@ jobs:
             [ "$attempt" = 1 ] && sleep 30
           done
           exit 1
+      - run: scripts/deploy/public-callables.sh "${{ steps.project.outputs.id }}"

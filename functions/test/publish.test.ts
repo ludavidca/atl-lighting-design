@@ -238,7 +238,10 @@ describe('loading a version', () => {
     expect(await loadVersion(fake.repo)).toMatchObject({
       files: { 'categories.json': { text: '[]' } },
     })
-    expect((await loadVersion(fake.repo, commit)) !== 'unknown').toBe(true)
+    expect(await loadVersion(fake.repo, commit)).toMatchObject({
+      commit,
+      files: { 'categories.json': { text: start['categories.json'] } },
+    })
     expect(await loadVersion(fake.repo, fake.version('categories.json'))).toBe('unknown')
   })
 })

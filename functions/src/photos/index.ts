@@ -13,14 +13,11 @@ export const photoUploaded = onObjectFinalized({ ...heavy, retry: true }, async 
 
 const edits = rateLimit(20, 60_000)
 
-export const photoEdited = onCall(
-  { ...heavy, invoker: 'public', maxInstances: 3 },
-  async (request) => {
-    const editor = requireEditor(request)
-    if (!edits(editor.uid)) throw refuse('resource-exhausted', 'too-many-requests')
-    const outcome = await processEdit(bucketStore(), request.data)
-    if (outcome === 'missing') throw refuse('not-found', 'unknown-photo')
-    if (outcome === 'refused') throw refuse('invalid-argument', 'photo-edit')
-    return { outcome }
-  },
-)
+export const photoEdited = onCall({ ...heavy, maxInstances: 3 }, async (request) => {
+  const editor = requireEditor(request)
+  if (!edits(editor.uid)) throw refuse('resource-exhausted', 'too-many-requests')
+  const outcome = await processEdit(bucketStore(), request.data)
+  if (outcome === 'missing') throw refuse('not-found', 'unknown-photo')
+  if (outcome === 'refused') throw refuse('invalid-argument', 'photo-edit')
+  return { outcome }
+})
