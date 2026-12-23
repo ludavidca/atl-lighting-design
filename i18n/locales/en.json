@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "ATL Lighting Design",
-    "owner": "© {year} ATL Lighting Design",
+    "owner": "© ATL Lighting Design",
     "places": "Shanghai · Xi’an · Calgary"
   },
   "nav": {
@@ -10,18 +10,20 @@
     "news": "News",
     "awards": "Awards",
     "contact": "Contact",
-    "home": "ATL Lighting Design, home",
+    "home": "ATL Lighting Design",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "skip": "Skip to content"
   },
   "projects": {
     "all": "All",
-    "categories": "Categories",
+    "categories": "Category",
     "category": "Category",
     "location": "Location",
     "year": "Year",
+    "award": "Award",
     "awards": "Awards",
+    "chineseToCome": "Chinese text to come",
     "previous": "Previous project",
     "next": "Next project"
   },
@@ -44,7 +46,7 @@
   },
   "home": {
     "carousel": "carousel",
-    "slideshow": "Selected projects",
+    "slideshow": "Projects",
     "previous": "Previous",
     "next": "Next",
     "pause": "Pause",
@@ -53,12 +55,19 @@
     "company": "Our Company",
     "values": "Our Values",
     "designers": "Our Principal Designers",
-    "valuesArt": "Art, Technology, Lighting: the letters A, T and L",
-    "ledBy": "Led by"
+    "valuesArt": "Art, Technology, Lighting",
+    "positions": "Appointments",
+    "ledBy": "Led by",
+    "tiles": {
+      "art": "Art",
+      "technology": "Technology",
+      "lighting": "Lighting"
+    }
   },
   "contact": {
-    "map": "Open {name} in a map app",
-    "careers": "Join Us"
+    "map": "Open in maps: {address}",
+    "careers": "Join Us",
+    "mapWord": "Map"
   },
   "dev": {
     "title": "Components",

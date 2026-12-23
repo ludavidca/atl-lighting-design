@@ -1,7 +1,16 @@
 import type { Text } from '../../../../shared/schema/content'
+import { MESSAGES } from '../../../../shared/schema/messages'
 import type { PublishResult, PublishStatus } from '../../../../shared/schema/publish'
 import { validateContent, type Problem } from '../../../../shared/schema/validate'
-import { changes, draftTexts, readContentFile, serialise, startDraft, type Draft } from './draft'
+import {
+  changes,
+  draftTexts,
+  readContentFile,
+  readFile,
+  serialise,
+  startDraft,
+  type Draft,
+} from './draft'
 
 export type Publishing =
   | { kind: 'idle' }
@@ -11,8 +20,16 @@ export type Publishing =
   | { kind: 'invalid'; errors: Problem[] }
   | { kind: 'unreachable'; message: Text }
 
+function isEmpty(draft: Draft, { file, field }: Problem): boolean {
+  let value = readFile(draft, file)
+  for (const key of field.split('.')) value = (value as Record<string, unknown> | null)?.[key]
+  return value === ''
+}
+
 export function problems(draft: Draft): Problem[] {
-  return validateContent(draftTexts(draft), { photos: 'skip' }).errors
+  return validateContent(draftTexts(draft), { photos: 'skip' }).errors.map((problem) =>
+    isEmpty(draft, problem) ? { ...problem, message: MESSAGES.required } : problem,
+  )
 }
 
 export function fieldProblems(all: readonly Problem[], file: string): Record<string, Text> {

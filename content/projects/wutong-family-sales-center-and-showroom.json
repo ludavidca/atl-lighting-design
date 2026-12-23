@@ -3,15 +3,15 @@
   "category": "commercial",
   "year": 2018,
   "title": {
-    "en": "Wutong Family Sales Center and Showroom",
-    "cn": "“梧桐人家”养老社区"
+    "en": "Wutong Family Sales Center",
+    "cn": "上海“梧桐人家”养老社区"
   },
   "location": {
     "en": "Shanghai, China",
-    "cn": "中国上海"
+    "cn": "上海"
   },
   "description": {
-    "en": "Wutong family is the first community service center for seniors developed by the China Taiping Insurance Group. It is built for the high-end pensioner market. The community is in Shanghai Zhoupu International Medical Park, with a construction area of 290,000 square meters and an estimated investment of CNY 3 billion (Appx. USD 428M). \n\nThe interior design of the sales center was simple and comfortable. The warm white lighting created a bright and relaxing atmosphere. A suspended sky-light box was used to illuminate the display area with natural light. The lighting design of the meeting area combined both direct and indirect illumination, providing a more private atmosphere.           \n\nThe model house displays different activities of seniors’ daily life. In addition to the display function, the lighting design considered special accommodations required by the occupants. Due to challenges with vision and cognition, it is essential that the spaces are well lit and have uniformity of light dispersed throughout the space. The space is dominated by 3000K/4000K neutral light, creating a bright and comfortable home environment. In the model balconies and windows, 6500K high-color temperature ceiling lamps are used to simulate outdoor visual effects in an indoor closed space.",
+    "en": "Wutong family is the first community service center for seniors developed by the China Taiping Insurance Group. It is built for the high-end pensioner market. The community is in Shanghai Zhoupu International Medical Park, with a construction area of 290,000 square meters and an estimated investment of CNY 3 billion (Appx. USD 428M).\n\nThe interior design of the sales center was simple and comfortable. The warm white lighting created a bright and relaxing atmosphere. A suspended sky-light box was used to illuminate the display area with natural light. The lighting design of the meeting area combined both direct and indirect illumination, providing a more private atmosphere.\n\nThe model house displays different activities of seniors’ daily life. In addition to the display function, the lighting design considered special accommodations required by the occupants. Due to challenges with vision and cognition, it is essential that the spaces are well lit and have uniformity of light dispersed throughout the space. The space is dominated by 3000K/4000K neutral light, creating a bright and comfortable home environment. In the model balconies and windows, 6500K high-color temperature ceiling lamps are used to simulate outdoor visual effects in an indoor closed space.",
     "cn": "“梧桐人家”是由中国太平保险集团打造的国内首个高端养老社区。该养老社区坐落于上海周浦国际医学园区内，建筑面积29万余平方米。\n\n销售中心室内设计以简约舒适为主，灯光氛围以暖白光为主，营造明亮舒适的空间。其中沙盘展示区采用吊装发光天棚模拟自然光环境，为沙盘区提高不低于500lx的照度；洽谈区采用虚实结合的照明设计手法，结合屏风隔断保障客人洽谈的私密性。\n\n中心会所内部包含泳池、特色餐厅、书吧、烘焙厨房等公共活动空间，以及老年教室、影音室、桌球室、瑜伽室、理发室等老年人专属活动空间，为社区老年人提供一站式服务。灯光根据每个空间使用功能进行差异化设计，保证老年人在室内空间活动的安全性，满足不同功能空间的光环境需求，营造温暖、安全、明亮、舒适、温馨的生活空间。"
   },
   "cover": {
@@ -31,9 +31,9 @@
       "height": 1855
     },
     {
-      "id": "ce9bd292b178ceee",
-      "width": 3685,
-      "height": 2729
+      "id": "d17c6aa0af255b9d",
+      "width": 946,
+      "height": 1333
     },
     {
       "id": "ea7a00553514635d",
@@ -41,54 +41,49 @@
       "height": 1871
     },
     {
-      "id": "865fba5ca0e2ff06",
-      "width": 1920,
-      "height": 937
+      "id": "cca5263ceb091a80",
+      "width": 1408,
+      "height": 936
     },
     {
-      "id": "5812017f0767da24",
-      "width": 1920,
-      "height": 937
+      "id": "a88c9b7586401b00",
+      "width": 1314,
+      "height": 936
     },
     {
-      "id": "fbef5cbff0ea8309",
-      "width": 1920,
-      "height": 937
+      "id": "aac77eaac61e479f",
+      "width": 1408,
+      "height": 936
     },
     {
-      "id": "e2d7936661658765",
-      "width": 1920,
-      "height": 937
+      "id": "fcf41fb447b4de87",
+      "width": 1408,
+      "height": 936
     },
     {
-      "id": "fac2ad9c68bf8e49",
-      "width": 1920,
-      "height": 937
+      "id": "b418b55d40d0f928",
+      "width": 1408,
+      "height": 936
     },
     {
-      "id": "901366d3516bf969",
-      "width": 1920,
-      "height": 937
+      "id": "21b526cacff0f8b5",
+      "width": 624,
+      "height": 936
     },
     {
-      "id": "63ffd9a6599d339d",
-      "width": 1920,
-      "height": 937
+      "id": "a47d03b09a3da5df",
+      "width": 624,
+      "height": 936
     },
     {
-      "id": "e73d97ca1a4ce941",
-      "width": 1920,
-      "height": 937
+      "id": "53a93d4da8ff73af",
+      "width": 624,
+      "height": 936
     },
     {
-      "id": "4165a75db66ecd09",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "21135ec88c130f92",
-      "width": 1920,
-      "height": 937
+      "id": "673852e681901c14",
+      "width": 624,
+      "height": 936
     }
   ],
   "hidden": false,
@@ -97,6 +92,7 @@
   ],
   "source": [
     "en-site",
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

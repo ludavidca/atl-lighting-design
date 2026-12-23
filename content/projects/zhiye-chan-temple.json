@@ -8,42 +8,42 @@
   },
   "location": {
     "en": "Shanghai, China",
-    "cn": "中国上海"
+    "cn": "上海"
   },
   "description": {
-    "en": "Zhiye Chan Temple was rebuilt in 2009 in a corner of the Guangfulin Cultural Heritage Park, known as the \"Root of Shanghai\". It was rebuilt to commemorate Chan Master Zhiye's good deeds in healing and saving people, and to carry forward the master's great compassion and virtue. Its design concept draws on the meaning of the Three Jewels of Chan Buddhism: \"Buddha – awakening\", \"Dharma – truth\" and \"Sangha – purity\". Tang-style and religious cultural elements run through the whole design, in the hope that the rebuilt temple will not only express the solemnity and dignity of Buddhist culture but also become a place that brings people confidence, joy and hope.\n\nThe lighting design focuses on creating a solemn and tranquil religious atmosphere, while also taking practicality and appearance into account.\n\nThe lighting design follows the solemn requirements of traditional Buddhist culture while incorporating modern design ideas. Through the use of light, the whole temple shows its distinctive charm by day and by night, offering worshippers and visitors a tranquil and solemn space for religious experience.",
+    "en": "Rebuilt in 2009, Zhiye Chan Temple stands in a corner of the Guangfulin cultural heritage park, known as the root of Shanghai. It was rebuilt in memory of the monk Zhiye, who treated the sick and saved lives, to carry forward his compassion. The design takes the Three Jewels of Chan Buddhism as its idea (Buddha, awakening; Dharma, truth; Sangha, purity) and carries Tang-dynasty style and religious culture through the whole, so that the rebuilt temple is both solemn and a place that gives people faith, joy and hope.\n\nThe lighting design creates a solemn, quiet religious atmosphere while remaining practical and beautiful.\n\nIt respects the solemnity that Buddhist tradition asks for and brings in modern design ideas, so that the temple has its own character by day and by night and offers worshippers and visitors a calm, reverent place.",
     "cn": "知也禅寺复建于2009年，坐落于有着“上海之根”之称的广富林文化遗址公园一角，本为纪念知也禅师施医救人之善举而复建，意在弘扬祖师的慈悲大德，结合禅宗三宝内涵“佛——觉悟”、“法——真理”、“僧——清静”为设计理念，将唐风及宗教文化元素贯穿在整个设计中，希望复建后的寺院既能体现佛教文化的肃穆庄严，更能成为一处带给人信心、欢喜和希望的地方。\n\n灯光照明设计注重营造庄严、宁静的宗教氛围，同时兼顾实用性和美观性。\n\n灯光照明设计既遵循传统佛教文化的庄严要求，又融入了现代设计理念，通过灯光的运用，使整个寺院在白天和夜晚都能展现出独特的魅力，为信众和游客提供了宁静、肃穆的宗教体验空间。"
   },
   "cover": {
-    "id": "602465dcd989394d",
-    "width": 1920,
-    "height": 937
+    "id": "cdb7b91475bba047",
+    "width": 1168,
+    "height": 877
   },
   "images": [
     {
-      "id": "602465dcd989394d",
-      "width": 1920,
-      "height": 937
+      "id": "cdb7b91475bba047",
+      "width": 1168,
+      "height": 877
     },
     {
-      "id": "8da08b99cc2590b6",
-      "width": 1920,
-      "height": 937
+      "id": "9702ca0a3c18de9f",
+      "width": 1171,
+      "height": 877
     },
     {
-      "id": "1f88ce267a5c8b1b",
-      "width": 1920,
-      "height": 937
+      "id": "65736c1b3184ce6c",
+      "width": 659,
+      "height": 877
     },
     {
-      "id": "5b68e72c4ed73b3b",
-      "width": 1920,
-      "height": 937
+      "id": "bbdac276b7048e6d",
+      "width": 657,
+      "height": 878
     },
     {
-      "id": "c85723490940e6b7",
-      "width": 1920,
-      "height": 937
+      "id": "aa199d1cff171275",
+      "width": 543,
+      "height": 878
     }
   ],
   "hidden": false,
@@ -53,6 +53,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

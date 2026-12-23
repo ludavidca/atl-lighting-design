@@ -1,5 +1,6 @@
 import type { Image, News, Text } from '~~/shared/schema/content'
 import { LANGUAGE_TAGS, type Locale } from '../../shared/schema/locales'
+import { joinWords } from './useProjects'
 
 type Story = Pick<News, 'slug' | 'date' | 'title' | 'body' | 'cover'>
 
@@ -28,20 +29,23 @@ export function newsLayout<T extends { image?: unknown }>(
   }
 }
 
-export function newsPhotos(item: Story): Image[] {
+export function newsPhotos(item: Story, stand?: Image): Image[] {
   const inText = item.body.flatMap((block) => (block.type === 'image' ? [block.image] : []))
   const all = item.cover ? [item.cover, ...inText] : inText
-  return all.filter((image, index) => all.findIndex((other) => other.id === image.id) === index)
+  const own = all.filter(
+    (image, index) => all.findIndex((other) => other.id === image.id) === index,
+  )
+  return own.length || !stand ? own : [stand]
 }
 
-export function newsSummary(item: Story): NewsSummary {
+export function newsSummary(item: Story, stand?: Image): NewsSummary {
   const first = item.body.find((block) => block.type === 'paragraph')
   return {
     slug: item.slug,
     date: item.date,
     title: item.title,
     excerpt: first?.text,
-    image: newsPhotos(item)[0],
+    image: newsPhotos(item, stand)[0],
   }
 }
 
@@ -62,4 +66,8 @@ export function newsDate(date: string, locale: Locale): string {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`))
+}
+
+export function unbrokenTitle(title: string, locale: Locale): string {
+  return locale === 'cn' ? joinWords(title) : title
 }

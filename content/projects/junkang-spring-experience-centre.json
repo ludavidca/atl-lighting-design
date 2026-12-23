@@ -4,11 +4,11 @@
   "year": 2019,
   "title": {
     "en": "Junkang Spring Experience Centre",
-    "cn": "君康健康体验中心"
+    "cn": "北京 君康健康体验中心"
   },
   "location": {
     "en": "Beijing, China",
-    "cn": "中国北京"
+    "cn": "北京"
   },
   "description": {
     "en": "Junkang Spring is a large, multi-functional “Continuing Care Retirement Community” (CCRC). The experience center of Junkang Spring was built to encourage their customers to explore the community’s excellent facilities and personalized professional services, and to connect customers to the brand. The cultural life area is on the first floor, displaying cultural activities offered in the community that vary from energetic to peaceful, from the material to the spiritual. In addition to the functional experience areas, the professional physiotherapy area on the second floor also has an indoor Chinese garden. The lighting design of the experience center is different from conventional commercial displays. The visual and psychological factors of the elderly are addressed in the design to create a more comfortable and healthy lighting environment.",
@@ -24,11 +24,6 @@
       "id": "9d1bdaa107ca3d58",
       "width": 1600,
       "height": 1064
-    },
-    {
-      "id": "aa457476addd7a66",
-      "width": 1065,
-      "height": 1600
     },
     {
       "id": "2ff841ae678fc0bd",
@@ -76,11 +71,6 @@
       "height": 937
     },
     {
-      "id": "c0bab81fbf5f1277",
-      "width": 1920,
-      "height": 937
-    },
-    {
       "id": "b17b1942b6bdd352",
       "width": 1920,
       "height": 937
@@ -91,9 +81,9 @@
       "height": 937
     },
     {
-      "id": "ec86a34437304c4d",
+      "id": "7b5d7966a3bf405a",
       "width": 1920,
-      "height": 937
+      "height": 770
     }
   ],
   "hidden": false,

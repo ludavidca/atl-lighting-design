@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h } from 'vue'
-import { useCarriedPhoto, useCategoryMemory, useProject, useProjectList } from './useProjectData'
+import { useCategoryMemory, useProject, useProjectList } from './useProjectData'
 
 vi.mock('./useSiteContent', async () => {
   const { publicContent } = await import('./usePublicContent')
@@ -40,10 +40,9 @@ describe('project data', () => {
     expect(await within(() => useProject('lakeside-office'))).toHaveProperty('value', null)
   })
 
-  it('remembers the category and the carried photo across the visit', async () => {
+  it('remembers the category across the visit', async () => {
     const first = await within(() => Promise.resolve(useCategoryMemory()))
     first.value = 'arts'
     expect((await within(() => Promise.resolve(useCategoryMemory()))).value).toBe('arts')
-    expect((await within(() => Promise.resolve(useCarriedPhoto()))).value.slug).toBeNull()
   })
 })

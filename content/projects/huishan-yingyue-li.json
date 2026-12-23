@@ -1,40 +1,46 @@
 {
   "slug": "huishan-yingyue-li",
   "category": "city-and-landscape",
+  "year": 2025,
   "title": {
-    "en": "Huishan Old Town (Yingyue Li)",
-    "cn": "惠山古镇 · 映月里"
+    "en": "Huishan Ancient Town, Phase I",
+    "cn": "惠山古镇一期"
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
+  },
+  "address": {
+    "en": "Liangxi District",
+    "cn": "梁溪区"
+  },
+  "description": {
+    "en": "The Huishan Ancient Town cultural tourism development is located in Liangxi District, Wuxi, between Huishan Mountain and the canal, within Wuxi’s central urban area. Its planned total construction land is about 67.86 hectares, to be developed in three phases.\n\nThis project is the upgrade and renovation of the phase-one demonstration section of the Huishan Ancient Town development, with a total site area of about 52,000 m² and a total floor area of about 21,758 m². Of this, about 11,158 m² are buildings with heritage-protection or historic-building status, about 9,600 m² are existing commercial buildings, about 500 m² are new commercial buildings on the south bank of Huishan Creek, and about 500 m² are landscape structures.\n\nThe lighting design reorganizes the rhythm of the existing lighting and lifts the atmosphere, strengthening the expression of the architecture and creating landscape lighting scenes, to make a new landmark for nighttime leisure with commercial and cultural character.",
+    "cn": "惠山古镇文旅综合开发项目位于无锡市梁溪区，位于惠山、运河之间，属于无锡市中心城区范围。项目规划总建设用地面积约67.86公顷，分三期开发。\n\n本项目为惠山古镇文旅综合开发项目一期示范段的提升改造工程，总用地面积约52000平米，总建筑面积约为21758平米，其中有文保或历史建筑身份的建筑约11158平米，原有商业建筑约9600平米，新建惠山浜南岸商业建筑约500平米，景观建构筑约500平米。\n\n照明设计是对原有灯光进行照明节奏梳理及氛围提升，加强建筑的表现和景观灯光场景营造，打造出一片具有商业及文化特性的夜间休闲体验新地标。"
   },
   "cover": {
-    "id": "9b8e648876f61d25",
-    "width": 487,
-    "height": 302
+    "id": "8218c0f1f060805b",
+    "width": 3981,
+    "height": 2899
   },
   "images": [
     {
-      "id": "9b8e648876f61d25",
-      "width": 487,
-      "height": 302
+      "id": "8218c0f1f060805b",
+      "width": 3981,
+      "height": 2899
     },
     {
       "id": "df148e7b2b3b696c",
       "width": 1920,
       "height": 1246
-    },
-    {
-      "id": "8218c0f1f060805b",
-      "width": 3981,
-      "height": 2899
     }
   ],
   "hidden": false,
   "machineTranslated": [
     "title.en",
-    "location.en"
+    "location.en",
+    "address.en",
+    "description.en"
   ],
   "source": [
     "cn-site",

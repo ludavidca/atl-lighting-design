@@ -33,11 +33,12 @@ const missingPage = Object.entries({ en, cn })
   .join('')
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary'],
+  modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary', './build/cn-fonts'],
   devtools: { enabled: true },
   components: [{ path: '~/components', pathPrefix: false }],
   alias: { '#content': contentDir },
   css: ['~/assets/css/main.css'],
+  experimental: { navigationRepaint: false },
   app: {
     head: {
       link: [
@@ -54,7 +55,6 @@ export default defineNuxtConfig({
     public: { siteUrl: siteUrl(), umamiWebsiteId: process.env.UMAMI_WEBSITE_ID ?? '' },
   },
   prerender: { routes: [...LOCALES.map((code) => `/search/${code}.json`), '/robots.txt'] },
-  experimental: { viewTransition: true },
   compatibilityDate: '2025-07-15',
   nitro: {
     prerender: { failOnError: true },
@@ -93,5 +93,6 @@ export default defineNuxtConfig({
     })),
     detectBrowserLanguage: false,
     baseUrl: siteUrl(),
+    skipSettingLocaleOnNavigate: true,
   },
 })

@@ -15,6 +15,7 @@ export type Device = 'computer' | 'phone'
 export interface PreviewView {
   lang: 'en' | 'cn'
   device: Device
+  content: 'draft' | 'earlier'
 }
 
 export type SiteStatus = 'changes' | 'publishing' | 'failed' | 'up-to-date'

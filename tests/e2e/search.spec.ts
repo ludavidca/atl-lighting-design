@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { find, OUT, recordMotion, settled, SOFT } from './support/motion'
 import { DEV } from './support/servers'
 
 async function openSearch(page: Page, path: string) {
@@ -82,6 +83,42 @@ test('T011-3 keys: arrows name the chosen result, and Enter while composing Chin
   }
   await expect(page).toHaveURL(`${DEV}/cn/news`)
   await expect(layer).toBeVisible()
+})
+
+test('choosing a project carries its photo into the page, and the header fades in with it', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/news')
+  await layer.getByRole('combobox').fill('fangxia')
+  await expect(layer.locator('.row img')).toBeVisible()
+  const list = await recordMotion(page, async () => {
+    await layer.getByRole('combobox').press('Enter')
+    await expect(page.locator('.viewer')).toBeVisible()
+    await expect(layer).toBeHidden()
+    await page.waitForFunction(() => !document.documentElement.matches('.vt-page'))
+  })
+  const fades = list.filter((m) => m.property === 'fade-in' && m.pseudo?.includes('-new('))
+  expect(fades.map((m) => [m.pseudo, m.duration, m.easing])).toEqual(
+    expect.arrayContaining([
+      ['::view-transition-new(root)', 320, OUT],
+      ['::view-transition-new(site-header)', 320, OUT],
+    ]),
+  )
+  expect(list.some((m) => m.pseudo === '::view-transition-group(carry)')).toBe(true)
+  await expect(page.locator('#main')).toBeFocused()
+})
+
+test('choosing a category fades the layer away with the page behind it', async ({ page }) => {
+  const layer = await openSearch(page, '/news')
+  await settled(page)
+  const list = await recordMotion(page, async () => {
+    await layer.getByRole('option', { name: 'Hospitality' }).click()
+    await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
+    await expect(layer).toBeHidden()
+  })
+  expect(find(list, /search-layer/, 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [160, SOFT],
+  ])
 })
 
 test('T011-3 choosing the page already open closes search', async ({ page }) => {

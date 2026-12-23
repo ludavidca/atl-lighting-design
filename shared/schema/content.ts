@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
-const CONTROL = /\p{Cc}/u
+const CONTROL = /[\p{Cc}\uFFFD]/u
 const ENTITY = /&[a-z]+;/i
 
 function plain(max: number, lines = false) {
@@ -101,6 +101,7 @@ export const project = z.strictObject({
   year: year.optional(),
   title: text,
   location: text,
+  address: address.optional(),
   description: prose.optional(),
   cover: image,
   images: list(image, 200).min(1),
@@ -169,7 +170,12 @@ export const home = z.strictObject({
   designer: z.strictObject({
     name: text,
     role: text.optional(),
-    bio: prose,
+    bio: z.strictObject({ en: list(words(2000), 50).min(1), cn: list(words(2000), 50).min(1) }),
+    positions: z
+      .strictObject({
+        cn: list(z.strictObject({ organisation: words(300), title: words(300) }), 50),
+      })
+      .optional(),
     photo: image.optional(),
     caption: text.optional(),
   }),
@@ -196,3 +202,5 @@ export type Awards = z.infer<typeof awards>
 export type Categories = z.infer<typeof categories>
 export type Offices = z.infer<typeof offices>
 export type Home = z.infer<typeof home>
+export type Contact = z.infer<typeof contact>
+export type Site = z.infer<typeof site>

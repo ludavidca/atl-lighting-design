@@ -4,11 +4,11 @@
   "year": 2017,
   "title": {
     "en": "K2 Pomegranate Club",
-    "cn": "K2集团石榴会所"
+    "cn": "北京 K2集团石榴会所"
   },
   "location": {
     "en": "Beijing, China",
-    "cn": "中国北京"
+    "cn": "北京"
   },
   "description": {
     "en": "The Pomegranate Club acts as the internal reception function of K2 Group in Beijing. The interior design combined the corporate culture and spirit of contemporary business with unique eastern landscape artistry. The overall decorative style is mainly traditional Chinese.\n\nThe lighting design of the Pomegranate Club is different from the typical commercial clubhouse. After learning and discussing the elements of interior design, ATL consultants worked to maximize the effect of the interior space. The overall space used a 3000K warm white light. In addition to the low glare and high color rendering down lights in the Chinese style ceiling light trough, double rows of LED T5 hard strips were designed to provide a more comfortable light diffusing.\n\nConsidering the different functional space requirements of the club, ATL lighting consultants focused their attention on creating a sense of rhythm within the space. They aimed to create a quiet, comfortable and elegant space that was also convenient for the owners to operate and manage.",
@@ -51,34 +51,14 @@
       "height": 1722
     },
     {
-      "id": "cc47b3568e9fa9df",
-      "width": 1920,
-      "height": 937
+      "id": "6349e5b9af239ab4",
+      "width": 1665,
+      "height": 936
     },
     {
-      "id": "db639f9840920015",
-      "width": 3450,
-      "height": 1725
-    },
-    {
-      "id": "28596347b464c41c",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "9fed7d105564e8fc",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "94157346d337858b",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "d1de892f9605744c",
-      "width": 1920,
-      "height": 937
+      "id": "4d9d08ccbe371c52",
+      "width": 624,
+      "height": 936
     }
   ],
   "hidden": false,

@@ -93,7 +93,7 @@ describe('editor functions in the emulator', () => {
       }),
     }
     for (const [who, idToken] of Object.entries(callers)) {
-      for (const name of ['loadContent', 'publish', 'publishStatus']) {
+      for (const name of ['loadContent', 'listVersions', 'publish', 'publishStatus']) {
         const { status } = await call(name, null, idToken)
         expect([401, 403], `${who} calling ${name}`).toContain(status)
       }

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { News } from '~~/shared/schema/content'
 import type { Public } from './usePublicContent'
-import { newestFirst, newsDate, newsLayout, newsPhotos, newsStory, newsSummary } from './useNews'
+import {
+  newestFirst,
+  newsDate,
+  newsLayout,
+  newsPhotos,
+  newsStory,
+  newsSummary,
+  unbrokenTitle,
+} from './useNews'
 
 const photo = (id: string) => ({ id, width: 2400, height: 1600 })
 const story = (slug: string, date: string, extra: Partial<Public<News>> = {}): Public<News> => ({
@@ -64,6 +72,13 @@ describe('news', () => {
     })
   })
 
+  it('a story with no photo of its own shows the stand-in photo', () => {
+    const story = { slug: 's', date: '2024-01-01', title: { en: 'S', cn: 'S' }, body: [] }
+    expect(newsSummary(story, photo('office')).image?.id).toBe('office')
+    expect(newsPhotos(story, photo('office')).map((image) => image.id)).toEqual(['office'])
+    expect(newsSummary(story).image).toBeUndefined()
+  })
+
   it('T009-3 shows the cover first, then each photo in the text once, or none', () => {
     const many = story('many', '2024-01-01', {
       cover: photo('one'),
@@ -85,5 +100,11 @@ describe('news', () => {
   it('writes the date in each language', () => {
     expect(newsDate('2025-07-18', 'en')).toBe('July 18, 2025')
     expect(newsDate('2025-07-18', 'cn')).toBe('2025年7月18日')
+  })
+
+  it('keeps each Chinese word of a title on one line and leaves English as written', () => {
+    expect(unbrokenTitle('照明设计', 'cn')).toContain('照\u2060明')
+    expect(unbrokenTitle('照明设计', 'cn').replaceAll('\u2060', '')).toBe('照明设计')
+    expect(unbrokenTitle('Phase II', 'en')).toBe('Phase II')
   })
 })

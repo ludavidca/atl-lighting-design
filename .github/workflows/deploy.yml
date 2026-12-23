@@ -81,4 +81,15 @@ jobs:
       - run: npx playwright test -c scripts/deploy/smoke.config.ts
         env:
           SMOKE_URL: https://${{ steps.project.outputs.id }}.web.app
-      - run: npx firebase deploy --only functions,storage --non-interactive --force
+      - run: |
+          log="$RUNNER_TEMP/firebase-debug.log"
+          for attempt in 1 2; do
+            rm -f "$log" "$log.kept"
+            touch "$log"
+            # firebase-tools deletes its debug log on exit code 1; the hard link keeps it.
+            ln "$log" "$log.kept"
+            FIREBASE_DEBUG_PATH="$log" npx firebase deploy --only functions,storage --non-interactive --force && exit 0
+            grep -E '<<< \[apiv2\]\[status\] ' "$log.kept" | grep -vE ' [23][0-9]{2}$' || true
+            [ "$attempt" = 1 ] && sleep 30
+          done
+          exit 1

@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
     "en": "The Showhouse is a beautiful, scenic building located in Lingshan Zen Town, Wuxi.  Bamboo, water, wood and stone were used to create a natural and comfortable Zen space. The lighting design created a relaxed space for the freedom of spiritual and cultural expression.\n\nIn the entrance area, an art piece made with natural bamboo joints was the foreground to a large Chinese ink landscape painting. The lighting design used the method of diffusing to brighten the background painting evenly. The bamboo art created a silhouette effect, creating a dreamlike Zen atmosphere.\n\nOn the second floor, the lighting design of the atrium rest area was soft and simple. A comfortable atmosphere was created through even track lights, which illuminated the top portion of the walls. Two rows of customized lighting fixtures were embedded at the bottom of some bamboo joints to supplement the accent lighting.",
@@ -26,9 +26,9 @@
       "height": 3495
     },
     {
-      "id": "39a6fefc2d5fe2bc",
-      "width": 6890,
-      "height": 5543
+      "id": "c7215f88ec48d596",
+      "width": 944,
+      "height": 1446
     },
     {
       "id": "629a5cc44c6c9f3c",
@@ -41,44 +41,34 @@
       "height": 3545
     },
     {
-      "id": "247cf1376e464b05",
-      "width": 1600,
-      "height": 1078
+      "id": "9065f7ea00034567",
+      "width": 848,
+      "height": 1212
     },
     {
-      "id": "70aced0edf5ebcb7",
-      "width": 1920,
-      "height": 937
+      "id": "bb9a7a8c8750be99",
+      "width": 1440,
+      "height": 936
     },
     {
-      "id": "c288dba35dcf938f",
-      "width": 1920,
-      "height": 937
+      "id": "b38b51eb1fb02ca4",
+      "width": 1427,
+      "height": 936
     },
     {
-      "id": "fba4e62a2de16fef",
-      "width": 1920,
-      "height": 937
+      "id": "5d38cb88d250c893",
+      "width": 712,
+      "height": 936
     },
     {
-      "id": "f6a7583cd0f24818",
-      "width": 1920,
-      "height": 937
+      "id": "025c01c768b31367",
+      "width": 937,
+      "height": 936
     },
     {
-      "id": "311b2b91507bf42d",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "3bf818a2b5f633bc",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "6db1b5f0cd3d5edc",
-      "width": 1920,
-      "height": 937
+      "id": "4738c9f4ad5e96f8",
+      "width": 633,
+      "height": 936
     }
   ],
   "hidden": false,

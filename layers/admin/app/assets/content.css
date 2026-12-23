@@ -1,0 +1,235 @@
+.editor .listedit {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  padding: var(--s3);
+  border-radius: var(--r);
+  background: var(--fill);
+  margin-top: var(--s2);
+}
+.editor .listedit.dragging {
+  opacity: 0.4;
+}
+.editor .listedit > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.editor .listedit .input {
+  background: var(--fill-2);
+}
+.editor .col-acts {
+  display: flex;
+  flex-direction: column;
+}
+.editor .jump {
+  margin-bottom: var(--s3);
+}
+.editor .photo-one {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3);
+}
+.editor .photo-one .frame {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 3/2;
+  border-radius: var(--r);
+  background: var(--fill);
+  overflow: hidden;
+}
+.editor .photo-one img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.editor .photo-one .tile {
+  width: min(300px, 100%);
+}
+.editor .photo-one .tile,
+.editor .photo-one .frame {
+  align-self: flex-start;
+}
+.editor .sec > .listedit {
+  margin-bottom: var(--s3);
+}
+.editor .photo-one > .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editor .pickgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  max-height: 50vh;
+  overflow: auto;
+  padding: 2px;
+  margin-top: var(--s3);
+}
+.editor .pickgrid button[aria-pressed='true'] {
+  outline: 2px solid var(--red);
+}
+.editor .pickgrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.editor .pickgrid .picked {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  border-radius: 999px;
+  background: var(--red);
+  padding: 3px;
+}
+.editor .block-photo {
+  width: min(240px, 100%);
+  aspect-ratio: 3/2;
+  border-radius: var(--r-s);
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.editor .block-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.editor .figure-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--s3);
+}
+.editor .listedit .photo-one .frame,
+.editor .listedit .block-photo {
+  background: var(--fill-2);
+}
+.editor .date-field {
+  max-width: 260px;
+}
+.editor .sec[id] {
+  scroll-margin-top: 90px;
+}
+.editor .tile > .col-acts {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 4px;
+  min-height: 38px;
+}
+.editor .tile-name {
+  margin-right: auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.editor .tile-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor .listrow {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+}
+.editor .listrow > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.editor .listrow > .col-acts {
+  flex-direction: row;
+  padding-top: 30px;
+}
+.editor .listrow .pair,
+.editor .listrow .field {
+  margin-bottom: 0;
+}
+.editor .listrow + .listrow {
+  margin-top: var(--s3);
+}
+.editor .award-list {
+  align-self: start;
+  min-height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--card);
+}
+.editor .award-list.over {
+  box-shadow: 0 0 0 2px var(--line-2);
+}
+.editor .award-list .sortable + .sortable {
+  border-top: 1px solid var(--line);
+}
+.editor .award-list .row:hover {
+  background: var(--fill);
+}
+.editor .row .txt .flags {
+  display: flex;
+  font-size: 12px;
+}
+.editor .row .txt .flags span {
+  font-size: 12px;
+}
+.editor .row .txt .flags .warn {
+  color: var(--warn);
+}
+.editor .picktools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--s3);
+}
+.editor .pickgrid button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 88px;
+  border-radius: var(--r);
+  background: var(--fill);
+  overflow: hidden;
+}
+.editor .pickgrid img {
+  position: absolute;
+  inset: 0;
+}
+.editor .pickgrid span {
+  position: relative;
+  width: 100%;
+  padding: 16px 9px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+.editor .itemlist {
+  margin-bottom: var(--s3);
+}
+.editor .listedit .photo-one > .acts .btn:not(.quiet) {
+  background: var(--fill-2);
+}
+.editor .diff-head {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin: 12px 0 6px;
+}
+.editor .diff-row {
+  background: var(--fill);
+  border-radius: var(--r);
+  margin-bottom: 6px;
+}
+.editor .version.current {
+  outline: 1px solid var(--line);
+}
+.editor .version .now {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.editor .empty + .sec {
+  margin-top: var(--s3);
+}

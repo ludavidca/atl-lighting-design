@@ -1,75 +1,198 @@
 {
   "slug": "hill-of-light-first-light-artwork",
-  "date": "2023-05-19",
+  "date": "2023-05-15",
   "title": {
-    "en": "Our First Light Artwork: Hill of Light",
-    "cn": "我司首次推出光艺术作品――光之山丘"
+    "en": "Our First Light Art Work: Hills of Light",
+    "cn": "我司首次推出光艺术作品——光之山丘"
   },
   "body": [
     {
       "type": "paragraph",
       "text": {
-        "en": "The 2023 Guangyu (Suzhou) Art Micro-Exhibition was curated and hosted by the Guangyi Guangyu Micro-Exhibition Organising Committee, under the guidance of the Suzhou Association for Science and Technology and with academic support from the School of Architecture, Soochow University. It was jointly initiated by the Suzhou Lighting Association, Zhongheng Design Group Co., Ltd., Suzhou Landscape Architecture Design Institute Co., Ltd. and Guangzhou Guangya Messe Frankfurt Co., Ltd., co-hosted by Suzhou Urban Investment Lighting Development Co., Ltd., and organised by Zhongheng Design Lighting Environment and Guangzhou Aladdin IoT Network Technology Co., Ltd.",
+        "en": "On May 15, 2023, the opening ceremony of the 2023 Light Encounter (Suzhou) Art Micro-Exhibition was held at the headquarters building of Zhongheng Design Group in Suzhou.",
+        "cn": "2023年5月15日，2023年光遇（苏州）艺术微展开幕仪式在苏州中衡设计集团总部大楼举行。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "The 2023 Light Encounter (Suzhou) Art Micro-Exhibition was curated and hosted by the Light Art Light Encounter Micro-Exhibition Organizing Committee, with guidance from the Suzhou Association for Science and Technology and academic support from the School of Architecture, Soochow University. It was jointly initiated by the Suzhou Lighting Association, Zhongheng Design Group Co., Ltd., Suzhou Landscape Design Institute Co., Ltd. and Guangzhou Guangya Messe Frankfurt Co., Ltd., co-hosted by Suzhou Chengtou Lighting Development Co., Ltd., and organized by Zhongheng Design Light Environment and Guangzhou Aladdin IoT Network Technology Co., Ltd.",
         "cn": "2023光遇（苏州）艺术微展由光艺光遇微展组委会策划主持，苏州市科学技术协会指导，苏州大学建筑学院学术支持，苏州市照明协会、中衡设计集团股份有限公司、苏州市园林设计院股份有限公司、广州光亚法兰克福展览有限公司共同发起，得到苏州市城投照明发展有限公司联合主办，中衡设计光环境、广州阿拉丁物联网络科技股份有限公司承办。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "The ATL Lighting Design team took part in the micro-exhibition with its first creation, Hill of Light, a freely stackable art installation (the installation).",
+        "en": "The ATL team took part in the exhibition with “Hills of Light,” its first art installation, which can be freely stacked (hereafter “the installation”).",
         "cn": "艾特照明团队携首次创作可自由堆叠的“光之山丘”艺术装置（以下简称装置）参与此次艺术微展。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "The installation can play pre-programmed scenes, visualise music and interact with people. Special thanks go to Jiangsu Xuyao Optoelectronics Technology Co., Ltd. for production support, and to Dr Hu's team at Rui International Lighting Design Co., Ltd. for their support with software programming and control.",
+        "en": "The installation can play pre-programmed scenes, visualize music and interact with people. Special thanks go to Jiangsu Xuyao Optoelectronic Technology Co., Ltd. for production support, and to Dr. Hu’s team at Rui International Lighting Design Co., Ltd. for their support with software programming and control.",
         "cn": "该装置能够实现预编辑场景播放、音乐可视化播放以及与人的互动，要特别感谢江苏旭耀光电技术有限公司的生产支持，瑞国际照明设计有限公司胡博士团队在软件编辑控制上的支持配合。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Hill of Light: concept",
-        "cn": "光之山丘-创作理念"
+        "en": "01 Hills of Light: Creative Concept",
+        "cn": "01 光之山丘-创作理念"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "This is a light art installation made of freely stackable square LED modules. Designers can arrange it however they like to create the effect they want, and the colour of the modules can also be chosen freely as needed.",
+        "en": "This is a light art installation made of freely stackable square LED modules. Designers can arrange it however they like to create the effect they want, and the module colors can also be chosen freely as needed.",
         "cn": "这是一组以可自由堆叠的方形LED模块组合而成的光艺术装置，它可以由设计者按照自己喜欢的方式，组成自己想要的效果；模组的颜色也可以根据需要自由选择。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "The inspiration came from the longing for mountains felt by an artist who has long lived in the city. By stacking units, the artist hoped to show the rise, fall and sweep of mountains, and, through changes in brightness and colour, to show how natural mountains change colour through the four seasons, and the life and death of mountains (such as melting glaciers and erupting volcanoes).",
+        "en": "The inspiration comes from the creator’s longing for mountains after living in the city for a long time. The creator hoped to use stacked units to present the rise and sweep of mountains, and through changes in brightness and color, to show the changing colors of natural mountains through the four seasons and the life and death of mountains (such as melting glaciers and erupting volcanoes).",
         "cn": "创作灵感来源于久居城市的创作者对山的思念和向往，创作者希望借助单元堆叠的方式，呈现山的起伏和绵延，并意图通过灯光的亮暗和色彩变化，呈现自然山体在一年四季中的色彩变化、山的生死（如冰川的融化以及火山的喷发等）。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Once built by the artist, the Hill of Light is alive. Connected through a communication system and loaded with different control programmes, the hill can take on different expressions, dance to music and interact playfully with people.",
+        "en": "Once built by the artist, Hills of Light is alive: through a connected communication system and different control programs, the hills can take on different expressions, dance to music and interact playfully with people.",
         "cn": "经艺术家构建出来的光之山丘是有生命的，通过通讯系统的连接及不同控制节目的导入，山可以具有不同的表情，也可以随音乐起舞，还可以与人形成有趣的互动。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Once born, the Hill of Light will never die. As long as there is electricity, it will keep taking on new forms as people create with it, interacting and evolving with us and our surroundings in all kinds of ways.",
+        "en": "Once born, Hills of Light will never die. As long as there is electricity, it will keep taking on new forms through people’s creations and will interact and evolve with us and our environment in all kinds of ways.",
         "cn": "光之山丘这一作品一旦出生，就不会再死去，只要有电的存在，光之山丘就会在人们的创作下不断产生新的形象，并以各种方式与我们及我们所处的环境进行互动和演化。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Technical innovation: the Hill of Light module has been granted a utility model patent and a design patent, with certificate numbers 15647794 and 7145061 respectively.",
-        "cn": "技术创新：光之山丘模组已经申请并获得实用新型专利和外观设计专利，专利证书号分别为第15647794号和第7145061号。"
+        "en": "02 Hills of Light: Creative Process",
+        "cn": "02 光之山丘-创作过程"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "1. Making the product: Hills of Light is built by stacking individual LED fixture modules, which attach on top of one another by magnets for quick installation.",
+        "cn": "1、产品实现：光之山丘通过单个的LED灯具模组，堆叠成型，模组通过磁吸方式上下叠加，可以快速安装。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "2. Modes of light art expression:",
+        "cn": "2、灯光艺术表现方式："
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "(1) Pre-programmed scenes: Hills of Light uses a DMX512 control system to change the colors of its light, performing the hills’ changing colors through the seasons: the tender green of spring, the deep green of summer, the gold of autumn and the ice and snow of winter, all within one hill.",
+        "cn": "（1）预编辑场景播放：光之山丘采用DMX512控制系统控制灯光色彩变化，来演绎山丘四季的变化色彩，春天的嫩绿、夏天的浓绿、秋天的金黄、冬天的冰雪覆盖，尽在一山之中。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "(2) Music visualization: as music plays, the installation’s lighting changes with it. The lighting can change randomly in time with the rhythm of the music, or colors can be set through the control system.",
+        "cn": "（2）音乐可视化：伴随着音乐播放，装置灯光跟着变化。装置灯光可配合音乐节奏律动随机变化，也可以通过控制系统自行设置颜色。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "(3) Human–machine interaction: the installation can detect side-to-side or up-and-down movements of a person’s two hands and move the lighting accordingly. When a visitor at a designated spot beside the installation raises or lowers their left hand, the light on the left changes layer by layer from bottom to top or top to bottom; the right hand works the same way.",
+        "cn": "（3）人机互动：装置设备可以检测人的两只手的左右或上下摆动而呈现灯光位置移动。参观者在装置旁边指定的位置，抬起或放下左手，左边灯光由下到上或由上到下层层变化，右手同理。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "3. Module sample testing: to achieve a good effect, 30 sample LED modules were made early on to simulate the hills’ changing colors through the seasons: spring hills, from pale green to tender green; summer hills, a sweep of deep green; autumn hills, from slopes of yellow leaves to the reds of late autumn; winter hills, from barrenness to snow cover and then the thaw.",
+        "cn": "3、模组小样测试：为了达到较好的效果，前期做了30只LED灯具模组小样，模拟演绎山之四季的颜色变化：春天的山，从淡绿到嫩绿；夏天的山，一片浓绿；秋天的山，从漫山黄叶到深秋时候的红色；冬天的山，从一片荒芜到白雪皑皑，再到冰雪消融。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "4. Control model: the product uses a DMX512 control system that can achieve 3D control effects, music visualization, human–machine interaction, programs on demand and other functions.",
+        "cn": "4、控制模型：产品采用DMX512控制系统，可以实现3D控制效果，可以实现音乐可视化，也可以实现人机互动和节目点播等功能。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "5. Product stacking: different numbers of modules can be stacked to outline mountain profiles of different heights.",
+        "cn": "5、产品堆叠：产品可通过不同的数量堆积，勾勒出山体的高矮轮廓。"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": {
+        "en": "6. Technical innovation: the Hills of Light module has been granted a utility model patent and a design patent, with certificate numbers 15647794 and 7145061 respectively.",
+        "cn": "6、技术创新：光之山丘模组已经申请并获得实用新型专利和外观设计专利，专利证书号分别为第15647794号和第7145061号。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a6cdf1c83c3cf05a",
+        "width": 3800,
+        "height": 2533
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "c49a0c0b5ee2be18",
+        "width": 1702,
+        "height": 1276
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "8c16572366dd99dd",
+        "width": 1702,
+        "height": 1276
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "0d1e0ccee3197017",
+        "width": 1702,
+        "height": 1112
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "0a42d9e2765a07dd",
+        "width": 1544,
+        "height": 1126
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "02dfca7085365fa3",
+        "width": 1993,
+        "height": 973
       }
     }
   ],
+  "cover": {
+    "id": "a6cdf1c83c3cf05a",
+    "width": 3800,
+    "height": 2533
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",
@@ -81,7 +204,17 @@
     "body.5.text.en",
     "body.6.text.en",
     "body.7.text.en",
-    "body.8.text.en"
+    "body.8.text.en",
+    "body.9.text.en",
+    "body.10.text.en",
+    "body.11.text.en",
+    "body.12.text.en",
+    "body.13.text.en",
+    "body.14.text.en",
+    "body.15.text.en",
+    "body.16.text.en",
+    "body.17.text.en",
+    "body.18.text.en"
   ],
   "source": [
     "cn-site"

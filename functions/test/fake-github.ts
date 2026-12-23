@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import type { Commit, Repo, Run } from '../src/editor/github.ts'
+import type { Version } from '../../shared/schema/publish.ts'
 
 const blob = (text: string) =>
   createHash('sha256')
@@ -13,15 +14,25 @@ export function fakeGithub(start: Record<string, string>) {
   const runs: Run[] = []
   let head = '0'.repeat(64)
   let failures = 0
+  const snapshots = new Map<string, Map<string, string>>([[head, new Map(files)]])
+  const versions: Version[] = [{ commit: head, at: new Date().toISOString(), message: 'Start' }]
+  const remember = (message: string) => {
+    snapshots.set(head, new Map(files))
+    versions.unshift({ commit: head, at: new Date().toISOString(), message })
+  }
 
   const repo: Repo = {
-    read: () =>
-      Promise.resolve({
-        commit: head,
+    read: (commit) => {
+      const found = commit === undefined ? files : snapshots.get(commit)
+      if (!found) return Promise.reject(new Error('Commit not found'))
+      return Promise.resolve({
+        commit: commit ?? head,
         files: Object.fromEntries(
-          [...files].map(([path, text]) => [path, { version: blob(text), text }]),
+          [...found].map(([path, text]) => [path, { version: blob(text), text }]),
         ),
-      }),
+      })
+    },
+    history: () => Promise.resolve(versions),
     commit: (change) => {
       if (failures > 0) {
         failures--
@@ -32,6 +43,7 @@ export function fakeGithub(start: Record<string, string>) {
       for (const path of change.remove) files.delete(path)
       commits.push(change)
       head = blob(String(commits.length))
+      remember(change.message)
       return Promise.resolve({ kind: 'committed', commit: head })
     },
     runs: () => Promise.resolve(runs),
@@ -48,6 +60,7 @@ export function fakeGithub(start: Record<string, string>) {
     editElsewhere: (path: string, text: string) => {
       files.set(path, text)
       head = blob(`elsewhere ${text}`)
+      remember(`Edit ${path}`)
     },
     serve: (port: number) =>
       serve(repo, port, {
@@ -61,6 +74,7 @@ export function fakeGithub(start: Record<string, string>) {
         'edit-elsewhere': (path: string) => {
           files.set(path, `${files.get(path) ?? ''}\n`)
           head = blob(`elsewhere ${String(commits.length)} ${path}`)
+          remember(`Edit ${path}`)
         },
       }),
   }
@@ -97,6 +111,15 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
           const [, name = '', path = ''] = control
           return reply(controls[name]?.(decodeURIComponent(path)) ?? {})
         }
+        if (request.url?.includes('/commits?')) {
+          const versions = await repo.history()
+          return reply(
+            versions.map(({ commit, at, message }) => ({
+              sha: commit,
+              commit: { message, committer: { date: at } },
+            })),
+          )
+        }
         if (request.url?.includes('/actions/')) {
           const runs = await repo.runs()
           return reply({
@@ -108,9 +131,12 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
         }
         const { query, variables } = JSON.parse(body) as {
           query: string
-          variables: { input?: GraphqlCommit }
+          variables: { input?: GraphqlCommit; expression?: string }
         }
-        const snapshot = await repo.read()
+        const expression = variables.expression
+        const snapshot = await repo.read(
+          expression === undefined || expression.startsWith('refs/') ? undefined : expression,
+        )
         if (variables.input) {
           const { input } = variables
           const result = await repo.commit({
@@ -132,8 +158,11 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
           type: 'blob',
           object: { oid: file.version, text: file.text, isTruncated: false },
         }))
-        const file = query.includes('file(') ? { object: { entries } } : undefined
-        reply({ data: { repository: { ref: { target: { oid: snapshot.commit, file } } } } })
+        if (query.includes('file(')) {
+          const object = { oid: snapshot.commit, file: { object: { entries } } }
+          return reply({ data: { repository: { object } } })
+        }
+        reply({ data: { repository: { ref: { target: { oid: snapshot.commit } } } } })
       } catch {
         response.statusCode = 500
         response.end()

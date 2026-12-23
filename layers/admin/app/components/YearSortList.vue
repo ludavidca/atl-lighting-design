@@ -5,6 +5,7 @@ const props = defineProps<{
   groups: { year: number | null; items: T[] }[]
   lang: Lang
   sortable: boolean
+  layout?: 'cards' | 'rows'
 }>()
 
 const emit = defineEmits<{ move: [slug: string, year: number | null, index: number] }>()
@@ -29,11 +30,7 @@ function drop() {
   emit('move', slug, to.year, index)
 }
 
-function count(n: number) {
-  return props.lang === 'cn'
-    ? `${String(n)} ${w('projectsCount')}`
-    : `${String(n)} ${n === 1 ? w('projectOne') : w('projectsCount')}`
-}
+const count = (n: number) => `${String(n)} ${n === 1 ? w('projectOne') : w('projectsCount')}`
 </script>
 
 <template>
@@ -41,12 +38,11 @@ function count(n: number) {
     <section v-for="group in groups" :key="group.year ?? 'none'" class="year">
       <header>
         <h2 :class="{ none: group.year === null }">{{ group.year ?? w('noYear') }}</h2>
-        <p>{{ count(group.items.length) }}</p>
+        <p v-if="layout !== 'rows'">{{ count(group.items.length) }}</p>
         <p v-if="group.year === null" class="warn">{{ w('fillYear') }}</p>
       </header>
       <div
-        class="cards"
-        :class="{ over: target?.year === group.year }"
+        :class="[layout === 'rows' ? 'award-list' : 'cards', { over: target?.year === group.year }]"
         @dragover.prevent="target?.year === group.year || over(group.year, group.items.length)"
         @drop.prevent="drop"
       >

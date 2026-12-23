@@ -8,18 +8,39 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
-const year = useState('build-year', () => new Date().getFullYear())
 const { open: searching, query, status, groups, note, count, browse, choose } = useSearch()
 usePageChange()
+const year = useState('build-year', () => new Date().getFullYear())
+onMounted(() => {
+  year.value = new Date().getFullYear()
+})
 
 const other = computed<Locale>(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
-useHead({ title: () => t('site.name') })
+useHead({
+  title: () => t('site.name'),
+  htmlAttrs: {
+    'data-header': () => header.value.visibility,
+    'data-header-shade': () => header.value.shade,
+  },
+})
+
+const FIRST_PHOTO_CAP = 2000
+const waiting = ref(true)
+onMounted(async () => {
+  const photo = document.querySelector<HTMLImageElement>('#main img')
+  if (photo && !(photo.complete && photo.naturalWidth))
+    await Promise.race([
+      photo.decode().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, FIRST_PHOTO_CAP)),
+    ])
+  waiting.value = false
+})
 
 const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : 'page'))
 </script>
 
 <template>
-  <div class="site">
+  <div class="site" :class="{ waiting }">
     <a class="skip" href="#main">{{ t('nav.skip') }}</a>
     <SiteHeader
       :path="route.fullPath"
@@ -59,10 +80,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
   flex-direction: column;
   min-height: 100vh;
   overflow-x: clip;
-}
-
-.site > :deep(.site-header) {
-  view-transition-name: site-header;
+  transition: opacity 0.3s;
 }
 
 :root:has(.search-layer[open]) .site > :deep(.site-header) {

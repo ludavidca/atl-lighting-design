@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { inFullScreenEntry, leaveStaleFullScreenEntry } from './fullScreenHistory'
 import { nextTick } from 'vue'
 import type { Image } from '~~/shared/schema/content'
 import { editedSize } from '~~/shared/schema/photos'
+import { keepPlace, keptPlace, takePlace } from '~/composables/places'
+import { isLanguageSwitch, pathWithoutLocale } from '~/composables/useSiteNav'
 
 const props = withDefaults(
   defineProps<{
@@ -10,14 +13,37 @@ const props = withDefaults(
     fullScreen?: boolean
     sizes?: string
     priority?: boolean
+    strip?: 'overlay' | 'row'
   }>(),
   {
     fullScreen: false,
+    strip: 'overlay',
     sizes: '(max-width: 760px) calc(100vw - 40px), 1120px',
     priority: false,
   },
 )
 const index = defineModel<number>('index', { default: 0 })
+const route = useRoute()
+const where = pathWithoutLocale(route.path)
+const firstPhoto = props.photos[0]?.id ?? ''
+if (import.meta.client) {
+  const opensOn = takePlace('opensOn', where)
+  const at = opensOn ? props.photos.findIndex((photo) => photo.id === opensOn) : -1
+  const came = (history.state as { back?: unknown } | null)?.back
+  const before =
+    typeof came === 'string' && isLanguageSwitch(came, route.path)
+      ? keptPlace('photo', firstPhoto)
+      : undefined
+  if (at >= 0) index.value = at
+  else if (before !== undefined && before < props.photos.length) index.value = before
+}
+watch(
+  index,
+  (at) => {
+    keepPlace('photo', firstPhoto, at)
+  },
+  { immediate: true },
+)
 
 const { t } = useI18n()
 const root = useTemplateRef<HTMLElement>('root')
@@ -71,32 +97,62 @@ function onKey(event: KeyboardEvent) {
 }
 
 const full = ref(false)
+const settled = ref(false)
+const CENTRE_AFTER = 40
+watch(index, () => {
+  setTimeout(() => {
+    const row = root.value?.querySelector<HTMLElement>('.thumbs')
+    const current = row?.querySelector<HTMLElement>('.current')
+    if (row && current)
+      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+  }, CENTRE_AFTER)
+})
+
+let entry = false
+function onPop() {
+  if (!entry || !full.value || inFullScreenEntry()) return
+  entry = false
+  closeFull()
+}
+function askClose() {
+  if (entry) {
+    entry = false
+    history.back()
+  }
+  closeFull()
+}
+onMounted(() => {
+  leaveStaleFullScreenEntry()
+  requestAnimationFrame(() => (settled.value = true))
+  window.addEventListener('popstate', onPop)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPop)
+})
 let opener: HTMLElement | null = null
 
 const shotIn = (scope: string) =>
-  root.value?.querySelector<HTMLElement>(`${scope} .shot.current img`) ?? null
+  root.value?.querySelector<HTMLImageElement>(`${scope} .shot.current img`) ?? null
 
-function carry(from: HTMLElement | null, change: () => void, to: () => HTMLElement | null) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!from || still || !('startViewTransition' in document)) {
+function carry(
+  from: HTMLImageElement | null,
+  change: () => void,
+  to: () => HTMLImageElement | null,
+  kind: 'vt-open' | 'vt-close',
+) {
+  if (!canCarry(from)) {
     change()
     return
   }
-  from.style.viewTransitionName = 'viewer-photo'
-  document.documentElement.dataset.carry = ''
-  const transition = document.startViewTransition(async () => {
-    from.style.viewTransitionName = ''
-    change()
-    await nextTick()
-    const target = to()
-    if (target) target.style.viewTransitionName = 'viewer-photo'
-  })
-  const clear = () => {
-    delete document.documentElement.dataset.carry
-    const target = to()
-    if (target) target.style.viewTransitionName = ''
-  }
-  transition.finished.then(clear, clear)
+  carryPhoto(
+    from,
+    async () => {
+      change()
+      await nextTick()
+    },
+    to,
+    kind,
+  )
 }
 
 function openFull(event: MouseEvent) {
@@ -107,22 +163,22 @@ function openFull(event: MouseEvent) {
     shotIn('.frame'),
     () => (full.value = true),
     () => shotIn('.full'),
+    'vt-open',
   )
+  history.pushState({ ...history.state, fullScreen: true }, '')
+  entry = true
 }
 
-const closing = ref(false)
-async function closeFull() {
+function closeFull() {
   const back = opener?.isConnected ? opener : frame.value
-  closing.value = true
-  await nextTick()
   carry(
     shotIn('.full'),
     () => {
       full.value = false
-      closing.value = false
       void nextTick(() => back?.focus({ preventScroll: true }))
     },
     () => shotIn('.frame'),
+    'vt-close',
   )
 }
 </script>
@@ -131,6 +187,8 @@ async function closeFull() {
   <div
     ref="root"
     class="viewer"
+    :data-settled="settled || undefined"
+    :data-strip="strip"
     :data-near="thumbs.near.value || undefined"
     :style="{ '--ratio': ratio }"
     @keydown="onKey"
@@ -201,7 +259,13 @@ async function closeFull() {
         <button class="next" type="button" :aria-label="t('gallery.nextPhoto')" @click="step(1)">
           <span aria-hidden="true">{{ t('gallery.next') }}</span><i aria-hidden="true" />
         </button>
-        <button class="strip" type="button" :aria-expanded="stripOpen" @click="toggleStrip">
+        <button
+          v-if="strip === 'overlay'"
+          class="strip"
+          type="button"
+          :aria-expanded="stripOpen"
+          @click="toggleStrip"
+        >
           {{ t('gallery.thumbnails') }}
         </button>
       </template>
@@ -216,8 +280,9 @@ async function closeFull() {
       :photos="photos"
       :index="index"
       :label="label"
-      :loaded="thumbs.wanted.value"
+      :loaded="strip === 'row' || thumbs.wanted.value"
       sizes="88px"
+      :brighten="false"
       @pick="index = $event"
       @want="thumbs.want"
     />
@@ -228,8 +293,7 @@ async function closeFull() {
       :photos="photos"
       :shots="shots"
       :label="label"
-      :closing="closing"
-      @close="closeFull"
+      @close="askClose"
     />
   </div>
 </template>
@@ -242,11 +306,24 @@ async function closeFull() {
   position: relative;
 }
 
+.viewer[data-strip='row'] {
+  --row: 100%;
+}
+
 .frame {
   position: relative;
   aspect-ratio: 3 / 2;
   touch-action: pan-y;
-  outline-offset: 4px;
+}
+
+.frame:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
+  content: '';
+  pointer-events: none;
 }
 
 .shot {
@@ -289,18 +366,17 @@ async function closeFull() {
   align-items: center;
   gap: var(--s4);
   width: var(--row);
-  margin-top: calc(var(--s1) * 1.5);
+  margin-top: var(--s1);
   color: var(--ink-3);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
 }
 
 .bar button {
-  display: inline-flex;
-  align-items: center;
   min-width: 44px;
   min-height: 44px;
   color: var(--ink);
+  text-align: left;
   white-space: nowrap;
   transition: color 200ms var(--soft);
 }
@@ -322,12 +398,12 @@ async function closeFull() {
   display: none;
 }
 
-.go-full {
-  justify-content: flex-end;
+.bar .go-full {
   margin-left: auto;
+  text-align: right;
 }
 
-.viewer .thumbs {
+.viewer[data-strip='overlay'] .thumbs {
   position: absolute;
   z-index: 3;
   left: 0;
@@ -339,43 +415,85 @@ async function closeFull() {
   pointer-events: none;
 }
 
-.viewer .thumbs :deep(button) {
+.viewer[data-strip='overlay'] .thumbs :deep(button) {
   flex: 1 1 0;
   min-width: 40px;
   max-width: 88px;
 }
 
-.viewer[data-near] .thumbs,
-.viewer .thumbs:has(:focus-visible),
-.viewer .thumbs[data-open] {
+.viewer[data-strip='overlay'][data-near] .thumbs,
+.viewer[data-strip='overlay'] .thumbs:has(:focus-visible),
+.viewer[data-strip='overlay'] .thumbs[data-open] {
   opacity: 1;
 }
 
-.viewer[data-near] .thumbs :deep(button),
-.viewer .thumbs:has(:focus-visible) :deep(button),
-.viewer .thumbs[data-open] :deep(button) {
+.viewer[data-strip='overlay'][data-near] .thumbs :deep(button),
+.viewer[data-strip='overlay'] .thumbs:has(:focus-visible) :deep(button),
+.viewer[data-strip='overlay'] .thumbs[data-open] :deep(button) {
   pointer-events: auto;
+}
+
+.viewer[data-strip='row'] .thumbs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewer[data-strip='row'] .thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) {
+  .viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
+    opacity: 0.8;
+  }
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button) {
+  flex: none;
+  width: 88px;
+  height: 60px;
+  aspect-ratio: auto;
+  opacity: 0.4;
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
+  opacity: 0.8;
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button.current),
+.viewer[data-strip='row'] .thumbs :deep(button:focus-visible) {
+  opacity: 1;
 }
 
 @media (hover: none) {
   .bar .strip {
-    display: inline-flex;
+    display: block;
     margin-left: auto;
   }
 
   .strip + .go-full {
-    margin-left: var(--s3);
+    margin-left: 0;
   }
 
-  .viewer .thumbs:not([data-open]) {
+  .viewer[data-strip='overlay'] .thumbs:not([data-open]) {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 760px) and (hover: none) {
+  .strip + .go-full {
+    margin-left: var(--s3);
   }
 }
 
 @media (max-width: 760px) {
   .viewer {
-    --contain-x: 0.5;
     --row: 100%;
+  }
+
+  .viewer[data-strip='overlay'] {
+    --contain-x: 0.5;
   }
 
   .bar {
@@ -406,31 +524,34 @@ async function closeFull() {
 
   .previous,
   .next {
-    justify-content: center;
+    text-align: center;
   }
 
-  .bar .strip {
-    display: inline-flex;
-    margin-left: auto;
-  }
-
-  .viewer .thumbs {
+  .viewer[data-strip='overlay'] .thumbs {
     position: static;
     display: none;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: var(--s2) 0 0;
     background: none;
     opacity: 1;
     pointer-events: auto;
+    scrollbar-width: none;
   }
 
-  .viewer .thumbs[data-open] {
+  .viewer[data-strip='overlay'] .thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .viewer[data-strip='overlay'] .thumbs[data-open] {
     display: flex;
     visibility: visible;
   }
 
-  .viewer .thumbs :deep(button) {
+  .viewer[data-strip] .thumbs :deep(button) {
     flex: none;
     width: 72px;
+    height: 48px;
   }
 }
 
@@ -442,23 +563,11 @@ async function closeFull() {
 </style>
 
 <style>
-::view-transition-group(viewer-photo) {
-  animation-duration: var(--travel);
-  animation-timing-function: var(--out);
-}
-
-:root[data-carry]::view-transition-new(root) {
-  animation-duration: var(--travel);
-}
-
-:root[data-carry] .site > .site-header {
-  view-transition-name: none;
-}
-
-::view-transition-old(viewer-photo),
-::view-transition-new(viewer-photo) {
-  height: 100%;
-  object-fit: contain;
+@starting-style {
+  .viewer[data-settled] .frame .shot.current,
+  .full[data-settled] .shot.current {
+    opacity: 0;
+  }
 }
 
 :root:has(dialog.full[open]) {

@@ -1,11 +1,30 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { box, overflowing, viewportWidth } from './support/layout'
-import { recordTransition } from './support/transitions'
+import { find, OUT, recordMotion, settled, SOFT, type Motion } from './support/motion'
 import { DEV, PREVIEW } from './support/servers'
 
 const live = '.site > .site-header'
 const isPhone = (page: Page) => viewportWidth(page) < 761
+const timing = (list: Motion[], property: string) =>
+  find(list, /./, property).map((m) => [m.target, m.duration, m.delay, m.easing])
+const scrollTo = (page: Page, y: number) =>
+  page.evaluate(
+    (to) =>
+      new Promise<void>((resolve) => {
+        addEventListener(
+          'scroll',
+          () => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          },
+          { once: true },
+        )
+        window.scrollTo(0, to)
+      }),
+    y,
+  )
 
 test.describe('layout', () => {
   for (const path of ['/', '/cn/']) {
@@ -66,56 +85,71 @@ test.describe('header', () => {
   )
 
   test(
-    'the phone menu opens and closes without a flash, with Esc or its button, and gives focus back',
+    'the phone menu fades in with its links after it, fades out in 160ms, closes with Esc or its button, and gives focus back',
     { tag: '@phone' },
-    async ({ page }, testInfo) => {
+    async ({ page }) => {
       test.skip(!isPhone(page), 'phone only')
       await page.goto(`${DEV}/dev/components`)
       await page.waitForLoadState('networkidle')
       const burger = page.locator('.frame').first().locator('.burger')
-      const opened = await recordTransition(
-        page,
-        () => burger.click(),
-        { expectedMs: 320 },
-        testInfo,
-      )
-      expect(opened).toEqual([])
       const menu = page.locator('dialog[open]')
-      await expect(menu).toBeVisible()
+      const opened = await recordMotion(page, async () => {
+        await burger.click()
+        await expect(menu).toBeVisible()
+      })
+      expect(timing(opened, 'fade-in')).toEqual([
+        ['dialog.site-menu.open', 320, 0, SOFT],
+        ['nav.links', 320, 160, OUT],
+        ['a.language-switch.language', 320, 160, OUT],
+      ])
+      expect(timing(opened, 'fade-out')).toEqual([])
       await expect(menu.locator('.links a')).toHaveCount(4)
       await expect(menu.locator('.links a').first()).toBeFocused()
       await expect(menu.locator('a[aria-current="page"]')).toHaveCSS('color', 'rgb(217, 18, 20)')
       await page.keyboard.press('Escape')
       await expect(menu).toHaveCount(0)
       await expect(burger).toBeFocused()
+
       await burger.click()
-      await page.waitForFunction(() =>
-        document.getAnimations().every((animation) => animation.playState !== 'running'),
-      )
-      const closed = await recordTransition(
-        page,
-        () => page.locator('dialog[open] .close').click(),
-        { expectedMs: 160 },
-        testInfo,
-      )
-      expect(closed).toEqual([])
-      await expect(page.locator('dialog[open]')).toHaveCount(0)
+      await expect(menu).toBeVisible()
+      await settled(page)
+      const closed = await recordMotion(page, async () => {
+        await menu.locator('.close').click()
+        await expect(menu).toHaveCount(0)
+      })
+      expect(timing(closed, 'fade-out')).toEqual([['dialog.site-menu.closing', 160, 0, 'linear']])
       await expect(burger).toBeFocused()
     },
   )
 
-  test('the header leaves on the way down and comes back on the way up', async ({ page }) => {
+  test('the header fades out after 24px down past 80px and back after 16px up', async ({
+    page,
+  }) => {
     await page.goto(`${DEV}/dev/components`)
+    await page.waitForLoadState('networkidle')
     const header = page.locator(live)
-    const scrollBy = (y: number) =>
-      page.evaluate((by) => {
-        window.scrollBy(0, by)
-      }, y)
-    await scrollBy(900)
+    await scrollTo(page, 200)
     await expect(header).toHaveClass(/gone/)
     await expect(header).toHaveClass(/over/)
-    await scrollBy(-200)
+    await settled(page)
+    await scrollTo(page, 184)
+    await expect(header).toHaveClass(/gone/)
+    const shown = await recordMotion(page, async () => {
+      await scrollTo(page, 183)
+      await expect(header).not.toHaveClass(/gone/)
+    })
+    expect(shown.map((m) => [m.target, m.property, m.duration, m.delay, m.easing])).toEqual([
+      ['header.site-header.page.shown.over', 'opacity', 320, 0, OUT],
+    ])
+    await scrollTo(page, 207)
     await expect(header).not.toHaveClass(/gone/)
+    const hidden = await recordMotion(page, async () => {
+      await scrollTo(page, 208)
+      await expect(header).toHaveClass(/gone/)
+    })
+    expect(hidden.map((m) => [m.target, m.property, m.duration, m.delay, m.easing])).toEqual([
+      ['header.site-header.page.gone.over', 'opacity', 320, 0, SOFT],
+    ])
   })
 
   test('the search slot sits in the header bar before the language switch', async ({ page }) => {
@@ -130,21 +164,55 @@ test.describe('header', () => {
   })
 })
 
-test.describe('motion', () => {
-  test('T003-4 with reduce motion nothing animates and everything shows', async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: 'reduce' })
-    const page = await context.newPage()
-    await page.goto(`${DEV}/dev/reveal`)
-    await page.waitForLoadState('networkidle')
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-    for (const part of await page.locator('[data-reveal], [data-reveal] > *').all())
-      await expect(part).toHaveCSS('opacity', '1')
-    await page.locator('.site-main a.link').click()
-    await expect(page).toHaveURL(/dev\/components/)
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-    await context.close()
-  })
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
 
+  test(
+    'T003-4 with reduce motion nothing animates and everything shows',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.goto(`${DEV}/dev/reveal`)
+      await page.waitForLoadState('networkidle')
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+      for (const part of await page.locator('[data-reveal], [data-reveal] > *').all())
+        await expect(part).toHaveCSS('opacity', '1')
+      expect(
+        await recordMotion(page, async () => {
+          await page.locator('.site-main a.link').click()
+          await expect(page).toHaveURL(/dev\/components/)
+        }),
+      ).toEqual([])
+      await page.goto(`${DEV}/dev/components`)
+      await page.waitForLoadState('networkidle')
+      const header = page.locator(live)
+      expect(
+        await recordMotion(page, async () => {
+          await scrollTo(page, 400)
+          await expect(header).toHaveClass(/gone/)
+        }),
+      ).toEqual([])
+      if (isPhone(page)) {
+        await scrollTo(page, 0)
+        await expect(header).not.toHaveClass(/gone/)
+        const menu = page.locator('dialog[open]')
+        expect(
+          await recordMotion(page, async () => {
+            await header.locator('.burger').click()
+            await expect(menu).toBeVisible()
+          }),
+        ).toEqual([])
+        expect(
+          await recordMotion(page, async () => {
+            await menu.locator('.close').click()
+            await expect(menu).toHaveCount(0)
+          }),
+        ).toEqual([])
+      }
+    },
+  )
+})
+
+test.describe('motion', () => {
   test('T003-5 with JavaScript off the reveal leaves nothing hidden', async ({
     browser,
     browserName,
@@ -172,9 +240,7 @@ test.describe('accessibility', () => {
         await page.goto(DEV + path)
         await page.waitForLoadState('networkidle')
         const scan = async () => {
-          await page.waitForFunction(() =>
-            document.getAnimations().every((animation) => animation.playState !== 'running'),
-          )
+          await settled(page)
           return (
             await new AxeBuilder({ page }).exclude('nuxt-devtools-frame').analyze()
           ).violations
@@ -212,19 +278,42 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('fonts come from our own site and Chinese uses the system fonts', async ({ page }) => {
+  test('a Chinese page loads its fonts from our own site within 1.5 MB, and an English page loads no Chinese font', async ({
+    context,
+  }) => {
     const outside: string[] = []
-    page.on('request', (request) => {
+    context.on('request', (request) => {
       if (!request.url().startsWith(PREVIEW)) outside.push(request.url())
     })
-    await page.goto('/')
-    await page.evaluate(() => document.fonts.ready)
-    expect(await page.evaluate(() => document.fonts.check('15px Commissioner'))).toBe(true)
-    expect(outside).toEqual([])
-    await page.goto('/cn')
-    const family = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--f-display'),
+    const visit = async (path: string) => {
+      const page = await context.newPage()
+      const fonts: Request[] = []
+      page.on('requestfinished', (request) => {
+        if (request.resourceType() === 'font') fonts.push(request)
+      })
+      await page.goto(path, { waitUntil: 'networkidle' })
+      await page.evaluate(() => document.fonts.ready)
+      const loaded = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((face) => face.status === 'loaded')
+          .map((face) => `${face.family} ${face.weight}`),
+      )
+      const sizes = await Promise.all(fonts.map((request) => request.sizes()))
+      return {
+        loaded,
+        urls: fonts.map((request) => request.url()),
+        bytes: sizes.reduce((sum, size) => sum + size.responseBodySize, 0),
+      }
+    }
+
+    const english = await visit('/')
+    expect(english.urls.filter((url) => /noto/i.test(url))).toEqual([])
+
+    const chinese = await visit('/cn/news')
+    expect(chinese.loaded).toEqual(
+      expect.arrayContaining(['Noto Serif SC 500', 'Noto Sans SC 400', 'Noto Sans SC 500']),
     )
-    expect(family).toMatch(/Songti SC/)
+    expect(chinese.bytes).toBeLessThan(1_500_000)
+    expect(outside).toEqual([])
   })
 })

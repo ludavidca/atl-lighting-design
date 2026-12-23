@@ -15,10 +15,10 @@ defineProps<{
 const menu = ref(false)
 const burger = useTemplateRef<HTMLButtonElement>('burger')
 
-function closeMenu() {
+function closeMenu(stay: boolean) {
   if (!menu.value) return
   menu.value = false
-  burger.value?.focus()
+  if (stay) burger.value?.focus()
 }
 
 let wide: MediaQueryList | undefined
@@ -108,11 +108,11 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   transition-timing-function: var(--soft);
 }
 
-.site-header.gone:not(:focus-within) * {
+.site-header.gone:not(:has(:focus-visible)) * {
   pointer-events: none;
 }
 
-.site-header.gone:focus-within {
+.site-header.gone:has(:focus-visible) {
   opacity: 1;
 }
 
@@ -137,6 +137,12 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   pointer-events: none;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .logo img {
   display: block;
   width: 176px;
@@ -149,9 +155,6 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   align-items: center;
   gap: var(--s5);
   font-size: var(--fs-small);
-  text-shadow:
-    0 1px 3px rgb(0 0 0 / 0.85),
-    0 0 14px rgb(0 0 0 / 0.55);
 }
 
 .nav {

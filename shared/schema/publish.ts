@@ -42,9 +42,17 @@ export const publishRequest = z.strictObject({
 
 export type PublishRequest = z.infer<typeof publishRequest>
 
-export const loadRequest = z.union([z.null(), z.strictObject({})])
-
 export const statusRequest = z.strictObject({ commit })
+
+export const loadRequest = z.union([z.null(), z.strictObject({ commit: commit.optional() })])
+
+export const versionsRequest = z.union([z.null(), z.strictObject({})])
+
+export interface Version {
+  commit: string
+  at: string
+  message: string
+}
 
 export interface ContentFile {
   version: string

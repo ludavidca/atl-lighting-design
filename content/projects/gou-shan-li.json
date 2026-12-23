@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Hangzhou, China",
-    "cn": "中国杭州"
+    "cn": "杭州"
   },
   "description": {
     "en": "Gou Shan Li is a commercial complex with 22 unique historic villas. Located near the famous West Lake in Hangzhou city, it exhibits cultural features of the southern Yangtze River area in the context of historic Hangzhou city.\n\nAfter careful analysis of the historic building structures and surrounding environment, ATL consultants created “Enjoy the Moon Shadow” as the theme of the landscape lighting.  Although the complex is now the headquarters for finance and business, ATL consultants simulated the natural moonlight effect with artificial lights to keep the atmosphere of the picturesque historic residences. Soft natural halos created by LED lamps are used to highlight building facades. Meanwhile, the lighting is projected to achieve the effect of “invisible fixture but visible light”, bringing out an elegant and beautiful environment for the historic Gou Shan Li.",
@@ -51,34 +51,29 @@
       "height": 1061
     },
     {
-      "id": "a6494e75c305e340",
+      "id": "53ca31b37db6af88",
       "width": 1920,
-      "height": 937
+      "height": 1246
     },
     {
-      "id": "d6e10ef9e39c2f1c",
-      "width": 1920,
-      "height": 937
+      "id": "c79778daaee12e6c",
+      "width": 1404,
+      "height": 936
     },
     {
-      "id": "c137f421a3c55279",
-      "width": 1920,
-      "height": 937
+      "id": "44bc7a73cad9a284",
+      "width": 1404,
+      "height": 936
     },
     {
-      "id": "275697e2c29d2a3f",
-      "width": 1920,
-      "height": 937
+      "id": "1a92fed57df22e38",
+      "width": 1408,
+      "height": 936
     },
     {
-      "id": "98619635612a921f",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "25b17162b6efa27d",
-      "width": 1920,
-      "height": 937
+      "id": "ef7b2dd136113d14",
+      "width": 624,
+      "height": 936
     }
   ],
   "hidden": false,

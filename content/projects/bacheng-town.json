@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Kunshan, China",
-    "cn": "中国昆山"
+    "cn": "昆山"
   },
   "description": {
     "en": "Bacheng Town, located in Kunshan City, Jiangsu Province, is the home of the famous Kun Opera. The Old Street in Bacheng, which was built in the Qing Dynasty, not only connects many landmark buildings in the ancient town, but also captures the inheritance and development of Kun Opera. The landscape lighting design and implementation of the Old Street not only restores the history of the town, but also allows visitors to experience the cultural atmosphere of the Kun Opera. Light is projected on white walls naturally, creating a traditional Chinese painting. The warm color temperature lighting highlights the beautiful texture of the wooden building, while emphasizing the extravagant composition of the skyline. Lighting with a variety of colors is used to graze and highlight the stone, wood, bricks of bridges, embankments, pavilions, and pagoda on multiple levels to express the night of the old street with a more dramatic Kun Opera scene.",
@@ -61,34 +61,14 @@
       "height": 1057
     },
     {
-      "id": "7ca29c41a2e84b6c",
+      "id": "e69bd30df280c021",
       "width": 1920,
-      "height": 937
+      "height": 1246
     },
     {
-      "id": "8740502d50442deb",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "9877724262d1c865",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "3b4697d3483d235e",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "21ea1c197a88dd18",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "1be946f1d50a1523",
-      "width": 1920,
-      "height": 937
+      "id": "aa457476addd7a66",
+      "width": 1065,
+      "height": 1600
     }
   ],
   "hidden": false,

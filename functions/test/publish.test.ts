@@ -157,6 +157,35 @@ describe('GitHub module', () => {
   })
 })
 
+describe('earlier versions', () => {
+  it('reads content at a past commit and lists content commits newest first', async () => {
+    const fake = fakeGithub({ 'pages/site.json': 'one' })
+    const server = await fake.serve(0)
+    const { port } = server.address() as { port: number }
+    const repo = github({
+      token: 't',
+      repository: 'owner/site',
+      api: `http://127.0.0.1:${String(port)}`,
+    })
+    const first = await repo.read()
+    await fake.repo.commit({
+      parent: first.commit,
+      message: 'Publish by a@b.c: pages/site.json',
+      write: { 'pages/site.json': 'two' },
+      remove: [],
+    })
+
+    const versions = await repo.history()
+    expect(versions.map((version) => version.message)).toEqual([
+      'Publish by a@b.c: pages/site.json',
+      'Start',
+    ])
+    expect((await repo.read(first.commit)).files['pages/site.json'].text).toBe('one')
+    expect((await repo.read()).files['pages/site.json'].text).toBe('two')
+    server.close()
+  })
+})
+
 describe('publish status', () => {
   const run = (commit: string, state: Run['state']): Run => ({ commit, state })
 

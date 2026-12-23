@@ -73,6 +73,15 @@ test('T011-6 a page opened from a link counts once, with its address and title',
       ['view', '/projects/fangxia-hotel', hotel],
       ['project-open', '/projects/fangxia-hotel', hotel],
     ])
+
+  const chinese = '放下酒店 · 案例 · 上海艾特照明设计'
+  await page.locator('.site-header .language-switch').click()
+  await expect
+    .poll(() => views.slice(3))
+    .toEqual([
+      ['view', '/cn/projects/fangxia-hotel', chinese],
+      ['language-switch', '/cn/projects/fangxia-hotel', chinese],
+    ])
 })
 
 test('T011-6 the site works with no errors when Umami is blocked, and the editor sends nothing', async ({

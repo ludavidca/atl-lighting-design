@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Image, Text } from '~~/shared/schema/content'
-import { MESSAGES } from '~~/shared/schema/messages'
 import { listCategories } from '../../../logic/categories'
 import {
   confirmTranslation,
@@ -15,7 +14,6 @@ import {
   type ProjectFile,
 } from '../../../logic/editing'
 import { fieldProblems, problemFor } from '../../../logic/publishing'
-import type { Refusal } from '../../../logic/uploads'
 import { steppedYear, typedYear, yearBounds } from '../../../logic/years'
 import { useEditorPage } from '../../../services/page'
 import { fill, words, type WordKey } from '../../../words'
@@ -88,12 +86,6 @@ function typed() {
 function stepYear(step: number) {
   setYear(steppedYear(project.value?.year, step, bounds, thisYear))
 }
-
-const refused = ref<Refusal[]>([])
-function addFiles(files: File[]) {
-  refused.value = editor.addFiles(slug.value, files)
-}
-const refusalText = (refusal: Refusal) => MESSAGES[refusal.problem][editor.lang.value]
 
 type Cropping =
   | { kind: 'closed' }
@@ -170,7 +162,7 @@ function hideInstead() {
           :jobs="jobs"
           :retryable="jobs.filter((job) => editor.canRetry(job.key)).map((job) => job.key)"
           :lang="frame.lang"
-          @add="addFiles"
+          @add="(files) => editor.addFiles(slug, files)"
           @move="(from, to) => change((item) => movePhoto(item, from, to))"
           @cover="(id) => change((item) => setCover(item, id))"
           @remove="(id) => change((item) => removePhoto(item, id))"
@@ -327,27 +319,6 @@ function hideInstead() {
       @cancel="asking = false"
       @alternative="hideInstead"
     />
-    <EditorDialog
-      v-if="refused.length"
-      :close="w('close')"
-      labelledby="refused-title"
-      @close="refused = []"
-    >
-      <h2 id="refused-title">{{ w('notAdded') }}</h2>
-      <div class="body">
-        <div v-for="item in refused" :key="item.name" class="row">
-          <span class="warn"><EditorIcon name="warn" /></span>
-          <div class="txt">
-            <b>{{ item.name }}</b><span>{{ refusalText(item) }}</span>
-          </div>
-        </div>
-      </div>
-      <div class="foot">
-        <button class="btn primary" type="button" autofocus @click="refused = []">
-          {{ w('gotIt') }}
-        </button>
-      </div>
-    </EditorDialog>
     <PhotoSheet
       v-if="sheet !== undefined && sheetPhoto && cropping.kind === 'closed'"
       :photos="project?.images ?? []"
