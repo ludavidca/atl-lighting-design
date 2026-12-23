@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { newsDate } from './useNews'
 import { buildIndex, rowTarget, search, searchView, type Piece, type SearchIndex } from './search'
 
 const both = (en: string, cn = en) => ({ en, cn })
@@ -129,9 +130,21 @@ describe('T011-1 what search finds', () => {
     expect(projectNames('silk road')).toEqual(['Silk Road Street'])
     expect(projectNames('丝路')).toEqual(['Silk Road Street'])
     expect(projectNames('丝路', 'cn')).toEqual(['丝路街'])
-    expect(projectNames('Xi’an, China')).toEqual(['Silk Road Street'])
+    expect(projectNames('Xi’an, China')).toEqual(['Silk Road Street', 'Kongdong Xianju Hotel'])
     expect(projectNames('carved')).toEqual(['Lingshan Brahma Palace'])
     expect(projectNames('雕刻', 'cn')).toEqual(['灵山梵宫'])
+  })
+
+  it('finds words typed in any order, split differently or run together, but not inside other words', () => {
+    expect(projectNames('palace lingshan')).toEqual(['Lingshan Brahma Palace'])
+    expect(projectNames('ling shan')).toEqual(['Lingshan Brahma Palace'])
+    expect(projectNames('xian street')).toEqual(['Silk Road Street'])
+    expect(projectNames('西安丝路', 'cn')).toEqual(['丝路街'])
+    expect(projectNames('iald 2016')).toEqual(['Lingshan Brahma Palace'])
+    expect(projectNames('palace aquarium')).toEqual([])
+    expect(groups('ital')).toEqual([])
+    const row = search(index('en'), 'palace lingshan').groups[0]?.rows[0]
+    expect(marked(row?.name ?? [])).toEqual(['Lingshan', 'Palace'])
   })
 
   it('shows the words around a match found in the text', () => {
@@ -153,6 +166,12 @@ describe('T011-1 what search finds', () => {
       text(search(index(locale), query).groups[0]?.rows[0]?.meta ?? [])
     expect(meta('radiance', 'en')).toBe('Shortlisted, Radiance Award · CIES Awards · 2015')
     expect(meta('银灯', 'cn')).toBe('Shortlisted, 银灯奖 · 2013')
+  })
+
+  it('dates news as the news page does', () => {
+    const date = (locale: 'en' | 'cn') =>
+      text(search(index(locale), 'outing').groups[0]?.rows[0]?.meta ?? [])
+    expect([date('en'), date('cn')]).toEqual([newsDate('2019-09-09', 'en'), '2019年9月9日'])
   })
 
   it('finds news by its text, and awards with no project only where the Awards page shows them', () => {
@@ -230,12 +249,12 @@ describe('T011-3 awkward searches', () => {
   it('ignores punctuation and case, and marks what matched in the original words', () => {
     const rows = search(index('en'), 'XIAN').groups.flatMap((group) => group.rows)
     expect(rows.map((row) => text(row.name))).toEqual([
-      'Kongdong Xianju Hotel',
       'Silk Road Street',
+      'Kongdong Xianju Hotel',
       '2019 Company Outing',
     ])
-    expect(marked(rows[0]?.name ?? [])).toEqual(['Xian'])
-    expect(marked(rows[1]?.meta ?? [])).toEqual(["Xi'an"])
+    expect(marked(rows[0]?.meta ?? [])).toEqual(["Xi'an"])
+    expect(marked(rows[1]?.name ?? [])).toEqual(['Xian'])
   })
 
   it('finds nothing for a word that is nowhere', () => {

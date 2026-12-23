@@ -140,7 +140,8 @@
     "news": "上海艾特照明设计的新闻：项目、奖项、活动与公司动态。",
     "awards": "上海艾特照明设计历年所获奖项。",
     "contact": "上海艾特照明设计在上海、西安和卡尔加里的办公室地址与联系方式。",
-    "project": "{title}，{place}。上海艾特照明设计作品。"
+    "project": "{title}，{place}。上海艾特照明设计作品。",
+    "projectText": "{title}，{place}。{text}"
   },
   "error": {
     "notFound": "找不到页面",

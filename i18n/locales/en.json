@@ -140,7 +140,8 @@
     "news": "News from ATL Lighting Design: projects, awards, events and studio life.",
     "awards": "Awards won by ATL Lighting Design, year by year.",
     "contact": "Contact ATL Lighting Design’s offices in Shanghai, Xi’an and Calgary.",
-    "project": "{title}, {place}. Lighting design by ATL Lighting Design."
+    "project": "{title}, {place}. Lighting design by ATL Lighting Design.",
+    "projectText": "{title}, {place}. {text}"
   },
   "error": {
     "notFound": "Page not found",
