@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
     "en": "The Yunshu therapy house is a two-story building for Zen recuperation and therapy courses. In the foyer, multilayered indirect lighting guides guests into a quiet and warm Zen world. The tearoom in the reception area is designed with a relaxing and comfortable lighting environment with minimized luminaire quantity. The meditation room is completely enclosed without any natural light. Consequently, a DMX-controlled RGBW lighting system sets up an immersive tranquil and gentle atmosphere. As requested by the therapists, the system enables them to guide meditation in a changing lighting environment, from soft white to dark warm red to bright white light.  The sound therapy room is on the basement floor. Natural light from the lightwell is integrated with indirect artificial light to create a variety of lighting modes based on the needs of the sound therapy course. With a pyramidal ceiling, the spacious yoga room hosts many group yoga activities. An artificial skylight illuminates the surroundings of the ceiling and diffuses circadian lighting to the whole yoga room.",
@@ -51,19 +51,19 @@
       "height": 5629
     },
     {
-      "id": "9a606d6f8e8affb9",
-      "width": 1920,
-      "height": 937
+      "id": "f3033807e3d729c6",
+      "width": 1433,
+      "height": 936
     },
     {
-      "id": "68aca84834838b99",
-      "width": 1920,
-      "height": 937
+      "id": "6a1d84d915692921",
+      "width": 1341,
+      "height": 936
     },
     {
-      "id": "13666b8ba3676667",
-      "width": 1920,
-      "height": 937
+      "id": "7d299d1af8a7fdc9",
+      "width": 1438,
+      "height": 936
     }
   ],
   "hidden": false,

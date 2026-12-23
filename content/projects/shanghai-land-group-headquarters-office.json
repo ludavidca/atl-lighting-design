@@ -3,15 +3,15 @@
   "category": "commercial",
   "year": 2012,
   "title": {
-    "en": "Shanghai Land Group Headquarters Office",
+    "en": "Shanghai Land Group HQ Office",
     "cn": "上海房地产经营（集团）办公室"
   },
   "location": {
     "en": "Shanghai, China",
-    "cn": "中国上海"
+    "cn": "上海"
   },
   "description": {
-    "en": "The sales headquarters of Shanghai Real Estate Group is located in the Hongqiao Financial Center Building. The interior design style is bright and simplistic.        \n\nConsidering that the office building has a nice view with good natural light, ATL consultants selected the efficient T5 DALI intelligent dimming system with daylight sensors to form a bright, efficient and energy-saving office lighting environment. A dynamic illumination system was specially designed for the reception area. The light color temperature is easily changed from 2700K to 5600K to create an environment that adapted to the rhythm of the human biological clock, changing slowly throughout the day.\n\nThe lighting control system in the meeting room space could also control the curtains to set the scene for conference discussions or for presentations with projections. When the sensor detects no human activity, the conference room lights automatically shut off to save energy.",
+    "en": "The sales headquarters of Shanghai Real Estate Group is located in the Hongqiao Financial Center Building. The interior design style is bright and simplistic.\n\nConsidering that the office building has a nice view with good natural light, ATL consultants selected the efficient T5 DALI intelligent dimming system with daylight sensors to form a bright, efficient and energy-saving office lighting environment. A dynamic illumination system was specially designed for the reception area. The light color temperature is easily changed from 2700K to 5600K to create an environment that adapted to the rhythm of the human biological clock, changing slowly throughout the day.\n\nThe lighting control system in the meeting room space could also control the curtains to set the scene for conference discussions or for presentations with projections. When the sensor detects no human activity, the conference room lights automatically shut off to save energy.",
     "cn": "上海房地产经营(集团)有限公司总部（以下简称“上房集团”）位于上海市虹桥路1438号27楼，地段繁华的古北财富中心办公楼高区楼层，办公室总面积2530平方米。作为上海老牌的房地产公司，其总部不仅是集团高层日常办公的地方，更是展示集团实力和品味的重要标志。\n\n照明设计在整个室内设计环节中的重要性更显得不同寻常，灯光目标：1.灯光品质的高要求；2.灯光多样性的丰富呈现；3.先进智能系统的展示应用以及高效节能的人性化使用感受。\n\n基于室内设计师简约细腻、精致品味的设计理念，照明设计遵循以人为本、技术领先、节能低碳的原则，灯光设计采用先进的LED灯具结合DALI智能控制系统，营造一个与国际大都市高端企业形象相一致的现代、舒适、节能的高质量室内光照环境。"
   },
   "cover": {
@@ -51,29 +51,29 @@
       "height": 4664
     },
     {
-      "id": "03823dd29cafd50d",
-      "width": 1920,
-      "height": 937
+      "id": "2697f7c7a968822d",
+      "width": 1401,
+      "height": 936
     },
     {
-      "id": "f8465ac0db9f5f1e",
-      "width": 1920,
-      "height": 937
+      "id": "1a8a29c39f8c72ec",
+      "width": 1383,
+      "height": 936
     },
     {
-      "id": "f67823dac42640bb",
-      "width": 1920,
-      "height": 937
+      "id": "f40d9fb52ac66794",
+      "width": 1406,
+      "height": 936
     },
     {
-      "id": "8555a4bdb6a373a8",
-      "width": 1920,
-      "height": 937
+      "id": "2578ef02f3c6a7dc",
+      "width": 1370,
+      "height": 936
     },
     {
-      "id": "f1aeb34467da0ef8",
-      "width": 1920,
-      "height": 937
+      "id": "2e21a12995a39f76",
+      "width": 1365,
+      "height": 936
     }
   ],
   "hidden": false,

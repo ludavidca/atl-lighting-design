@@ -4,11 +4,11 @@
   "year": 2014,
   "title": {
     "en": "Silk Road Street",
-    "cn": "丝路风情街"
+    "cn": "西安 丝路风情街"
   },
   "location": {
     "en": "Xi'an, China",
-    "cn": "中国西安"
+    "cn": "西安"
   },
   "description": {
     "en": "The “Silk Road” Street is a large-scale commercial and tourism district in Xi’an city, China. It locates at the historic site – West Market of Chang’an City in Tang dynasty (AD 618 – 907), southwestern part of Xi’an Ancient City Wall. The total planned area of the project is about 33 hectares.\n\nATL consultants created “comfortable, charming and memorable” as the lighting design theme for “Silk Road” street, a first-class commercial tourism block with exotic cultural characteristics. The India Square is an entrance area for visitors, standing a memorial pavilion with prominent Indian architectural style. The elephant relief on the stairs and the Kumarajiva statue on the square are the most important landscapes. The main purpose of the lighting is to cast the elephant relief and the image of Kumarajiva statue with surface illumination level, while the floodlights highlight the pillars and top cover of the memorial pavilion. Meanwhile, the floodlights in the lower part of the top cover provide a basic safety illumination. The building facades and railings on the square are illuminated by accent lighting, creating a special atmosphere, and a holistic view for visitors in the distance.",
@@ -51,14 +51,14 @@
       "height": 3448
     },
     {
-      "id": "376d25c5e45a8b02",
-      "width": 1920,
-      "height": 937
+      "id": "d771935ebffc5e50",
+      "width": 1248,
+      "height": 936
     },
     {
-      "id": "83b609943d4487df",
-      "width": 1920,
-      "height": 937
+      "id": "455600eaf313c59c",
+      "width": 704,
+      "height": 936
     }
   ],
   "hidden": false,

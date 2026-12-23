@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { awards, image } from '../../shared/schema/content.ts'
+import { awards, image, slug } from '../../shared/schema/content.ts'
 
 const bilingual = z.strictObject({ en: z.string(), cn: z.string() })
 
@@ -67,8 +67,49 @@ const partial = bilingual.partial()
 
 const chosen = z.strictObject({ url: z.string(), reason: z.string() })
 
+const paragraphs = z.strictObject({ en: z.array(z.string()), cn: z.array(z.string()) })
+
+export const prototype = z.strictObject({
+  projects: z.array(
+    z.strictObject({
+      slug: z.string(),
+      title: bilingual,
+      location: bilingual,
+      address: bilingual.optional(),
+      year: z.number().optional(),
+      category: slug,
+      description: paragraphs,
+      photos: z.array(z.string()),
+      translated: z.array(z.enum(['description.en'])).optional(),
+    }),
+  ),
+  awards: z.array(
+    z.strictObject({
+      project: z.string().nullable(),
+      also: z.array(z.string()).optional(),
+      year: z.number(),
+      body: z.string(),
+      name: partial.extend({ en: z.string() }),
+      picture: z.string().optional(),
+    }),
+  ),
+  bodies: z.record(z.string(), z.string()),
+  news: z.array(
+    z.strictObject({
+      slug: z.string(),
+      date: z.iso.date(),
+      photos: z.array(z.string()),
+      title: partial.extend({ en: z.string() }),
+      paragraphs: paragraphs.partial().extend({ en: z.array(z.string()) }),
+    }),
+  ),
+  exact: z.array(z.string()),
+})
+export type Prototype = z.infer<typeof prototype>
+
 export const matches = z.strictObject({
   places: z.partialRecord(z.string(), z.string()),
+  trimmed: z.array(z.string()).default([]),
   projects: z.array(
     z.strictObject({
       slug: z.string(),

@@ -1,0 +1,68 @@
+{
+  "slug": "zhangjiang-shang",
+  "category": "arts-and-culture",
+  "year": 2024,
+  "title": {
+    "en": "Zhangjiang Shang",
+    "cn": "张江之尚"
+  },
+  "location": {
+    "en": "Shanghai, China",
+    "cn": "上海"
+  },
+  "address": {
+    "en": "Lane 1406, Zhangjiang Road, Pudong New Area",
+    "cn": "浦东新区张江路1406弄"
+  },
+  "description": {
+    "en": "Zhangjiang Shang was developed jointly by Shanghai Land Group and Zhangjiang Group. It is a key project of Pudong New Area’s “Golden Middle Ring Development Belt” and a valuable piece of industrial heritage in the Zhangjiang Science City sub-center.\n\nThe Zhangjiang Cement Plant, at Lane 1406, Zhangjiang Road, began in 1971 as the Chuansha Smelting Plant and had operated for 46 years. The site sits at the core of the Zhangjiang sub-center, on both banks of the Chuanyang River, and faces the sub-center’s landmarks, including the “Gate of Science” twin towers, Zhangjiang AI Island and the Science Hall. Notably, the renovated cement plant will keep historic structures such as the Wanmi Warehouse, the silos and the kiln tail.\n\nA new face for the old: old made new\n\nShang Art Museum: art engaging with urban development, aesthetics engaging with future living (a narrative told through multiple spaces); diverse, flexible, multi-venue\n\nThe exhibition hall has a rich variety of functional spaces. The lighting design had to present each one through different lighting techniques, color temperatures and control methods, meeting the practical needs of the spaces while bringing out their distinctive spatial language.",
+    "cn": "“张江之尚”项目由上海地产集团携手张江集团共同打造，是浦东新区“金色中环发展带”重点项目，也是张江科学城副中心珍贵的工业遗存。\n\n张江水泥厂位于张江路1406弄，始于1971年的川沙冶炼厂，此前运营46年。该项目地处张江副中心核心位置，川杨河两岸，与张江副中心地标“科学之门”双子塔、张江人工智能岛、科学会堂等建筑遥相呼应。值得关注的是，改造后的张江水泥厂将保留万米仓、筒仓、窑尾等历史建筑。\n\n旧貌换新颜，旧改新\n\n“尚”艺术馆：以艺术介入城市发展、以美学介入未来生活（多重空间叙事表达）多元化、灵活多变、多重场所\n\n整个展厅的功能空间丰富多样。灯光设计需要通过不同的照明手法、色温、控制方式展示不同的功能空间。满足空间的实用功能的同时凸出其空间的语言特色。"
+  },
+  "cover": {
+    "id": "c8586e8613385f2c",
+    "width": 4096,
+    "height": 3072
+  },
+  "images": [
+    {
+      "id": "c8586e8613385f2c",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "224d31e0ff2f8445",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "e8fda4448bad436c",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "6f4cdf955df84e09",
+      "width": 4096,
+      "height": 3072
+    },
+    {
+      "id": "8196432280253d32",
+      "width": 3072,
+      "height": 4096
+    },
+    {
+      "id": "f273359e4b9c8ca5",
+      "width": 4096,
+      "height": 3072
+    }
+  ],
+  "hidden": false,
+  "machineTranslated": [
+    "title.en",
+    "location.en",
+    "address.en",
+    "description.en"
+  ],
+  "source": [
+    "drive"
+  ]
+}

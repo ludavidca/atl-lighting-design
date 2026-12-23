@@ -3,35 +3,14 @@
   "date": "2020-08-24",
   "title": {
     "en": "2020 IES Illumination Award of Excellence",
-    "cn": "重磅喜讯！我们获奖了"
+    "cn": "荣获2020年IES照明卓越奖"
   },
   "body": [
     {
       "type": "paragraph",
       "text": {
         "en": "ATL design team was recognized by IES for 2020 IES Illumination Award of Excellence in the lighting design of Confucian Palace. Composed of auditoriums, amenities and five traditional halls, the 65,000-sq palace built to honor Confucius and his disciples required lighting that could provide various scenes to fulfill the functions of each space, while also highlighting elements of the interior design that symbolize Confucius’s influence on Chinese people and culture.",
-        "cn": "我司项目山东曲阜尼山圣境大学堂（儒宫）荣获第47届 IES Illumination Awards 室内照明设计“卓越奖”Award of Excellence。美国当地时间2020年8月24日11时，由于疫情缘故第47届IES Illumination Awards颁奖典礼在网络上举行，我司员工和行业大咖们共同见证奖项的诞生。今年共有来自全球685个项目参加了评奖，其中包括了来自全球各地的地标建筑以及世界著名设计公司的力作。我司大学堂项目是入围决赛12家中唯一的中国照明设计公司。IES IlluminationAwards超过百年历史（北美照明协会）颁发，一年一届，它代表了世界当前最高的照明设计水平，IES照明奖可以说是照明届的“小金人”。"
-      }
-    },
-    {
-      "type": "paragraph",
-      "text": {
-        "en": "The Great Hall, also known as the Confucian Palace, is the world's largest building dedicated to Confucius: an art palace that presents Confucian culture, at Nishan Sacred Land in Qufu, Shandong. Its interior lighting design began in 2014 and took many years, from scheme design to drawings, from mock-ups to full installation, through round after round of adjustment and refinement. Everyone on the team put in a great deal of time and effort. The IES award recognises the ATL team and reminds us to stay true to our original aims and keep moving forward.",
-        "cn": "大学堂又名儒宫，是世界最大的孔子建筑，是一个展现儒家文化的艺术殿堂，位于山东曲阜尼山圣境。儒宫室内照明设计于2014年启动，历经多年，这一过程中从方案设计到图纸，从样板段到整体的实施，再一轮轮的调整和提升，团队的每一个人都付出了相当多的精力和努力，获得IES照明奖给我们艾特团队的认可，更让我们不忘初心，砥砺前行。"
-      }
-    },
-    {
-      "type": "paragraph",
-      "text": {
-        "en": "Special thanks to the owner's team, the interior design team, the contractor and the lighting installation team for their strong support over so many years, and to our colleagues at the China Illuminating Engineering Society and the Shanghai Illuminating Engineering Society for their technical help behind the scenes.",
-        "cn": "特别感谢业主团队、室内设计团队、施工方以及照明施工团队这么多年对我司的大力支持。感谢中国照明协会和上海照明协会的老师们在我们的背后给予我们技术上的帮助。"
-      }
-    },
-    {
-      "type": "paragraph",
-      "text": {
-        "en": "Thank you to every friend and partner who worked on this project.",
-        "cn": "感谢在这个项目上工作的每一个朋友和合作伙伴们。"
+        "cn": "ATL设计团队凭借尼山儒宫照明设计荣获2020年IES照明卓越奖。这座为纪念孔子及其弟子而建的宫殿面积65,000平方米，由礼堂、配套设施和五座传统殿堂组成，照明需提供多种场景以满足各空间功能，同时突出象征孔子对中国人与中国文化影响的室内设计元素。"
       }
     },
     {
@@ -50,9 +29,8 @@
   },
   "hidden": false,
   "machineTranslated": [
-    "body.1.text.en",
-    "body.2.text.en",
-    "body.3.text.en"
+    "title.cn",
+    "body.0.text.cn"
   ],
   "source": [
     "en-site",

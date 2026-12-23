@@ -3,62 +3,62 @@
   "category": "city-and-landscape",
   "year": 2022,
   "title": {
-    "en": "Zhoutie Granary Renovation, Interior",
-    "cn": "周铁粮仓改造室内"
+    "en": "Zhoutie Granary Renovation: Interior",
+    "cn": "周铁粮仓改造项目室内"
   },
   "location": {
     "en": "Yixing, China",
-    "cn": "中国宜兴"
+    "cn": "宜兴"
   },
   "description": {
-    "en": "Formerly part of the Yixing Zhoutie Granary, the project lies beside Zhoutie Ancient Town in Yixing, next to the Greater Nianhua Bay development, facing Zen Town · Nianhua Bay across Lake Tai. It is the starting point and demonstration site of Greater Nianhua Bay.\n\nStarting from the entrance, everything in this disused site, the dust-covered bricks, tiles and trusses, the abandoned industrial equipment, the wildly overgrown plants, was carefully sorted and analysed: demolition and restoration, reuse and renewal, insertion and integration, rebuilding the connections between architecture, interiors, landscape, lighting and signage, and giving it decorative modern appeal and a precious sense of value.\n\nThe interiors of the former grain silos and workshops are tall, with well-defined roof structures, making them suitable for conversion into creative studios and for exhibition and reception use.\n\nThe design keeps the sense of order of the intersecting roof trusses, and enlarges the window openings in the walls as far as possible to let light pour into the rooms, outlining a bright, simple industrial style.",
+    "en": "Once part of the Zhoutie Granary in Yixing, the building stands beside the old town of Zhoutie, next to the Greater Nianhua Bay development and across Lake Tai from Nianhua Bay. It is the first stop and demonstration site of Greater Nianhua Bay.\n\nStarting from the entrance, every dusty brick and tile, truss, piece of old machinery and wild plant on the derelict site was carefully sorted: what to remove and restore, what to reuse and renew, what to add. The links between architecture, interior, landscape, lighting and signage were rebuilt, giving the place a modern decorative quality and a rare sense of value.\n\nThe former granary and workshop have tall interiors and handsome roof structures, well suited to creative studios and display and reception spaces.\n\nThe design keeps the order of the crossing trusses and enlarges the windows as far as possible, so that light pours in and draws a bright, simple industrial style.",
     "cn": "前身为“宜兴周铁粮仓”的一部分，位于宜兴周铁古镇旁，相邻“大拈花湾”开发项目，与“禅意小镇•拈花湾”隔太湖相望。它是“大拈花湾”的起点站，示范站。\n\n从入口开始着手，将这片废旧场区内的所有尘封的砖瓦桁架、废旧的工业设备、野蛮生长的草木⋯⋯统统都仔细地梳理分析：拆除与复原、利旧与更新、植入与互融——重新构建起建筑、室内、景观以及灯光、标识之间相互的联系。赋予其现代审美的装饰性和弥足珍贵的价值感。\n\n原谷仓和车间部分的建筑内部空间高大、屋架结构感颇好，适合改造成创意工作室及展示接待的室内功能来使用。\n\n设计保留了顶面桁架穿插的秩序感；尽力扩展了壁面的窗洞，让光线充分的泻到屋内，勾勒出明媚、简约的工业风。"
   },
   "cover": {
-    "id": "72f1cd0b279aa581",
-    "width": 1920,
-    "height": 937
+    "id": "a40dbf2084d8c995",
+    "width": 1288,
+    "height": 877
   },
   "images": [
     {
-      "id": "72f1cd0b279aa581",
-      "width": 1920,
-      "height": 937
+      "id": "a40dbf2084d8c995",
+      "width": 1288,
+      "height": 877
     },
     {
-      "id": "b508e27f5cd4548c",
-      "width": 1920,
-      "height": 937
+      "id": "6a99a069fa177243",
+      "width": 1328,
+      "height": 877
     },
     {
-      "id": "be7176eff184cea4",
-      "width": 1920,
-      "height": 937
+      "id": "bb7d77f45b0ce391",
+      "width": 1316,
+      "height": 877
     },
     {
-      "id": "d349d08702ec6f32",
-      "width": 1920,
-      "height": 937
+      "id": "c3c115d6ce2f87c4",
+      "width": 1315,
+      "height": 877
     },
     {
-      "id": "d2f3bca6f2621e53",
-      "width": 1920,
-      "height": 937
+      "id": "7498c4dd9d4e1947",
+      "width": 1314,
+      "height": 877
     },
     {
-      "id": "f86bb0541600c0be",
-      "width": 1920,
-      "height": 937
+      "id": "69080d92f243f71b",
+      "width": 1444,
+      "height": 877
     },
     {
-      "id": "2f0ebddbfc3449e3",
-      "width": 1920,
-      "height": 937
+      "id": "9f091610eb4b70fe",
+      "width": 1374,
+      "height": 936
     },
     {
-      "id": "d110367638283025",
-      "width": 1920,
-      "height": 937
+      "id": "d0655acc4432478b",
+      "width": 1328,
+      "height": 936
     }
   ],
   "hidden": false,
@@ -68,6 +68,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

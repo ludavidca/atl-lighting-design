@@ -8,18 +8,23 @@
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
     "en": "Lingshan Buddhist Palace is a famous cultural building in Wuxi, China, accommodating tourism, conferences, exhibitions and cultural experiences. The building is 150 meters by 180 meters, with a total construction area of 50,000 square meters.\n\nATL professional consultants had the privilege of working closely with Hyee Interior Design Company and the owners, Lingshan Group. They adopted the most advanced LED and lighting control technology, DALI & DMX, to optimize the combination of art and technology, carving a masterpiece combining Chinese Buddhist grotto art and traditional Buddhist architectural elements. In the core area of the palace, the super dome of the Altar Hall was illuminated by hundreds of thousands of RGBW LEDs, which created a striking atmosphere.\n\nThis outstanding lighting design work won the highest honor in China’s lighting industry, the first prize of CIEC Indoor Lighting Design in 2008.",
     "cn": "坐落于烟波浩淼的太湖之滨，钟灵毓秀的灵山脚下。灵山梵宫内部由廊厅、塔厅、圣坛三大部分组成。\n\n在充分了解建筑的平面布局及功用基础上，和室内设计反复研讨后，确定了以灯光表现建筑顶部、立面的精美雕刻和装饰壁画，以及通过幻彩灯光配合室内表演为主要设计目标。\n\n为了满足室内各种功能照明和场景照明的不同需求，设计师精心选择了不同的灯具和照明控制系统，将节能与效果完美结合，在营造神秘梦幻的灯光氛围的同时，又极大限度地降低了整个宫殿的照明能耗。\n\n会议区以汉传、藏传、南传会议大厅为主，照明方面除了通过模拟计算来满足基本会议照度的要求外，还根据不同会议厅的风格，采用不同的布灯方式和光源类型。"
   },
   "cover": {
-    "id": "a3541de78a238681",
-    "width": 1600,
-    "height": 1067
+    "id": "64c0ccb1841feae0",
+    "width": 5789,
+    "height": 3607
   },
   "images": [
+    {
+      "id": "64c0ccb1841feae0",
+      "width": 5789,
+      "height": 3607
+    },
     {
       "id": "a3541de78a238681",
       "width": 1600,
@@ -66,14 +71,9 @@
       "height": 5132
     },
     {
-      "id": "64c0ccb1841feae0",
-      "width": 5789,
-      "height": 3607
-    },
-    {
-      "id": "4513e61bf745bca8",
-      "width": 1920,
-      "height": 937
+      "id": "1ca95af634badc86",
+      "width": 1409,
+      "height": 936
     }
   ],
   "hidden": false,

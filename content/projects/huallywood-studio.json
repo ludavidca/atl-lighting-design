@@ -4,11 +4,11 @@
   "year": 2010,
   "title": {
     "en": "Huallywood Studio",
-    "cn": "华莱坞影城"
+    "cn": "无锡 华莱坞影城"
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
     "en": "Huallywood Studio is a revitalization project based in an abandoned steel plant covering an area of 340,000 square meters. The purpose of this studio is to be an entertainment and cultural commercial complex. The studio includes a main workshop area, as well as a large artificial lake. The Wuxi municipal government planned to maintain the original architectural framework and transform it into a commercial complex for indoor film studios and digital post-production. A film-themed park was developed through renovating the building’s facades, interior design, as well as restructuring the landscape.\n\nThe project was planned and designed by GENSLER Company. ATL consulted on the lighting design for covering the building facades, landscape and indoor facilities. ATL integrated LED lighting and an outdoor display facing the main street to highlight a color banner nearly 2 meters high and 1,000 meters long. For the indoor lighting, ATL provided the design for a large workshop, the public shopping mall, and various artworks.\n\nFollowing the completion of this project, Huallywood has become a prominent center for entertainment in Wuxi city.",
@@ -56,14 +56,14 @@
       "height": 937
     },
     {
-      "id": "f6407a837356bc08",
-      "width": 1920,
+      "id": "7cb609536fc6c9e4",
+      "width": 1704,
       "height": 937
     },
     {
-      "id": "deff7477d9f7ec9e",
-      "width": 1920,
-      "height": 937
+      "id": "76f090ffe2e583a3",
+      "width": 1666,
+      "height": 936
     }
   ],
   "hidden": false,
@@ -72,6 +72,7 @@
   ],
   "source": [
     "en-site",
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Zhoushan, China",
-    "cn": "中国舟山"
+    "cn": "舟山"
   },
   "description": {
     "en": "As the largest contemporary Buddhist building in the world, the Guanyin Altar facilitates Buddhist cultural exhibition, sightseeing, pilgrimage, and international exchange in a 62,000 sqm space.  Combining modern architectural style, Buddhist and traditional Chinese culture, the unique architecture was reinforced by an innovative lighting design. By means of a lighting system integrating functional lighting and artistic lighting show, visitors are immersed in the spirit of Guanyin, “the light of Buddha shines on all living beings”.  To illustrate the culture of Guanyin, a variety of lighting techniques are used to precisely exhibit Buddhist art works and highlight traditional Chinese architectural elements.",
@@ -71,24 +71,24 @@
       "height": 937
     },
     {
-      "id": "6f425012e7313ae1",
-      "width": 1920,
-      "height": 937
+      "id": "7bf44d7acd713994",
+      "width": 1359,
+      "height": 936
     },
     {
-      "id": "5e1cae10a9d5d680",
-      "width": 1920,
-      "height": 937
+      "id": "bf4c22c4577c2d82",
+      "width": 1431,
+      "height": 936
     },
     {
-      "id": "99073b619c06233c",
-      "width": 1920,
-      "height": 937
+      "id": "73d02da2e2f6a288",
+      "width": 1387,
+      "height": 936
     },
     {
-      "id": "98e30ebc1b2b4c86",
-      "width": 1920,
-      "height": 937
+      "id": "6bab4ac08b35895c",
+      "width": 1418,
+      "height": 936
     }
   ],
   "hidden": false,

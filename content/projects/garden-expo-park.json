@@ -1,34 +1,34 @@
 {
   "slug": "garden-expo-park",
   "category": "city-and-landscape",
-  "year": 2021,
+  "year": 2022,
   "title": {
-    "en": "Garden Expo Park",
+    "en": "Garden Expo Park, Jiangsu",
     "cn": "园博园"
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
-    "en": "The Jiangsu Garden Expo Park is sited in the north of Tangshan, Jiangning District, Nanjing. The site extends west to the Yangshan Stele Quarry, north to Hushan Village, east to beyond the Kongshan Mine, and south to the northern foothills of the Huanglong Mountains. The planned area is about 345 hectares, of which 124.24 hectares is urban development land, including 38.00 hectares for public service and commercial facilities, with 2,050,946 sqm of landscaped green space.\n\nThe light art design for the Jiangsu Garden Expo Park takes an innovative design approach. It works with the park's terrain of encircling hills and water and varied elevations, and with its architecture and landscape, where modern and traditional coexist and technology and nature complement each other. Using smart, energy-saving and environmentally friendly lighting technology and equipment and a rich range of lighting techniques, it builds a layered night-time light art system that combines functional lighting, architectural and landscape lighting, small light art installations and interactive projection lighting. It offers visitors a safe, comfortable, beautiful and engaging environment for night-time visits, creating a light art garden in Nanjing where the show never ends.",
+    "en": "The Jiangsu Garden Expo project is in the north of Tangshan, Jiangning District, Nanjing. It has a planned area of about 345 hectares, of which 124.24 hectares are urban construction land, including 38 hectares for public and commercial services, with 2,050,946 square metres of planting. It is bounded by the Yangshan stele quarry to the west, Hushan village to the north, land east of the Kongshan mine to the east and the northern foot of Huanglong Mountain to the south.\n\nThe light art design follows the park’s hills and water, its mix of modern and traditional buildings and landscape, and the meeting of technology and nature. Smart, energy-saving and environmentally friendly equipment and a rich range of lighting techniques build a layered night-time scheme of functional lighting, architectural and landscape lighting, light art installations and interactive projection. It gives visitors a safe, comfortable, beautiful and playful night tour: a light art garden for Nanjing where the show never ends.",
     "cn": "江苏园博园项目选址于南京市江宁区汤山北部，项目用地西至阳山碑材，北至湖山村，东至孔山矿以东，南至黄龙山脉北麓，规划面积约345公顷，其中城市建设用地124.24公顷，包括公共服务与商业服务设施用地38.00公顷，园林绿化面积2050946平方米。\n\n江苏省园博园光艺术设计以创新的设计理念，结合园博园山环水抱、高低错落的地形，建筑景观现代与传统并存、科技和自然相辉映的特点，利用智慧、节能、绿色环保的照明技术设备，采用丰富的照明手法，构建出以功能照明、建筑景观照明、光艺术装置小品和互动投影灯光相结合的立体夜景光艺术体系。为前来游玩休闲的游客提供了一个安全、舒适、唯美并充满趣味的夜游环境，打造南京永不落幕的光艺术花园。"
   },
   "cover": {
-    "id": "9a3f45e62f15ce5e",
-    "width": 1920,
-    "height": 937
+    "id": "3c9e90f23e427f24",
+    "width": 1317,
+    "height": 877
   },
   "images": [
     {
-      "id": "9a3f45e62f15ce5e",
-      "width": 1920,
-      "height": 937
+      "id": "3c9e90f23e427f24",
+      "width": 1317,
+      "height": 877
     },
     {
-      "id": "c68ab0391d87463a",
-      "width": 1920,
-      "height": 937
+      "id": "62d5229bf0150c7d",
+      "width": 1316,
+      "height": 877
     },
     {
       "id": "015d854fc892985f",
@@ -41,9 +41,9 @@
       "height": 937
     },
     {
-      "id": "77044a8b375aa968",
-      "width": 1920,
-      "height": 937
+      "id": "1c2212c508bf1ef9",
+      "width": 1523,
+      "height": 877
     },
     {
       "id": "17da56afae21e141",
@@ -56,9 +56,9 @@
       "height": 1246
     },
     {
-      "id": "438375cc40bd57d1",
-      "width": 1920,
-      "height": 937
+      "id": "2987e3f1ecebc029",
+      "width": 1250,
+      "height": 936
     }
   ],
   "hidden": false,
@@ -68,6 +68,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }
