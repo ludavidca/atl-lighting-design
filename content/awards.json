@@ -97,6 +97,13 @@
         "en": "Award of Merit, Outdoor Lighting Design",
         "cn": "2026年IES照明大奖户外照明设计类优秀奖"
       },
+      "displayTitle": {
+        "en": "Huishan Old Town: Yingyue Li",
+        "cn": "惠山古镇·映月里"
+      },
+      "citation": {
+        "cn": "惠山映月里夜景照明设计荣获2026年IES照明大奖户外照明设计类优秀奖"
+      },
       "body": "ies",
       "result": "won",
       "projects": [
@@ -118,15 +125,22 @@
         "en": "Silver, Indoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室内照明设计银奖"
       },
+      "displayTitle": {
+        "en": "Minnan Time and Light Experience",
+        "cn": "屿见闽南·时光幻境"
+      },
+      "citation": {
+        "cn": "2026年屿见闽南·时光幻境室内照明设计荣获第六届白玉兰照明奖室内照明设计银奖"
+      },
       "body": "magnolia",
       "result": "won",
       "projects": [
         "minnan-time-and-light"
       ],
       "image": {
-        "id": "d5446965091a2b12",
-        "width": 2200,
-        "height": 1650
+        "id": "8f1e8ca27d0fda84",
+        "width": 11547,
+        "height": 8660
       },
       "source": [
         "cn-site"
@@ -139,15 +153,22 @@
         "en": "Award of Merit, Experiential Lighting Design",
         "cn": "2026年IES照明大奖体验灯光设计类优秀奖"
       },
+      "displayTitle": {
+        "en": "Minnan Time and Light Experience",
+        "cn": "屿见闽南·时光幻境"
+      },
+      "citation": {
+        "cn": "屿见闽南·时光幻境室内照明设计荣获2026年IES照明大奖体验灯光设计类优秀奖"
+      },
       "body": "ies",
       "result": "won",
       "projects": [
         "minnan-time-and-light"
       ],
       "image": {
-        "id": "d5446965091a2b12",
-        "width": 2200,
-        "height": 1650
+        "id": "8f1e8ca27d0fda84",
+        "width": 11547,
+        "height": 8660
       },
       "source": [
         "cn-site"
@@ -159,6 +180,13 @@
       "name": {
         "en": "Gold, Outdoor Lighting Design, 6th Magnolia Lighting Awards",
         "cn": "第六届白玉兰照明奖室外照明设计金奖"
+      },
+      "displayTitle": {
+        "en": "Bodu: New Vision",
+        "cn": "亳都·新象"
+      },
+      "citation": {
+        "cn": "2026年亳都·新象夜景照明设计荣获第六届白玉兰照明奖室外照明设计金奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -181,6 +209,13 @@
         "en": "Award of Merit, Outdoor Lighting Design",
         "cn": "2026年IES照明大奖户外照明设计类优秀奖"
       },
+      "displayTitle": {
+        "en": "Bodu: New Vision",
+        "cn": "亳都·新象"
+      },
+      "citation": {
+        "cn": "亳都·新象夜景照明设计荣获2026年IES照明大奖户外照明设计类优秀奖"
+      },
       "body": "ies",
       "result": "won",
       "projects": [
@@ -201,6 +236,13 @@
       "name": {
         "en": "Gold, Outdoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室外照明工程设计金奖"
+      },
+      "displayTitle": {
+        "en": "Xirang Hotel: Nightscape",
+        "cn": "息壤酒店夜景"
+      },
+      "citation": {
+        "cn": "2024年息壤酒店夜景照明设计荣获第五届白玉兰照明奖室外照明工程设计金奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -223,6 +265,13 @@
         "en": "Silver, Indoor Lighting Engineering Design, 5th Magnolia Lighting Awards",
         "cn": "第五届白玉兰照明奖室内照明工程设计银奖"
       },
+      "displayTitle": {
+        "en": "Xirang Hotel: Interior",
+        "cn": "息壤酒店室内"
+      },
+      "citation": {
+        "cn": "2024年息壤酒店室内照明设计荣获第五届白玉兰照明奖室内照明工程设计银奖"
+      },
       "body": "magnolia",
       "result": "won",
       "projects": [
@@ -243,6 +292,12 @@
       "name": {
         "en": "Illumination Award for Interior Lighting Design",
         "cn": "照明大奖 · 室内照明设计"
+      },
+      "displayTitle": {
+        "cn": "燕集里"
+      },
+      "citation": {
+        "cn": "燕集里荣获IES奖亚洲国际照明设计奖特别之光"
       },
       "body": "ies",
       "result": "won",
@@ -266,10 +321,16 @@
         "en": "Illumination Award for Outdoor Lighting Design",
         "cn": "照明大奖 · 户外照明设计"
       },
+      "displayTitle": {
+        "cn": "拈花仓（周铁粮仓旧改项目）"
+      },
+      "citation": {
+        "cn": "拈花仓（周铁粮仓旧改项目）荣获IES奖亚洲国际照明设计奖特别之光"
+      },
       "body": "ies",
       "result": "won",
       "projects": [
-        "zhoutie-granary-exterior"
+        "zhoutie-granary-interior"
       ],
       "image": {
         "id": "a40dbf2084d8c995",
@@ -287,6 +348,12 @@
       "name": {
         "en": "Special Light, Asia International Lighting Design Awards",
         "cn": "AALD奖亚洲国际照明设计奖特别之光"
+      },
+      "displayTitle": {
+        "cn": "无锡拈花湾放下客栈"
+      },
+      "citation": {
+        "cn": "2023年无锡拈花湾放下客栈荣获AALD奖亚洲国际照明设计奖特别之光"
       },
       "body": "aald",
       "result": "won",
@@ -309,30 +376,16 @@
         "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)",
         "cn": "照明大奖 · 室内照明设计"
       },
-      "body": "ies",
-      "result": "won",
-      "projects": [
-        "fangxia-hotel"
-      ],
-      "image": {
-        "id": "98543fbe4d031554",
-        "width": 2560,
-        "height": 1631
+      "displayTitle": {
+        "cn": "无锡拈花湾放下客栈"
       },
-      "source": [
-        "drive"
-      ]
-    },
-    {
-      "id": "ies-2023-yunshu-therapy-house",
-      "year": 2023,
-      "name": {
-        "en": "Illumination Award for Interior Lighting Design (Fangxia and Yunshu)",
-        "cn": "照明大奖 · 室内照明设计"
+      "citation": {
+        "cn": "放下客栈和云舒馆荣获IES奖亚洲国际照明设计奖特别之光"
       },
       "body": "ies",
       "result": "won",
       "projects": [
+        "fangxia-hotel",
         "yunshu-therapy-house"
       ],
       "image": {
@@ -350,6 +403,12 @@
       "name": {
         "en": "Second Prize, Beijing Lighting Award",
         "cn": "北京照明奖二等奖"
+      },
+      "displayTitle": {
+        "cn": "园博园城市展园"
+      },
+      "citation": {
+        "cn": "园博园城市展园荣获北京照明奖二等奖"
       },
       "body": "beijing-lighting",
       "result": "won",
@@ -372,6 +431,12 @@
         "en": "Second Prize, 17th CIES Lighting Award",
         "cn": "第十七届中照照明奖二等奖"
       },
+      "displayTitle": {
+        "cn": "溧水区无想国际创业小镇建设工程"
+      },
+      "citation": {
+        "cn": "2022年溧水区无想国际创业小镇建设工程(城隍庙文化街区)夜景照明工程荣获第十七届中照照明奖二等奖"
+      },
       "body": "cies",
       "result": "won",
       "projects": [
@@ -392,6 +457,9 @@
       "name": {
         "en": "2nd Prize of Indoor Lighting Design",
         "cn": "第十七届中照照明奖二等奖"
+      },
+      "citation": {
+        "cn": "2022年尼山会堂室内照明工程荣获第十七届中照照明奖二等奖"
       },
       "body": "cies",
       "result": "won",
@@ -415,6 +483,12 @@
         "en": "1st Prize of Outdoor Lighting Design",
         "cn": "第十七届中照照明奖一等奖"
       },
+      "displayTitle": {
+        "cn": "金陵小城·燕集里"
+      },
+      "citation": {
+        "cn": "2022年金陵小城·燕集里夜景照明工程荣获第十七届中照照明奖一等奖"
+      },
       "body": "cies",
       "result": "won",
       "projects": [
@@ -436,6 +510,12 @@
       "name": {
         "en": "Award of Excellence",
         "cn": "第39届IALD Award of Excellence国际照明设计师协会卓越设计奖"
+      },
+      "displayTitle": {
+        "cn": "观音法界一期观音圣坛"
+      },
+      "citation": {
+        "cn": "2022年观音法界一期观音圣坛室内灯光设计荣获第39届IALD Award of Excellence国际照明设计师协会卓越设计奖"
       },
       "body": "iald",
       "result": "won",
@@ -459,10 +539,16 @@
         "en": "Low Budget Structures",
         "cn": "2022年[d]arc awards“低预算建筑”类别短名单"
       },
+      "displayTitle": {
+        "cn": "拈花仓（周铁粮仓旧改项目）"
+      },
+      "citation": {
+        "cn": "拈花仓入围2022年[d]arc awards“低预算建筑”类别短名单"
+      },
       "body": "darc",
       "result": "shortlisted",
       "projects": [
-        "zhoutie-granary-exterior"
+        "zhoutie-granary-interior"
       ],
       "image": {
         "id": "6a99a069fa177243",
@@ -480,30 +566,16 @@
         "en": "High Budget Places (Fangxia and Yunshu)",
         "cn": "2022年[d]arc awards“高预算场所”类别短名单"
       },
-      "body": "darc",
-      "result": "shortlisted",
-      "projects": [
-        "fangxia-hotel"
-      ],
-      "image": {
-        "id": "1f06e8084c869cbc",
-        "width": 8421,
-        "height": 5617
+      "displayTitle": {
+        "cn": "无锡拈花湾放下客栈"
       },
-      "source": [
-        "en-site"
-      ]
-    },
-    {
-      "id": "darc-2022-yunshu-therapy-house",
-      "year": 2022,
-      "name": {
-        "en": "High Budget Places (Fangxia and Yunshu)",
-        "cn": "2022年[d]arc awards“高预算场所”类别短名单"
+      "citation": {
+        "cn": "放下客栈与云舒馆入围2022年[d]arc awards“高预算场所”类别短名单"
       },
       "body": "darc",
       "result": "shortlisted",
       "projects": [
+        "fangxia-hotel",
         "yunshu-therapy-house"
       ],
       "image": {
@@ -521,6 +593,12 @@
       "name": {
         "en": "Merit Award, 9th Aladdin Magic Lamp Awards",
         "cn": "第九届阿拉丁神灯奖优秀奖"
+      },
+      "displayTitle": {
+        "cn": "汤山·星空餐厅"
+      },
+      "citation": {
+        "cn": "2021年汤山·星空餐厅室内灯光设计荣获第九届阿拉丁神灯奖优秀奖"
       },
       "body": "aladdin",
       "result": "won",
@@ -543,6 +621,13 @@
         "en": "Merit Award, 9th Aladdin Magic Lamp Awards",
         "cn": "第九届阿拉丁神灯奖优秀奖"
       },
+      "displayTitle": {
+        "en": "Manli Lake (Bajie Garden), Kunshan",
+        "cn": "昆山鳗鲤湖（昆山巴解园）"
+      },
+      "citation": {
+        "cn": "2021年昆山鳗鲤湖（昆山巴解园）灯光亮化设计荣获第九届阿拉丁神灯奖优秀奖"
+      },
       "body": "aladdin",
       "result": "won",
       "projects": [],
@@ -561,6 +646,12 @@
       "name": {
         "en": "Silver, Outdoor Engineering Design, Magnolia Lighting Awards",
         "cn": "白玉兰奖室外工程设计银奖"
+      },
+      "displayTitle": {
+        "cn": "金陵小城·燕集里"
+      },
+      "citation": {
+        "cn": "2021年金陵小城·燕集里夜景照明工程荣获白玉兰奖室外工程设计银奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -583,6 +674,9 @@
         "en": "Merit Award, Indoor Engineering Design, Magnolia Lighting Awards",
         "cn": "白玉兰奖室内工程设计优秀奖"
       },
+      "citation": {
+        "cn": "尼山会堂室内照明工程荣获白玉兰奖室内工程设计优秀奖"
+      },
       "body": "magnolia",
       "result": "won",
       "projects": [
@@ -604,6 +698,12 @@
         "en": "Second Prize and Silver, Hotel Space, 13th Lighting Application Design Competition",
         "cn": "第十三届照明应用设计大赛酒店空间二等奖、银奖"
       },
+      "displayTitle": {
+        "cn": "尼山宾舍酒店"
+      },
+      "citation": {
+        "cn": "2021年尼山宾舍酒店室内照明设计荣获第十三届照明应用设计大赛酒店空间二等奖\n2021年尼山宾舍酒店室内照明设计荣获第十三届照明应用设计大赛酒店空间银奖"
+      },
       "body": "clad",
       "result": "won",
       "projects": [
@@ -624,6 +724,12 @@
       "name": {
         "en": "IES Illumination Award of Excellence",
         "cn": "第47届IES奖室内照明卓越奖"
+      },
+      "displayTitle": {
+        "cn": "曲阜尼山儒宫"
+      },
+      "citation": {
+        "cn": "2020年曲阜尼山儒宫室内照明项目获得第47届IES奖室内照明卓越奖"
       },
       "body": "ies",
       "result": "won",
@@ -647,6 +753,12 @@
         "en": "Third Prize, Indoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室内照明工程三等奖"
       },
+      "displayTitle": {
+        "cn": "君康健康体验中心"
+      },
+      "citation": {
+        "cn": "2019年君康健康体验中心获得第九届金手指奖室内照明工程三等奖"
+      },
       "body": "golden-finger",
       "result": "won",
       "projects": [
@@ -668,15 +780,21 @@
         "en": "First Prize, Outdoor Lighting, 9th Golden Finger Awards",
         "cn": "第九届金手指奖室外照明工程一等奖"
       },
+      "displayTitle": {
+        "cn": "河南郑州同盟古镇袁家村"
+      },
+      "citation": {
+        "cn": "2019年河南郑州同盟古镇袁家村夜景照明获得第九届金手指奖室外照明工程一等奖"
+      },
       "body": "golden-finger",
       "result": "won",
       "projects": [
         "yuan-jia-village"
       ],
       "image": {
-        "id": "5755b30eac795dc8",
-        "width": 2560,
-        "height": 1280
+        "id": "3dffb825bcb8e662",
+        "width": 4000,
+        "height": 2000
       },
       "source": [
         "cn-site"
@@ -689,15 +807,21 @@
         "en": "1st Prize of Indoor Lighting Design",
         "cn": "第十四届中照照明工程设计奖一等奖"
       },
+      "displayTitle": {
+        "cn": "曲阜圣境大学堂"
+      },
+      "citation": {
+        "cn": "2019年曲阜圣境大学堂室内照明工程获得第十四届中照照明工程设计奖一等奖"
+      },
       "body": "cies",
       "result": "won",
       "projects": [
         "confucian-palace"
       ],
       "image": {
-        "id": "ee08c0125cca94a9",
-        "width": 2560,
-        "height": 1629
+        "id": "a3694a35d640fcf7",
+        "width": 5088,
+        "height": 3239
       },
       "source": [
         "en-site",
@@ -710,6 +834,12 @@
       "name": {
         "en": "Bronze, Public Space, National Final, 10th China Lighting Application Design Competition",
         "cn": "第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
+      },
+      "displayTitle": {
+        "cn": "无锡灵山梵宫"
+      },
+      "citation": {
+        "cn": "2018年无锡灵山梵宫项目获得第十届中国照明应用设计大赛全国总决赛公共空间铜奖"
       },
       "body": "clad",
       "result": "won",
@@ -731,6 +861,12 @@
       "name": {
         "en": "2nd Prize of Outdoor Lighting",
         "cn": "白玉兰奖室外照明工程设计二等奖"
+      },
+      "displayTitle": {
+        "cn": "无锡灵山小镇拈花湾"
+      },
+      "citation": {
+        "cn": "2018年无锡灵山小镇拈花湾夜景照明设计项目获得白玉兰奖室外照明工程设计二等奖"
       },
       "body": "magnolia",
       "result": "won",
@@ -754,6 +890,12 @@
         "en": "Merit Award, 9th China Lighting Application Design Competition",
         "cn": "第九届中国照明应用设计大赛佳作奖"
       },
+      "displayTitle": {
+        "cn": "杭州勾山国际"
+      },
+      "citation": {
+        "cn": "2017年杭州勾山国际项目获得第九届中国照明应用设计大赛佳作奖"
+      },
       "body": "clad",
       "result": "won",
       "projects": [
@@ -774,6 +916,12 @@
       "name": {
         "en": "1st Prize of Indoor Lighting Design",
         "cn": "中照奖室内一等奖"
+      },
+      "displayTitle": {
+        "cn": "南京牛首山佛顶宫"
+      },
+      "citation": {
+        "cn": "2017年南京牛首山佛顶宫项目获得中照奖室内一等奖"
       },
       "body": "cies",
       "result": "won",
@@ -797,6 +945,12 @@
         "en": "Bronze of Lighting Design",
         "cn": "铜奖"
       },
+      "displayTitle": {
+        "cn": "无锡拈花湾禅意小镇"
+      },
+      "citation": {
+        "cn": "2017年无锡拈花湾禅意小镇夜景照明获得亚洲照明设计奖铜奖"
+      },
       "body": "aald",
       "result": "won",
       "projects": [
@@ -806,6 +960,13 @@
         "id": "318f8019e4240a13",
         "width": 4240,
         "height": 2610
+      },
+      "displayImage": {
+        "cn": {
+          "id": "7dea003c35b64668",
+          "width": 2448,
+          "height": 1624
+        }
       },
       "source": [
         "en-site",
@@ -818,6 +979,12 @@
       "name": {
         "en": "Bronze, Asia Lighting Design Awards",
         "cn": "亚洲照明设计奖铜奖"
+      },
+      "displayTitle": {
+        "cn": "无锡拈花湾波罗蜜多酒店"
+      },
+      "citation": {
+        "cn": "2016年无锡拈花湾波罗蜜多酒店室内设计获得亚洲照明设计奖铜奖"
       },
       "body": "aald",
       "result": "won",
@@ -840,15 +1007,21 @@
         "en": "Merit Award, China Green Lighting Project",
         "cn": "中国绿色照明工程优秀奖"
       },
+      "displayTitle": {
+        "cn": "无锡五印坛城"
+      },
+      "citation": {
+        "cn": "2014年无锡五印坛城室内照明工程获得中国绿色照明工程优秀奖"
+      },
       "body": "green-lighting",
       "result": "won",
       "projects": [
         "five-seal-mandala"
       ],
       "image": {
-        "id": "2db4a6eea2f96dc3",
-        "width": 600,
-        "height": 500
+        "id": "251668dc028d9612",
+        "width": 2385,
+        "height": 1591
       },
       "source": [
         "cn-site"
@@ -860,6 +1033,12 @@
       "name": {
         "en": "Merit Award, 6th China Lighting Application Design Competition",
         "cn": "“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
+      },
+      "displayTitle": {
+        "cn": "谷水湾售楼处"
+      },
+      "citation": {
+        "cn": "2014年谷水湾售楼处室内照明设计获得“昭信·照明周刊奖”第六届中国照明应用设计大赛优胜奖"
       },
       "body": "clad",
       "result": "won",
@@ -882,15 +1061,21 @@
         "en": "2nd Prize of Indoor Lighting Design",
         "cn": "中照奖室内二等奖"
       },
+      "displayTitle": {
+        "cn": "苏州王小慧艺术馆"
+      },
+      "citation": {
+        "cn": "2014年苏州王小慧艺术馆获得中照奖室内二等奖"
+      },
       "body": "cies",
       "result": "won",
       "projects": [
         "wang-xiaohui-art-museum"
       ],
       "image": {
-        "id": "c114df22120e0d18",
+        "id": "43b19cd606dfb939",
         "width": 1600,
-        "height": 1066
+        "height": 1200
       },
       "source": [
         "en-site",
@@ -904,15 +1089,21 @@
         "en": "1st Prize of Indoor Lighting Design",
         "cn": "中照奖室内一等奖"
       },
+      "displayTitle": {
+        "cn": "无锡五印坛城项目"
+      },
+      "citation": {
+        "cn": "2013年无锡五印坛城项目获得中照奖室内一等奖"
+      },
       "body": "cies",
       "result": "won",
       "projects": [
         "five-seal-mandala"
       ],
       "image": {
-        "id": "864653603694d69f",
-        "width": 1600,
-        "height": 1200
+        "id": "1fdc131f0ae74f95",
+        "width": 2756,
+        "height": 2068
       },
       "source": [
         "en-site",
@@ -925,6 +1116,12 @@
       "name": {
         "en": "1st Prize of Indoor Lighting Design",
         "cn": "中国照明学会主办的中照奖室内照明设计一等奖"
+      },
+      "displayTitle": {
+        "cn": "无锡灵山梵宫项目"
+      },
+      "citation": {
+        "cn": "2009年无锡灵山梵宫项目获得中国照明学会主办的中照奖室内照明设计一等奖"
       },
       "body": "cies",
       "result": "won",

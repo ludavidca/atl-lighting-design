@@ -2,7 +2,12 @@ import { awards, categories, order, type Image } from '../../../../shared/schema
 import type { Locale } from '../../../../shared/schema/locales'
 import { photoFolder } from '../../../../shared/schema/photos'
 import type { PhotoSources } from '../../../../app/composables/photos'
-import { projectIndex, projectPage, summary } from '../../../../app/composables/useProjects'
+import {
+  gridOrder,
+  projectIndex,
+  projectPage,
+  summary,
+} from '../../../../app/composables/useProjects'
 import { publicRecord } from '../../../../app/composables/usePublicContent'
 import type { ProjectFile } from './draft'
 
@@ -47,7 +52,7 @@ function previewSite(files: Record<string, string>) {
 
 export function previewList(files: Record<string, string>) {
   const { ordered } = previewSite(files)
-  return ordered.map(summary)
+  return gridOrder(ordered.map(summary), null)
 }
 
 export function previewProject(files: Record<string, string>, slug: string) {

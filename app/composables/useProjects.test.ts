@@ -11,6 +11,8 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
+  gridOrder,
+  summary,
   chineseToCome,
   plainClick,
   returnsByHistory,
@@ -169,6 +171,28 @@ describe('tile layout', () => {
     expect(tileSizes(8).slice(5)).toEqual(['big', 'wide', 'wide'])
   })
 
+  describe('grid order', () => {
+    const tiles = (rendered: string[], category = 'arts') =>
+      'abcdefghij'.split('').map((slug) => ({ slug, category, rendering: rendered.includes(slug) }))
+
+    it('keeps a rendering off a large tile by swapping it with the first small photo from four tiles before it', () => {
+      expect(slugs(gridOrder(tiles(['f']), null))).toEqual('afcdebghij'.split(''))
+      expect(slugs(gridOrder(tiles(['a', 'b']), null))).toEqual('cbadefghij'.split(''))
+      expect(slugs(gridOrder(tiles(['c']), null))).toEqual('abcdefghij'.split(''))
+    })
+
+    it('arranges a category on its own', () => {
+      const list = [...tiles(['a']), project('other', 2020, 'hospitality')]
+      expect(slugs(gridOrder(list, 'arts'))).toEqual('bacdefghij'.split(''))
+    })
+
+    it('still knows a rendering once the project is summarised for the list', () => {
+      const base = projectRule.parse(han)
+      const list = tiles(['a']).map((tile) => summary({ ...base, ...tile }))
+      expect(slugs(gridOrder(list, null)).slice(0, 2)).toEqual(['b', 'a'])
+    })
+  })
+
   it('marks the tiles that touch the left edge of the screen', () => {
     const left = (count: number) => tileEdges(count).flatMap((edge, i) => (edge ? [i] : []))
     expect(left(10)).toEqual([0, 6, 8])
@@ -215,49 +239,85 @@ describe('category button', () => {
 })
 
 describe('awards on a project', () => {
+  const first = {
+    id: 'one',
+    year: 2019,
+    name: name('First Prize'),
+    body: 'cies',
+    result: 'shortlisted' as const,
+    projects: ['p'],
+  }
+  const second = {
+    id: 'two',
+    year: 2020,
+    name: name('IES Award'),
+    body: 'ies',
+    result: 'won' as const,
+    projects: ['p'],
+  }
   const awards = {
     bodies: [
       { id: 'ies', name: name('IES'), international: true },
       { id: 'cies', name: name('CIES'), international: false },
     ],
     awards: [
-      {
-        id: 'one',
-        year: 2019,
-        name: name('First Prize'),
-        body: 'cies',
-        result: 'won' as const,
-        projects: ['p'],
-      },
-      {
-        id: 'two',
-        year: 2020,
-        name: name('IES Award'),
-        body: 'ies',
-        result: 'won' as const,
-        projects: ['p'],
-      },
-      {
-        id: 'other',
-        year: 2021,
-        name: name('Other'),
-        body: 'ies',
-        result: 'won' as const,
-        projects: [],
-      },
+      first,
+      second,
+      { ...second, id: 'other', year: 2021, name: name('Other'), projects: [] },
     ],
   }
 
-  it('lists the project’s awards newest first, naming the body unless the award already does', () => {
+  it('lists the project’s awards newest first, naming the body unless the award already does, and marks a shortlisting', () => {
     expect(projectAwards(awards, 'p', 'en')).toEqual([
-      { id: 'two', name: 'IES Award', note: '2020' },
-      { id: 'one', name: 'First Prize', note: 'CIES · 2019' },
+      { id: 'two', name: 'IES Award', note: '2020', shortlisted: false },
+      { id: 'one', name: 'First Prize', note: 'CIES · 2019', shortlisted: true },
     ])
     expect(projectAwards(awards, 'q', 'en')).toEqual([])
   })
 
   it('shows only the year, with its unit, in Chinese', () => {
     expect(projectAwards(awards, 'p', 'cn').map((line) => line.note)).toEqual(['2020年', '2019年'])
+  })
+
+  it('T009-6 shows an award shared by two projects on both their pages', () => {
+    const shared = {
+      ...awards,
+      awards: [{ ...second, id: 'shared', projects: ['p', 'q'] }],
+    }
+    expect(projectAwards(shared, 'p', 'en').map((line) => line.id)).toEqual(['shared'])
+    expect(projectAwards(shared, 'q', 'en').map((line) => line.id)).toEqual(['shared'])
+  })
+
+  it('takes the Chinese prize from the award’s own sentence, dated by the sentence, else by the award', () => {
+    const cited = {
+      ...awards,
+      awards: [
+        { ...second, id: 'won', citation: { cn: '燕集里荣获IES奖特别之光' } },
+        {
+          ...first,
+          id: 'two-lines',
+          citation: { cn: '2021年宾舍获得二等奖\n2021年宾舍获得银奖' },
+        },
+        { ...first, id: 'listed', citation: { cn: '拈花仓入围2019年[d]arc短名单' } },
+      ],
+    }
+    expect(
+      projectAwards(cited, 'p', 'cn').map(({ name, note, shortlisted }) => [
+        name,
+        note,
+        shortlisted,
+      ]),
+    ).toEqual([
+      ['二等奖', '2021年', false],
+      ['银奖', '2021年', false],
+      ['IES奖特别之光', '2020年', false],
+      ['入围2019年[d]arc短名单', '2019年', false],
+    ])
+    expect(projectAwards(cited, 'p', 'en').map(({ name }) => name)).toEqual([
+      'IES Award',
+      'First Prize',
+      'First Prize',
+    ])
   })
 
   it('builds a project page with its neighbours, category name and awards in both languages', () => {
