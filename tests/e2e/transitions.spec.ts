@@ -282,6 +282,22 @@ test.describe('page changes', () => {
         await expect(page.locator('.site')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)')
       })
 
+  test('on a slow connection the language switch fades the words out only once', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'the language switch sits in the phone menu')
+    await open(page, '/news')
+    await page.route('**/_i18n/**/cn/messages.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await route.continue()
+    })
+    const list = await recordMotion(page, () => switchLanguage(page))
+    expect(find(list, 'div.site', 'color').map((m) => m.to)).toEqual([
+      'rgba(0, 0, 0, 0)',
+      'rgb(236, 232, 225)',
+    ])
+  })
+
   for (const order of ['switch first', 'link first'] as const)
     test(`on a slow connection, a page link and a language switch (${order}) end on the last one, fully shown`, async ({
       page,
