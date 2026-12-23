@@ -71,7 +71,7 @@ async function problems(
   return validateContent(next, { photos: known }).errors
 }
 
-export const EDITOR_NAME = 'ATL editor'
+const EDITOR_NAME = 'ATL editor'
 
 function message(paths: string[]) {
   const shown = paths.slice(0, 3).join(', ')

@@ -296,7 +296,7 @@ async function publishDraft() {
   if (result.outcome === 'published' || result.outcome === 'unchanged') await settle(api, sent)
 }
 
-export type Restored =
+type Restored =
   | { kind: 'restoring' }
   | { kind: 'newer' }
   | { kind: 'refused' }
@@ -319,7 +319,7 @@ async function restoreVersion(prepared: Draft): Promise<Restored> {
   publishing.value = { kind: 'idle' }
   if (result.outcome === 'unreachable') return { kind: 'unreachable', message: result.message }
   if (result.outcome === 'invalid') return { kind: 'refused' }
-  void load()
+  await load()
   return { kind: 'newer' }
 }
 
