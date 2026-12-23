@@ -19,6 +19,10 @@ export function restoreDraft(now: ContentSnapshot, then: ContentSnapshot): Draft
   }
 }
 
+export function landedIn(restored: Draft, now: ContentSnapshot): boolean {
+  return changes(restored).every(({ path, text }) => (now.files[path]?.text ?? null) === text)
+}
+
 export function summarise(draft: Draft): RestoreSummary {
   const summary: RestoreSummary = { back: [], revert: [], gone: [] }
   for (const { path, version, text } of changes(draft)) {

@@ -137,6 +137,28 @@ describe('publish', () => {
     expect(fake.commits).toHaveLength(1)
   })
 
+  it('a restore prepared while main is at a code commit is checked against that commit', async () => {
+    const { fake, change, run } = setup()
+    const prepared = fake.codeCommit()
+    const restore = [change(PROJECT, edited({ hidden: true }))]
+    fake.codeCommit()
+    expect(await run(restore, allPhotosReady, prepared)).toMatchObject({ outcome: 'published' })
+
+    const { commit: head } = await fake.repo.read()
+    expect(await run(restore, allPhotosReady, prepared)).toEqual({
+      outcome: 'unchanged',
+      commit: head,
+    })
+
+    const again = fake.codeCommit()
+    fake.editElsewhere('categories.json', '[]')
+    expect(await run([change(PROJECT, edited({ year: 2020 }))], allPhotosReady, again)).toEqual({
+      outcome: 'changed-elsewhere',
+      files: ['categories.json'],
+    })
+    expect(fake.commits).toHaveLength(1)
+  })
+
   it('publishing the same draft twice, or retrying after a GitHub failure, makes one commit', async () => {
     const { fake, change, run } = setup()
     const draft = [change(PROJECT, edited({ year: 2023, hidden: true }))]

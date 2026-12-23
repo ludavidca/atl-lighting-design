@@ -2,11 +2,22 @@
 # firebase-tools sets a callable's invoker only when it creates the function, not on update.
 set -euo pipefail
 project="$1"
+source_dir="${FUNCTIONS_SRC:-functions/src}"
 
+ours=$(grep -rhoE 'export const \w+ = (editorCall|onCall)\(' "$source_dir" | cut -d' ' -f3 | tr '[:upper:]' '[:lower:]')
 services=$(gcloud functions list --project "$project" --format=json |
-  jq -r '.[] | select(.labels["deployment-callable"] == "true") | .serviceConfig.service // empty')
+  jq -r --arg ours "$ours" '($ours | split("\n")) as $names | .[]
+    | select(.labels["deployment-callable"] == "true")
+    | select((.name | split("/") | last | ascii_downcase) as $n | $names | index($n))
+    | .serviceConfig.service // empty')
+
+warn() {
+  echo "::error::$1"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '### Editor functions\n%s\n' "$1" >>"$GITHUB_STEP_SUMMARY"; fi
+}
+
 if [ -z "$services" ]; then
-  echo "::error::No callable functions found in $project"
+  warn "None of this repository's callable functions were found in $project."
   exit 1
 fi
 
@@ -28,7 +39,7 @@ for service in $services; do
 done
 
 if [ "${#missing[@]}" -gt 0 ]; then
-  echo "::error::The deploy account cannot let browsers call these functions, so the editor cannot reach them. A project owner must run once:"
-  printf '  %s\n' "${missing[@]}"
+  warn "The website is live, but the editor cannot reach these functions until a project owner runs once:
+$(printf '    %s\n' "${missing[@]}")"
   exit 1
 fi

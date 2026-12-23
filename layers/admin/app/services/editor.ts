@@ -20,7 +20,7 @@ import { previewImages, type PreviewInput, type PreviewPage } from '../logic/pre
 import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
 import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
-import { restoreDraft } from '../logic/restore'
+import { landedIn, restoreDraft } from '../logic/restore'
 import {
   isPending,
   photoId,
@@ -312,16 +312,24 @@ type Restored =
   | { kind: 'refused' }
   | { kind: 'unreachable'; message: Text }
 
+const currentDraft = (): Draft | undefined => draft.value
+
 export type PreparedRestore = { draft: Draft; discards: Draft }
 
 async function restoreVersion({ draft: restored, discards }: PreparedRestore): Promise<Restored> {
   const api = services.value
   if (!api || !draft.value || publishing.value.kind === 'sending')
     return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
-  const result = await send(api, { base: restored.base.commit, changes: changes(restored) })
+  let result = await send(api, { base: restored.base.commit, changes: changes(restored) })
+  if (result.outcome === 'unreachable') {
+    const now = await api.loadContent().catch(() => undefined)
+    if (now && landedIn(restored, now)) result = { outcome: 'published', commit: now.commit }
+  }
+  const current = currentDraft()
+  if (!current) return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
   if (result.outcome === 'published' || result.outcome === 'unchanged') {
     publishing.value = afterPublish(result)
-    draft.value = keepLaterEdits(discards, draft.value, draft.value.base)
+    draft.value = keepLaterEdits(discards, current, current.base)
     await settle(api, discards)
     return { kind: 'restoring' }
   }

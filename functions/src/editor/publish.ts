@@ -107,12 +107,14 @@ export async function publish(
   photoReady: PhotoReady,
   request: PublishRequest,
 ): Promise<PublishResult> {
-  let base: ContentSnapshot | 'unknown' | undefined
+  let base: ContentSnapshot | undefined
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const snapshot = await repo.read()
     if (request.base !== undefined && request.base !== snapshot.commit) {
-      base ??= await loadVersion(repo, request.base)
-      if (base === 'unknown') throw refuse('invalid-argument', 'invalid-request')
+      if (base === undefined) {
+        if (!(await repo.onMain(request.base))) throw refuse('invalid-argument', 'invalid-request')
+        base = await repo.read(request.base)
+      }
       const moved = changedPaths(base, snapshot)
       if (moved.length > 0)
         return alreadyApplied(base, snapshot, request)

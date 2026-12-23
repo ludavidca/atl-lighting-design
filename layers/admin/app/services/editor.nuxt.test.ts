@@ -258,6 +258,34 @@ describe('the editor', () => {
     expect(findProject(draftOf(editor), 'lakeside-office')?.title.en).toBe('Typed while sending')
   })
 
+  const restoreOf = (editor: Editor) => ({
+    draft: updateProject(startDraft(snapshot('a'.repeat(40))), 'bodu-east-lane', (item) =>
+      setText(item, 'title', 'en', 'Old name'),
+    ),
+    discards: draftOf(editor),
+  })
+
+  it('a restore whose reply was lost but which reached the website counts as sent', async () => {
+    let live = snapshot('a'.repeat(40))
+    const editor = await editorWith({
+      publish: () => Promise.reject(new Error('timeout')),
+      loadContent: () => Promise.resolve(live),
+    })
+    const prepared = restoreOf(editor)
+    live = { ...draftSnapshot(prepared.draft), commit: 'd'.repeat(40) }
+    expect(await editor.restore(prepared)).toEqual({ kind: 'restoring' })
+  })
+
+  it('signing out while a restore is sending ends it quietly', async () => {
+    const result = later<PublishResult>()
+    const editor = await editorWith({ publish: () => result.promise })
+    const restoring = editor.restore(restoreOf(editor))
+    await editor.signOut()
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await expect(restoring).resolves.toMatchObject({ kind: 'unreachable' })
+    expect(editor.draft.value).toBeUndefined()
+  })
+
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {
     const first = later<'live'>()
     const commits = ['b'.repeat(40), 'c'.repeat(40)]

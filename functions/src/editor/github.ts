@@ -18,11 +18,19 @@ type CommitResult = { kind: 'committed'; commit: string } | { kind: 'moved' }
 export interface Repo {
   read(commit?: string): Promise<ContentSnapshot>
   history(): Promise<Version[]>
+  onMain(commit: string): Promise<boolean>
   commit(change: Commit): Promise<CommitResult>
   runs(): Promise<Run[]>
 }
 
-export class GithubError extends Error {}
+export class GithubError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message)
+  }
+}
 
 const BRANCH = 'main'
 const FOLDER = 'content'
@@ -99,7 +107,8 @@ export function github({
     } catch {
       throw new GithubError('GitHub could not be reached')
     }
-    if (!response.ok) throw new GithubError(`GitHub answered ${String(response.status)}`)
+    if (!response.ok)
+      throw new GithubError(`GitHub answered ${String(response.status)}`, response.status)
     return (await response.json()) as T
   }
 
@@ -179,6 +188,19 @@ export function github({
         at: commit.committer.date,
         message: commit.message.split('\n')[0] ?? '',
       }))
+    },
+
+    async onMain(commit) {
+      try {
+        const { status } = await call<{ status: string }>(
+          `/repos/${repository}/compare/${commit}...${BRANCH}`,
+        )
+        return status === 'ahead' || status === 'identical'
+      } catch (error) {
+        if (error instanceof GithubError && (error.status === 404 || error.status === 422))
+          return false
+        throw error
+      }
     },
 
     async runs() {

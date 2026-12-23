@@ -33,6 +33,7 @@ export function fakeGithub(start: Record<string, string>) {
       })
     },
     history: () => Promise.resolve(versions),
+    onMain: (commit) => Promise.resolve(snapshots.has(commit)),
     commit: (change) => {
       if (failures > 0) {
         failures--
@@ -56,6 +57,11 @@ export function fakeGithub(start: Record<string, string>) {
     version: (path: string) => blob(files.get(path) ?? ''),
     failNextCommit: () => {
       failures++
+    },
+    codeCommit: () => {
+      head = blob(`code ${String(snapshots.size)}`)
+      snapshots.set(head, new Map(files))
+      return head
     },
     editElsewhere: (path: string, text: string) => {
       files.set(path, text)
@@ -119,6 +125,12 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
               commit: { message, committer: { date: at } },
             })),
           )
+        }
+        const compare = /\/compare\/([^.]+)\.\.\./.exec(request.url ?? '')
+        if (compare) {
+          if (compare[1] && (await repo.onMain(compare[1]))) return reply({ status: 'ahead' })
+          response.statusCode = 404
+          return reply({})
         }
         if (request.url?.includes('/actions/')) {
           const runs = await repo.runs()

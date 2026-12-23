@@ -91,3 +91,4 @@ jobs:
           done
           exit 1
       - run: scripts/deploy/public-callables.sh "${{ steps.project.outputs.id }}"
+        continue-on-error: true

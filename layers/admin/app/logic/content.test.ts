@@ -57,7 +57,7 @@ import {
   bioText,
   updatePage,
 } from './pages'
-import { fromEditor, restoreDraft, summarise } from './restore'
+import { fromEditor, landedIn, restoreDraft, summarise } from './restore'
 import { fieldProblems, problemFor, problems } from './publishing'
 
 const fixture = readContent('tests/fixtures/content')
@@ -433,6 +433,17 @@ describe('restore', () => {
       revert: ['pages/site.json'],
       gone: ['news/new.json'],
     })
+  })
+
+  it('tells whether a restore has reached the website', () => {
+    const draft = restoreDraft(now, then)
+    const landed = snapshot('c', {
+      'pages/site.json': '{\n  "v": 1\n}\n',
+      'news/old.json': '{\n  "v": 1\n}\n',
+      'offices.json': '[]\n',
+    })
+    expect(landedIn(draft, landed)).toBe(true)
+    expect(landedIn(draft, now)).toBe(false)
   })
 
   it('tells editor publishes from other commits', () => {
