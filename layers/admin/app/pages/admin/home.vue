@@ -291,6 +291,7 @@ function addFigure() {
       <section id="h-designer" class="sec">
         <header>
           <h2>{{ w('designer') }}</h2>
+          <p>{{ w('biographyHelp') }}</p>
         </header>
         <BilingualField
           id="designer-name"
@@ -317,7 +318,6 @@ function addFigure() {
           :problems="sides('designer.bio')"
           @update="(side: Side, value: string) => change((page) => setBio(page, side, value))"
         />
-        <p class="note soft">{{ w('biographyHelp') }}</p>
         <SinglePhoto
           :label="w('photo')"
           :photo="home.designer.photo"
@@ -360,7 +360,7 @@ function addFigure() {
           @remove="(index) => changePositions((list) => removeAt(list, index), editor.remove)"
         >
           <template #default="{ item, index }">
-            <div class="figure-row">
+            <div class="pair">
               <PlainField
                 :id="`position-${index}`"
                 :label="w('organisation')"
