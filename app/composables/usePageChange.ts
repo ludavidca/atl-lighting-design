@@ -15,6 +15,7 @@ const RELANG_AFTER = 340
 const CLICK_AGE = 1000
 const WAIT_CAP = 2000
 const ABANDON = 1000
+const STALLED = 8000
 
 const kindOf = (path: string) => {
   const [section = '', slug] = pathWithoutLocale(path).split('/').filter(Boolean)
@@ -124,12 +125,22 @@ export function usePageChange() {
     headStart = { path: link.pathname }
     clearTimeout(abandon)
     abandon = setTimeout(() => {
-      if (!event.defaultPrevented) dropHeadStart()
+      if (event.defaultPrevented) abandon = setTimeout(giveBack, STALLED - ABANDON)
+      else dropHeadStart()
     }, ABANDON)
   }
   function dropHeadStart() {
     headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang')
+  }
+  function giveBack() {
+    headStart = undefined
+    root().classList.remove('leaving', 'relang')
+    timers.push(
+      setTimeout(() => {
+        if (!headStart) root().classList.remove('relanging')
+      }, RELANG_AFTER),
+    )
   }
   const clearTimers = () => {
     timers.forEach(clearTimeout)
@@ -172,8 +183,6 @@ export function usePageChange() {
     })
   }
   function fadeOf(selector: string) {
-    clearTimeout(abandon)
-    headStart = undefined
     const fades = (document.querySelector(selector)?.getAnimations() ?? []).filter(
       (a) => a.playState === 'running',
     )
@@ -268,7 +277,6 @@ export function usePageChange() {
     })
     plans.set(to, plan)
     if (from.matched.length) listTops.set(from.path, window.scrollY)
-    if (headStart && samePage(headStart.path, to.path)) clearTimeout(abandon)
     if (plan === 'keep' || plan === 'list') to.meta.scrollToTop = false
   })
 
@@ -303,6 +311,8 @@ export function usePageChange() {
   async function motionGuard(to: RouteLocationNormalized, from: RouteLocationNormalized) {
     const came = arrival
     arrival = 'click'
+    clearTimeout(abandon)
+    headStart = undefined
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
       if (from.matched.length) restore()
       return
@@ -327,7 +337,7 @@ export function usePageChange() {
   const stopScroll = router.afterEach((to, _from, failure) => {
     inFlight.delete(to)
     if (failure) {
-      if (!inFlight.size) restore()
+      if (!inFlight.size && (!headStart || samePage(headStart.path, to.path))) restore()
       return
     }
     land(to)
