@@ -6,12 +6,22 @@ import {
   QUERY_TABLE,
   RESERVED_SLUGS_FILE,
   builtPages,
+  contentPages,
   loadRedirectFiles,
 } from './redirect-files.ts'
-import { reservedSlugs, withFallbacks, withRedirects } from './lib/redirects.ts'
+import { reservedSlugs, unknownTargets, withFallbacks, withRedirects } from './lib/redirects.ts'
 
 const { values } = parseArgs({ options: { built: { type: 'boolean', default: false } } })
-const { plan: wanted, config } = loadRedirectFiles()
+const { plan: wanted, config, table } = loadRedirectFiles()
+const unknown = unknownTargets(
+  wanted,
+  { redirects: config.hosting.redirects ?? [], queries: table },
+  contentPages(),
+)
+if (unknown.length) {
+  console.error(`No project or story has ever been at ${unknown.join(', ')}`)
+  process.exit(1)
+}
 const { plan, missing } = values.built
   ? withFallbacks(wanted, builtPages('.output/public'))
   : { plan: wanted, missing: [] }

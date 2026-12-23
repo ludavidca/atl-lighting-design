@@ -17,6 +17,15 @@ export const loadRedirectFiles = () => ({
   reserved: RESERVED_SLUGS,
 })
 
+export const contentPages = () =>
+  new Set(
+    ['projects', 'news'].flatMap((folder) =>
+      readdirSync(`content/${folder}`)
+        .filter((name) => name.endsWith('.json'))
+        .flatMap((name) => ['', '/cn'].map((locale) => `${locale}/${folder}/${name.slice(0, -5)}`)),
+    ),
+  )
+
 export const builtPages = (output: string) =>
   new Set(
     readdirSync(output, { recursive: true, encoding: 'utf8' }).flatMap(

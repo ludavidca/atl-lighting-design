@@ -12,7 +12,7 @@
     "typecheck": "nuxt typecheck && tsc -p tsconfig.tools.json && npm --prefix functions run typecheck",
     "test": "vitest run --project unit --project nuxt --coverage",
     "test:e2e": "playwright install chromium webkit && playwright test",
-    "smoke": "npm run redirects -- --built && npm --prefix functions run build && firebase emulators:exec --config ${ATL_FIREBASE_CONFIG:-firebase.json} --only functions,hosting --project demo-atl-lighting-design \"playwright test -c scripts/deploy/smoke.config.ts\"",
+    "smoke": "bash scripts/smoke.sh",
     "check:output": "node scripts/check-output.ts",
     "redirects": "node scripts/redirects.ts",
     "validate": "node scripts/validate-content.ts",

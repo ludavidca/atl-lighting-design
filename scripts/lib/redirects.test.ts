@@ -8,6 +8,7 @@ import {
   oldAddresses,
   planRedirects,
   reservedSlugs,
+  unknownTargets,
   withFallbacks,
   withRedirects,
 } from './redirects.ts'
@@ -68,6 +69,20 @@ describe('T011-5 old addresses land on the new pages', () => {
     ).toThrow('/x.php')
     for (const to of ['https://elsewhere.test/', '//elsewhere.test/', 'news'])
       expect(oldAddresses.safeParse([{ from: 'https://old.test/x', to }]).success).toBe(false)
+  })
+
+  it('refuses an old address that Firebase would read as a pattern', () => {
+    for (const path of ['*', 'news/*', '{a,b}', '(x)', '!x', '[x]'])
+      expect(oldAddresses.safeParse([{ from: `https://old.test/${path}`, to: '/' }]).success).toBe(
+        false,
+      )
+  })
+
+  it('refuses a new target that was never a page, but not one deleted since', () => {
+    const none = { redirects: [], queries: {} }
+    const content = new Set(['/cn/projects/guanyin-altar'])
+    expect(unknownTargets(plan, none, content)).toEqual(['/cn/projects/han-museum'])
+    expect(unknownTargets(plan, plan, new Set())).toEqual([])
   })
 
   it('sends old addresses of a hidden or deleted page to its list, and names any other missing page', () => {

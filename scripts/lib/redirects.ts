@@ -1,10 +1,17 @@
 import { z } from 'zod'
 import type { QueryPage, QueryTable } from '../../functions/src/redirects/find.ts'
 
+const GLOB = /[*!()[\]]|%7[BD]/i
+
 export const oldAddresses = z
   .array(
     z.strictObject({
-      from: z.url({ protocol: /^https?$/ }),
+      from: z
+        .url({ protocol: /^https?$/ })
+        .refine(
+          (from) => !GLOB.test(new URL(from).pathname),
+          'has a character Firebase reads as a pattern',
+        ),
       to: z.string().regex(/^\/(?!\/)\S*$/),
     }),
   )
@@ -106,20 +113,33 @@ export function withFallbacks(plan: RedirectPlan, pages: ReadonlySet<string>) {
   return { plan: resolved, missing: [...missing] }
 }
 
-export function findRedirectProblems(plan: RedirectPlan, pages: ReadonlySet<string>): string[] {
-  const sources = [...plan.redirects.map(pathOf), ...Object.keys(plan.queries)]
-  const destinations = [
-    ...plan.redirects.map(({ destination }) => destination),
-    ...Object.values(plan.queries).flatMap(({ pages, otherwise }) => [
+function destinations({ redirects, queries }: RedirectPlan): string[] {
+  const all = [
+    ...redirects.map(({ destination }) => destination),
+    ...Object.values(queries).flatMap(({ pages, otherwise }) => [
       ...Object.values(pages),
       ...(otherwise ? [otherwise] : []),
     ]),
   ]
+  return [...new Set(all)]
+}
+
+export function unknownTargets(
+  plan: RedirectPlan,
+  written: RedirectPlan,
+  content: ReadonlySet<string>,
+): string[] {
+  const before = new Set(destinations(written))
+  return destinations(plan).filter((to) => ITEM.test(to) && !content.has(to) && !before.has(to))
+}
+
+export function findRedirectProblems(plan: RedirectPlan, pages: ReadonlySet<string>): string[] {
+  const sources = [...plan.redirects.map(pathOf), ...Object.keys(plan.queries)]
   return [
     ...sources
       .filter((path) => pages.has(path))
       .map((path) => `${path} redirects away from a page`),
-    ...[...new Set(destinations)]
+    ...destinations(plan)
       .filter((to) => !pages.has(to.replace(/[?#].*$/, '')))
       .map((to) => `a redirect leads to ${to}, which was not built`),
   ]
