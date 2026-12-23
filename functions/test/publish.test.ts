@@ -3,7 +3,13 @@ import { publishRequest } from '../../shared/schema/publish.ts'
 import { readContent } from '../../scripts/lib/content-files.ts'
 import { rateLimit, requireEditor } from '../src/editor/access.ts'
 import { github, type Run } from '../src/editor/github.ts'
-import { deployStatus, markLive, publish, type PhotoReady } from '../src/editor/publish.ts'
+import {
+  deployStatus,
+  loadVersion,
+  markLive,
+  publish,
+  type PhotoReady,
+} from '../src/editor/publish.ts'
 import { fakeGithub } from './fake-github.ts'
 
 const content = readContent('tests/fixtures/content')
@@ -202,6 +208,20 @@ describe('earlier versions', () => {
     expect((await repo.read(first.commit)).files['pages/site.json'].text).toBe('one')
     expect((await repo.read()).files['pages/site.json'].text).toBe('two')
     server.close()
+  })
+})
+
+describe('loading a version', () => {
+  it('reads main, or a commit from the version list, and refuses any other ID', async () => {
+    const fake = fakeGithub(start)
+    const { commit } = await fake.repo.read()
+    fake.editElsewhere('categories.json', '[]')
+
+    expect(await loadVersion(fake.repo)).toMatchObject({
+      files: { 'categories.json': { text: '[]' } },
+    })
+    expect((await loadVersion(fake.repo, commit)) !== 'unknown').toBe(true)
+    expect(await loadVersion(fake.repo, fake.version('categories.json'))).toBe('unknown')
   })
 })
 
