@@ -252,14 +252,18 @@ function undo() {
   removal.value = undefined
 }
 
+let polling = 0
+
 async function pollStatus() {
   const api = services.value
+  const run = ++polling
   let failures = 0
-  while (api && isWaiting(publishing.value)) {
+  while (api && run === polling && isWaiting(publishing.value)) {
     const { commit } = publishing.value
     const status = await api.publishStatus(commit).catch(() => undefined)
     failures = status ? 0 : failures + 1
-    if (!isWaiting(publishing.value)) return
+    if (run !== polling || !isWaiting(publishing.value) || publishing.value.commit !== commit)
+      return
     if (status) publishing.value = { kind: status, commit }
     else if (failures >= STATUS_TRIES)
       publishing.value = { kind: 'unreachable', message: words.statusUnknown }

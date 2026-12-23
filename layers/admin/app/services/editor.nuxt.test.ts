@@ -242,6 +242,24 @@ describe('the editor', () => {
     expect(changes(draftOf(editor))).toEqual([])
   })
 
+  it('a late build status for an earlier publish leaves the newer one waiting', async () => {
+    const first = later<'live'>()
+    const commits = ['b'.repeat(40), 'c'.repeat(40)]
+    const editor = await editorWith({
+      publish: () => Promise.resolve({ outcome: 'published', commit: commits.shift() ?? '' }),
+      publishStatus: (commit) =>
+        commit === 'b'.repeat(40) ? first.promise : new Promise<never>(() => undefined),
+    })
+    renameLake(editor, 'Lake Office')
+    await editor.publish()
+    renameLake(editor, 'Lake House')
+    await editor.publish()
+    first.release('live')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(editor.publishing.value).toMatchObject({ commit: 'c'.repeat(40) })
+    expect(editor.publishing.value.kind).not.toBe('live')
+  })
+
   it('an article deleted while its publish is sending stays deleted', async () => {
     const result = later<PublishResult>()
     let live = snapshot('a'.repeat(40))

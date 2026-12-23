@@ -490,6 +490,8 @@ describe('what still has to be filled in', () => {
     ['pages/home.json', 'values.0.title.en', 'valueHeading'],
     ['pages/home.json', 'about.2.en', 'paragraph'],
     ['offices.json', '0.email', 'email'],
+    ['pages/home.json', 'designer.positions.cn.1.organisation', 'organisation'],
+    ['pages/home.json', 'designer.positions.cn.1.title', 'positionTitle'],
   ])('%s %s is called by the label its page uses', (file, field, word) => {
     expect(fieldWord(file, field)).toBe(word)
   })
