@@ -308,20 +308,35 @@ describe('the editor', () => {
     expect(editor.draft.value).toBeUndefined()
   })
 
-  it('still reports a failed build after a later publish could not be sent', async () => {
-    const build = later<'failed'>()
-    let send = () => Promise.resolve({ outcome: 'published' as const, commit: 'b'.repeat(40) })
-    const editor = await editorWith({
-      publish: () => send(),
-      publishStatus: () => build.promise,
-    })
-    renameLake(editor, 'Lake Office')
-    await editor.publish()
-    send = () => Promise.reject(new Error('down'))
-    renameLake(editor, 'Lake House')
-    await editor.publish()
-    expect(editor.publishing.value.kind).toBe('unreachable')
-    build.release('failed')
+  it('reports a failed earlier build only once a later publish has settled, and could not be sent', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      const build = later<'failed'>()
+      let refuse: (error: Error) => void = () => undefined
+      let send = () =>
+        Promise.resolve<PublishResult>({ outcome: 'published', commit: 'b'.repeat(40) })
+      const editor = await editorWith({ publish: () => send(), publishStatus: () => build.promise })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      send = () => new Promise<never>((_, reject) => (refuse = reject))
+      renameLake(editor, 'Lake House')
+      const sending = editor.publish()
+      build.release('failed')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(editor.publishing.value.kind).toBe('sending')
+      refuse(new Error('down'))
+      await sending
+      expect(editor.publishing.value.kind).toBe('unreachable')
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps following an earlier build after a reload', async () => {
+    localStorage.setItem('atl-editor-following', JSON.stringify('b'.repeat(40)))
+    const editor = await editorWith({ publishStatus: () => Promise.resolve('failed') })
     await vi.waitFor(() => {
       expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
     })
