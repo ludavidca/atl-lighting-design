@@ -128,14 +128,6 @@ test.describe('page changes', () => {
           const origin = window.__motion?.origin ?? 0
           const html = document.documentElement
           const lang = html.lang
-          const log: unknown[] = ((window as any).__log = [])
-          const at = () => Math.round(performance.now() - origin)
-          new MutationObserver(() => log.push([at(), html.className, html.lang])).observe(html, { attributeFilter: ['class', 'lang'] })
-          for (const t of ['transitionrun', 'transitionstart', 'transitioncancel', 'transitionend'])
-            document.addEventListener(t, (e: any) => { if (e.target.matches?.('.site') && e.propertyName === 'color') log.push([at(), t, e.elapsedTime]) }, true)
-          document.addEventListener('click', () => log.push([at(), 'click']), true)
-          const ga = Element.prototype.getAnimations
-          Element.prototype.getAnimations = function (...x: any) { const r = ga.apply(this, x); if (this.matches('.site')) log.push([at(), 'fadeOf', r.map((q: any) => [q.transitionProperty, q.playState, q.pending, q.currentTime, q.startTime])]); for (const q of r) q.finished.then(() => log.push([at(), 'finished', (q as any).transitionProperty]), () => log.push([at(), 'rejected', (q as any).transitionProperty])); return r }
           new MutationObserver(() => {
             const now = performance.now() - origin
             if (html.lang !== lang) window.langAt ??= now
@@ -146,8 +138,6 @@ test.describe('page changes', () => {
         await switchLanguage(page)
       })
       const [out, back] = find(list, 'div.site', 'color')
-      const L = await page.evaluate(() => [(window as any).__log, window.langAt])
-      console.log('TRACE', JSON.stringify({ site: find(list, 'div.site', 'color').map((m) => [m.duration, m.start, m.from, m.to]), L }))
       expect(out).toMatchObject({ duration: 160, easing: OUT, to: 'rgba(0, 0, 0, 0)' })
       expect(back).toMatchObject({ duration: 320, easing: OUT, from: 'rgba(0, 0, 0, 0)' })
       const { langAt = 0, wordsBackAt = 0 } = await page.evaluate(() => ({
