@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
     "en": "Located in Nanjing, China, as the initial phase of Jinling Town, Yan Ji Li is a tourist attraction that reproduces the cultural and architectural legacies of ancient China. The theme park contains Six-Dynasties-style buildings, which include a museum, a hotel, a traditional street market, gardens, creeks, and ponds. The interior and exterior of the buildings, the day and night scenes of the streets, and the landscapes are creatively designed to immerse visitors in the rich culture and elegant lifestyle of the Six Dynasties.",
@@ -46,29 +46,29 @@
       "height": 4463
     },
     {
-      "id": "4b9f8077a7b2d8f0",
-      "width": 1920,
+      "id": "904f881e7d262fcd",
+      "width": 1575,
       "height": 937
     },
     {
-      "id": "aec62beb92630f78",
+      "id": "a0119ace450efa97",
       "width": 1920,
+      "height": 1246
+    },
+    {
+      "id": "53b6664ce9f8bd58",
+      "width": 1331,
       "height": 937
     },
     {
-      "id": "f3b6a3294ef97b51",
-      "width": 1920,
-      "height": 937
+      "id": "2a34e72b0ec22d58",
+      "width": 1405,
+      "height": 936
     },
     {
-      "id": "80412d3ee1fa34d8",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "fc93a7712d42e46d",
-      "width": 1920,
-      "height": 937
+      "id": "302938bbdfa845ed",
+      "width": 625,
+      "height": 936
     }
   ],
   "hidden": false,

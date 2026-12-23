@@ -12,8 +12,8 @@ export const MESSAGES = {
   'order-key': { en: 'Use a year or "none"', cn: '请使用年份或 "none"' },
   'unknown-field': { en: 'Unknown field', cn: '未知字段' },
   'bad-character': {
-    en: 'Contains a hidden control character or line break',
-    cn: '含有隐藏的控制字符或换行',
+    en: 'Contains a hidden control character, a line break or a damaged character (�)',
+    cn: '含有隐藏的控制字符、换行或损坏的字符（�）',
   },
   'html-entity': {
     en: 'Contains HTML code (like &mdash;): type the character itself',

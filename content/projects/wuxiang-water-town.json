@@ -4,31 +4,31 @@
   "year": 2022,
   "title": {
     "en": "Wuxiang Water Town, Lishui",
-    "cn": "溧水无想水镇"
+    "cn": "南京 溧水无想水镇"
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
-    "en": "The project is located in the core area of Chengnan New District, Lishui District, Nanjing, immediately north of Xinzhuang Reservoir, with Zhiyuan Road to the east, Suiyuan Road to the west, the planned Xingyuan Road to the south and Gaoping Street to the north.\n\nWuxiang Water Town is an urban micro-holiday town with its own themed IP, bringing together experiences of local street life, lifestyle aesthetics, entertainment and leisure, and cultural holidays, along with tourism offerings such as folk performances, boutique guesthouses, cultural exhibition halls and specialty retail.\n\nThe lighting master plan builds its framework around \"one axis\", \"one show\", \"two loops\" and \"five nodes\". The \"one axis\" is the core axis of the City God Temple; the \"one show\" is a holographic projection light show; the \"two loops\" are the boat tour loop along the waterways and the main pedestrian tour loop; and the \"five nodes\" are the five major plaza nodes: Nichang Plaza, Fengyi Plaza, Yudai Covered Bridge, Chaosong Plaza and Shuiwu Fenghua.",
-    "cn": "项目位于南京市溧水区城南新区核心区，紧邻莘庄水库北侧，东侧为致远路，西侧为随园路，南侧为规划幸源路，北侧为高平大街。\n\n无想水镇汇集市井风物、生活美学、娱乐休闲、文化度假等体验，民俗演艺、精品民宿、文化展馆、特色商业等旅游内容，具有主题IP的城市微度假小镇。\n\n灯光规划设计通过打造 “一轴” “一秀” “两圈” “五节点” 构建照明框架， “一轴”为城隍庙核心轴；“一秀”为全息投影灯光秀；“两圈”为水系游船游览圈与游人主要步行游览圈；“五节点”为霓裳广场、风仪广场、玉带廊桥、朝颂广场、水舞风华五个大的广场节点。"
+    "en": "The project is in the core of the southern new town of Lishui District, Nanjing, just north of the Xinzhuang reservoir. It is bounded by Zhiyuan Road to the east, Suiyuan Road to the west, the planned Xingyuan Road to the south and Gaoping Avenue to the north.\n\nWuxiang Water Town brings together local street life, lifestyle aesthetics, leisure and cultural holidays, with folk performances, boutique guesthouses, cultural exhibitions and speciality shops: a themed town for short breaks close to the city.\n\nThe lighting plan is framed as one axis, one show, two loops and five nodes: the City God Temple axis; a holographic light show; a boat tour loop and a main walking loop; and five large plaza nodes: Nichang Square, Fengyi Square, Yudai Covered Bridge, Chaosong Square and Shuiwu Fenghua (water dance).",
+    "cn": "项目位于南京市溧水区城南新区核心区，紧邻莘庄水库北侧，东侧为致远路，西侧为随园路，南侧为规划幸源路，北侧为高平大街。\n\n无想水镇汇集市井风物、生活美学、娱乐休闲、文化度假等体验，民俗演艺、精品民宿、文化展馆、特色商业等旅游内容，具有主题IP的城市微度假小镇。\n\n灯光规划设计通过打造 “一轴” “一秀” “两圈” “五节点” 构建照明框架， “一轴”为城隍庙核心轴；“一秀”为全息投影灯光秀；“两圈”为水系游船游览圈与游人主要步行游览圈；“五节点”为霓裳广场、风仪广场、玉带廊桥、朝颂广场、水舞风华 五个大的广场节点。"
   },
   "cover": {
-    "id": "e8809a774f0e6cfa",
-    "width": 1920,
-    "height": 937
+    "id": "54aea0c70220c5a8",
+    "width": 1661,
+    "height": 877
   },
   "images": [
     {
-      "id": "e8809a774f0e6cfa",
-      "width": 1920,
-      "height": 937
+      "id": "54aea0c70220c5a8",
+      "width": 1661,
+      "height": 877
     },
     {
-      "id": "26dc6dbc9e1e14d7",
-      "width": 1920,
-      "height": 937
+      "id": "5e1c5811d658f382",
+      "width": 1586,
+      "height": 877
     },
     {
       "id": "fa66cebcc40a8fb1",
@@ -36,9 +36,9 @@
       "height": 937
     },
     {
-      "id": "de63d54538a4ca42",
-      "width": 1920,
-      "height": 937
+      "id": "1975e2cc8acf6416",
+      "width": 1172,
+      "height": 877
     }
   ],
   "hidden": false,
@@ -48,6 +48,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

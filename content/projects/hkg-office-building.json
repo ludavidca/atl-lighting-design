@@ -7,57 +7,57 @@
   },
   "location": {
     "en": "Shanghai, China",
-    "cn": "中国上海"
+    "cn": "上海"
   },
   "description": {
-    "en": "The project is on Xinfeng Road in Jing'an District, central Shanghai. Building boldly on the original design, we brought in modern office concepts, setting a high standard for the quality of office lighting.\n\nComfortable, appropriate illuminance is the foundation of a modern office. The design focuses on integrating artificial lighting with daylight to create a soft, balanced, healthy and comfortable light environment. Following the character of each space and a hierarchy of primary and secondary lighting, it creates an office atmosphere that offers both comfort and privacy. The colour temperature and brightness of the lighting can also be adjusted intelligently as daylight changes, precisely matching users' lighting needs across different scenarios.",
+    "en": "The project is on Xinfeng Road in Jing’an, central Shanghai. Building boldly on the original design and bringing in modern ideas of office life, the project set high standards for the quality of office lighting.\n\nComfortable, sensible light levels are the base of a modern office. The design joins electric light with daylight for a soft, balanced and healthy environment, giving comfort and privacy according to each space, and adjusts colour temperature and brightness with the daylight to suit the many ways people use the space.",
     "cn": "项目位于上海市中心静安区新丰路，我们在原有设计基础上大胆创新，融入现代办公理念，对办公照明品质提出了较高要求。\n\n舒适合理的照度是现代办公空间的基础，设计着重将人工照明与自然采光有机结合，营造柔和均衡、健康舒适的光环境。依据不同空间特性与主次照明逻辑，打造兼具舒适度与私密性的办公氛围。同时可随自然光变化，智能调节灯光色温与亮度，精准适配使用者多元场景下的光线需求。"
   },
   "cover": {
-    "id": "a75ac476b3a8b8b0",
-    "width": 1920,
-    "height": 937
+    "id": "824df4c346ad2f92",
+    "width": 1321,
+    "height": 877
   },
   "images": [
     {
-      "id": "a75ac476b3a8b8b0",
-      "width": 1920,
-      "height": 937
+      "id": "824df4c346ad2f92",
+      "width": 1321,
+      "height": 877
     },
     {
-      "id": "432e99e791fb0638",
-      "width": 1920,
-      "height": 937
+      "id": "5e8ba43e6e9f9449",
+      "width": 1427,
+      "height": 877
     },
     {
-      "id": "c91f612c7f815e19",
-      "width": 1920,
-      "height": 937
+      "id": "7513b1c08bc2ee22",
+      "width": 1319,
+      "height": 877
     },
     {
-      "id": "ca1d5c3aea81cfad",
-      "width": 1920,
-      "height": 937
+      "id": "ebbe8eb093284789",
+      "width": 1318,
+      "height": 877
     },
     {
-      "id": "9ea75884439ccd8d",
-      "width": 1920,
-      "height": 937
+      "id": "0b9458d62024a96b",
+      "width": 1319,
+      "height": 877
     },
     {
-      "id": "2bfd2862801018ff",
-      "width": 1920,
-      "height": 937
+      "id": "f76627f5e93ec540",
+      "width": 1319,
+      "height": 877
     },
     {
-      "id": "093af2b9f5ef6ba5",
-      "width": 1920,
-      "height": 937
+      "id": "3812eea0549ad93e",
+      "width": 668,
+      "height": 936
     },
     {
-      "id": "9b97b803adb3cb76",
-      "width": 1920,
-      "height": 937
+      "id": "2361a86128a4e52c",
+      "width": 713,
+      "height": 936
     }
   ],
   "hidden": false,
@@ -67,6 +67,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
-const CONTROL = /\p{Cc}/u
+const CONTROL = /[\p{Cc}\uFFFD]/u
 const ENTITY = /&[a-z]+;/i
 
 function plain(max: number, lines = false) {
@@ -101,6 +101,7 @@ export const project = z.strictObject({
   year: year.optional(),
   title: text,
   location: text,
+  address: address.optional(),
   description: prose.optional(),
   cover: image,
   images: list(image, 200).min(1),

@@ -2,39 +2,76 @@
   "slug": "light-and-building-frankfurt-report-2",
   "date": "2024-03-08",
   "title": {
-    "en": "ATL on Site at Light + Building Frankfurt (Part 2)",
+    "en": "ATL’s On-Site Report from the Frankfurt Lighting Fair (Part 2)",
     "cn": "艾特照明关于法兰克福照明展的现场报道（二）"
   },
   "body": [
     {
       "type": "paragraph",
       "text": {
-        "en": "Light + Building Frankfurt is unique in the world and enormously influential, which is inseparable from Europe's role as the most important pole of global design innovation. Thanks to Europe's deep cultural and artistic traditions, the mature markets of its developed economies and its protection of intellectual property, Europe has long played the role in the lighting industry of supplying the global market with a steady stream of high-quality, innovative products with elegant artistic forms. China's market offers opportunities to European brands, and Chinese lighting companies humbly learn from their European teachers. Both sides keep growing; it is a win-win process.",
+        "en": "The Frankfurt lighting fair is unique worldwide and enormously influential, which is inseparable from Europe’s place as the most important pole of global design innovation. Thanks to Europe’s deep cultural and artistic traditions, the mature markets of its developed economies and its protection of intellectual property, Europe has long played the role in the lighting industry of supplying the global market with a steady stream of high-quality, innovative products of elegant artistic form. The Chinese market gives European brands opportunities, and Chinese lighting companies humbly learn from their European teachers; both sides keep growing, in a win-win process.",
         "cn": "法兰克福照明展在全球独树一帜，有极大的影响力，和欧洲作为全球设计创新中心最重要的一极是分不开的。得益于欧洲深厚的文化艺术传统和发达经济体的成熟市场以及对知识产权的保护，在照明行业，欧洲一直保持着一个为全球市场源源不断提供着高品质并具有优雅艺术造型的创新产品输出的角色，中国的市场给欧洲的品牌厂家提供机会，中国的照明企业也虚心向欧洲的老师们学习，彼此都不断成长，是一个双赢的过程。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Many Chinese designers and manufacturers are willing to pay their own way to visit the Frankfurt show, largely because it lets them understand and learn more deeply about the latest design trends, the most advanced technology and the most creatively designed products.",
+        "en": "Many Chinese designers and manufacturers are willing to pay their own way to the Frankfurt fair, largely because it lets them understand and learn about the latest design trends, the most cutting-edge technology and the most creatively designed products in greater depth.",
         "cn": "很多中国的设计师和厂商愿意自费到法兰克福看展，很大的原因在于可以更深入的了解和学习最新的设计趋势、最前沿的技术和最有创意设计的产品。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "Judging by this edition of Light + Building, purely decorative, artistic lighting products have greatly decreased, while products that perfectly integrate lighting function with spatial decoration are becoming more common. Thanks to improvements in LED efficacy and miniaturisation, and growing pressure from global environmental and climate change, the major brands have all launched lighting products that use the least material, have simpler designs, offer the highest energy efficiency and better light quality, and allow more flexible control.",
+        "en": "Judging from this fair, purely decorative art lighting products have greatly decreased, while more and more products blend lighting function seamlessly with spatial decoration. Thanks to gains in LED efficacy and miniaturization, and to growing pressure from global environmental and climate change, the major brands have all launched lighting products that use the least material, with simpler designs, the highest energy efficiency, higher light quality and more flexible control.",
         "cn": "从这届法兰克福照明展来看，纯装饰艺术性照明产品大大减少，把照明功能和空间装饰完美融合的产品越来越多。得益于LED光效的提升和小型化以及全球环境气候变化压力的提升，大品牌的厂家都纷纷推出材料使用最少、设计更简洁、能源效率最高、有更高的光品质、更灵活控制的照明产品。"
       }
     },
     {
       "type": "paragraph",
       "text": {
-        "en": "The interior lighting at this show can be summed up in three words: elegant, miniature and smart. Most European brands' designs continue the tradition of European industrial design while matching the direction of modern architecture. The products have simple, beautiful forms; calling them exquisite is no exaggeration.",
-        "cn": "此次照明展可以用精elegent，微miniature和智smart，三个词来概括室内照明部分。大多数欧洲品牌的设计都延续欧洲工业设计的传统，又与现代建筑的发展趋势相吻合，产品拥有简洁优美的外观，用精美来形容毫不为过。"
+        "en": "The indoor lighting at this fair can be summed up in three words: elegant, miniature and smart. Most European brands’ designs continue the tradition of European industrial design while matching trends in modern architecture; the products have simple, graceful forms, and calling them exquisite is no exaggeration.",
+        "cn": "此次照明展可以用精elegant，微miniature和智smart，三个词来概括室内照明部分。大多数欧洲品牌的设计都延续欧洲工业设计的传统，又与现代建筑的发展趋势相吻合，产品拥有简洁优美的外观，用精美来形容毫不为过。"
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "472ffe6c42e5d475",
+        "width": 4096,
+        "height": 3072
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "f27aacb9771198e5",
+        "width": 4096,
+        "height": 3072
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "90d88d63f9a2d6e1",
+        "width": 3072,
+        "height": 4096
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "1a3c0da627497955",
+        "width": 2268,
+        "height": 4032
       }
     }
   ],
+  "cover": {
+    "id": "472ffe6c42e5d475",
+    "width": 4096,
+    "height": 3072
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

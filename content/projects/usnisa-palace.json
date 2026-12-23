@@ -8,7 +8,7 @@
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
     "en": "Nanjing Niushou Mountain is famous for its origin of Niutou Sect of Chinese Zen Buddhism Culture, which has flourished for more than 1,700 years. Built in 2017, Usnisa Palace locates in the west peak of Niushou Mountain. It is 220 meters long, 160 meters wide and 90 meters high. The single construction area covers about 136,000 square meters.\n\nThe inside space of Usnisa Palace consists of 9 floors, with 6 floors underground and 3 floors above ground. The interior designer adopted many traditional Chinese construction techniques. The grotto culture elements in different stages of Buddhist development are selected as the creative materials, forming a Buddhist cultural and artistic space of the unity of heaven and human. The whole Usnisa Palace composes of three core spaces: Zen State Scenery, Great Usnisa Hall and Usnisa Worship Palace. In addition, it includes functions of convention, exhibition, catering and other commerce spaces.\n\nTo create different atmospheres of Zen cultures in three core spaces, ATL lighting consultants worked closely with interior designer, adopting and combining different leading-edge lighting technologies, e.g. daylighting, DALI and DMX controls and LED illumination in super large scale. The detailed lighting design solutions are illustrated in each space.",
@@ -31,24 +31,19 @@
       "height": 1066
     },
     {
-      "id": "8572c16736b8f20e",
-      "width": 1920,
-      "height": 937
+      "id": "72f803577e56b9bf",
+      "width": 1411,
+      "height": 936
     },
     {
-      "id": "ac5362b002da109b",
-      "width": 1920,
-      "height": 937
+      "id": "106669a81249db04",
+      "width": 625,
+      "height": 936
     },
     {
-      "id": "c1b91fceb7b59cf6",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "9869a492af61908d",
-      "width": 1920,
-      "height": 937
+      "id": "282202759dd476ec",
+      "width": 703,
+      "height": 936
     },
     {
       "id": "178f835f8fb6597d",
@@ -61,24 +56,24 @@
       "height": 1600
     },
     {
-      "id": "b7f129a86c588c7d",
-      "width": 1920,
-      "height": 937
+      "id": "c6ed0591480b36ab",
+      "width": 1410,
+      "height": 936
     },
     {
-      "id": "97bd11743f79dc0f",
-      "width": 1920,
-      "height": 937
+      "id": "3ec6f9c75713cf07",
+      "width": 1406,
+      "height": 936
     },
     {
-      "id": "5a4dcbc96a697e01",
-      "width": 1920,
-      "height": 937
+      "id": "0402ab618ed1ecfe",
+      "width": 1406,
+      "height": 936
     },
     {
-      "id": "adbf4692365507c2",
-      "width": 1920,
-      "height": 937
+      "id": "4f9a603ca00f00ba",
+      "width": 1411,
+      "height": 936
     }
   ],
   "hidden": false,

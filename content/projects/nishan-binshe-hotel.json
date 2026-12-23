@@ -7,8 +7,8 @@
     "cn": "尼山宾舍"
   },
   "location": {
-    "en": "Qufu, China",
-    "cn": "中国曲阜"
+    "en": "Qufu City, China",
+    "cn": "曲阜"
   },
   "description": {
     "en": "Nishan Binshe Hotel is located in Qufu, Shandong, the birthplace of Confucius. The construction area of the hotel is 45,000 sqm, and includes more than 300 guest rooms, and other various facilities, such as restaurants, function rooms, banquet halls, a swimming pool, etc. It is a building compound for collective functions of accommodation, dining, conference, exhibition, cultural experience, and tourism.\n\nSurrounded by scenic lake and mountains in the Nishan Holy Land resort, the hotel interior is designed on the theme of “Farming-reading Culture”. A leisurely and quiet atmosphere is created by multi-level indirect lighting. The decorative materials and artworks are highlighted by accent lighting. Lighting accomplishes both functional requirements and decorative features.",
@@ -46,24 +46,24 @@
       "height": 1063
     },
     {
-      "id": "27b611ee13209c5b",
+      "id": "e44e616769ceb513",
       "width": 1920,
-      "height": 937
+      "height": 697
     },
     {
-      "id": "490e477cf8440822",
+      "id": "cbdaf65b8d29b593",
       "width": 1920,
-      "height": 937
+      "height": 791
     },
     {
-      "id": "7b31e0ca38070343",
+      "id": "2aa289aedc00e124",
       "width": 1920,
-      "height": 937
+      "height": 659
     },
     {
-      "id": "caeec3601a165b45",
+      "id": "53b5fa5fb810f682",
       "width": 1920,
-      "height": 937
+      "height": 709
     },
     {
       "id": "01fcd1f06f437f0c",
@@ -76,14 +76,14 @@
       "height": 937
     },
     {
-      "id": "3a4d73b728c40afa",
+      "id": "083bc9ecadbcdcb4",
       "width": 1920,
-      "height": 937
+      "height": 786
     },
     {
-      "id": "f6b2146a2cf9e5cd",
-      "width": 1920,
-      "height": 937
+      "id": "9e404094a2142306",
+      "width": 1556,
+      "height": 936
     }
   ],
   "hidden": false,

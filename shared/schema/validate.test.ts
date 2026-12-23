@@ -247,6 +247,7 @@ describe('T002-7 and T002-8 text', () => {
     ['a script tag stays text', '<script>alert(1)</script>', true],
     ['only a zero-width space', '​', false],
     ['a control character', 'Ho\u0007tel', false],
+    ['a damaged character', '国联办\uFFFD\uFFFD', false],
     ['a line break in a title', 'Fangxia\nHotel', false],
     ['an HTML entity', 'Fangxia &mdash; Inn', false],
     ['an ampersand on its own', 'Light & Space', true],
