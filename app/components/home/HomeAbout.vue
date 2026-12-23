@@ -8,6 +8,7 @@ const positions = computed(() =>
   locale.value === 'cn' ? (props.home.designer.positions?.cn ?? []) : [],
 )
 const say = useLocalText()
+const intro = computed(() => props.home.about.flatMap((item) => paragraphs(say(item))))
 </script>
 
 <template>
@@ -15,17 +16,17 @@ const say = useLocalText()
     <section class="company">
       <h1>{{ t('home.company') }}</h1>
       <div class="intro">
-        <p v-for="(paragraph, n) in home.about" :key="n">{{ say(paragraph) }}</p>
+        <p v-for="(paragraph, n) in intro" :key="n">{{ paragraph }}</p>
       </div>
     </section>
 
-    <AppImage
+    <div
       v-if="home.photo"
-      class="band"
-      :image="home.photo"
-      :alt="t('home.company')"
-      sizes="100vw"
-    />
+      class="band-frame"
+      :style="{ '--band-ratio': `${home.photo.width} / ${home.photo.height}` }"
+    >
+      <AppImage class="band" :image="home.photo" :alt="t('home.company')" sizes="100vw" fill />
+    </div>
 
     <section v-if="home.values.length" class="values">
       <h2>{{ t('home.values') }}</h2>
@@ -74,7 +75,9 @@ const say = useLocalText()
 
     <dl v-if="home.figures.length" class="figures">
       <div v-for="(figure, n) in home.figures" :key="n">
-        <dt class="kicker">{{ say(figure.label) }}</dt>
+        <dt>
+          <span class="kicker">{{ say(figure.label) }}</span>
+        </dt>
         <dd>{{ figure.value }}</dd>
       </div>
     </dl>
@@ -90,7 +93,7 @@ const say = useLocalText()
 .values,
 .designers,
 .figures {
-  width: min(1344px, 100% - 2 * var(--pad));
+  width: calc(100% - 2 * var(--pad));
   margin-inline: auto;
 }
 
@@ -99,33 +102,41 @@ h1 {
 }
 
 h2 {
-  margin-bottom: var(--s6);
+  margin-bottom: var(--s5);
   font-size: var(--fs-head);
 }
 
 .company {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--s5);
+  column-gap: var(--s7);
   align-items: start;
 }
 
 .intro {
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
+  gap: 1em;
+  max-width: 62ch;
   color: var(--ink);
-  font-size: var(--fs-body);
-  line-height: 1.7;
+  font-size: var(--fs-lead);
 }
 
-.band {
+:lang(zh-Hans) .intro p:last-child:not(:first-child) {
+  margin-top: calc(var(--s4) - 1em);
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+}
+
+.band-frame {
+  position: relative;
+  height: min(86vh, 63.1vw);
   margin-top: var(--s7);
 }
 
 .values,
 .designers {
-  padding-top: var(--s8);
+  padding-top: var(--s7);
 }
 
 .split {
@@ -142,8 +153,25 @@ ul {
 }
 
 li {
+  position: relative;
   padding: var(--s5) 0;
-  border-top: 1px solid var(--line);
+}
+
+li::before,
+.figures::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.figures::before {
+  transform-origin: 50% 50%;
 }
 
 li h3 {
@@ -152,8 +180,8 @@ li h3 {
 }
 
 li p {
+  max-width: 62ch;
   color: var(--ink-2);
-  font-size: var(--fs-small);
 }
 
 .designers .split {
@@ -232,9 +260,9 @@ figcaption {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: var(--s3);
+  position: relative;
   margin-block: var(--s8) 0;
   padding-top: var(--s6);
-  border-top: 1px solid var(--line);
   text-align: center;
 }
 
@@ -251,10 +279,6 @@ figcaption {
   line-height: 1.1;
 }
 
-.figures dt {
-  margin-top: var(--s2);
-}
-
 @media (max-width: 760px) {
   .about {
     padding-top: var(--s7);
@@ -267,13 +291,14 @@ figcaption {
     gap: var(--s5);
   }
 
-  .band {
-    margin: var(--s6) var(--pad) 0;
+  .intro {
+    font-size: var(--fs-body);
   }
 
-  .values,
-  .designers {
-    padding-top: var(--s7);
+  .band-frame {
+    height: auto;
+    aspect-ratio: var(--band-ratio);
+    margin: var(--s5) var(--pad) 0;
   }
 
   h2 {
@@ -286,10 +311,6 @@ figcaption {
 
   .figures dd {
     font-size: 36px;
-  }
-
-  .figures dt {
-    font-size: 11px;
   }
 }
 </style>

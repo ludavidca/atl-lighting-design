@@ -65,7 +65,10 @@ const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', 
 
     <section class="block">
       <h2 class="kicker">{{ t('dev.footer') }}</h2>
-      <SiteFooter :owner="t('site.owner')" :places="t('site.places')" />
+      <SiteFooter
+        :owner="t('site.owner', { year: new Date().getFullYear() })"
+        :places="t('site.places')"
+      />
     </section>
 
     <section class="block">

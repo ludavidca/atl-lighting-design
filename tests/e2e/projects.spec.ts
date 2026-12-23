@@ -124,6 +124,26 @@ test.describe('projects', () => {
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(place)
   })
 
+  test('Back to Awards returns once, to the place on Awards', async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 1440, height: 420 })
+    await page.goto(`${DEV}/`)
+    await page.goto(`${DEV}/awards`)
+    await page.waitForLoadState('networkidle')
+    const award = page.locator('.awards-page a[href$="/projects/fangxia-hotel"]').last()
+    await award.scrollIntoViewIfNeeded()
+    const place = await page.evaluate(() => Math.round(window.scrollY))
+    expect(place).toBeGreaterThan(0)
+    await award.click()
+    await expect(page).toHaveURL(/\/projects\/fangxia-hotel$/)
+    await page.locator('.project-page .back').dblclick()
+    await expect(page).toHaveURL(/\/awards$/)
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)))
+      .toBeGreaterThan(place - 4)
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBeLessThan(place + 4)
+    await expect(page).toHaveURL(/\/awards$/)
+  })
+
   test(
     'T008-5 the category survives the menu and a language switch',
     { tag: '@phone' },
@@ -195,7 +215,9 @@ test.describe('without JavaScript', () => {
   test('T008-8 titles, text and photos are in the built pages', async ({ page }) => {
     await page.goto(`${DEV}/cn/projects`)
     await expect(tiles(page)).toHaveCount(VISIBLE.length)
-    await expect(tiles(page).first()).toContainText('亳都东巷老街')
+    await expect
+      .poll(async () => (await tiles(page).first().textContent())?.replaceAll('\u2060', ''))
+      .toContain('亳都东巷老街')
     await expect(tiles(page).first().locator('img')).toHaveAttribute('srcset', /\.webp/)
     await page.goto(`${DEV}/projects/fangxia-hotel`)
     await expect(page.locator('h1')).toHaveText('Fangxia Hotel')

@@ -388,8 +388,14 @@ export function merge(
   }
 
   const slides = images(pages.slides, 'home', [...projectUrls.values()].flat())
+  if (pages.slideProjects && slides.length !== pages.slides.length)
+    throw new Error('A home slide has no photo, so its project link would shift')
   const photo = images([pages.homePhoto], 'home', [...projectUrls.values()].flat()).at(0)
   const designerPhoto = images([pages.designerPhoto], 'home designer').at(0)
+  const careersPhoto = images(pages.careersPhoto ? [pages.careersPhoto] : [], 'contact careers').at(
+    0,
+  )
+  const careers: unknown = pages.contact.careers
   const files: Record<string, string> = {
     'categories.json': json(pages.categories),
     'offices.json': json(
@@ -402,7 +408,10 @@ export function merge(
     'order.json': json(order),
     'awards.json': json({ bodies: matches.bodies, awards }),
     'pages/home.json': json({
-      slides: slides.map((slide) => ({ image: slide })),
+      slides: slides.map((slide, n) => {
+        const project = pages.slideProjects?.[n]
+        return project ? { image: slide, project } : { image: slide }
+      }),
       ...pages.home,
       ...(photo ? { photo } : {}),
       designer: {
@@ -410,7 +419,14 @@ export function merge(
         ...(designerPhoto ? { photo: { ...designerPhoto, focus: pages.designerPhotoFocus } } : {}),
       },
     }),
-    'pages/contact.json': json(pages.contact),
+    'pages/contact.json': json(
+      careersPhoto
+        ? {
+            ...pages.contact,
+            careers: { ...(typeof careers === 'object' ? careers : {}), photo: careersPhoto },
+          }
+        : pages.contact,
+    ),
     'pages/site.json': json(pages.site),
   }
   for (const project of projects) files[`projects/${project.slug}.json`] = json(project)

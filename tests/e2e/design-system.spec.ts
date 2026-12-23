@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { box, overflowing, viewportWidth } from './support/layout'
 import { recordTransition } from './support/transitions'
 import { DEV, PREVIEW } from './support/servers'
@@ -212,19 +212,42 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('fonts come from our own site and Chinese uses the system fonts', async ({ page }) => {
+  test('a Chinese page loads its fonts from our own site within 1.5 MB, and an English page loads no Chinese font', async ({
+    context,
+  }) => {
     const outside: string[] = []
-    page.on('request', (request) => {
+    context.on('request', (request) => {
       if (!request.url().startsWith(PREVIEW)) outside.push(request.url())
     })
-    await page.goto('/')
-    await page.evaluate(() => document.fonts.ready)
-    expect(await page.evaluate(() => document.fonts.check('15px Commissioner'))).toBe(true)
-    expect(outside).toEqual([])
-    await page.goto('/cn')
-    const family = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--f-display'),
+    const visit = async (path: string) => {
+      const page = await context.newPage()
+      const fonts: Request[] = []
+      page.on('requestfinished', (request) => {
+        if (request.resourceType() === 'font') fonts.push(request)
+      })
+      await page.goto(path, { waitUntil: 'networkidle' })
+      await page.evaluate(() => document.fonts.ready)
+      const loaded = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((face) => face.status === 'loaded')
+          .map((face) => `${face.family} ${face.weight}`),
+      )
+      const sizes = await Promise.all(fonts.map((request) => request.sizes()))
+      return {
+        loaded,
+        urls: fonts.map((request) => request.url()),
+        bytes: sizes.reduce((sum, size) => sum + size.responseBodySize, 0),
+      }
+    }
+
+    const english = await visit('/')
+    expect(english.urls.filter((url) => /noto/i.test(url))).toEqual([])
+
+    const chinese = await visit('/cn/news')
+    expect(chinese.loaded).toEqual(
+      expect.arrayContaining(['Noto Serif SC 500', 'Noto Sans SC 400', 'Noto Sans SC 500']),
     )
-    expect(family).toMatch(/Songti SC/)
+    expect(chinese.bytes).toBeLessThan(1_500_000)
+    expect(outside).toEqual([])
   })
 })

@@ -11,7 +11,7 @@ const dropDevPages = (pages: NuxtPage[]) => {
 }
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary'],
+  modules: ['@nuxt/eslint', '@nuxtjs/i18n', './build/public-boundary', './build/cn-fonts'],
   devtools: { enabled: true },
   components: [{ path: '~/components', pathPrefix: false }],
   alias: { '#content': resolve(process.env.ATL_CONTENT ?? 'content') },

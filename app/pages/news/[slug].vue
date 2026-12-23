@@ -4,20 +4,22 @@ const route = useRoute('news-slug___en')
 const localePath = useLocalePath()
 const lang = computed(() => locale.value)
 const slug = String(route.params.slug)
-const { data } = await useAsyncData(`news:${slug}`, async () =>
-  newsStory(newestFirst(await siteContent.news()), slug),
-)
+const { data } = await useAsyncData(`news:${slug}`, async () => {
+  const [news, contact] = await Promise.all([siteContent.news(), siteContent.file('pages/contact')])
+  const found = newsStory(newestFirst(news), slug)
+  return found && { ...found, stand: contact?.careers.photo }
+})
 if (!data.value) throw createError({ status: 404, fatal: true })
 const found = data.value
 
 const title = computed(() => found.story.title[lang.value])
-const photos = newsPhotos(found.story)
+const photos = newsPhotos(found.story, found.stand)
 const links = computed(() =>
   [found.newer, found.older].map(
     (item) =>
       item && {
         to: localePath(`/news/${item.slug}`),
-        title: item.title[lang.value],
+        title: unbrokenTitle(item.title[lang.value], lang.value),
         date: newsDate(item.date, lang.value),
       },
   ),
@@ -30,10 +32,10 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
     <PageColumn>
       <header>
         <NuxtLink :to="localePath('/news')" class="back"><i />{{ t('nav.news') }}</NuxtLink>
-        <h1>{{ title }}</h1>
+        <h1>{{ unbrokenTitle(title, lang) }}</h1>
         <p class="date">{{ newsDate(found.story.date, lang) }}</p>
       </header>
-      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority />
+      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority strip="row" />
       <div class="body">
         <template v-for="(block, n) in found.story.body" :key="n">
           <p v-if="block.type === 'paragraph'">{{ block.text[lang] }}</p>
@@ -72,6 +74,10 @@ useHead({ title: () => `${title.value} · ${t('site.name')}` })
   color: var(--hi);
 }
 
+.back:focus-visible {
+  outline-offset: 4px;
+}
+
 .back i {
   width: 8px;
   height: 8px;
@@ -93,12 +99,8 @@ h1 {
 }
 
 header .date {
-  margin-top: 16px;
+  margin-top: 12px;
   padding-bottom: var(--s4);
-}
-
-.story :deep(.viewer) {
-  margin-top: var(--s5);
 }
 
 .body {
@@ -116,7 +118,6 @@ header .date {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 17em));
   margin-top: var(--s7);
-  font-size: var(--fs-lead);
 }
 
 .more > div {
@@ -133,6 +134,10 @@ header .date {
   text-align: right;
 }
 
+.more > div:nth-child(2) h2 {
+  margin-left: auto;
+}
+
 .more a {
   display: block;
 }
@@ -143,6 +148,8 @@ header .date {
 }
 
 .more h2 {
+  width: fit-content;
+  max-width: 100%;
   font-size: var(--fs-name);
   line-height: 1.3;
   transition: color 200ms var(--soft);
@@ -152,13 +159,15 @@ header .date {
   margin-top: var(--s2);
 }
 
+@media (min-width: 761px) {
+  .more {
+    font-size: var(--fs-lead);
+  }
+}
+
 @media (max-width: 760px) {
   .story {
     padding-top: 64px;
-  }
-
-  .story :deep(.viewer) {
-    margin-top: var(--s3);
   }
 
   .body {
@@ -167,6 +176,10 @@ header .date {
 
   .more {
     display: block;
+  }
+
+  .more > div:nth-child(2) h2 {
+    margin-left: 0;
   }
 
   .more > div:first-child {

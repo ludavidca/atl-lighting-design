@@ -9,26 +9,35 @@ const props = defineProps<{
   category: Text | undefined
   awards: AwardLine[]
   backTo: string
+  backLabel?: string
+  historyBack?: boolean
   previous: PagerLink | undefined
   next: PagerLink | undefined
 }>()
+const emit = defineEmits<{ back: [] }>()
+
+let leaving = false
+function goBack(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
+  if (!props.historyBack || !plainClick(event)) return navigate(event)
+  event.preventDefault()
+  if (leaving) return
+  leaving = true
+  emit('back')
+}
 
 const { t, locale } = useI18n()
 const title = computed(() => props.project.title[locale.value])
-const paragraphs = computed(
-  () =>
-    props.project.description?.[locale.value]
-      .split(/\n\s*\n/)
-      .map((text) => text.trim())
-      .filter(Boolean) ?? [],
-)
+const body = computed(() => paragraphs(props.project.description?.[locale.value] ?? ''))
+const missing = computed(() => chineseToCome(props.project.description, locale.value))
 </script>
 
 <template>
   <article class="project-page">
     <PageColumn>
-      <NuxtLink class="back" :to="backTo">
-        <i aria-hidden="true" />{{ t('nav.projects') }}
+      <NuxtLink v-slot="{ href, navigate }" :to="backTo" custom>
+        <a class="back" :href="href ?? backTo" @click="goBack($event, navigate)">
+          <i aria-hidden="true" />{{ backLabel ?? t('nav.projects') }}
+        </a>
       </NuxtLink>
       <h1>{{ title }}</h1>
       <MediaViewer
@@ -53,14 +62,19 @@ const paragraphs = computed(
           <dd>{{ category[locale] }}</dd>
         </div>
         <div v-if="awards.length" class="wide">
-          <dt class="kicker">{{ t('projects.awards') }}</dt>
+          <dt class="kicker">
+            {{ awards.length === 1 ? t('projects.award') : t('projects.awards') }}
+          </dt>
           <dd v-for="award in awards" :key="award.id" class="award">
             {{ award.name }}<small>{{ award.note }}</small>
           </dd>
         </div>
       </template>
-      <template v-if="paragraphs.length" #body>
-        <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
+      <template v-if="body.length" #body>
+        <p v-for="(text, i) in body" :key="i">{{ text }}</p>
+      </template>
+      <template v-else-if="missing" #body>
+        <p class="missing">{{ t('projects.chineseToCome') }}</p>
       </template>
     </PageColumn>
     <PageColumn v-if="previous && next" class="pager">
@@ -71,14 +85,14 @@ const paragraphs = computed(
 
 <style scoped>
 .project-page {
-  padding-top: 80px;
+  padding-top: 72px;
 }
 
 .back {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: var(--s2);
+  min-height: 44px;
   color: var(--ink-3);
   font-size: var(--fs-small);
   transition: color 200ms var(--soft);
@@ -86,6 +100,10 @@ const paragraphs = computed(
 
 .back:hover {
   color: var(--hi);
+}
+
+.back:focus-visible {
+  outline-offset: 4px;
 }
 
 .back i {
@@ -112,6 +130,16 @@ h1 {
   margin-bottom: var(--s3);
 }
 
+.award:last-child {
+  margin-bottom: 0;
+}
+
+.project-page .body .missing {
+  color: var(--ink-3);
+  font-size: var(--fs-body);
+  line-height: 1.8;
+}
+
 .award small {
   display: block;
   margin-top: 2px;
@@ -127,10 +155,6 @@ h1 {
 @media (max-width: 760px) {
   .project-page {
     padding-top: var(--s7);
-  }
-
-  .back {
-    margin-bottom: 12px;
   }
 
   h1 {

@@ -137,6 +137,12 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   pointer-events: none;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .logo img {
   display: block;
   width: 176px;
@@ -149,9 +155,6 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   align-items: center;
   gap: var(--s5);
   font-size: var(--fs-small);
-  text-shadow:
-    0 1px 3px rgb(0 0 0 / 0.85),
-    0 0 14px rgb(0 0 0 / 0.55);
 }
 
 .nav {

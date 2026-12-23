@@ -27,6 +27,19 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--ink);
   overflow-wrap: anywhere;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 6px;
+  transition:
+    color 320ms var(--soft),
+    text-decoration-color 320ms var(--soft);
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--hi);
+  text-decoration-color: currentcolor;
+  transition-duration: var(--quick);
 }
 </style>
