@@ -7,6 +7,7 @@ import {
   findOversizedImages,
   type OutputFile,
 } from './lib/output-checks.ts'
+import { findSeoProblems } from './lib/seo-checks.ts'
 
 const output = '.output/public'
 const report = 'node_modules/.cache/public-boundary/editor-files.json'
@@ -38,6 +39,7 @@ const problems = [
   ...findBrokenLinks(files),
   ...findEditorFields(files, editorFiles),
   ...findOversizedImages(files),
+  ...findSeoProblems(files),
 ]
 
 if (problems.length) {
@@ -45,5 +47,5 @@ if (problems.length) {
   process.exit(1)
 }
 console.log(
-  `Checked ${files.length} built files: domains, links, image sizes and editor-only fields are fine.`,
+  `Checked ${files.length} built files: domains, links, image sizes, editor-only fields and search-engine tags are fine.`,
 )

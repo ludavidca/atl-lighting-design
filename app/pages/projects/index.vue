@@ -18,8 +18,12 @@ const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
 
+await usePageSeo(() => ({
+  title: `${t('nav.projects')} · ${t('site.name')}`,
+  description: t('seo.projects'),
+}))
+
 useHead({
-  title: () => `${t('nav.projects')} · ${t('site.name')}`,
   script: import.meta.server
     ? [
         {

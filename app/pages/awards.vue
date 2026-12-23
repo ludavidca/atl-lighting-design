@@ -19,7 +19,10 @@ const { data: years } = await useAsyncData(
 )
 const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
-useHead({ title: () => `${t('nav.awards')} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${t('nav.awards')} · ${t('site.name')}`,
+  description: t('seo.awards'),
+}))
 
 const prize = (line: AwardPrize) =>
   unbrokenTitle(

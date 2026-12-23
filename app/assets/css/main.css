@@ -272,6 +272,19 @@ html.vt-page .site > .site-header {
   animation: none;
 }
 
+::view-transition-new(site-header):only-child {
+  animation: fade-in var(--change) var(--out) both;
+}
+
+:root:has(.search-layer[open]) {
+  overflow: hidden;
+}
+
+html.leaving .search-layer {
+  opacity: 0;
+  transition: opacity var(--quick) var(--soft);
+}
+
 html.vt-open::view-transition-old(root) {
   animation: none;
 }

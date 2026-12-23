@@ -8,6 +8,18 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
+const {
+  open: searching,
+  show,
+  hide,
+  query,
+  status,
+  groups,
+  note,
+  count,
+  browse,
+  choose,
+} = useSearch()
 usePageChange()
 const year = useState('build-year', () => new Date().getFullYear())
 onMounted(() => {
@@ -38,7 +50,22 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
       :tone="tone"
       :visibility="header.visibility"
       :shade="header.shade"
-    />
+    >
+      <template #search>
+        <SearchLayer
+          v-model:query="query"
+          :open="searching"
+          :status="status"
+          :groups="groups"
+          :note="note"
+          :count="count"
+          :browse="browse"
+          @open="show"
+          @close="hide"
+          @choose="choose"
+        />
+      </template>
+    </SiteHeader>
     <main id="main" class="site-main" tabindex="-1">
       <slot />
     </main>
@@ -52,6 +79,10 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
   flex-direction: column;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+:root:has(.search-layer[open]) .site > :deep(.site-header) {
+  view-transition-name: none;
 }
 
 .site-main {

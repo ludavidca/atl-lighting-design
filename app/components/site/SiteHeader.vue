@@ -255,7 +255,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   }
 
   .bar {
-    gap: var(--s3);
+    gap: 12px;
   }
 
   .burger {

@@ -12,6 +12,20 @@ test('T004-1 the English and Chinese home pages load', async ({ page }) => {
   }
 })
 
+test('T011-4 every sitemap address opens without a redirect and names itself as canonical', async ({
+  request,
+}) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname)
+  expect(paths).toContain('/cn/projects')
+  for (const path of paths) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(200)
+    const canonical = /<link[^>]*rel="canonical"[^>]*>/.exec(await response.text())?.[0]
+    expect(new URL(/href="([^"]+)"/.exec(canonical ?? '')?.[1] ?? '').pathname).toBe(path)
+  }
+})
+
 test('T004-2 pages revalidate, hashed files cache for a year, nothing is indexed', async ({
   request,
 }) => {

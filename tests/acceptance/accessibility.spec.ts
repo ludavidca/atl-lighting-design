@@ -12,6 +12,7 @@ const LOGO_RED_TEXT = [
   'dialog .links a.on',
   '.category-filter a.on',
   '.category-filter .toggle',
+  '.error-page .words a',
 ].join(', ')
 const PAGE_TYPES = ['/', '/projects', '/projects/bodu-new-vision', '/news', '/awards', '/contact']
 

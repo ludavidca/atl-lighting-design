@@ -113,12 +113,36 @@
   "awards": {
     "shortlisted": "Shortlisted, {name}"
   },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search projects, news, awards",
+    "closeLayer": "Close",
+    "loading": "Loading…",
+    "failed": "Search isn’t available right now. Please try again later.",
+    "browse": "Browse by category",
+    "none": "Nothing found for “{q}”.",
+    "close": "No exact match for “{q}”. Showing close ones.",
+    "category": "Category",
+    "projects": "Projects · {n}",
+    "news": "News · {n}",
+    "awards": "Awards · {n}",
+    "seeAll": "See 1 project | See all {n} projects",
+    "count": "1 result | {n} results"
+  },
+  "seo": {
+    "home": "ATL Lighting Design is an architectural lighting design studio in Shanghai, Xi’an and Calgary, working on cultural, civic, commercial and hospitality projects.",
+    "projects": "Lighting design projects by ATL Lighting Design: arts and culture, city and landscape, commercial and hospitality.",
+    "news": "News from ATL Lighting Design: projects, awards, events and studio life.",
+    "awards": "Awards won by ATL Lighting Design, year by year.",
+    "contact": "Contact ATL Lighting Design’s offices in Shanghai, Xi’an and Calgary.",
+    "project": "{title}, {place}. Lighting design by ATL Lighting Design.",
+    "projectText": "{title}, {place}. {text}"
+  },
   "error": {
     "notFound": "Page not found",
-    "notFoundAlt": "找不到页面",
+    "notFoundBody": "This page doesn’t exist or has moved.",
     "other": "Something went wrong",
-    "otherAlt": "出了点问题",
-    "home": "Go to the home page",
-    "homeAlt": "返回首页"
+    "otherBody": "Please try again in a moment.",
+    "home": "Go to the home page"
   }
 }

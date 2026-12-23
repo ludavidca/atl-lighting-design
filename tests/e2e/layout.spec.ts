@@ -35,19 +35,3 @@ for (const width of [390, 768, 1440]) {
     }
   })
 }
-
-test('an unknown Chinese address shows the Chinese 404 page, with English beside it and a way home', async ({
-  page,
-}) => {
-  await page.route('**/cn/no-such-page', async (route) =>
-    route.fulfill({ status: 404, path: 'node_modules/.cache/dev-site/public/404.html' }),
-  )
-  await page.goto(`${DEV}/cn/no-such-page`)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('找不到页面')
-  await expect(page.getByText('Page not found')).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-  await expect(page).toHaveTitle('找不到页面 · 上海艾特照明设计')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
-  await expect(page.locator('.site-header .language')).toHaveAttribute('href', '/')
-  await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
-})
