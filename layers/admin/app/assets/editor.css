@@ -3,6 +3,7 @@
   --side: #161618;
   --card: #18181b;
   --fill: #232327;
+  --photo-bg: #6b6b6b;
   --fill-2: #2d2d32;
   --fill-3: #3a3a40;
   --line: rgba(255, 255, 255, 0.08);
@@ -784,7 +785,7 @@
   width: 100%;
   aspect-ratio: 3/2;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
   cursor: grab;
 }
@@ -1498,7 +1499,7 @@
 }
 .editor .sheet-photo,
 .editor .cropbox {
-  background: repeating-conic-gradient(#8a8a8e 0 25%, #6c6c70 0 50%) 0 0 / 16px 16px;
+  background: var(--photo-bg);
 }
 .editor .sheet-photo {
   display: flex;
