@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "ATL Lighting Design",
-    "owner": "© ATL Lighting Design",
+    "owner": "© {year} ATL Lighting Design",
     "places": "Shanghai · Xi’an · Calgary"
   },
   "nav": {
@@ -114,11 +114,11 @@
     "shortlisted": "Shortlisted, {name}"
   },
   "error": {
-    "missing": "Page not found",
-    "missingOther": "找不到这个页面",
-    "broken": "Something went wrong",
-    "brokenOther": "页面出错了",
-    "home": "Back to the home page",
-    "homeOther": "返回首页"
+    "notFound": "Page not found",
+    "notFoundAlt": "找不到页面",
+    "other": "Something went wrong",
+    "otherAlt": "出了点问题",
+    "home": "Go to the home page",
+    "homeAlt": "返回首页"
   }
 }

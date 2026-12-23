@@ -45,7 +45,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
       :path="route.fullPath"
       :items="items"
       :home-path="localePath('/')"
-      :switch-path="switchLocalePath(other)"
+      :switch-path="switchLocalePath(other) || localePath('/', other)"
       :target-lang="LANGUAGE_TAGS[other]"
       :tone="tone"
       :visibility="header.visibility"

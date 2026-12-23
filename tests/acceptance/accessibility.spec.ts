@@ -19,13 +19,16 @@ const everyPage = () =>
   readdirSync(BUILT, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('index.html') && !file.startsWith('admin'))
     .map((file) => `/${file.replace(/index\.html$/, '')}`.replace(/(.)\/$/, '$1'))
+    .concat('/404.html')
 
 const firstStory = () => everyPage().find((path) => path.startsWith('/news/')) ?? '/news'
 
 const paths =
   process.env.ACCEPTANCE_EVERY_PAGE === '1'
     ? everyPage()
-    : [...PAGE_TYPES, firstStory()].flatMap((path) => [path, path === '/' ? '/cn' : `/cn${path}`])
+    : [...PAGE_TYPES, firstStory()]
+        .flatMap((path) => [path, path === '/' ? '/cn' : `/cn${path}`])
+        .concat('/404.html')
 
 test.describe('T015-2 accessibility of the built site', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'same in every browser')

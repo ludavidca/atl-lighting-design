@@ -31,17 +31,25 @@ const now: NewContent = {
 }
 
 describe('the new site against the old English site', () => {
-  it('T015-5 old items plus additions minus removals equal the new items', () => {
+  it('T015-5 old items plus additions minus listed removals equal the new items', () => {
     const withoutSilkRoad = {
       ...now,
       projects: now.projects.filter((item) => item.slug !== 'silk-road-street'),
     }
-    const comparison = compareWithOldSite(sources.v1, matches, withoutSilkRoad)
+    const listed = {
+      ...matches,
+      excluded: [
+        ...matches.excluded,
+        { kind: 'project' as const, ref: 'v1:silk-road-street', reason: 'left out' },
+      ],
+    }
 
+    expect(balances(compareWithOldSite(sources.v1, matches, now), now)).toBe(true)
+    expect(
+      balances(compareWithOldSite(sources.v1, matches, withoutSilkRoad), withoutSilkRoad),
+    ).toBe(false)
+    const comparison = compareWithOldSite(sources.v1, listed, withoutSilkRoad)
     expect(balances(comparison, withoutSilkRoad)).toBe(true)
-    expect(comparison.removed).toContainEqual(
-      expect.objectContaining({ kind: 'project', key: 'silk-road-street' }),
-    )
     expect(comparison.added).toContainEqual({ kind: 'project', slug: 'mantingfang-inn' })
     expect(comparison.added).toContainEqual({ kind: 'news', slug: 'bodu-new-vision-part-1' })
   })

@@ -5,21 +5,27 @@ import { LANGUAGE_TAGS, LOCALES } from '~~/shared/schema/locales'
 const props = defineProps<{ error: NuxtError }>()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const key = computed(() => (props.error.status === 404 ? 'error.missing' : 'error.broken'))
+const key = computed(() => (props.error.status === 404 ? 'error.notFound' : 'error.other'))
 const other = computed(() => LOCALES.find((code) => code !== locale.value) ?? LOCALES[0])
-useHead({ title: () => t(key.value) })
+
+useHead(
+  {
+    htmlAttrs: { lang: () => LANGUAGE_TAGS[locale.value] },
+    title: () => `${t(key.value)} · ${t('site.name')}`,
+    meta: [{ name: 'robots', content: 'noindex' }],
+  },
+  { tagPriority: 'high' },
+)
 </script>
 
 <template>
   <NuxtLayout>
     <div class="error-page">
       <PageTitle>{{ t(key) }}</PageTitle>
-      <p :lang="LANGUAGE_TAGS[other]">{{ t(`${key}Other`) }}</p>
+      <p :lang="LANGUAGE_TAGS[other]">{{ t(`${key}Alt`) }}</p>
       <p class="home">
         <a :href="localePath('/')">{{ t('error.home') }}</a>
-        <a :href="localePath('/', other)" :lang="LANGUAGE_TAGS[other]">{{
-          t('error.homeOther')
-        }}</a>
+        <a :href="localePath('/', other)" :lang="LANGUAGE_TAGS[other]">{{ t('error.homeAlt') }}</a>
       </p>
     </div>
   </NuxtLayout>

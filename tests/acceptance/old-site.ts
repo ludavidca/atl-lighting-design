@@ -14,7 +14,7 @@ export interface Comparison {
   old: { kind: Kind; key: string }[]
   kept: { kind: Kind; key: string; slug: string; changes: Change[] }[]
   added: { kind: Kind; slug: string }[]
-  removed: { kind: Kind; key: string; reason: string }[]
+  removed: { kind: Kind; key: string; reason: string | undefined }[]
   translated: { kind: Kind; slug: string; field: string; direction: 'cn → en' | 'en → cn' }[]
 }
 
@@ -70,7 +70,7 @@ export function compareWithOldSite(v1: V1, matches: Matches, now: NewContent): C
     const slug = slugOf(kind, key)
     const reason = excluded.get(`v1:${key}`)
     if (!slug || !live[kind].has(slug)) {
-      removed.push({ kind, key, reason: reason ?? 'not on the new site' })
+      removed.push({ kind, key, reason })
       continue
     }
     kept.push({ kind, key, slug, changes: changesOf(v1, kind, key, slug, now) })
@@ -128,5 +128,9 @@ function changesOf(v1: V1, kind: Kind, key: string, slug: string, now: NewConten
 
 export function balances({ old, kept, added, removed }: Comparison, now: NewContent): boolean {
   const newCount = now.projects.length + now.news.length + now.awards.length
-  return kept.length + removed.length === old.length && kept.length + added.length === newCount
+  return (
+    removed.every(({ reason }) => reason !== undefined) &&
+    kept.length + removed.length === old.length &&
+    kept.length + added.length === newCount
+  )
 }
