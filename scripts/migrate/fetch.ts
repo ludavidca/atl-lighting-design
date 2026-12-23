@@ -111,6 +111,7 @@ const wanted: [string, PhotoSource][] = [
 ].map((url) => [url, 'v1'])
 for (const project of sources.cn.projects)
   wanted.push(...project.images.map((url): [string, PhotoSource] => [url, 'cn-site']))
+for (const news of sources.cn.news) if (news.cover) wanted.push([news.cover, 'cn-site'])
 for (const honor of sources.cn.honors)
   wanted.push(...honor.images.map((url): [string, PhotoSource] => [url, 'cn-site']))
 const files = readdirSync(drive, { recursive: true, encoding: 'utf8' }).filter((name) =>

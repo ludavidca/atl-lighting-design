@@ -33,8 +33,21 @@
         "en": "Mount Sumeru also has integrated smart control, so scenes can be recalled at the touch of a button to show the lighting in different states.",
         "cn": "同时须弥山进行整体智能控制，可以一键式场景调用，呈现不同状态下的灯光效果。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a0360a63c6dc78a9",
+        "width": 5294,
+        "height": 3527
+      }
     }
   ],
+  "cover": {
+    "id": "a0360a63c6dc78a9",
+    "width": 5294,
+    "height": 3527
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

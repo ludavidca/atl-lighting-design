@@ -138,8 +138,21 @@
         "en": "Bodu: New Vision will also become a new label for Zhengzhou, drawing eyes from around the world.",
         "cn": "亳都新象也将成为郑州新的新标签，吸引着世界各地的目光。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "cbc2bbe5c383dc9d",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "cbc2bbe5c383dc9d",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

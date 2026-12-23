@@ -54,8 +54,21 @@
         "en": "Nishan Binshe Hotel is located at Nishan in Qufu, on the shore of Shengshui Lake, next to the Nishan Sacred Land scenic area. With a total floor area of 45,000 square metres, it has more than 300 guest rooms, a restaurant seating 360, a banquet hall, a swimming pool and other facilities. It is a comprehensive cultural tourism project combining hotel and dining, retail and leisure, conferences and exhibitions, study and training, cultural experience, and holiday tourism. The interior design takes “farming and reading” as its cultural theme, drawing inspiration from the Book of Songs. The interior relies mainly on wood, earth, stone and rattan, with an elegant, rustic palette and lively decorative elements. Layered indirect lighting creates a relaxed, tranquil atmosphere; accent lighting highlights the farming-themed decorative materials and artworks; and the combined use of several lighting techniques meets functional needs while showing off the natural, primitive character of the decor.",
         "cn": "尼山宾舍酒店位于曲阜尼山，圣水湖畔，毗邻尼山圣境风景区。总建筑面积 4.5 万平方米，共配备客房 300 余间，可容纳 360 人用餐的餐厅，以及宴会厅、游泳池等各类生活设施，是集酒店餐饮、商业休闲、会务会展、研学培训、文化体验、旅游度假等综合性文化旅游项目。酒店室内设计以“耕读”为文化定位，设计灵感从诗经中探寻，整体内装元素以木、土、石、藤为主，色调素雅古朴、装饰元素生动。灯光通过多层次间接照明，营造出闲适、宁静的空间氛围；以重点照明强调农耕主题的装饰材料及艺术品；多种照明手法的综合运用，既满足了功能需求，又展现了原始自然的装饰特色。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "6a311d682ae365a9",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "6a311d682ae365a9",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

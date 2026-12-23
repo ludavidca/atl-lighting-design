@@ -152,6 +152,7 @@ export function merge(
       ...(match.first ? [match.first] : []),
     ]),
     ...matches.awards.flatMap((match) => (match.photo ? [match.photo] : [])),
+    ...matches.news.flatMap((match) => (match.photo ? [match.photo] : [])),
     ...matches.trimmed.map((url) => ({ url })),
   ]
   const unknown = chosen.filter(({ url }) => !byUrl.has(url)).map(({ url }) => url)
@@ -181,7 +182,11 @@ export function merge(
   }
 
   const projectUrls = sourceUrls(sources, matches)
-  const owned = new Set([...projectUrls.values()].flat())
+  const projectPhotos = [...projectUrls.values()].flat()
+  const owned = new Set([
+    ...projectPhotos,
+    ...sources.cn.news.flatMap(({ cover }) => (cover ? [cover] : [])),
+  ])
   const leftOut = matches.excluded.flatMap(({ ref }) =>
     ref.startsWith('drive:') ? [`${ref}/`] : [],
   )
@@ -482,7 +487,13 @@ export function merge(
         }
       },
     )
-    const pictures = images(told?.photos.length ? told.photos : (v1?.images ?? []), match.slug)
+    const own = [told?.photos ?? [], v1?.images ?? []].find((urls) => urls.length)
+    const listed = match.photo?.url ?? cn?.cover
+    const pictures = images(
+      own ?? (listed ? [listed] : []),
+      match.slug,
+      own || !match.photo ? projectPhotos : [],
+    ).map((picture, n) => (n === 0 && match.focus ? { ...picture, focus: match.focus } : picture))
     const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),
@@ -618,10 +629,10 @@ export function merge(
     ;(order[String(project.year ?? 'none')] ??= []).push(project.slug)
   }
 
-  const slides = images(pages.slides, 'home', [...projectUrls.values()].flat())
+  const slides = images(pages.slides, 'home', projectPhotos)
   if (pages.slideProjects && slides.length !== pages.slides.length)
     throw new Error('A home slide has no photo, so its project link would shift')
-  const photo = images([pages.homePhoto], 'home', [...projectUrls.values()].flat()).at(0)
+  const photo = images([pages.homePhoto], 'home', projectPhotos).at(0)
   const designerPhoto = images([pages.designerPhoto], 'home designer').at(0)
   const careersPhoto = images(pages.careersPhoto ? [pages.careersPhoto] : [], 'contact careers').at(
     0,
