@@ -53,6 +53,7 @@ import {
   setCareers,
   setBio,
   setDesigner,
+  setPositions,
   bioText,
   updatePage,
 } from './pages'
@@ -342,6 +343,16 @@ describe('page text and offices', () => {
     expect(
       problemFor(fieldProblems(problems(draft), 'pages/home.json'), 'designer.bio.cn'),
     ).toBeDefined()
+  })
+
+  it('appointments can be removed, and added when there were none', () => {
+    const home = readPage(start(), 'pages/home.json')
+    if (!home) throw new Error('no home page')
+    const { positions: _old, ...designer } = home.designer
+    const row = { organisation: '上海市照明学会', title: '理事' }
+    expect(setPositions(home, (list) => list.slice(1)).designer.positions).toEqual({ cn: [] })
+    const added = setPositions({ ...home, designer }, (list) => [...list, row])
+    expect(added.designer.positions).toEqual({ cn: [row] })
   })
 })
 
