@@ -3,7 +3,7 @@ import * as schema from './content.ts'
 import type { Image, Project, Text } from './content.ts'
 import { LOCALES } from './locales.ts'
 import { issueMessage, MESSAGES, type MessageKey } from './messages.ts'
-import reserved from './reserved-slugs.json' with { type: 'json' }
+import { RESERVED_SLUGS } from './reservedSlugs.ts'
 
 export interface Problem {
   file: string
@@ -236,8 +236,8 @@ export function validateContent(
   const home = single('pages/home.json', schema.home)
   const contact = single('pages/contact.json', schema.contact)
   single('pages/site.json', schema.site)
-  const projects = readFolder(out, folders.projects, schema.project, reserved.projects)
-  const news = readFolder(out, folders.news, schema.news, reserved.news)
+  const projects = readFolder(out, folders.projects, schema.project, RESERVED_SLUGS.projects)
+  const news = readFolder(out, folders.news, schema.news, RESERVED_SLUGS.news)
 
   sameTitles(out, projects)
   sameTitles(out, news)

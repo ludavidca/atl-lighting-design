@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util'
 import {
   FIREBASE_CONFIG,
   QUERY_TABLE,
-  RESERVED_SLUGS,
+  RESERVED_SLUGS_FILE,
   builtPages,
   loadRedirectFiles,
 } from './redirect-files.ts'
@@ -18,11 +18,11 @@ const { plan, missing } = values.built
 for (const to of missing) console.warn(`${to} was not built; its old addresses lead to the list`)
 
 const written = {
-  [FIREBASE_CONFIG]: withRedirects(config, plan),
-  [QUERY_TABLE]: plan.queries,
-  [RESERVED_SLUGS]: reservedSlugs(wanted),
+  [FIREBASE_CONFIG]: JSON.stringify(withRedirects(config, plan)),
+  [QUERY_TABLE]: JSON.stringify(plan.queries),
+  [RESERVED_SLUGS_FILE]: `export const RESERVED_SLUGS = ${JSON.stringify(reservedSlugs(wanted))}`,
 }
-for (const [path, data] of Object.entries(written)) writeFileSync(path, JSON.stringify(data))
+for (const [path, text] of Object.entries(written)) writeFileSync(path, text)
 execFileSync('npx', ['prettier', '--write', ...Object.keys(written)], { stdio: 'inherit' })
 console.log(
   `${plan.redirects.length} redirects and ${Object.keys(plan.queries).length} query-string addresses written.`,
