@@ -81,9 +81,12 @@ export function usePageChange() {
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
   let opened: { list: string; index: number } | undefined
   let timers: ReturnType<typeof setTimeout>[] = []
-  let headStart = false
+  let headStart: string | undefined
   let abandon: ReturnType<typeof setTimeout> | undefined
   let turn = 0
+  const started = new WeakMap<RouteLocationNormalized, number>()
+  let startedCount = 0
+  let newest = 0
 
   const pageShown = () =>
     Promise.race([
@@ -97,6 +100,7 @@ export function usePageChange() {
 
   const onPopState = (event: PopStateEvent) => {
     arrival = event.hasUAVisualTransition ? 'history-drawn' : 'history'
+    headStart = undefined
   }
   const onClick = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
@@ -117,6 +121,7 @@ export function usePageChange() {
     link.target !== '_blank' &&
     !link.hasAttribute('download')
   function startEarly(link: HTMLAnchorElement, event: MouseEvent) {
+    headStart = undefined
     const motion = pageMotion({
       from: location.pathname,
       to: link.pathname,
@@ -125,7 +130,7 @@ export function usePageChange() {
     })
     if (motion !== 'fade' && motion !== 'direct' && motion !== 'relang') return
     root().classList.add(...(motion === 'relang' ? ['relanging', 'relang'] : ['leaving']))
-    headStart = true
+    headStart = link.pathname
     clearTimeout(abandon)
     abandon = setTimeout(() => {
       if (event.defaultPrevented) abandon = setTimeout(giveBack, STALLED - ABANDON)
@@ -133,11 +138,11 @@ export function usePageChange() {
     }, ABANDON)
   }
   function dropHeadStart() {
-    headStart = false
+    headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang')
   }
   function giveBack() {
-    headStart = false
+    headStart = undefined
     root().classList.remove('leaving', 'relang')
     timers.push(
       setTimeout(() => {
@@ -153,7 +158,7 @@ export function usePageChange() {
     turn++
     clearTimers()
     clearTimeout(abandon)
-    headStart = false
+    headStart = undefined
     root().classList.remove('leaving', 'relanging', 'relang', 'direct')
   }
   function langChange() {
@@ -271,6 +276,7 @@ export function usePageChange() {
   }
 
   const stopGuard = router.beforeEach((to, from) => {
+    started.set(to, ++startedCount)
     const plan = scrollPlan({
       from: from.path,
       to: to.path,
@@ -309,11 +315,24 @@ export function usePageChange() {
     reveal(++turn, direct, after)
   }
 
+  function overtaken(to: RouteLocationNormalized) {
+    const order = started.get(to) ?? startedCount
+    if (order < newest || (headStart && !samePage(headStart, to.path))) return true
+    newest = order
+    return false
+  }
+
+  function stay() {
+    newest = startedCount + 1
+    restore()
+  }
+
   async function motionGuard(to: RouteLocationNormalized, from: RouteLocationNormalized) {
+    if (overtaken(to)) return
     const came = arrival
     arrival = 'click'
     clearTimeout(abandon)
-    headStart = false
+    headStart = undefined
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
       if (from.matched.length) restore()
       return
@@ -330,12 +349,12 @@ export function usePageChange() {
     if (motion === 'fade' || motion === 'direct') return leave()
   }
   const stopMotion = router.beforeResolve(motionGuard)
-  const stopErrors = router.onError(restore)
+  const stopErrors = router.onError(stay)
 
   const stopScroll = router.afterEach((to, _from, failure) => {
     if (failure) {
       const replaced = isNavigationFailure(failure, NavigationFailureType.cancelled)
-      if (!replaced) restore()
+      if (!replaced) stay()
       return
     }
     land(to)

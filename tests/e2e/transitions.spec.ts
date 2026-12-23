@@ -433,6 +433,40 @@ test.describe('page changes', () => {
       await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
     })
 
+  for (const next of ['the language switch', 'the current page link'] as const)
+    test(`a page link overtaken by ${next} never fades the page when its data arrives late`, async ({
+      page,
+    }) => {
+      test.skip(isPhone(page), 'the language switch sits in the phone menu')
+      await open(page, '/news')
+      let arrive = () => {}
+      const held = new Promise<void>((resolve) => (arrive = resolve))
+      await page.route('**/projects/_payload.json*', async (route) => {
+        await held
+        await route.continue()
+      })
+      const asked = page.waitForRequest('**/projects/_payload.json*')
+      await headerLink(page, '/projects').click()
+      await asked
+      const [link, path] =
+        next === 'the language switch'
+          ? [page.locator('.site > .site-header .language-switch').first(), '/cn/news']
+          : [headerLink(page, '/news'), '/news']
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(`${path}$`))
+      await expect(page.locator('html')).not.toHaveClass(/leaving|relang/)
+      await settled(page)
+      const late = await recordMotion(page, async () => {
+        const answered = page.waitForResponse('**/projects/_payload.json*')
+        arrive()
+        await (await answered).finished()
+        await page.waitForTimeout(500)
+      })
+      expect(late).toEqual([])
+      expect(new URL(page.url()).pathname).toBe(path)
+      await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+    })
+
   test('two quick clicks end on the page asked for, at the top and fully shown', async ({
     page,
   }) => {
