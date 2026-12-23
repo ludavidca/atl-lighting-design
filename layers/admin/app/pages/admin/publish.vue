@@ -109,7 +109,7 @@ const blockers = computed(() =>
 
 const STEPS: { kinds: string[]; label: WordKey }[] = [
   { kinds: ['sending'], label: 'stepSending' },
-  { kinds: ['saved', 'building'], label: 'stepBuilding' },
+  { kinds: ['saved', 'building', 'unchecked'], label: 'stepBuilding' },
   { kinds: ['live'], label: 'stepLive' },
 ]
 const stepClass = (index: number) => {
@@ -198,7 +198,7 @@ const SUMMARY: {
 ]
 
 const inProgress = computed(() =>
-  ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
+  ['sending', 'saved', 'building', 'unchecked', 'live'].includes(state.value.kind),
 )
 </script>
 
@@ -246,6 +246,9 @@ const inProgress = computed(() =>
         <button class="btn" type="button" @click="discarding = true">
           {{ w('discardMine') }}
         </button>
+      </div>
+      <div v-else-if="state.kind === 'unchecked'" class="hint" role="status">
+        <EditorIcon name="alert" /><span>{{ w('statusUnknown') }}</span>
       </div>
       <div v-else-if="state.kind === 'unreachable'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ state.message[frame.lang] }}</span>

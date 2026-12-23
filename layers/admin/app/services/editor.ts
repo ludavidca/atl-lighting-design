@@ -45,6 +45,7 @@ const KEYS = {
 } as const
 
 const POLL_MS = 15_000
+const SLOW_POLL_MS = 60_000
 const STATUS_TRIES = 4
 const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
@@ -261,9 +262,8 @@ async function pollStatus() {
     if (run !== polling || !isWaiting(publishing.value) || publishing.value.commit !== commit)
       return
     if (status) publishing.value = { kind: status, commit }
-    else if (failures >= STATUS_TRIES)
-      publishing.value = { kind: 'unreachable', message: words.statusUnknown }
-    if (isWaiting(publishing.value)) await sleep(POLL_MS)
+    else if (failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', commit }
+    if (isWaiting(publishing.value)) await sleep(failures >= STATUS_TRIES ? SLOW_POLL_MS : POLL_MS)
   }
 }
 
@@ -306,6 +306,7 @@ export async function startEditor(connect: Connect = firebase) {
   online.value = navigator.onLine
   addEventListener('online', () => {
     online.value = true
+    if (isWaiting(publishing.value)) void pollStatus()
   })
   addEventListener('offline', () => {
     online.value = false

@@ -199,14 +199,18 @@ describe('the editor', () => {
     }
   })
 
-  it('says the build could not be checked after the status check keeps failing', async () => {
+  it('says the build could not be checked while the status check keeps failing, and still reports a failed build', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      const editor = await editorWith({ publishStatus: () => Promise.reject(new Error('down')) })
+      let answer = () => Promise.reject<'failed'>(new Error('down'))
+      const editor = await editorWith({ publishStatus: () => answer() })
       renameLake(editor, 'Lake Office')
       await editor.publish()
       await vi.advanceTimersByTimeAsync(60_000)
-      expect(editor.publishing.value.kind).toBe('unreachable')
+      expect(editor.publishing.value.kind).toBe('unchecked')
+      answer = () => Promise.resolve('failed')
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('failed')
     } finally {
       vi.useRealTimers()
     }

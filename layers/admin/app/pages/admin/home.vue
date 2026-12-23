@@ -301,7 +301,6 @@ function addFigure() {
       <section id="h-designer" class="sec">
         <header>
           <h2>{{ w('designer') }}</h2>
-          <p>{{ w('biographyHelp') }}</p>
         </header>
         <BilingualField
           id="designer-name"
@@ -321,7 +320,7 @@ function addFigure() {
         />
         <BilingualField
           id="designer-bio"
-          :label="words.biography"
+          :label="words.biographyLines"
           :value="{ ...bioText(home), ...typing }"
           :lang="frame.lang"
           :rows="8"

@@ -44,9 +44,25 @@ const cropChanged = ref(false)
 const picture = useTemplateRef<HTMLImageElement>('picture')
 let cropper: Cropper | undefined
 
+const shape = ref<number>()
+const boxStyle = computed(() =>
+  shape.value === undefined
+    ? undefined
+    : {
+        aspectRatio: String(shape.value),
+        height: 'auto',
+        width: `min(100%, calc(var(--crop-h) * ${String(shape.value)}))`,
+      },
+)
+
 function start() {
   const img = picture.value
   if (!img || cropper) return
+  if (shape.value === undefined && img.naturalWidth && img.naturalHeight) {
+    shape.value = img.naturalWidth / img.naturalHeight
+    void nextTick(start)
+    return
+  }
   const { crop, rotate } = box.value
   cropper = new Cropper(img, {
     viewMode: 1,
@@ -161,7 +177,7 @@ const tilePosition = computed(() => {
       </button>
     </div>
     <template v-if="mode === 'crop'">
-      <div class="cropbox">
+      <div class="cropbox" :style="boxStyle">
         <img v-if="original" ref="picture" :src="original" alt="" @load="start" />
       </div>
       <div class="croptools">

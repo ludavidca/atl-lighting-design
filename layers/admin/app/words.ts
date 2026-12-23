@@ -377,15 +377,12 @@ export const words = {
   personName: { en: 'Name', cn: '姓名' },
   role: { en: 'Role', cn: '职务' },
   biography: { en: 'Biography', cn: '履历' },
-  biographyHelp: {
-    en: 'Each line of the biography is a paragraph of its own.',
-    cn: '履历每一行是一段。',
-  },
+  biographyLines: { en: 'Biography (one per line)', cn: '履历（一行一条）' },
   positions: { en: 'Appointments (Chinese site only)', cn: '社会任职（只在中文网站显示）' },
   positionsShort: { en: 'Appointments', cn: '社会任职' },
   statusUnknown: {
-    en: 'Published, but the editor could not check whether the website has updated. Look at the website in a few minutes.',
-    cn: '已经发布，但编辑器查不到网站有没有更新。请过几分钟看一下网站。',
+    en: 'Published, but the editor cannot check yet whether the website has updated. It keeps trying.',
+    cn: '已经发布，但编辑器暂时查不到网站有没有更新，会继续查。',
   },
   addPosition: { en: 'Add an appointment', cn: '添加一项任职' },
   organisation: { en: 'Organisation', cn: '机构' },

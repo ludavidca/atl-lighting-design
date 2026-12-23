@@ -342,7 +342,7 @@ describe('page text and offices', () => {
     expect(home.designer.bio).toEqual({ en: ['First', 'New', 'Second'], cn: [] })
     expect(bioText(home)).toEqual({ en: 'First\nNew\nSecond', cn: '' })
     const found = fieldProblems(problems(draft), 'pages/home.json')
-    expect(problemFor(found, 'designer.bio.cn')).toBeDefined()
+    expect(problemFor(found, 'designer.bio.cn')?.en).toBe('Required')
     expect(problemFor(found, 'designer.bio.en')).toBeUndefined()
   })
 
