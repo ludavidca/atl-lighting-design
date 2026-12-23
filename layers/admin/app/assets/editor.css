@@ -19,7 +19,6 @@
   --f:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', 'Microsoft YaHei',
     system-ui, sans-serif;
-  --f-brand: Marcellus, 'Songti SC', serif;
   --r-s: 8px;
   --r: 12px;
   --r-l: 18px;
@@ -279,22 +278,20 @@
 }
 .editor .brand {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
   padding: 0 12px 20px;
-  font-family: var(--f-brand);
-  font-size: 23px;
-  letter-spacing: 0.08em;
+  box-sizing: content-box;
   white-space: nowrap;
 }
-.editor .brand b {
-  font-weight: 400;
-  color: var(--red);
+.editor .brand .mark {
+  display: block;
+  width: auto;
+  height: 22px;
 }
 .editor .brand span {
-  font-family: var(--f);
   font-size: 12px;
-  letter-spacing: 0;
   color: var(--ink-3);
 }
 .editor .side a.item,
@@ -1259,6 +1256,7 @@
   min-height: 100vh;
   display: flex;
   align-items: center;
+  flex-direction: column;
   justify-content: center;
   padding: 24px;
   overflow: hidden;
@@ -1312,7 +1310,9 @@
   .editor .side .brand {
     justify-content: center;
     padding: 0 0 20px;
-    font-size: 19px;
+  }
+  .editor .side .brand .mark {
+    height: 18px;
   }
   .editor .side .brand span,
   .editor .side .item span,
