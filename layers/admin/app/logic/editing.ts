@@ -168,15 +168,15 @@ export function deleteProject(draft: Draft, slug: string): Draft {
 
 export function setText(
   project: ProjectFile,
-  field: 'title' | 'location' | 'description',
+  field: 'title' | 'location' | 'address' | 'description',
   lang: 'en' | 'cn',
   value: string,
 ): ProjectFile {
   const marked = (project.machineTranslated ?? []).filter((path) => path !== `${field}.${lang}`)
   const text = { en: '', cn: '', ...project[field], [lang]: value }
   const { [field]: _old, machineTranslated: _marks, ...rest } = project
-  const kept =
-    field === 'description' && !text.en.trim() && !text.cn.trim() ? {} : { [field]: text }
+  const optional = field === 'description' || field === 'address'
+  const kept = optional && !text.en.trim() && !text.cn.trim() ? {} : { [field]: text }
   const marks = project.machineTranslated === undefined ? {} : { machineTranslated: marked }
   return { ...rest, ...kept, ...marks } as ProjectFile
 }

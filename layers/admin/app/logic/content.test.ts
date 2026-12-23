@@ -51,7 +51,10 @@ import {
   linkSlide,
   readPage,
   setCareers,
+  setBio,
   setDesigner,
+  setPositions,
+  bioText,
   updatePage,
 } from './pages'
 import { publishedBy, restoreDraft, summarise } from './restore'
@@ -325,14 +328,33 @@ describe('page text and offices', () => {
     expect(unlinked.slides.at(-1)).toEqual({ image: photo })
   })
 
-  it('an optional designer text goes when both languages are emptied; a required one stays to be filled in', () => {
+  it('an emptied designer role goes; the biography is one paragraph per line, empty lines dropped', () => {
     let draft = start()
-    for (const field of ['role', 'bio'] as const)
-      for (const side of ['en', 'cn'] as const)
-        draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, field, side, ''))
-    const designer = readPage(draft, 'pages/home.json')?.designer
-    expect(designer).not.toHaveProperty('role')
-    expect(designer?.bio).toEqual({ en: '', cn: '' })
+    for (const side of ['en', 'cn'] as const)
+      draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, 'role', side, ''))
+    const typed = ['First\nSecond', 'First\n\nSecond', 'First\nN\nSecond', 'First\nNew\nSecond\n']
+    for (const text of typed)
+      draft = updatePage(draft, 'pages/home.json', (page) => setBio(page, 'en', text))
+    draft = updatePage(draft, 'pages/home.json', (page) => setBio(page, 'cn', '\n'))
+    const home = readPage(draft, 'pages/home.json')
+    if (!home) throw new Error('no home page')
+    expect(home.designer).not.toHaveProperty('role')
+    expect(home.designer.bio).toEqual({ en: ['First', 'New', 'Second'], cn: [] })
+    expect(bioText(home)).toEqual({ en: 'First\nNew\nSecond', cn: '' })
+    const found = fieldProblems(problems(draft), 'pages/home.json')
+    expect(problemFor(found, 'designer.bio.cn')).toBeDefined()
+    expect(problemFor(found, 'designer.bio.en')).toBeUndefined()
+  })
+
+  it('appointments can be removed, and added when there were none', () => {
+    const home = readPage(start(), 'pages/home.json')
+    if (!home) throw new Error('no home page')
+    const row = { organisation: 'Org', title: 'Title' }
+    expect(setPositions(home, () => []).designer.positions).toEqual({ cn: [] })
+    const { positions: _old, ...designer } = home.designer
+    expect(
+      setPositions({ ...home, designer }, (list) => [...list, row]).designer.positions,
+    ).toEqual({ cn: [row] })
   })
 })
 
@@ -467,6 +489,8 @@ describe('what still has to be filled in', () => {
     ['pages/home.json', 'values.0.title.en', 'valueHeading'],
     ['pages/home.json', 'about.2.en', 'paragraph'],
     ['offices.json', '0.email', 'email'],
+    ['pages/home.json', 'designer.positions.cn.1.organisation', 'organisation'],
+    ['pages/home.json', 'designer.positions.cn.1.title', 'positionTitle'],
   ])('%s %s is called by the label its page uses', (file, field, word) => {
     expect(fieldWord(file, field)).toBe(word)
   })

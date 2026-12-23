@@ -104,7 +104,7 @@ export function usePageChange() {
     const here = link.pathname === location.pathname && link.search === location.search
     if (here && !link.hash && !kindOf(link.pathname).endsWith('/'))
       window.scrollTo({ top: 0, behavior: motionOff() ? 'instant' : 'smooth' })
-    if (!samePage(link.pathname, location.pathname)) startEarly(link)
+    if (!samePage(link.pathname, location.pathname)) startEarly(link, event)
   }
   const plainClick = (event: MouseEvent, link: HTMLAnchorElement) =>
     event.button === 0 &&
@@ -112,7 +112,7 @@ export function usePageChange() {
     !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) &&
     link.target !== '_blank' &&
     !link.hasAttribute('download')
-  function startEarly(link: HTMLAnchorElement) {
+  function startEarly(link: HTMLAnchorElement, event: MouseEvent) {
     const motion = pageMotion({
       from: location.pathname,
       to: link.pathname,
@@ -123,7 +123,9 @@ export function usePageChange() {
     root().classList.add(...(motion === 'relang' ? ['relanging', 'relang'] : ['leaving']))
     headStart = { path: link.pathname }
     clearTimeout(abandon)
-    abandon = setTimeout(dropHeadStart, ABANDON)
+    abandon = setTimeout(() => {
+      if (!event.defaultPrevented) dropHeadStart()
+    }, ABANDON)
   }
   function dropHeadStart() {
     headStart = undefined

@@ -183,6 +183,53 @@ describe('the editor', () => {
     })
   })
 
+  it('keeps checking the build after a status check fails', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      const answers = [Promise.reject(new Error('offline')), Promise.resolve('failed' as const)]
+      const editor = await editorWith({
+        publishStatus: () => answers.shift() ?? Promise.resolve('failed'),
+      })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(editor.publishing.value.kind).toBe('failed')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says the build could not be checked after the status check keeps failing', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      const editor = await editorWith({ publishStatus: () => Promise.reject(new Error('down')) })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('unreachable')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a late build status for an earlier publish leaves the newer one waiting', async () => {
+    const first = later<'live'>()
+    const commits = ['b'.repeat(40), 'c'.repeat(40)]
+    const editor = await editorWith({
+      publish: () => Promise.resolve({ outcome: 'published', commit: commits.shift() ?? '' }),
+      publishStatus: (commit) =>
+        commit === 'b'.repeat(40) ? first.promise : new Promise<never>(() => undefined),
+    })
+    renameLake(editor, 'Lake Office')
+    await editor.publish()
+    renameLake(editor, 'Lake House')
+    await editor.publish()
+    first.release('live')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(editor.publishing.value).toMatchObject({ commit: 'c'.repeat(40) })
+    expect(editor.publishing.value.kind).not.toBe('live')
+  })
+
   it('an article deleted while its publish is sending stays deleted', async () => {
     const result = later<PublishResult>()
     let live = snapshot('a'.repeat(40))
