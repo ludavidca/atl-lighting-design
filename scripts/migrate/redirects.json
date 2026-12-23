@@ -140,16 +140,80 @@
     "to": "/projects/yunshu-therapy-house"
   },
   {
+    "from": "https://atllightingdesign.com/art-culture/",
+    "to": "/projects?category=arts-and-culture"
+  },
+  {
+    "from": "https://atllightingdesign.com/awards/",
+    "to": "/awards"
+  },
+  {
+    "from": "https://atllightingdesign.com/bacheng-town/",
+    "to": "/projects/bacheng-town"
+  },
+  {
+    "from": "https://atllightingdesign.com/boromedo-hotel-and-international-conference-center/",
+    "to": "/projects/boromedo-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.com/career/",
+    "to": "/contact"
+  },
+  {
+    "from": "https://atllightingdesign.com/category/projects/",
+    "to": "/projects"
+  },
+  {
+    "from": "https://atllightingdesign.com/city-landscape/",
+    "to": "/projects?category=city-and-landscape"
+  },
+  {
+    "from": "https://atllightingdesign.com/club-house-of-green-wave-gallery/",
+    "to": "/projects/club-house-of-green-wave-gallery"
+  },
+  {
+    "from": "https://atllightingdesign.com/commercial/",
+    "to": "/projects?category=commercial"
+  },
+  {
+    "from": "https://atllightingdesign.com/company/",
+    "to": "/"
+  },
+  {
     "from": "https://atllightingdesign.com/confucian-palace/",
     "to": "/projects/confucian-palace"
   },
   {
-    "from": "https://atllightingdesign.com/five-seal-mandala/",
-    "to": "/projects/five-seal-mandala"
+    "from": "https://atllightingdesign.com/contact/",
+    "to": "/contact"
+  },
+  {
+    "from": "https://atllightingdesign.com/fangxia-hotel/",
+    "to": "/projects/fangxia-hotel"
+  },
+  {
+    "from": "https://atllightingdesign.com/gou-shan-li/",
+    "to": "/projects/gou-shan-li"
   },
   {
     "from": "https://atllightingdesign.com/guanyin-altar/",
     "to": "/projects/guanyin-altar"
+  },
+  {
+    "from": "https://atllightingdesign.com/gui-zong-resort/",
+    "to": "/projects/gui-zhong-resort"
+  },
+  {
+    "from": "https://atllightingdesign.com/headquarters-office-of-shanghai-real-estate-group/",
+    "to": "/projects/shanghai-land-group-headquarters-office"
+  },
+  {
+    "from": "https://atllightingdesign.com/home/",
+    "to": "/"
+  },
+  {
+    "from": "https://atllightingdesign.com/hospitality/",
+    "to": "/projects?category=hospitality"
   },
   {
     "from": "https://atllightingdesign.com/huallywood-studio/",
@@ -160,56 +224,12 @@
     "to": "/projects/huancui-tower"
   },
   {
-    "from": "https://atllightingdesign.com/lingshan-buddhist-palace/",
-    "to": "/projects/lingshan-buddhist-palace"
-  },
-  {
-    "from": "https://atllightingdesign.com/silk-road-street/",
-    "to": "/projects/silk-road-street"
-  },
-  {
-    "from": "https://atllightingdesign.com/thousand-buddha-hall-specchar-usnisa-palace/",
-    "to": "/projects/thousand-buddha-hall-usnisa-palace"
-  },
-  {
-    "from": "https://atllightingdesign.com/usnisa-palace/",
-    "to": "/projects/usnisa-palace"
-  },
-  {
-    "from": "https://atllightingdesign.com/wang-xiaohui-art-museum/",
-    "to": "/projects/wang-xiaohui-art-museum"
-  },
-  {
-    "from": "https://atllightingdesign.com/zen-state-scenery-specchar-usnisa-palace/",
-    "to": "/projects/zen-state-scenery-usnisa-palace"
-  },
-  {
-    "from": "https://atllightingdesign.com/bacheng-town/",
-    "to": "/projects/bacheng-town"
-  },
-  {
-    "from": "https://atllightingdesign.com/gou-shan-li/",
-    "to": "/projects/gou-shan-li"
-  },
-  {
-    "from": "https://atllightingdesign.com/gui-zhong-resort/",
-    "to": "/projects/gui-zhong-resort"
+    "from": "https://atllightingdesign.com/jiangning-citizen-center/",
+    "to": "/projects/jiangning-citizen-center"
   },
   {
     "from": "https://atllightingdesign.com/jinling-town/",
     "to": "/projects/jinling-town"
-  },
-  {
-    "from": "https://atllightingdesign.com/lingshan-town-specchar-nianhua-bay/",
-    "to": "/projects/lingshan-town-nianhua-bay"
-  },
-  {
-    "from": "https://atllightingdesign.com/yuan-jia-village/",
-    "to": "/projects/yuan-jia-village"
-  },
-  {
-    "from": "https://atllightingdesign.com/jiangning-citizen-center/",
-    "to": "/projects/jiangning-citizen-center"
   },
   {
     "from": "https://atllightingdesign.com/junkang-spring-experience-centre/",
@@ -220,68 +240,136 @@
     "to": "/projects/k2-pomegranate-club"
   },
   {
+    "from": "https://atllightingdesign.com/lingshan-town-nianhua-bay/",
+    "to": "/projects/lingshan-town-nianhua-bay"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-1/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-10/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-11/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-12/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-2/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-3/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-4/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-5/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-6/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-7/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-8/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news-9-2/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/news/",
+    "to": "/news"
+  },
+  {
+    "from": "https://atllightingdesign.com/nianhua-bay-inn/",
+    "to": "/projects/nianhua-bay-guesthouses"
+  },
+  {
     "from": "https://atllightingdesign.com/nishan-auditorium/",
     "to": "/projects/nishan-auditorium"
-  },
-  {
-    "from": "https://atllightingdesign.com/shanghai-land-group-headquarters-office/",
-    "to": "/projects/shanghai-land-group-headquarters-office"
-  },
-  {
-    "from": "https://atllightingdesign.com/show-house-specchar-lingshan-zen-town/",
-    "to": "/projects/show-house-lingshan-zen-town"
-  },
-  {
-    "from": "https://atllightingdesign.com/wutong-family-sales-center-and-showroom/",
-    "to": "/projects/wutong-family-sales-center-and-showroom"
-  },
-  {
-    "from": "https://atllightingdesign.com/boromedo-hotel/",
-    "to": "/projects/boromedo-hotel"
-  },
-  {
-    "from": "https://atllightingdesign.com/club-house-of-green-wave-gallery/",
-    "to": "/projects/club-house-of-green-wave-gallery"
-  },
-  {
-    "from": "https://atllightingdesign.com/fangxia-hotel/",
-    "to": "/projects/fangxia-hotel"
-  },
-  {
-    "from": "https://atllightingdesign.com/nianhua-bay-guesthouses/",
-    "to": "/projects/nianhua-bay-guesthouses"
   },
   {
     "from": "https://atllightingdesign.com/nishan-binshe-hotel/",
     "to": "/projects/nishan-binshe-hotel"
   },
   {
-    "from": "https://atllightingdesign.com/walnew-house/",
-    "to": "/projects/walnew-house"
+    "from": "https://atllightingdesign.com/practice/",
+    "to": "/"
   },
   {
-    "from": "https://atllightingdesign.com/yunshu-therapy-house/",
-    "to": "/projects/yunshu-therapy-house"
+    "from": "https://atllightingdesign.com/project-2/",
+    "to": "/projects"
+  },
+  {
+    "from": "https://atllightingdesign.com/project-3/",
+    "to": "/projects"
+  },
+  {
+    "from": "https://atllightingdesign.com/project-4/",
+    "to": "/projects"
   },
   {
     "from": "https://atllightingdesign.com/projects-2/",
     "to": "/projects"
   },
   {
-    "from": "https://atllightingdesign.com/awards/",
-    "to": "/awards"
+    "from": "https://atllightingdesign.com/sales-center-and-model-room-of-wutong-family/",
+    "to": "/projects/wutong-family-sales-center-and-showroom"
   },
   {
-    "from": "https://atllightingdesign.com/career/",
-    "to": "/contact"
+    "from": "https://atllightingdesign.com/show-house-lingshan-zen-town/",
+    "to": "/projects/show-house-lingshan-zen-town"
   },
   {
-    "from": "https://atllightingdesign.com/contact/",
-    "to": "/contact"
+    "from": "https://atllightingdesign.com/silk-road-street/",
+    "to": "/projects/silk-road-street"
   },
   {
-    "from": "https://atllightingdesign.com/news/",
-    "to": "/news"
+    "from": "https://atllightingdesign.com/team/",
+    "to": "/"
+  },
+  {
+    "from": "https://atllightingdesign.com/thousand-buddha-hall-usnisa-palace/",
+    "to": "/projects/thousand-buddha-hall-usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/usnisa-palace/",
+    "to": "/projects/usnisa-palace"
+  },
+  {
+    "from": "https://atllightingdesign.com/values/",
+    "to": "/"
+  },
+  {
+    "from": "https://atllightingdesign.com/walnew-house/",
+    "to": "/projects/walnew-house"
+  },
+  {
+    "from": "https://atllightingdesign.com/yuan-jia-village/",
+    "to": "/projects/yuan-jia-village"
+  },
+  {
+    "from": "https://atllightingdesign.com/yunshu-therapy-house/",
+    "to": "/projects/yunshu-therapy-house"
+  },
+  {
+    "from": "https://atllightingdesign.com/zen-state-scenery-usnisa-palace/",
+    "to": "/projects/zen-state-scenery-usnisa-palace"
   },
   {
     "from": "https://atllightingdesign.web.app/news/1st-buddhist-architectural-lighting-design-forum",
@@ -805,15 +893,15 @@
   },
   {
     "from": "http://www.atl-design.com/about-team-info.php?id=5",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about-team-info.php?id=9",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about-team-info.php?id=12",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about-news.php?page=1",
@@ -969,27 +1057,27 @@
   },
   {
     "from": "http://www.atl-design.com/",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/index.php",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/main.php",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about.php",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about-lc.php",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/about-team.php",
-    "to": "/cn/"
+    "to": "/cn"
   },
   {
     "from": "http://www.atl-design.com/case.php",

@@ -25,19 +25,36 @@
       }
     ],
     "redirects": [
-      { "source": "/about-lc.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/about-lc.php{,/}", "destination": "/cn", "type": 301 },
       { "source": "/about-news.php{,/}", "destination": "/cn/news", "type": 301 },
-      { "source": "/about-team-info.php{,/}", "destination": "/cn/", "type": 301 },
-      { "source": "/about-team.php{,/}", "destination": "/cn/", "type": 301 },
-      { "source": "/about.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/about-team-info.php{,/}", "destination": "/cn", "type": 301 },
+      { "source": "/about-team.php{,/}", "destination": "/cn", "type": 301 },
+      { "source": "/about.php{,/}", "destination": "/cn", "type": 301 },
+      {
+        "source": "/art-culture{,/}",
+        "destination": "/projects?category=arts-and-culture",
+        "type": 301
+      },
       { "source": "/bacheng-town{,/}", "destination": "/projects/bacheng-town", "type": 301 },
-      { "source": "/boromedo-hotel{,/}", "destination": "/projects/boromedo-hotel", "type": 301 },
+      {
+        "source": "/boromedo-hotel-and-international-conference-center{,/}",
+        "destination": "/projects/boromedo-hotel",
+        "type": 301
+      },
       { "source": "/career{,/}", "destination": "/contact", "type": 301 },
+      { "source": "/category/projects{,/}", "destination": "/projects", "type": 301 },
+      {
+        "source": "/city-landscape{,/}",
+        "destination": "/projects?category=city-and-landscape",
+        "type": 301
+      },
       {
         "source": "/club-house-of-green-wave-gallery{,/}",
         "destination": "/projects/club-house-of-green-wave-gallery",
         "type": 301
       },
+      { "source": "/commercial{,/}", "destination": "/projects?category=commercial", "type": 301 },
+      { "source": "/company{,/}", "destination": "/", "type": 301 },
       {
         "source": "/confucian-palace{,/}",
         "destination": "/projects/confucian-palace",
@@ -46,27 +63,33 @@
       { "source": "/contact-zp.php{,/}", "destination": "/cn/contact", "type": 301 },
       { "source": "/contact.php{,/}", "destination": "/cn/contact", "type": 301 },
       { "source": "/fangxia-hotel{,/}", "destination": "/projects/fangxia-hotel", "type": 301 },
-      {
-        "source": "/five-seal-mandala{,/}",
-        "destination": "/projects/five-seal-mandala",
-        "type": 301
-      },
       { "source": "/gou-shan-li{,/}", "destination": "/projects/gou-shan-li", "type": 301 },
       { "source": "/guanyin-altar{,/}", "destination": "/projects/guanyin-altar", "type": 301 },
       {
-        "source": "/gui-zhong-resort{,/}",
+        "source": "/gui-zong-resort{,/}",
         "destination": "/projects/gui-zhong-resort",
         "type": 301
       },
+      {
+        "source": "/headquarters-office-of-shanghai-real-estate-group{,/}",
+        "destination": "/projects/shanghai-land-group-headquarters-office",
+        "type": 301
+      },
+      { "source": "/home{,/}", "destination": "/", "type": 301 },
       { "source": "/honor-info.php{,/}", "destination": "/cn/awards", "type": 301 },
       { "source": "/honor.php{,/}", "destination": "/cn/awards", "type": 301 },
+      {
+        "source": "/hospitality{,/}",
+        "destination": "/projects?category=hospitality",
+        "type": 301
+      },
       {
         "source": "/huallywood-studio{,/}",
         "destination": "/projects/huallywood-studio",
         "type": 301
       },
       { "source": "/huancui-tower{,/}", "destination": "/projects/huancui-tower", "type": 301 },
-      { "source": "/index.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/index.php{,/}", "destination": "/cn", "type": 301 },
       {
         "source": "/jiangning-citizen-center{,/}",
         "destination": "/projects/jiangning-citizen-center",
@@ -84,19 +107,26 @@
         "type": 301
       },
       {
-        "source": "/lingshan-buddhist-palace{,/}",
-        "destination": "/projects/lingshan-buddhist-palace",
-        "type": 301
-      },
-      {
-        "source": "/lingshan-town-specchar-nianhua-bay{,/}",
+        "source": "/lingshan-town-nianhua-bay{,/}",
         "destination": "/projects/lingshan-town-nianhua-bay",
         "type": 301
       },
-      { "source": "/main.php{,/}", "destination": "/cn/", "type": 301 },
+      { "source": "/main.php{,/}", "destination": "/cn", "type": 301 },
+      { "source": "/news-1{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-10{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-11{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-12{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-2{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-3{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-4{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-5{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-6{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-7{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-8{,/}", "destination": "/news", "type": 301 },
+      { "source": "/news-9-2{,/}", "destination": "/news", "type": 301 },
       { "source": "/news/museum-lighting-workshop{,/}", "destination": "/news", "type": 301 },
       {
-        "source": "/nianhua-bay-guesthouses{,/}",
+        "source": "/nianhua-bay-inn{,/}",
         "destination": "/projects/nianhua-bay-guesthouses",
         "type": 301
       },
@@ -110,6 +140,10 @@
         "destination": "/projects/nishan-binshe-hotel",
         "type": 301
       },
+      { "source": "/practice{,/}", "destination": "/", "type": 301 },
+      { "source": "/project-2{,/}", "destination": "/projects", "type": 301 },
+      { "source": "/project-3{,/}", "destination": "/projects", "type": 301 },
+      { "source": "/project-4{,/}", "destination": "/projects", "type": 301 },
       { "source": "/projects-2{,/}", "destination": "/projects", "type": 301 },
       {
         "source": "/projects/arts-and-culture{,/}",
@@ -287,12 +321,12 @@
         "type": 301
       },
       {
-        "source": "/shanghai-land-group-headquarters-office{,/}",
-        "destination": "/projects/shanghai-land-group-headquarters-office",
+        "source": "/sales-center-and-model-room-of-wutong-family{,/}",
+        "destination": "/projects/wutong-family-sales-center-and-showroom",
         "type": 301
       },
       {
-        "source": "/show-house-specchar-lingshan-zen-town{,/}",
+        "source": "/show-house-lingshan-zen-town{,/}",
         "destination": "/projects/show-house-lingshan-zen-town",
         "type": 301
       },
@@ -301,23 +335,15 @@
         "destination": "/projects/silk-road-street",
         "type": 301
       },
+      { "source": "/team{,/}", "destination": "/", "type": 301 },
       {
-        "source": "/thousand-buddha-hall-specchar-usnisa-palace{,/}",
+        "source": "/thousand-buddha-hall-usnisa-palace{,/}",
         "destination": "/projects/thousand-buddha-hall-usnisa-palace",
         "type": 301
       },
       { "source": "/usnisa-palace{,/}", "destination": "/projects/usnisa-palace", "type": 301 },
+      { "source": "/values{,/}", "destination": "/", "type": 301 },
       { "source": "/walnew-house{,/}", "destination": "/projects/walnew-house", "type": 301 },
-      {
-        "source": "/wang-xiaohui-art-museum{,/}",
-        "destination": "/projects/wang-xiaohui-art-museum",
-        "type": 301
-      },
-      {
-        "source": "/wutong-family-sales-center-and-showroom{,/}",
-        "destination": "/projects/wutong-family-sales-center-and-showroom",
-        "type": 301
-      },
       {
         "source": "/yuan-jia-village{,/}",
         "destination": "/projects/yuan-jia-village",
@@ -329,7 +355,7 @@
         "type": 301
       },
       {
-        "source": "/zen-state-scenery-specchar-usnisa-palace{,/}",
+        "source": "/zen-state-scenery-usnisa-palace{,/}",
         "destination": "/projects/zen-state-scenery-usnisa-palace",
         "type": 301
       }

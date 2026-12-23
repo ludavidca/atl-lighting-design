@@ -7,9 +7,14 @@ import {
   findOversizedImages,
   type OutputFile,
 } from './lib/output-checks.ts'
-import { loadRedirectFiles } from './redirect-files.ts'
-import { findRedirectProblems, withRedirects } from './lib/redirects.ts'
-import { findSeoProblems, pageRoute } from './lib/seo-checks.ts'
+import { builtPages, loadRedirectFiles } from './redirect-files.ts'
+import {
+  findRedirectProblems,
+  reservedSlugs,
+  withFallbacks,
+  withRedirects,
+} from './lib/redirects.ts'
+import { findSeoProblems } from './lib/seo-checks.ts'
 
 const output = '.output/public'
 const report = 'node_modules/.cache/public-boundary/editor-files.json'
@@ -37,11 +42,14 @@ const editorFiles = new Set<string>(
 )
 
 const redirects = loadRedirectFiles()
-const pages = new Set(files.flatMap((file) => pageRoute(file.path) ?? []))
+const pages = builtPages(output)
+const { plan, missing } = withFallbacks(redirects.plan, pages)
+for (const to of missing) console.warn(`${to} was not built; its old addresses lead to the list`)
 const redirectsWritten =
   JSON.stringify(withRedirects(redirects.config, redirects.plan)) ===
     JSON.stringify(redirects.config) &&
-  JSON.stringify(redirects.plan.queries) === JSON.stringify(redirects.table)
+  JSON.stringify(redirects.plan.queries) === JSON.stringify(redirects.table) &&
+  JSON.stringify(reservedSlugs(redirects.plan)) === JSON.stringify(redirects.reserved)
 
 const problems = [
   ...findBlockedDomains(files, editorFiles),
@@ -49,7 +57,7 @@ const problems = [
   ...findEditorFields(files, editorFiles),
   ...findOversizedImages(files),
   ...findSeoProblems(files),
-  ...findRedirectProblems(redirects.plan, pages),
+  ...findRedirectProblems(plan, pages),
   ...(redirectsWritten ? [] : ['Redirects are out of date. Run `npm run redirects`.']),
 ]
 

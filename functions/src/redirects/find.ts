@@ -1,12 +1,14 @@
-export type QueryTable = Record<string, Record<string, string>>
-
-export function queryKey(params: URLSearchParams): string {
-  return [...params]
-    .map(([name, value]) => `${name}=${value}`)
-    .sort()
-    .join('&')
+export interface QueryPage {
+  param: string
+  pages: Record<string, string>
+  otherwise?: string
 }
+export type QueryTable = Record<string, QueryPage>
 
-export function findOldAddress(table: Partial<QueryTable>, url: URL): string | undefined {
-  return table[url.pathname]?.[queryKey(url.searchParams)]
+export function findOldAddress(table: QueryTable, address: string): string | undefined {
+  const [path, query] = address.split('?', 2)
+  if (!Object.hasOwn(table, path)) return undefined
+  const { param, pages, otherwise } = table[path]
+  const value = new URLSearchParams(query).get(param) ?? ''
+  return Object.hasOwn(pages, value) ? pages[value] : otherwise
 }

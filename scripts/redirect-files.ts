@@ -1,16 +1,24 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import type { QueryTable } from '../functions/src/redirects/find.ts'
-import { planRedirects, type HostingConfig, type OldAddress } from './lib/redirects.ts'
+import { oldAddresses, planRedirects, type HostingConfig } from './lib/redirects.ts'
+import { pageRoute } from './lib/seo-checks.ts'
 
-const OLD_ADDRESSES = 'scripts/migrate/redirects.json'
 export const FIREBASE_CONFIG = 'firebase.json'
 export const QUERY_TABLE = 'functions/src/redirects/table.json'
+export const RESERVED_SLUGS = 'shared/schema/reserved-slugs.json'
 
-const read = <T>(path: string, fallback: T): T =>
-  existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback
+const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 
 export const loadRedirectFiles = () => ({
-  plan: planRedirects(read<OldAddress[]>(OLD_ADDRESSES, [])),
-  config: read<HostingConfig>(FIREBASE_CONFIG, { hosting: {} }),
-  table: read<QueryTable>(QUERY_TABLE, {}),
+  plan: planRedirects(oldAddresses.parse(read('scripts/migrate/redirects.json'))),
+  config: read(FIREBASE_CONFIG) as HostingConfig,
+  table: read(QUERY_TABLE) as QueryTable,
+  reserved: read(RESERVED_SLUGS),
 })
+
+export const builtPages = (output: string) =>
+  new Set(
+    readdirSync(output, { recursive: true, encoding: 'utf8' }).flatMap(
+      (name) => pageRoute(name.replaceAll('\\', '/')) ?? [],
+    ),
+  )
