@@ -737,9 +737,9 @@
         "confucian-palace"
       ],
       "image": {
-        "id": "a3694a35d640fcf7",
-        "width": 5088,
-        "height": 3239
+        "id": "b7e86706c1da539e",
+        "width": 1024,
+        "height": 635
       },
       "source": [
         "en-site",
@@ -957,9 +957,16 @@
         "lingshan-town-nianhua-bay"
       ],
       "image": {
-        "id": "7dea003c35b64668",
-        "width": 2448,
-        "height": 1624
+        "id": "318f8019e4240a13",
+        "width": 4240,
+        "height": 2610
+      },
+      "displayImage": {
+        "cn": {
+          "id": "7dea003c35b64668",
+          "width": 2448,
+          "height": 1624
+        }
       },
       "source": [
         "en-site",

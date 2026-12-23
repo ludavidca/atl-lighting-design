@@ -288,7 +288,7 @@ describe('awards on a project', () => {
     expect(projectAwards(shared, 'q', 'en').map((line) => line.id)).toEqual(['shared'])
   })
 
-  it('takes the Chinese prize from the award’s own sentence, with a year only where the sentence has one', () => {
+  it('takes the Chinese prize from the award’s own sentence, dated by the sentence, else by the award', () => {
     const cited = {
       ...awards,
       awards: [
@@ -310,8 +310,8 @@ describe('awards on a project', () => {
     ).toEqual([
       ['二等奖', '2021年', false],
       ['银奖', '2021年', false],
+      ['IES奖特别之光', '2020年', false],
       ['入围2019年[d]arc短名单', '2019年', false],
-      ['IES奖特别之光', '', false],
     ])
     expect(projectAwards(cited, 'p', 'en').map(({ name }) => name)).toEqual([
       'IES Award',

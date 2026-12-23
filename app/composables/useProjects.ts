@@ -208,14 +208,14 @@ function citedLines(award: ProjectAward, citation: string) {
     .split('\n')
     .filter((line) => line.trim())
     .map((line, n) => {
-      const year = SENTENCE_YEAR.exec(line)?.[0]
+      const year = Number(SENTENCE_YEAR.exec(line)?.[0] ?? award.year)
       const prize = (SENTENCE_PRIZE.exec(line) ?? SENTENCE_SHORTLIST.exec(line))?.[1]?.trim()
       return {
-        year: Number(year ?? 0),
+        year,
         line: {
           id: `${award.id}:${String(n)}`,
           name: prize ?? line,
-          note: year ? `${year}年` : '',
+          note: `${String(year)}年`,
           shortlisted: false,
         },
       }

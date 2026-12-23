@@ -69,7 +69,10 @@ export function awardYears(
       entries.set(key, {
         key,
         title,
-        project: project && { slug: project.slug, image: award.image ?? project.cover },
+        project: project && {
+          slug: project.slug,
+          image: award.displayImage?.[locale] ?? award.image ?? project.cover,
+        },
         lines: prizes(award, locale),
         bodies: project ? [body.name] : [],
       })

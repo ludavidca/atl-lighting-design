@@ -276,6 +276,8 @@ export function validateContent(
     })
     awards?.awards.forEach((award, i) => {
       photo('awards.json', ['awards', i, 'image'], award.image)
+      photo('awards.json', ['awards', i, 'displayImage', 'en'], award.displayImage?.en)
+      photo('awards.json', ['awards', i, 'displayImage', 'cn'], award.displayImage?.cn)
     })
     for (const { file, data } of projects) {
       if (!data) continue

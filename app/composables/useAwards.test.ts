@@ -142,6 +142,23 @@ describe('awards', () => {
     expect(titles('en')).toEqual(['Fangxia: Night', 'fangxia'])
   })
 
+  it('pictures an award with its photo for that language, else its own photo', () => {
+    const photo = (id: string) => ({ id, width: 4, height: 3 })
+    const pictured: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [
+        {
+          ...won('bronze', 'ies', ['fangxia']),
+          image: photo('street'),
+          displayImage: { cn: photo('dusk') },
+        },
+      ],
+    }
+    const image = (locale: 'en' | 'cn') =>
+      awardYears(pictured, projects, locale)[0]?.entries[0]?.project?.image.id
+    expect([image('en'), image('cn')]).toEqual(['street', 'dusk'])
+  })
+
   it("shows the award's own sentence in place of its prize, a line for each line", () => {
     const cited: Public<Awards> = {
       bodies: content.bodies,

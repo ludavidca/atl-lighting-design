@@ -142,6 +142,7 @@ const award = z.strictObject({
   result: z.enum(['won', 'shortlisted']),
   projects: unique(slug, 50).default([]),
   image: image.optional(),
+  displayImage: z.strictObject({ en: image.optional(), cn: image.optional() }).optional(),
   source: sources,
 })
 
