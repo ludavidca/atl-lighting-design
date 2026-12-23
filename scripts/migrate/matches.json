@@ -930,7 +930,11 @@
     },
     {
       "slug": "three-projects-win-17th-cies-awards",
-      "cn": 64
+      "cn": 64,
+      "photo": {
+        "url": "https://atllightingdesign.com/wp-content/uploads/2023/05/YJL-4.jpg",
+        "reason": "The Chinese list shows only the award's logo; Jinling Town won the First Prize"
+      }
     },
     {
       "slug": "guangzhou-lighting-fair-talk",

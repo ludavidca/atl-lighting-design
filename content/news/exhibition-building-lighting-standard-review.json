@@ -26,8 +26,21 @@
         "en": "The standard applies to the lighting design of all kinds of exhibition buildings, whether new, renovated or extended. It sets out design principles based on safety, protection, comfort, presentation, energy saving and ease of maintenance, and provides detailed procedures for specialist design, making it important for guiding indoor and outdoor lighting projects in exhibition buildings.",
         "cn": "本标准使用于新建、改建、扩建等各类会展建筑的照明设计，提出了基于安全、保护、舒适、呈现、节能和维护便利的设计原则，并提供了细致的专项设计程序，对于引导会展建筑室内外照明工程具有重要意义。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "1f5b9c27c81aeccd",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "1f5b9c27c81aeccd",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

@@ -40,8 +40,21 @@
         "en": "On July 18 and August 8, Wang Jianping will speak on Ming Ketang on the theme “Exploring Nightscape Lighting Design for Traditional Chinese Architecture.” Drawing on more than twenty years of lighting design experience and outstanding case studies, he will tell you vividly, over two sessions, about the art of lighting historic architecture and the stories behind lighting design. Stay tuned!",
         "cn": "汪建平将于7月18日及8月8日在明课堂以《中国传统古建筑夜景照明设计探讨》为主题，将二十多年照明设计的经验结合精彩案例，分两期为您生动讲述古建筑照明之道以及照明设计的故事。敬请期待！"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "5fa6a5c10b90dc86",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "5fa6a5c10b90dc86",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

@@ -54,8 +54,21 @@
         "en": "A lighting system that combines functional lighting with artistic light shows immerses visitors in the Guanyin spirit of “the Buddha's light shining on all beings”.",
         "cn": "通过功能灯光与艺术灯光表演相结合的灯光系统，让参观者沉浸在“佛光照众生”的观音精神中。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "f36d2f467cfcec98",
+        "width": 1920,
+        "height": 1246
+      }
     }
   ],
+  "cover": {
+    "id": "f36d2f467cfcec98",
+    "width": 1920,
+    "height": 1246
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

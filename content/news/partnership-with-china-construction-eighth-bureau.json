@@ -19,8 +19,21 @@
         "en": "Richard Wang said that ATL Lighting Design would take the signing of this strategic agreement as an opportunity to support the branch's development across the whole cultural tourism industry chain. In the specialist field of night-tour lighting design, ATL will provide CSCEC8 Cultural Tourism with full-process design consulting services, helping it to expand its market and build a core competitive advantage across the cultural tourism industry chain, and, building on the branch's growth, will serve more cultural tourism projects.",
         "cn": "上海艾特总经理汪建平表示，上海艾特照明设计将以此次战略协议签订为契机，配合文旅分公司在文旅全产业链的发展，在夜游灯光的专业设计上为八局文旅提供全过程设计咨询服务，助力八局文旅的市场开拓和在文旅全产业链形成核心竞争优势，并依托八局文旅分公司的发展服务更多文旅项目。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "dc331c89e2300ca0",
+        "width": 475,
+        "height": 295
+      }
     }
   ],
+  "cover": {
+    "id": "dc331c89e2300ca0",
+    "width": 475,
+    "height": 295
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

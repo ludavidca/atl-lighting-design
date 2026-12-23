@@ -26,8 +26,21 @@
         "en": "It was a wonderful topic, and a wonderful moment to exchange ideas with an expert and learn from him.",
         "cn": "这是一个美妙的话题，也是一个与专家交流并向他学习的美妙时刻。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "d25b8a80046a0335",
+        "width": 720,
+        "height": 405
+      }
     }
   ],
+  "cover": {
+    "id": "d25b8a80046a0335",
+    "width": 720,
+    "height": 405
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

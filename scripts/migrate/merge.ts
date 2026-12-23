@@ -152,6 +152,7 @@ export function merge(
       ...(match.first ? [match.first] : []),
     ]),
     ...matches.awards.flatMap((match) => (match.photo ? [match.photo] : [])),
+    ...matches.news.flatMap((match) => (match.photo ? [match.photo] : [])),
     ...matches.trimmed.map((url) => ({ url })),
   ]
   const unknown = chosen.filter(({ url }) => !byUrl.has(url)).map(({ url }) => url)
@@ -482,7 +483,9 @@ export function merge(
         }
       },
     )
-    const pictures = images(told?.photos.length ? told.photos : (v1?.images ?? []), match.slug)
+    const own = [told?.photos ?? [], v1?.images ?? []].find((urls) => urls.length)
+    const listed = match.photo?.url ?? cn?.cover
+    const pictures = images(own ?? (listed ? [listed] : []), match.slug)
     const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),

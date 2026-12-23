@@ -26,8 +26,21 @@
         "en": "The palace's nine levels fall into three parts according to their atmosphere, each led by a core space. From top to bottom these are the Zen State Scenery, the Sarira Hall and the Sarira Treasure Palace, and the atmosphere moves from the modern Zen “landscape of the human world” to the solemn, sublime “heavenly palace of the Buddha realm”, ending in the mysterious and profound “Buddha seed of the universe”. The lighting design serves this overall aim of the interior design and carries the important task of creating a different atmosphere in each of the three spaces. Because the Buddha's parietal bone relic is a national Grade One cultural relic, the lighting design also had to meet the lighting requirements for the conservation of cultural relics.",
         "cn": "整个佛顶宫分为九层，依据空间气氛分为三大部分，分别由三大核心空间引领，由上而下，依次为禅境大观、舍利大殿、舍利藏宫，其气氛从现代禅意的“人间山水”过渡到庄严殊胜的“佛国天宫”，最后归结为神秘幽远的“宇宙佛种”。灯光设计服务于这一室内设计的总体目标，承担起营造这三大空间不同环境氛围的重要责任，同时考虑到佛顶骨舍利作为国家一级文物，灯光设计必须满足文物保护的照明要求。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "2d9fe48c50cbd95d",
+        "width": 475,
+        "height": 295
+      }
     }
   ],
+  "cover": {
+    "id": "2d9fe48c50cbd95d",
+    "width": 475,
+    "height": 295
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

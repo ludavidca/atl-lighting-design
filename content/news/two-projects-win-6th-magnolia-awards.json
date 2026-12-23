@@ -47,8 +47,21 @@
         "en": "As China's first immersive Minnan cultural tourism attraction, the project innovatively shapes the facade lighting with the logic of interior light and shadow, integrating functional, ambient, performance and architectural lighting. Using tunable brightness and colour, it sets up separate day and night lighting environments, with custom dynamic performance lighting that coordinates everyday lighting with performance effects and switches seamlessly between the two scenes. Three threads, circulation, story and emotion, build a complete immersive light experience.",
         "cn": "作为国内首个闽南沉浸式文旅景区，项目创新以室内光影逻辑塑造建筑立面灯光，整合功能、氛围、演艺与建筑照明。依托调光调色技术设置昼夜双光环境，定制专属动态演艺灯光，统筹日常照明与演艺特效，实现双场景无缝切换，以动线、故事、情绪三线构筑完整沉浸光影体验。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "6d6925dce60a9b41",
+        "width": 2200,
+        "height": 1650
+      }
     }
   ],
+  "cover": {
+    "id": "6d6925dce60a9b41",
+    "width": 2200,
+    "height": 1650
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

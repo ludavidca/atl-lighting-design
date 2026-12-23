@@ -123,6 +123,30 @@ describe('migration', () => {
     })
   })
 
+  it('T007-19 gives a story with no photo of its own the cover the Chinese news list shows, unless the match table picks another', () => {
+    const downloaded = sources.photos.filter(isDownloaded)
+    const listed = downloaded.find(({ url }) => url.endsWith('20260918111908_90477.jpg'))
+    const picked = downloaded.at(0)
+    if (!listed || !picked) throw new Error('The fixture lacks the photos')
+    const cover = (merged: typeof files, slug: string) =>
+      (JSON.parse(merged[`news/${slug}.json`] ?? '{}') as News).cover?.id
+    expect(cover(files, 'bodu-new-vision-part-1')).toBe(photoId(listed))
+    const chosen = merge(
+      sources,
+      {
+        ...matches,
+        news: matches.news.map((match) =>
+          match.slug === 'bodu-new-vision-part-1'
+            ? { ...match, photo: { url: picked.url, reason: 'test' } }
+            : match,
+        ),
+      },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+    )
+    expect(cover(chosen.files, 'bodu-new-vision-part-1')).toBe(photoId(picked))
+  })
+
   it('T007-6 records both sources for an item found on both sites', () => {
     const projects = records<Project>('projects')
     for (const match of matches.projects.filter((m) => m.v1 && (m.cn || m.cnShared))) {

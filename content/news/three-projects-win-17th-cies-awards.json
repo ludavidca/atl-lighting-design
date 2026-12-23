@@ -40,8 +40,21 @@
         "en": "3. “Night-time lighting for the Wuxiang International Entrepreneurship Town Construction Project (City God Temple Cultural Quarter), Lishui District, Nanjing, Jiangsu” won Second Prize at the 17th CIES China Lighting Awards.",
         "cn": "3、“江苏省南京市溧水区无想国际创业小镇建设工程（城隍庙文化街区）夜景照明工程”荣获第17届中照照明奖二等奖。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "01a2a09810ee85f6",
+        "width": 8007,
+        "height": 6070
+      }
     }
   ],
+  "cover": {
+    "id": "01a2a09810ee85f6",
+    "width": 8007,
+    "height": 6070
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",
