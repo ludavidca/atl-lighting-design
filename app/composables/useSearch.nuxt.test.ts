@@ -23,9 +23,11 @@ const index: SearchIndex = {
   awards: [],
 }
 
+let wrapper: { unmount: () => void } | undefined
+
 async function mounted() {
   let state: ReturnType<typeof useSearch> | undefined
-  await mountSuspended(
+  wrapper = await mountSuspended(
     defineComponent({
       setup() {
         state = useSearch()
@@ -43,6 +45,7 @@ const settle = () =>
   })
 
 afterEach(() => {
+  wrapper?.unmount()
   history.replaceState({}, '')
 })
 
@@ -92,5 +95,20 @@ describe('T011-3 the search index', () => {
     expect(search.open.value).toBe(true)
     search.choose('/projects?category=hospitality')
     expect(search.open.value).toBe(false)
+  })
+
+  it('opens and closes with the browser’s Back and Forward', async () => {
+    registerEndpoint('/search/en.json', () => index)
+    const search = await mounted()
+    const move = (state: object) => {
+      history.replaceState(state, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state }))
+    }
+    search.show()
+    move({})
+    expect(search.open.value).toBe(false)
+    search.hide()
+    move({ search: true })
+    expect(search.open.value).toBe(true)
   })
 })

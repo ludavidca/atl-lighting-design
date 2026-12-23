@@ -54,7 +54,6 @@ export function useSearch() {
   }
 
   function show() {
-    if (open.value) return
     history.pushState({ ...history.state, search: true }, '')
     open.value = true
   }
@@ -62,16 +61,17 @@ export function useSearch() {
     if (inSearchEntry()) void dropEntry()
     open.value = false
   }
+  let stopGuard: (() => void) | undefined
   onMounted(() => {
+    stopGuard = router.beforeEach(async (to, from) => {
+      if (to.fullPath !== from.fullPath && inSearchEntry()) await dropEntry()
+    })
     open.value = inSearchEntry()
     window.addEventListener('popstate', onPop)
   })
-  const stopGuard = router.beforeEach(async (to, from) => {
-    if (import.meta.client && to.fullPath !== from.fullPath && inSearchEntry()) await dropEntry()
-  })
   onBeforeUnmount(() => {
     window.removeEventListener('popstate', onPop)
-    stopGuard()
+    stopGuard?.()
   })
   watch(
     () => route.fullPath,
