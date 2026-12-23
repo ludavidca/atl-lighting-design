@@ -182,7 +182,11 @@ export function merge(
   }
 
   const projectUrls = sourceUrls(sources, matches)
-  const owned = new Set([...projectUrls.values()].flat())
+  const projectPhotos = [...projectUrls.values()].flat()
+  const owned = new Set([
+    ...projectPhotos,
+    ...sources.cn.news.flatMap(({ cover }) => (cover ? [cover] : [])),
+  ])
   const leftOut = matches.excluded.flatMap(({ ref }) =>
     ref.startsWith('drive:') ? [`${ref}/`] : [],
   )
@@ -485,8 +489,8 @@ export function merge(
     )
     const own = [told?.photos ?? [], v1?.images ?? []].find((urls) => urls.length)
     const listed = match.photo?.url ?? cn?.cover
-    const pictures = images(own ?? (listed ? [listed] : []), match.slug).map((picture, n) =>
-      n === 0 && match.focus ? { ...picture, focus: match.focus } : picture,
+    const pictures = images(own ?? (listed ? [listed] : []), match.slug, projectPhotos).map(
+      (picture, n) => (n === 0 && match.focus ? { ...picture, focus: match.focus } : picture),
     )
     const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
     const source: Source[] = [
@@ -623,10 +627,10 @@ export function merge(
     ;(order[String(project.year ?? 'none')] ??= []).push(project.slug)
   }
 
-  const slides = images(pages.slides, 'home', [...projectUrls.values()].flat())
+  const slides = images(pages.slides, 'home', projectPhotos)
   if (pages.slideProjects && slides.length !== pages.slides.length)
     throw new Error('A home slide has no photo, so its project link would shift')
-  const photo = images([pages.homePhoto], 'home', [...projectUrls.values()].flat()).at(0)
+  const photo = images([pages.homePhoto], 'home', projectPhotos).at(0)
   const designerPhoto = images([pages.designerPhoto], 'home designer').at(0)
   const careersPhoto = images(pages.careersPhoto ? [pages.careersPhoto] : [], 'contact careers').at(
     0,

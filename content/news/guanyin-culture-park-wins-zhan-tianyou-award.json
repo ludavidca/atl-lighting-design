@@ -58,16 +58,16 @@
     {
       "type": "image",
       "image": {
-        "id": "f36d2f467cfcec98",
-        "width": 1920,
-        "height": 1246
+        "id": "87a66d77d92f6f03",
+        "width": 1600,
+        "height": 1067
       }
     }
   ],
   "cover": {
-    "id": "f36d2f467cfcec98",
-    "width": 1920,
-    "height": 1246
+    "id": "87a66d77d92f6f03",
+    "width": 1600,
+    "height": 1067
   },
   "hidden": false,
   "machineTranslated": [

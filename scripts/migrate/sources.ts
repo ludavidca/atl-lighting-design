@@ -72,8 +72,10 @@ export function readSources(root = SOURCE): Sources {
   const pages = readdirSync(cn).map((name) => readFileSync(join(cn, name), 'utf8'))
   const categories = parseCnCaseList(readFileSync(join(cn, 'case.php.html'), 'utf8'))
   const lists = join(root, 'cn-news-list')
+  if (!existsSync(lists))
+    throw new Error(`${lists} is missing: save the Chinese news list pages there.`)
   const covers = new Map(
-    (existsSync(lists) ? readdirSync(lists) : [])
+    readdirSync(lists)
       .flatMap((name) => [...parseCnNewsCovers(readFileSync(join(lists, name), 'utf8'))])
       .map(([id, src]) => [id, absolute(src)]),
   )
