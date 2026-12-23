@@ -27,7 +27,17 @@ const headers = computed(
     ] as const,
 )
 
-const colours = ['--bg', '--surface', '--line', '--ink', '--ink-2', '--ink-3', '--hi', '--red']
+const colours = [
+  '--bg',
+  '--surface',
+  '--line',
+  '--ink',
+  '--ink-2',
+  '--ink-3',
+  '--hi',
+  '--red',
+  '--red-text',
+]
 const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', '--fs-small']
 </script>
 

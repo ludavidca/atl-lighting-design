@@ -64,7 +64,7 @@ test.describe('header', () => {
     await page.goto(`${DEV}/dev/components`)
     const current = page.locator('.frame').first().locator('.nav a[aria-current="page"]')
     await expect(current).toHaveText('Projects')
-    await expect(current).toHaveCSS('color', 'rgb(217, 18, 20)')
+    await expect(current).toHaveCSS('color', 'rgb(235, 52, 55)')
     await expect(page.locator('.frame').first().locator('.nav a:not(.on)').first()).toHaveCSS(
       'color',
       'rgba(236, 232, 225, 0.74)',
@@ -105,7 +105,7 @@ test.describe('header', () => {
       expect(timing(opened, 'fade-out')).toEqual([])
       await expect(menu.locator('.links a')).toHaveCount(4)
       await expect(menu.locator('.links a').first()).toBeFocused()
-      await expect(menu.locator('a[aria-current="page"]')).toHaveCSS('color', 'rgb(217, 18, 20)')
+      await expect(menu.locator('a[aria-current="page"]')).toHaveCSS('color', 'rgb(235, 52, 55)')
       await page.keyboard.press('Escape')
       await expect(menu).toHaveCount(0)
       await expect(burger).toBeFocused()

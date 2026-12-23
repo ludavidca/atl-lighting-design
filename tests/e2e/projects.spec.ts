@@ -125,6 +125,15 @@ test.describe('projects', () => {
     await expect(pager.nth(1)).toHaveAttribute('href', '/projects/huishan-ancient-town')
   })
 
+  test('the location shows the long address under the place', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    await page.goto(`${DEV}/projects/bodu-east-lane`)
+    await expect(page.locator('.facts div').first().locator('dd')).toHaveText([
+      'Zhengzhou, China',
+      'Southern part of the Shang Dynasty royal city ruins',
+    ])
+  })
+
   test('T008-3 a hidden project is in no list and its address gives 404', async ({
     page,
     browserName,

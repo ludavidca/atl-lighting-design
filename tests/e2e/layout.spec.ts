@@ -35,3 +35,13 @@ for (const width of [390, 768, 1440]) {
     }
   })
 }
+
+test('an unknown address shows the site’s own page with a way home in both languages', async ({
+  page,
+}) => {
+  await page.goto(`${DEV}/404.html`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  await expect(page.getByText('找不到这个页面')).toBeVisible()
+  await expect(page.locator('.site-header')).toBeVisible()
+  await expect(page.getByRole('link', { name: '返回首页' })).toHaveAttribute('href', '/cn')
+})

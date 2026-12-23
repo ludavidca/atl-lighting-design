@@ -117,5 +117,13 @@
   },
   "awards": {
     "shortlisted": "Shortlisted, {name}"
+  },
+  "error": {
+    "missing": "Page not found",
+    "missingOther": "找不到这个页面",
+    "broken": "Something went wrong",
+    "brokenOther": "页面出错了",
+    "home": "Back to the home page",
+    "homeOther": "返回首页"
   }
 }

@@ -97,7 +97,7 @@ a:hover {
 
 a.on,
 a.on:hover {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .toggle,
@@ -119,7 +119,7 @@ a.on:hover {
     align-items: center;
     gap: var(--s2);
     min-height: 44px;
-    color: var(--red);
+    color: var(--red-text);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -175,7 +175,7 @@ a.on:hover {
   }
 
   .sheet a.on {
-    color: var(--red);
+    color: var(--red-text);
     font-weight: 500;
   }
 }
