@@ -199,6 +199,36 @@ describe('the editor', () => {
     }
   })
 
+  it('a restore that is refused, or cannot be sent, leaves the draft as it was; one that goes out drops the changes it replaced', async () => {
+    const answers: (() => Promise<PublishResult>)[] = [
+      () => Promise.resolve({ outcome: 'invalid', errors: [] }),
+      () => Promise.reject(new Error('timeout')),
+      () => Promise.resolve({ outcome: 'published', commit: 'b'.repeat(40) }),
+    ]
+    const sent: unknown[] = []
+    const editor = await editorWith({
+      publish: (request) => {
+        sent.push(request)
+        return answers.shift()?.() ?? Promise.reject(new Error('no answer'))
+      },
+    })
+    renameLake(editor, 'Not published yet')
+    const before = draftOf(editor)
+    const prepared = updateProject(startDraft(snapshot('a'.repeat(40))), 'bodu-east-lane', (item) =>
+      setText(item, 'title', 'en', 'Old name'),
+    )
+
+    expect(await editor.restore(prepared)).toEqual({ kind: 'refused' })
+    expect(editor.draft.value).toBe(before)
+    expect(await editor.restore(prepared)).toMatchObject({ kind: 'unreachable' })
+    expect(editor.draft.value).toBe(before)
+    expect(editor.publishing.value).toEqual({ kind: 'idle' })
+    expect(sent[0]).toMatchObject({ base: 'a'.repeat(40) })
+
+    expect(await editor.restore(prepared)).toEqual({ kind: 'restoring' })
+    expect(changes(draftOf(editor))).toEqual([])
+  })
+
   it('an article deleted while its publish is sending stays deleted', async () => {
     const result = later<PublishResult>()
     let live = snapshot('a'.repeat(40))

@@ -467,6 +467,7 @@ export const words = {
     cn: '没能读取以前的版本。请检查 VPN 后再试。',
   },
   otherUpdate: { en: 'Website update', cn: '网站更新' },
+  fromEditor: { en: 'Published from the editor', cn: '从编辑器发布' },
   restoreTitle: { en: 'Put the website back to this version?', cn: '把网站恢复到这个版本？' },
   restoreCompare: {
     en: 'Compared with the website now, this changes:',
@@ -493,6 +494,12 @@ export const words = {
     cn: '恢复以前的版本会丢掉这些修改。可以先发布它们，再来恢复。',
   },
   publishFirst: { en: 'Publish them first', cn: '先去发布' },
+  restoreRefusedTitle: { en: 'This version cannot be restored', cn: '这个版本没法恢复' },
+  restoreRefusedBody: {
+    en: 'The check found a problem in it, for example a photo or field the website no longer has. Nothing was restored, and your editor is as it was.',
+    cn: '检查发现它有问题，比如网站现在已经没有的照片或栏目。没有恢复任何东西，编辑器里的内容也没变。',
+  },
+  restoreFailedTitle: { en: 'The restore was not sent', cn: '恢复没有发出去' },
   discardAndRestore: { en: 'Discard them and restore', cn: '丢掉修改，继续恢复' },
   newerTitle: { en: 'The website was just published from elsewhere', cn: '网站刚刚在别处发布过' },
   newerBody: {

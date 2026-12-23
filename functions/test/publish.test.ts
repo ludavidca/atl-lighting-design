@@ -3,7 +3,7 @@ import { publishRequest } from '../../shared/schema/publish.ts'
 import { readContent } from '../../scripts/lib/content-files.ts'
 import { rateLimit, requireEditor } from '../src/editor/access.ts'
 import { github, type Run } from '../src/editor/github.ts'
-import { deployStatus, publish, type PhotoReady } from '../src/editor/publish.ts'
+import { deployStatus, markLive, publish, type PhotoReady } from '../src/editor/publish.ts'
 import { fakeGithub } from './fake-github.ts'
 
 const content = readContent('tests/fixtures/content')
@@ -25,8 +25,8 @@ function setup() {
     version: fake.files.has(path) ? fake.version(path) : null,
     text,
   })
-  const run = (changes: ReturnType<typeof change>[], photoReady = allPhotosReady) =>
-    publish(fake.repo, photoReady, publishRequest.parse({ changes }), 'editor@example.com')
+  const run = (changes: ReturnType<typeof change>[], photoReady = allPhotosReady, base?: string) =>
+    publish(fake.repo, photoReady, publishRequest.parse({ changes, base }))
   return { fake, change, run }
 }
 
@@ -51,7 +51,9 @@ describe('publish', () => {
     expect(fake.commits).toHaveLength(1)
     expect(Object.keys(fake.commits[0].write).sort()).toEqual([PROJECT, 'order.json'].sort())
     expect(fake.commits[0].remove).toEqual(['news/ies-awards-2026.json'])
-    expect(fake.commits[0].message).toContain('editor@example.com')
+    expect(fake.commits[0].message).toBe(
+      'ATL editor: projects/fangxia-hotel.json, order.json, news/ies-awards-2026.json',
+    )
   })
 
   it('refuses invalid content with field errors and commits nothing', async () => {
@@ -92,6 +94,23 @@ describe('publish', () => {
 
     expect(result).toEqual({ outcome: 'changed-elsewhere', files: [PROJECT] })
     expect(fake.commits).toHaveLength(0)
+  })
+
+  it('a restore is refused when any content changed since the version it was prepared from, but not when only code changed', async () => {
+    const { fake, change, run } = setup()
+    const { commit: prepared } = await fake.repo.read()
+    const restore = [change(PROJECT, edited({ title: { en: 'Fangxia', cn: '放下' } }))]
+    fake.editElsewhere('pages/site.json', start['pages/site.json'])
+
+    expect(await run(restore, allPhotosReady, prepared)).toMatchObject({ outcome: 'published' })
+
+    const { commit: again } = await fake.repo.read()
+    fake.editElsewhere('categories.json', '[]')
+    expect(await run([change(PROJECT, edited({ hidden: true }))], allPhotosReady, again)).toEqual({
+      outcome: 'changed-elsewhere',
+      files: ['categories.json'],
+    })
+    expect(fake.commits).toHaveLength(1)
   })
 
   it('publishing the same draft twice, or retrying after a GitHub failure, makes one commit', async () => {
@@ -187,7 +206,11 @@ describe('earlier versions', () => {
 })
 
 describe('publish status', () => {
-  const run = (commit: string, state: Run['state']): Run => ({ commit, state })
+  const run = (commit: string, state: Run['state'], at = '2026-12-02T00:00:00Z'): Run => ({
+    commit,
+    at,
+    state,
+  })
 
   it.each([
     ['saved before its deploy starts', [run('b', 'passed')], 'saved'],
@@ -197,6 +220,20 @@ describe('publish status', () => {
     ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], 'failed'],
   ] as const)('is %s', (_, runs, status) => {
     expect(deployStatus('a', runs)).toBe(status)
+  })
+
+  it.each([
+    ['the newest version once its deploy passes', [run('c', 'passed')], 'c'],
+    ['the version before a failed build', [run('c', 'failed'), run('b', 'passed')], 'b'],
+    ['nothing while the only deploy runs', [run('c', 'running')], undefined],
+    ['a version older than every listed deploy', [run('x', 'passed')], 'c'],
+  ] as const)('marks %s as on the website', (_, runs, live) => {
+    const versions = ['c', 'b', 'a'].map((commit) => ({
+      commit,
+      at: '2026-12-01T00:00:00Z',
+      message: '',
+    }))
+    expect(markLive(versions, runs).find((version) => version.live)?.commit).toBe(live)
   })
 })
 

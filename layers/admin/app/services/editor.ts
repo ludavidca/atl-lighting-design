@@ -1,7 +1,11 @@
 import { computed, effectScope, reactive, ref, shallowRef, watch } from 'vue'
 import type { Image, Text } from '../../../../shared/schema/content'
 import { MESSAGES } from '../../../../shared/schema/messages'
-import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
+import type {
+  ContentSnapshot,
+  PublishRequest,
+  PublishResult,
+} from '../../../../shared/schema/publish'
 import { photoFolder } from '../../../../shared/schema/photos'
 import {
   changes,
@@ -257,22 +261,20 @@ async function pollStatus() {
   }
 }
 
-async function publishDraft() {
-  const api = services.value
-  const sent = draft.value
-  if (!api || !sent || publishing.value.kind === 'sending') return
+type Sent = PublishResult | { outcome: 'unreachable'; message: Text }
+
+async function send(api: Services, request: PublishRequest): Promise<Sent> {
   publishing.value = { kind: 'sending' }
   latestLoad++
-  let result: PublishResult
   try {
-    result = await api.publish({ changes: changes(sent) })
+    return await api.publish(request)
   } catch (error) {
     const text = (error as { text?: Text }).text
-    publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
-    return
+    return { outcome: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
   }
-  publishing.value = afterPublish(result)
-  if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
+}
+
+async function settle(api: Services, sent: Draft) {
   void pollStatus()
   try {
     const fresh = await freshContent(api)
@@ -280,6 +282,45 @@ async function publishDraft() {
   } catch {
     setTimeout(() => void load(), POLL_MS)
   }
+}
+
+async function publishDraft() {
+  const api = services.value
+  const sent = draft.value
+  if (!api || !sent || publishing.value.kind === 'sending') return
+  const result = await send(api, { changes: changes(sent) })
+  publishing.value =
+    result.outcome === 'unreachable'
+      ? { kind: 'unreachable', message: result.message }
+      : afterPublish(result)
+  if (result.outcome === 'published' || result.outcome === 'unchanged') await settle(api, sent)
+}
+
+export type Restored =
+  | { kind: 'restoring' }
+  | { kind: 'newer' }
+  | { kind: 'refused' }
+  | { kind: 'unreachable'; message: Text }
+
+async function restoreVersion(prepared: Draft): Promise<Restored> {
+  const api = services.value
+  const before = draft.value
+  if (!api || !before || publishing.value.kind === 'sending')
+    return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
+  const result = await send(api, { base: prepared.base.commit, changes: changes(prepared) })
+  if (result.outcome === 'published' || result.outcome === 'unchanged') {
+    publishing.value = afterPublish(result)
+    const current = draft.value ?? before
+    const discarded = keepLaterEdits(before, current, before.base)
+    draft.value = discarded
+    await settle(api, discarded)
+    return { kind: 'restoring' }
+  }
+  publishing.value = { kind: 'idle' }
+  if (result.outcome === 'unreachable') return { kind: 'unreachable', message: result.message }
+  if (result.outcome === 'invalid') return { kind: 'refused' }
+  void load()
+  return { kind: 'newer' }
 }
 
 type Connect = () => Promise<Services>
@@ -456,23 +497,17 @@ export function useEditor() {
     },
     async prepareRestore(commit: string): Promise<Draft | undefined> {
       const api = services.value
-      if (!api) return undefined
-      const [now, then] = await Promise.all([api.loadContent(), api.loadContent(commit)])
-      return restoreDraft(now, then)
+      const current = draft.value
+      if (!api || !current) return undefined
+      const now = changes(current).length === 0 ? current.base : api.loadContent()
+      const [base, then] = await Promise.all([now, api.loadContent(commit)])
+      return restoreDraft(base, then)
     },
     async previewVersion(commit: string) {
       const old = await services.value?.loadContent(commit)
       if (old) openPreview(old, 'earlier')
     },
-    async restore(prepared: Draft): Promise<'restoring' | 'newer'> {
-      draft.value = prepared
-      await publishDraft()
-      if (publishing.value.kind !== 'conflict') return 'restoring'
-      publishing.value = { kind: 'idle' }
-      draft.value = startDraft(prepared.base)
-      await load()
-      return 'newer'
-    },
+    restore: restoreVersion,
     async discardAndReload() {
       const api = services.value
       if (!api) return

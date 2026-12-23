@@ -56,7 +56,7 @@ import {
   bioText,
   updatePage,
 } from './pages'
-import { publishedBy, restoreDraft, summarise } from './restore'
+import { fromEditor, restoreDraft, summarise } from './restore'
 import { fieldProblems, problemFor, problems } from './publishing'
 
 const fixture = readContent('tests/fixtures/content')
@@ -422,9 +422,10 @@ describe('restore', () => {
     })
   })
 
-  it('reads who published from the commit message', () => {
-    expect(publishedBy('Publish by dad@example.com: news/a.json')).toBe('dad@example.com')
-    expect(publishedBy('Ticket 8: projects grid')).toBeUndefined()
+  it('tells editor publishes, old and new, from other commits', () => {
+    expect(fromEditor('Publish by someone@example.com: news/a.json')).toBe(true)
+    expect(fromEditor('ATL editor: news/a.json')).toBe(true)
+    expect(fromEditor('Ticket 8: projects grid')).toBe(false)
   })
 })
 

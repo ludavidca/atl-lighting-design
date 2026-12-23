@@ -29,8 +29,6 @@ export function summarise(draft: Draft): RestoreSummary {
   return summary
 }
 
-const PUBLISH = /^Publish by ([^:]+): /
+const FROM_EDITOR = /^(Publish by [^:]+|ATL editor): /
 
-export function publishedBy(message: string): string | undefined {
-  return PUBLISH.exec(message)?.[1]
-}
+export const fromEditor = (message: string) => FROM_EDITOR.test(message)

@@ -13,7 +13,7 @@ function isContentFile(path: string): boolean {
   return name !== undefined && slug.safeParse(name).success
 }
 
-const commit = z.string().regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/)
+const commit = z.string().regex(/^[0-9a-f]{64}$/)
 
 const change = z.strictObject({
   path: z.string().max(200).refine(isContentFile, { error: 'unknown-file' }),
@@ -25,6 +25,7 @@ const change = z.strictObject({
 })
 
 export const publishRequest = z.strictObject({
+  base: commit.optional(),
   changes: z
     .array(change)
     .min(1)
@@ -53,6 +54,8 @@ export interface Version {
   at: string
   message: string
 }
+
+export type ListedVersion = Version & { live: boolean }
 
 export interface ContentFile {
   version: string

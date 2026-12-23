@@ -1,9 +1,12 @@
 import { photoFolder, referencedImages } from '../../../shared/schema/photos.ts'
 import type {
   ContentFile,
+  ContentSnapshot,
+  ListedVersion,
   PublishRequest,
   PublishResult,
   PublishStatus,
+  Version,
 } from '../../../shared/schema/publish.ts'
 import { validateContent, type Problem } from '../../../shared/schema/validate.ts'
 import { GithubError, type Repo, type Run } from './github.ts'
@@ -68,20 +71,35 @@ async function problems(
   return validateContent(next, { photos: known }).errors
 }
 
-function message(paths: string[], editor: string) {
+export const EDITOR_NAME = 'ATL editor'
+
+function message(paths: string[]) {
   const shown = paths.slice(0, 3).join(', ')
   const more = paths.length > 3 ? ` and ${String(paths.length - 3)} more` : ''
-  return `Publish by ${editor}: ${shown}${more}`
+  return `${EDITOR_NAME}: ${shown}${more}`
+}
+
+const versionOf = (snapshot: ContentSnapshot, path: string) =>
+  Object.hasOwn(snapshot.files, path) ? snapshot.files[path].version : undefined
+
+function changedPaths(before: ContentSnapshot, after: ContentSnapshot): string[] {
+  const paths = new Set([...Object.keys(before.files), ...Object.keys(after.files)])
+  return [...paths].filter((path) => versionOf(before, path) !== versionOf(after, path)).sort()
 }
 
 export async function publish(
   repo: Repo,
   photoReady: PhotoReady,
   request: PublishRequest,
-  editor: string,
 ): Promise<PublishResult> {
+  let base: ContentSnapshot | undefined
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const snapshot = await repo.read()
+    if (request.base !== undefined && request.base !== snapshot.commit) {
+      base ??= await repo.read(request.base)
+      const moved = changedPaths(base, snapshot)
+      if (moved.length > 0) return { outcome: 'changed-elsewhere', files: moved }
+    }
     const next = plan(snapshot.files, request)
     if (next.kind === 'unchanged') return { outcome: 'unchanged', commit: snapshot.commit }
     if (next.kind === 'changed-elsewhere') return { outcome: next.kind, files: next.files }
@@ -91,7 +109,7 @@ export async function publish(
 
     const result = await repo.commit({
       parent: snapshot.commit,
-      message: message([...Object.keys(next.write), ...next.remove], editor),
+      message: message([...Object.keys(next.write), ...next.remove]),
       write: next.write,
       remove: next.remove,
     })
@@ -107,4 +125,24 @@ export function deployStatus(commit: string, runs: readonly Run[]): PublishStatu
   if (since.some((run) => run.state === 'passed')) return 'live'
   if (since.some((run) => run.state === 'running')) return 'building'
   return 'failed'
+}
+
+export function markLive(versions: readonly Version[], runs: readonly Run[]): ListedVersion[] {
+  const oldest = runs.at(-1)?.at
+  const deployed = runs.some((run) => run.state === 'passed')
+  const live = versions.find((version) =>
+    runs.some((run) => run.commit === version.commit)
+      ? deployStatus(version.commit, runs) === 'live'
+      : deployed && oldest !== undefined && version.at < oldest,
+  )
+  return versions.map((version) => ({ ...version, live: version === live }))
+}
+
+export async function loadVersion(
+  repo: Repo,
+  commit?: string,
+): Promise<ContentSnapshot | 'unknown'> {
+  if (commit === undefined) return repo.read()
+  const known = (await repo.history()).some((version) => version.commit === commit)
+  return known ? repo.read(commit) : 'unknown'
 }

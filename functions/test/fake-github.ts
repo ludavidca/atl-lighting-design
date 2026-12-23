@@ -68,7 +68,7 @@ export function fakeGithub(start: Record<string, string>) {
           failures++
         },
         'build-failed': () => {
-          runs.unshift({ commit: head, state: 'failed' })
+          runs.unshift({ commit: head, at: new Date().toISOString(), state: 'failed' })
         },
         file: (path: string) => files.get(path),
         'edit-elsewhere': (path: string) => {
@@ -125,6 +125,7 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
           return reply({
             workflow_runs: runs.map((run) => ({
               head_sha: run.commit,
+              created_at: run.at,
               ...GITHUB_STATE[run.state],
             })),
           })

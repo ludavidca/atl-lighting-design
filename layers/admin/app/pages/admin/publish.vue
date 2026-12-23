@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Version } from '~~/shared/schema/publish'
+import type { Text } from '~~/shared/schema/content'
+import type { ListedVersion as Version } from '~~/shared/schema/publish'
 import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
 import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
@@ -122,6 +123,8 @@ type Restoring =
   | { kind: 'drafts'; version: Version }
   | { kind: 'confirm'; version: Version; prepared: Draft }
   | { kind: 'newer' }
+  | { kind: 'refused' }
+  | { kind: 'unreachable'; message: Text }
 
 const versions = ref<Version[] | 'loading' | 'failed'>('loading')
 const restoring = ref<Restoring>({ kind: 'idle' })
@@ -134,8 +137,11 @@ async function loadVersions() {
     versions.value = 'failed'
   }
 }
+const inProgress = computed(() =>
+  ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
+)
 watch(
-  () => editor.account.value.kind === 'editor' && state.value.kind === 'idle',
+  () => editor.account.value.kind === 'editor' && !inProgress.value,
   (ready) => {
     if (ready) void loadVersions()
   },
@@ -168,10 +174,10 @@ function askRestore(version: Version) {
 
 async function restore(prepared: Draft) {
   restoring.value = { kind: 'idle' }
-  if ((await editor.restore(prepared)) === 'newer') {
-    restoring.value = { kind: 'newer' }
-    void loadVersions()
-  }
+  const restored = await editor.restore(prepared)
+  if (restored.kind === 'restoring') return
+  restoring.value = restored
+  if (restored.kind === 'newer') void loadVersions()
 }
 
 const summary = computed(() =>
@@ -196,10 +202,6 @@ const SUMMARY: {
   { part: 'revert', label: 'goesBack', icon: 'edit' },
   { part: 'gone', label: 'takenOff', icon: 'trash' },
 ]
-
-const inProgress = computed(() =>
-  ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
-)
 </script>
 
 <template>
@@ -252,6 +254,12 @@ const inProgress = computed(() =>
       </div>
       <div v-else-if="state.kind === 'invalid'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ w('refusedByCheck') }}</span>
+        <button class="btn" type="button" @click="editor.closePublishing()">
+          {{ w('dismiss') }}
+        </button>
+        <button class="btn" type="button" @click="discarding = true">
+          {{ w('discardMine') }}
+        </button>
       </div>
       <template v-if="lines.length">
         <section class="list">
@@ -329,6 +337,16 @@ const inProgress = computed(() =>
       v-if="restoring.kind === 'newer'"
       :title="w('newerTitle')"
       :body="w('newerBody')"
+      :ok="w('done')"
+      :cancel="w('close')"
+      :close="w('close')"
+      @ok="restoring = { kind: 'idle' }"
+      @cancel="restoring = { kind: 'idle' }"
+    />
+    <ConfirmDialog
+      v-if="restoring.kind === 'refused' || restoring.kind === 'unreachable'"
+      :title="w(restoring.kind === 'refused' ? 'restoreRefusedTitle' : 'restoreFailedTitle')"
+      :body="restoring.kind === 'refused' ? w('restoreRefusedBody') : restoring.message[frame.lang]"
       :ok="w('done')"
       :cancel="w('close')"
       :close="w('close')"

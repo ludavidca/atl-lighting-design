@@ -2,6 +2,7 @@ import type { ContentFile, ContentSnapshot, Version } from '../../../shared/sche
 
 export interface Run {
   commit: string
+  at: string
   state: 'running' | 'passed' | 'failed'
 }
 
@@ -183,10 +184,16 @@ export function github({
     async runs() {
       const query = new URLSearchParams({ branch: BRANCH, event: 'push', per_page: '30' })
       const body = await call<{
-        workflow_runs: { head_sha: string; status: string; conclusion: string | null }[]
+        workflow_runs: {
+          head_sha: string
+          created_at: string
+          status: string
+          conclusion: string | null
+        }[]
       }>(`/repos/${repository}/actions/workflows/${WORKFLOW}/runs?${query.toString()}`)
       return body.workflow_runs.map((run) => ({
         commit: run.head_sha,
+        at: run.created_at,
         state:
           run.status !== 'completed'
             ? 'running'

@@ -11,7 +11,7 @@ export const photoUploaded = onObjectFinalized({ ...heavy, retry: true }, async 
   if (id) await processUpload(bucketStore(event.data.bucket), id)
 })
 
-export const photoEdited = onCall(heavy, async (request) => {
+export const photoEdited = onCall({ ...heavy, invoker: 'public' }, async (request) => {
   requireEditor(request)
   const outcome = await processEdit(bucketStore(), request.data)
   if (outcome === 'missing') throw refuse('not-found', 'unknown-photo')
