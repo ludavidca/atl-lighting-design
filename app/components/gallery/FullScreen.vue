@@ -10,6 +10,8 @@ const props = defineProps<{
 const index = defineModel<number>('index', { required: true })
 const emit = defineEmits<{ close: [] }>()
 
+const CROSS = '×'
+
 const { t } = useI18n()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
@@ -143,7 +145,7 @@ onBeforeUnmount(() => {
       :aria-label="t('gallery.close')"
       @click="emit('close')"
     >
-      <i aria-hidden="true" />
+      <span aria-hidden="true">{{ CROSS }}</span>
     </button>
     <template v-if="many">
       <button
@@ -243,28 +245,9 @@ button {
   grid-row: 1;
   width: 44px;
   height: 44px;
-}
-
-.close i {
-  position: relative;
-  width: 18px;
-  height: 18px;
-}
-
-.close i::before,
-.close i::after {
-  position: absolute;
-  top: calc(50% - 1.5px);
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: currentColor;
-  content: '';
-  transform: rotate(45deg);
-}
-
-.close i::after {
-  transform: rotate(-45deg);
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
 }
 
 .full[data-closing] :is(.close, .arrow, .count, .turn, .thumbs) {

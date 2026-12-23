@@ -10,9 +10,11 @@ const props = withDefaults(
     fullScreen?: boolean
     sizes?: string
     priority?: boolean
+    strip?: 'overlay' | 'row'
   }>(),
   {
     fullScreen: false,
+    strip: 'overlay',
     sizes: '(max-width: 760px) calc(100vw - 40px), 1120px',
     priority: false,
   },
@@ -131,6 +133,7 @@ async function closeFull() {
   <div
     ref="root"
     class="viewer"
+    :data-strip="strip"
     :data-near="thumbs.near.value || undefined"
     :style="{ '--ratio': ratio }"
     @keydown="onKey"
@@ -201,7 +204,13 @@ async function closeFull() {
         <button class="next" type="button" :aria-label="t('gallery.nextPhoto')" @click="step(1)">
           <span aria-hidden="true">{{ t('gallery.next') }}</span><i aria-hidden="true" />
         </button>
-        <button class="strip" type="button" :aria-expanded="stripOpen" @click="toggleStrip">
+        <button
+          v-if="strip === 'overlay'"
+          class="strip"
+          type="button"
+          :aria-expanded="stripOpen"
+          @click="toggleStrip"
+        >
           {{ t('gallery.thumbnails') }}
         </button>
       </template>
@@ -216,7 +225,7 @@ async function closeFull() {
       :photos="photos"
       :index="index"
       :label="label"
-      :loaded="thumbs.wanted.value"
+      :loaded="strip === 'row' || thumbs.wanted.value"
       sizes="88px"
       @pick="index = $event"
       @want="thumbs.want"
@@ -242,11 +251,24 @@ async function closeFull() {
   position: relative;
 }
 
+.viewer[data-strip='row'] {
+  --row: 100%;
+}
+
 .frame {
   position: relative;
   aspect-ratio: 3 / 2;
   touch-action: pan-y;
-  outline-offset: 4px;
+}
+
+.frame:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
+  content: '';
+  pointer-events: none;
 }
 
 .shot {
@@ -289,18 +311,17 @@ async function closeFull() {
   align-items: center;
   gap: var(--s4);
   width: var(--row);
-  margin-top: calc(var(--s1) * 1.5);
+  margin-top: var(--s1);
   color: var(--ink-3);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
 }
 
 .bar button {
-  display: inline-flex;
-  align-items: center;
   min-width: 44px;
   min-height: 44px;
   color: var(--ink);
+  text-align: left;
   white-space: nowrap;
   transition: color 200ms var(--soft);
 }
@@ -322,12 +343,12 @@ async function closeFull() {
   display: none;
 }
 
-.go-full {
-  justify-content: flex-end;
+.bar .go-full {
   margin-left: auto;
+  text-align: right;
 }
 
-.viewer .thumbs {
+.viewer[data-strip='overlay'] .thumbs {
   position: absolute;
   z-index: 3;
   left: 0;
@@ -339,43 +360,79 @@ async function closeFull() {
   pointer-events: none;
 }
 
-.viewer .thumbs :deep(button) {
+.viewer[data-strip='overlay'] .thumbs :deep(button) {
   flex: 1 1 0;
   min-width: 40px;
   max-width: 88px;
 }
 
-.viewer[data-near] .thumbs,
-.viewer .thumbs:has(:focus-visible),
-.viewer .thumbs[data-open] {
+.viewer[data-strip='overlay'][data-near] .thumbs,
+.viewer[data-strip='overlay'] .thumbs:has(:focus-visible),
+.viewer[data-strip='overlay'] .thumbs[data-open] {
   opacity: 1;
 }
 
-.viewer[data-near] .thumbs :deep(button),
-.viewer .thumbs:has(:focus-visible) :deep(button),
-.viewer .thumbs[data-open] :deep(button) {
+.viewer[data-strip='overlay'][data-near] .thumbs :deep(button),
+.viewer[data-strip='overlay'] .thumbs:has(:focus-visible) :deep(button),
+.viewer[data-strip='overlay'] .thumbs[data-open] :deep(button) {
   pointer-events: auto;
+}
+
+.viewer[data-strip='row'] .thumbs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewer[data-strip='row'] .thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button) {
+  flex: none;
+  width: 88px;
+  height: 60px;
+  aspect-ratio: auto;
+  opacity: 0.4;
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button:hover) {
+  opacity: 0.8;
+}
+
+.viewer[data-strip='row'] .thumbs :deep(button.current),
+.viewer[data-strip='row'] .thumbs :deep(button:focus-visible) {
+  opacity: 1;
 }
 
 @media (hover: none) {
   .bar .strip {
-    display: inline-flex;
+    display: block;
     margin-left: auto;
   }
 
   .strip + .go-full {
-    margin-left: var(--s3);
+    margin-left: 0;
   }
 
-  .viewer .thumbs:not([data-open]) {
+  .viewer[data-strip='overlay'] .thumbs:not([data-open]) {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 760px) and (hover: none) {
+  .strip + .go-full {
+    margin-left: var(--s3);
   }
 }
 
 @media (max-width: 760px) {
   .viewer {
-    --contain-x: 0.5;
     --row: 100%;
+  }
+
+  .viewer[data-strip='overlay'] {
+    --contain-x: 0.5;
   }
 
   .bar {
@@ -406,31 +463,34 @@ async function closeFull() {
 
   .previous,
   .next {
-    justify-content: center;
+    text-align: center;
   }
 
-  .bar .strip {
-    display: inline-flex;
-    margin-left: auto;
-  }
-
-  .viewer .thumbs {
+  .viewer[data-strip='overlay'] .thumbs {
     position: static;
     display: none;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: var(--s2) 0 0;
     background: none;
     opacity: 1;
     pointer-events: auto;
+    scrollbar-width: none;
   }
 
-  .viewer .thumbs[data-open] {
+  .viewer[data-strip='overlay'] .thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .viewer[data-strip='overlay'] .thumbs[data-open] {
     display: flex;
     visibility: visible;
   }
 
-  .viewer .thumbs :deep(button) {
+  .viewer[data-strip] .thumbs :deep(button) {
     flex: none;
     width: 72px;
+    height: 48px;
   }
 }
 

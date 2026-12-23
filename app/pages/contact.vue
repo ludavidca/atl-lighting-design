@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { siteContent } from '~/composables/useSiteContent'
+import { careersText } from '~/composables/useContact'
 const { t } = useI18n()
 const say = useLocalText()
 
@@ -36,7 +37,7 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
       </div>
       <div class="words">
         <h2>{{ t('contact.careers') }}</h2>
-        <p>{{ say(data.contact.careers.body) }}</p>
+        <p v-if="careersText(data.contact.careers)">{{ say(data.contact.careers.body) }}</p>
         <ContactLinks
           class="reach"
           :email="data.contact.careers.email"
@@ -85,17 +86,17 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
 }
 
 .careers h2 {
-  margin-bottom: var(--s4);
   font-size: var(--fs-head);
 }
 
 .careers p {
   max-width: 34ch;
+  margin-top: var(--s4);
   color: var(--ink-2);
 }
 
 .careers .reach {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
 }
 
 @media (min-width: 761px) {
@@ -108,14 +109,21 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
   }
 }
 
+@media (min-width: 761px) and (max-width: 1000px) {
+  .offices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+  }
+
+  .offices > :nth-child(n + 4) {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 760px) {
   .contact .title {
     padding-bottom: var(--s2);
-  }
-
-  :lang(zh-Hans) .contact .title {
-    padding-top: 60px;
-    padding-bottom: 12px;
   }
 
   .offices {
@@ -131,7 +139,6 @@ useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.co
 
   .careers {
     display: block;
-    margin-top: var(--s8);
   }
 
   .careers .photo {

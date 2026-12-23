@@ -36,8 +36,8 @@ const tiles = computed<Tile[]>(() =>
   shown.value.map((project) => ({
     slug: project.slug,
     to: localePath(`/projects/${project.slug}`),
-    title: project.title[locale.value],
-    place: [project.location[locale.value], project.year].filter(Boolean).join(' · '),
+    title: tileTitle(project.title[locale.value], locale.value),
+    place: tilePlace([project.location[locale.value], project.year]),
     cover: project.cover,
   })),
 )
@@ -51,6 +51,14 @@ const filters = computed<FilterItem[]>(() => [
     current: item.id === category.value,
   })),
 ])
+
+const buttonName = computed(() =>
+  categoryButtonName(
+    t('projects.categories'),
+    filters.value.find((item) => item.current)?.name ?? '',
+    locale.value,
+  ),
+)
 
 function open(slug: string) {
   carried.value = { slug, top: Math.round(window.scrollY) }
@@ -97,7 +105,12 @@ async function choose(id: string | null) {
     <PageTitle class="head">
       {{ t('nav.projects') }}
       <template v-if="list.categories.length > 1" #aside>
-        <CategoryFilter :items="filters" :label="t('projects.categories')" @choose="choose" />
+        <CategoryFilter
+          :items="filters"
+          :label="t('projects.categories')"
+          :button-name="buttonName"
+          @choose="choose"
+        />
       </template>
     </PageTitle>
     <ProjectGrid :tiles="tiles" :carried="carried.slug" @open="open" />
@@ -105,12 +118,15 @@ async function choose(id: string | null) {
 </template>
 
 <style scoped>
+.projects {
+  margin-bottom: calc(-1 * var(--s5));
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 var(--s6);
-  padding-bottom: var(--s4);
 }
 
 @media (max-width: 860px) {
@@ -118,7 +134,6 @@ async function choose(id: string | null) {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
-    padding-bottom: var(--s3);
   }
 }
 </style>

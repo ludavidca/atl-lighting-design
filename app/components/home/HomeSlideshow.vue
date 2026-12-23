@@ -154,7 +154,16 @@ function toAbout(event: MouseEvent) {
   overflow: hidden;
   background: var(--bg);
   touch-action: pan-y;
-  outline-offset: -4px;
+}
+
+.slideshow:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
+  content: '';
+  pointer-events: none;
 }
 
 .slide {

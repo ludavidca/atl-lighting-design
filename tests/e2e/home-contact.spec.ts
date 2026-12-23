@@ -10,7 +10,7 @@ test('T010-3 each office links its address to the right map app, phone and email
     const offices = page.locator('.office')
     await expect(offices).toHaveCount(3)
     const maps = await offices
-      .locator('a.address')
+      .locator('a.pin')
       .evaluateAll((links) => links.map((link) => new URL((link as HTMLAnchorElement).href).host))
     expect(maps).toEqual(['uri.amap.com', 'uri.amap.com', 'www.google.com'])
     await expect(offices.first().locator('a[href="tel:+862152137649"]')).toBeVisible()

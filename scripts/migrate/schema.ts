@@ -171,10 +171,12 @@ const page = z.record(z.string(), z.unknown())
 
 export const pages = z.strictObject({
   slides: z.array(z.string()),
+  slideProjects: z.array(z.string()).optional(),
   homePhoto: z.string(),
   designerPhoto: z.string(),
   designerPhotoFocus: image.shape.focus,
   officePhotos: z.record(z.string(), z.string()),
+  careersPhoto: z.string().optional(),
   home: z.looseObject({ designer: z.record(z.string(), z.unknown()) }),
   contact: page,
   site: page,
