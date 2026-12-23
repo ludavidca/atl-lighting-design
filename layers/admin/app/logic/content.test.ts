@@ -435,8 +435,7 @@ describe('restore', () => {
     })
   })
 
-  it('tells editor publishes, old and new, from other commits', () => {
-    expect(fromEditor('Publish by someone@example.com: news/a.json')).toBe(true)
+  it('tells editor publishes from other commits', () => {
     expect(fromEditor('ATL editor: news/a.json')).toBe(true)
     expect(fromEditor('Ticket 8: projects grid')).toBe(false)
   })

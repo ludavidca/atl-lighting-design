@@ -6,6 +6,7 @@ import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
 import { summarise } from '../../logic/restore'
 import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
+import type { PreparedRestore } from '../../services/editor'
 import { useEditorPage } from '../../services/page'
 import { fill, words, type WordKey } from '../../words'
 
@@ -121,7 +122,7 @@ const stepClass = (index: number) => {
 type Restoring =
   | { kind: 'idle' }
   | { kind: 'drafts'; version: Version }
-  | { kind: 'confirm'; version: Version; prepared: Draft }
+  | { kind: 'confirm'; version: Version; prepared: PreparedRestore }
   | { kind: 'newer' }
   | { kind: 'refused' }
   | { kind: 'unreachable'; message: Text }
@@ -172,7 +173,7 @@ function askRestore(version: Version) {
   else void prepare(version)
 }
 
-async function restore(prepared: Draft) {
+async function restore(prepared: PreparedRestore) {
   restoring.value = { kind: 'idle' }
   const restored = await editor.restore(prepared)
   if (restored.kind === 'restoring') return
@@ -181,7 +182,7 @@ async function restore(prepared: Draft) {
 }
 
 const summary = computed(() =>
-  restoring.value.kind === 'confirm' ? summarise(restoring.value.prepared) : undefined,
+  restoring.value.kind === 'confirm' ? summarise(restoring.value.prepared.draft) : undefined,
 )
 
 function restoreLabel(prepared: Draft, path: string): string {
@@ -373,7 +374,7 @@ const SUMMARY: {
           <div v-for="path in summary[item.part]" :key="path" class="row diff-row">
             <span class="muted"><EditorIcon :name="item.icon" /></span>
             <div class="txt">
-              <b>{{ restoreLabel(restoring.prepared, path) }}</b>
+              <b>{{ restoreLabel(restoring.prepared.draft, path) }}</b>
             </div>
           </div>
         </template>

@@ -119,6 +119,24 @@ describe('publish', () => {
     expect(fake.commits).toHaveLength(1)
   })
 
+  it('a restore sent again after its reply was lost counts as published, and one from a version not on main is refused', async () => {
+    const { fake, change, run } = setup()
+    const { commit: prepared } = await fake.repo.read()
+    const restore = [
+      change(PROJECT, edited({ hidden: true })),
+      change('news/ies-awards-2026.json', null),
+    ]
+    await expect(run(restore, allPhotosReady, 'f'.repeat(64))).rejects.toThrow()
+
+    expect(await run(restore, allPhotosReady, prepared)).toMatchObject({ outcome: 'published' })
+    const { commit: head } = await fake.repo.read()
+    expect(await run(restore, allPhotosReady, prepared)).toEqual({
+      outcome: 'unchanged',
+      commit: head,
+    })
+    expect(fake.commits).toHaveLength(1)
+  })
+
   it('publishing the same draft twice, or retrying after a GitHub failure, makes one commit', async () => {
     const { fake, change, run } = setup()
     const draft = [change(PROJECT, edited({ year: 2023, hidden: true }))]
@@ -254,6 +272,13 @@ describe('publish status', () => {
       message: '',
     }))
     expect(markLive(versions, runs).find((version) => version.live)?.commit).toBe(live)
+  })
+
+  it('lists older editor publishes without the email they once carried', () => {
+    const versions = [
+      { commit: 'a', at: '2026-12-01T00:00:00Z', message: 'Publish by e@example.com: order.json' },
+    ]
+    expect(markLive(versions, [])[0].message).toBe('ATL editor: order.json')
   })
 })
 

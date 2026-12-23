@@ -312,18 +312,17 @@ type Restored =
   | { kind: 'refused' }
   | { kind: 'unreachable'; message: Text }
 
-async function restoreVersion(prepared: Draft): Promise<Restored> {
+export type PreparedRestore = { draft: Draft; discards: Draft }
+
+async function restoreVersion({ draft: restored, discards }: PreparedRestore): Promise<Restored> {
   const api = services.value
-  const before = draft.value
-  if (!api || !before || publishing.value.kind === 'sending')
+  if (!api || !draft.value || publishing.value.kind === 'sending')
     return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
-  const result = await send(api, { base: prepared.base.commit, changes: changes(prepared) })
+  const result = await send(api, { base: restored.base.commit, changes: changes(restored) })
   if (result.outcome === 'published' || result.outcome === 'unchanged') {
     publishing.value = afterPublish(result)
-    const current = draft.value ?? before
-    const discarded = keepLaterEdits(before, current, before.base)
-    draft.value = discarded
-    await settle(api, discarded)
+    draft.value = keepLaterEdits(discards, draft.value, draft.value.base)
+    await settle(api, discards)
     return { kind: 'restoring' }
   }
   publishing.value = { kind: 'idle' }
@@ -505,13 +504,12 @@ export function useEditor() {
     async listVersions() {
       return (await services.value?.listVersions()) ?? []
     },
-    async prepareRestore(commit: string): Promise<Draft | undefined> {
+    async prepareRestore(commit: string): Promise<PreparedRestore | undefined> {
       const api = services.value
-      const current = draft.value
-      if (!api || !current) return undefined
-      const now = changes(current).length === 0 ? current.base : api.loadContent()
-      const [base, then] = await Promise.all([now, api.loadContent(commit)])
-      return restoreDraft(base, then)
+      const discards = draft.value
+      if (!api || !discards) return undefined
+      const [now, then] = await Promise.all([api.loadContent(), api.loadContent(commit)])
+      return { draft: restoreDraft(now, then), discards }
     },
     async previewVersion(commit: string) {
       const old = await services.value?.loadContent(commit)

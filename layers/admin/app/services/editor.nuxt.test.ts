@@ -227,9 +227,12 @@ describe('the editor', () => {
     })
     renameLake(editor, 'Not published yet')
     const before = draftOf(editor)
-    const prepared = updateProject(startDraft(snapshot('a'.repeat(40))), 'bodu-east-lane', (item) =>
-      setText(item, 'title', 'en', 'Old name'),
-    )
+    const prepared = {
+      draft: updateProject(startDraft(snapshot('a'.repeat(40))), 'bodu-east-lane', (item) =>
+        setText(item, 'title', 'en', 'Old name'),
+      ),
+      discards: before,
+    }
 
     expect(await editor.restore(prepared)).toEqual({ kind: 'refused' })
     expect(editor.draft.value).toBe(before)
@@ -240,6 +243,19 @@ describe('the editor', () => {
 
     expect(await editor.restore(prepared)).toEqual({ kind: 'restoring' })
     expect(changes(draftOf(editor))).toEqual([])
+  })
+
+  it('an edit made while a restore is sending is kept', async () => {
+    const result = later<PublishResult>()
+    const editor = await editorWith({ publish: () => result.promise })
+    renameLake(editor, 'Replaced by the restore')
+    const prepared = await editor.prepareRestore('c'.repeat(40))
+    if (!prepared) throw new Error('not prepared')
+    const restoring = editor.restore(prepared)
+    renameLake(editor, 'Typed while sending')
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await restoring
+    expect(findProject(draftOf(editor), 'lakeside-office')?.title.en).toBe('Typed while sending')
   })
 
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {

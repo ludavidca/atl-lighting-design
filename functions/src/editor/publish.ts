@@ -9,6 +9,7 @@ import type {
   Version,
 } from '../../../shared/schema/publish.ts'
 import { validateContent, type Problem } from '../../../shared/schema/validate.ts'
+import { refuse } from './access.ts'
 import { GithubError, type Repo, type Run } from './github.ts'
 
 export type PhotoReady = (folder: string) => Promise<boolean>
@@ -72,6 +73,7 @@ async function problems(
 }
 
 const EDITOR_NAME = 'ATL editor'
+const OLD_EDITOR_MESSAGE = /^Publish by [^:]+: /
 
 function message(paths: string[]) {
   const shown = paths.slice(0, 3).join(', ')
@@ -87,18 +89,35 @@ function changedPaths(before: ContentSnapshot, after: ContentSnapshot): string[]
   return [...paths].filter((path) => versionOf(before, path) !== versionOf(after, path)).sort()
 }
 
+function alreadyApplied(base: ContentSnapshot, head: ContentSnapshot, request: PublishRequest) {
+  const intended = new Map(Object.entries(base.files).map(([path, file]) => [path, file.text]))
+  for (const { path, text } of request.changes) {
+    if (text === null) intended.delete(path)
+    else intended.set(path, text)
+  }
+  const files = Object.entries(head.files)
+  return (
+    files.length === intended.size &&
+    files.every(([path, file]) => intended.get(path) === file.text)
+  )
+}
+
 export async function publish(
   repo: Repo,
   photoReady: PhotoReady,
   request: PublishRequest,
 ): Promise<PublishResult> {
-  let base: ContentSnapshot | undefined
+  let base: ContentSnapshot | 'unknown' | undefined
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const snapshot = await repo.read()
     if (request.base !== undefined && request.base !== snapshot.commit) {
-      base ??= await repo.read(request.base)
+      base ??= await loadVersion(repo, request.base)
+      if (base === 'unknown') throw refuse('invalid-argument', 'invalid-request')
       const moved = changedPaths(base, snapshot)
-      if (moved.length > 0) return { outcome: 'changed-elsewhere', files: moved }
+      if (moved.length > 0)
+        return alreadyApplied(base, snapshot, request)
+          ? { outcome: 'unchanged', commit: snapshot.commit }
+          : { outcome: 'changed-elsewhere', files: moved }
     }
     const next = plan(snapshot.files, request)
     if (next.kind === 'unchanged') return { outcome: 'unchanged', commit: snapshot.commit }
@@ -135,7 +154,11 @@ export function markLive(versions: readonly Version[], runs: readonly Run[]): Li
       ? deployStatus(version.commit, runs) === 'live'
       : deployed && oldest !== undefined && version.at < oldest,
   )
-  return versions.map((version) => ({ ...version, live: version === live }))
+  return versions.map((version) => ({
+    ...version,
+    message: version.message.replace(OLD_EDITOR_MESSAGE, `${EDITOR_NAME}: `),
+    live: version === live,
+  }))
 }
 
 export async function loadVersion(
