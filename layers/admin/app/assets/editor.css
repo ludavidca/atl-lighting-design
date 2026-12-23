@@ -904,7 +904,6 @@
   height: min(52vh, 520px);
   border-radius: var(--r);
   overflow: hidden;
-  background: var(--bg);
 }
 .editor .cropbox img {
   display: block;
@@ -1490,17 +1489,32 @@
   height: 100%;
   border: 0;
 }
+.editor .sheet-photo,
+.editor .cropbox {
+  --sheet-h: min(66vh, 640px);
+  background: repeating-conic-gradient(#8a8a8e 0 25%, #6c6c70 0 50%) 0 0 / 16px 16px;
+}
 .editor .sheet-photo {
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 3 / 2;
-  background: var(--bg);
+  max-height: var(--sheet-h);
+}
+.editor .sheet-photo.fitted {
+  aspect-ratio: auto;
+  max-height: none;
 }
 .editor .sheet-photo img {
+  display: block;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+.editor .sheet-photo.fitted img {
+  max-height: none;
+  height: auto;
+  object-fit: fill;
 }
 .editor .sheet-nav {
   display: flex;
