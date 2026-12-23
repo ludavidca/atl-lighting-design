@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { committed, editor, fake, signIn } from './helpers'
 
@@ -144,8 +144,8 @@ test(
     await expect(frame.locator('img')).toHaveJSProperty('complete', true)
     expect(await inside(frame.locator('img'), frame)).toBe(true)
 
-    const box = page.locator('.cropper-crop-box')
-    const photo = page.locator('.cropper-canvas')
+    const box = page.locator('.cropsel')
+    const photo = page.locator('.cropphoto')
     const crop = page.getByRole('button', { name: '裁剪', exact: true })
 
     await crop.click()
@@ -177,7 +177,7 @@ test(
     await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
     await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
     await page.locator('.tile .shot').click()
-    const box = page.locator('.cropper-crop-box')
+    const box = page.locator('.cropsel')
     const crop = page.getByRole('button', { name: '裁剪', exact: true })
     const saved = async () => {
       await page.getByRole('button', { name: '完成' }).click()
@@ -191,11 +191,11 @@ test(
       expect
         .poll(async () => {
           const [frame, room] = await Promise.all([
-            page.locator('.cropper-container').boundingBox(),
+            page.locator('.cropphoto').boundingBox(),
             page.locator('.cropstage').boundingBox(),
           ])
           return frame && room
-            ? Math.abs(frame.width - room.width) + Math.abs(frame.height - room.height)
+            ? Math.min(Math.abs(frame.width - room.width), Math.abs(frame.height - room.height))
             : 99
         })
         .toBeLessThan(1)
@@ -218,11 +218,11 @@ test(
     await page.evaluate(
       () => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))),
     )
-    const handle = await page.locator('.cropper-point.point-se').boundingBox()
+    const handle = await page.locator('.cropsel [data-edge="se"]').boundingBox()
     if (!handle) throw new Error('no crop handle')
-    await page.mouse.move(handle.x + 1, handle.y + 1)
+    await page.mouse.move(handle.x + 6, handle.y + 6)
     await page.mouse.down()
-    await page.mouse.move(handle.x - 90, handle.y - 140, { steps: 5 })
+    await page.mouse.move(handle.x - 84, handle.y - 134, { steps: 5 })
     await page.mouse.up()
     const drawn = await saved()
     expect(drawn?.length).toBeGreaterThan(0)
@@ -238,58 +238,92 @@ test(
   },
 )
 
-test(
-  'a crop drawn while zoomed in is saved as the drawn area in photo pixels',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    await editor('zoom@example.com')
-    await signIn(page, 'zoom@example.com')
-    await page.getByRole('button', { name: '添加案例' }).first().click()
-    await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
-    await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
-    await page.locator('.tile .shot').click()
-    await page.getByRole('button', { name: '裁剪', exact: true }).click()
-    const box = page.locator('.cropper-crop-box')
-    const photo = page.locator('.cropper-canvas')
-    await expect(box).toBeVisible()
-
-    const fit = await photo.boundingBox()
-    if (!fit) throw new Error('no photo')
-    await page.mouse.move(fit.x + fit.width / 2, fit.y + fit.height / 2)
-    await page.mouse.wheel(0, -300)
-    await page.getByRole('button', { name: '放大' }).click()
-    await expect
-      .poll(async () => (await photo.boundingBox())?.width ?? 0)
-      .toBeGreaterThan(fit.width * 1.4)
-    await page.evaluate(
-      () => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))),
-    )
-    const handle = await page.locator('.cropper-point.point-se').boundingBox()
-    if (!handle) throw new Error('no crop handle')
-    await page.mouse.move(handle.x + 1, handle.y + 1)
-    await page.mouse.down()
-    await page.mouse.move(handle.x - 120, handle.y - 90, { steps: 5 })
-    await page.mouse.up()
-
-    const [drawn, zoomed] = await Promise.all([box.boundingBox(), photo.boundingBox()])
-    if (!drawn || !zoomed) throw new Error('no crop')
-    const scale = 1200 / zoomed.width
-    const expected = {
-      x: (drawn.x - zoomed.x) * scale,
-      y: (drawn.y - zoomed.y) * scale,
-      width: drawn.width * scale,
-      height: drawn.height * scale,
-    }
+async function openCrop(page: Page, email: string) {
+  await editor(email)
+  await signIn(page, email)
+  await page.getByRole('button', { name: '添加案例' }).first().click()
+  await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
+  await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+  await page.locator('.tile .shot').click()
+  await page.getByRole('button', { name: '裁剪', exact: true }).click()
+  const photo = page.locator('.cropphoto')
+  await expect(page.locator('.cropsel')).toBeVisible()
+  const fit = await photo.boundingBox()
+  if (!fit) throw new Error('no photo')
+  const savedCrop = async () => {
     await page.getByRole('button', { name: '完成' }).click()
-    await expect(box).toHaveCount(0)
-    const saved = await page.evaluate(() => {
+    await expect(photo).toHaveCount(0)
+    return page.evaluate(() => {
       dispatchEvent(new Event('pagehide'))
       const found = (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":(\{[^}]*\})/)
       return found?.[1] && (JSON.parse(found[1]) as Record<'x' | 'y' | 'width' | 'height', number>)
     })
+  }
+  const dragBy = async (from: { x: number; y: number }, x: number, y: number) => {
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(from.x + x, from.y + y, { steps: 5 })
+    await page.mouse.up()
+  }
+  return { photo, fit, savedCrop, dragBy }
+}
+
+const middle = (box: { x: number; y: number; width: number; height: number }) => ({
+  x: box.x + box.width / 2,
+  y: box.y + box.height / 2,
+})
+
+test(
+  'zooming in and dragging the photo moves only the view, never the crop',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, 'pan@example.com')
+    const corner = await page.locator('.cropsel [data-edge="se"]').boundingBox()
+    if (!corner) throw new Error('no crop handle')
+    await dragBy(middle(corner), -120, -90)
+    const drawn = await savedCrop()
+    expect(drawn).toBeTruthy()
+
+    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    await page.mouse.move(fit.x + fit.width / 2, fit.y + fit.height / 2)
+    await page.mouse.wheel(0, -300)
+    await page.getByRole('button', { name: '放大' }).click()
+    const zoomed = await photo.boundingBox()
+    if (!zoomed) throw new Error('no photo')
+    expect(zoomed.width).toBeGreaterThan(fit.width * 1.4)
+    await dragBy(middle(fit), 80, 60)
+    await expect.poll(async () => (await photo.boundingBox())?.x).toBeGreaterThan(zoomed.x + 40)
+    await page.getByRole('button', { name: '看整张' }).click()
+    await expect(page.getByRole('button', { name: '放大' })).toBeFocused()
+    expect(await savedCrop()).toEqual(drawn)
+  },
+)
+
+test(
+  'a handle nudged while zoomed in moves only its own edge',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, 'nudge@example.com')
+    await page.mouse.move(fit.x + fit.width / 2, fit.y + 1)
+    await page.mouse.wheel(0, -300)
+    await expect
+      .poll(async () => (await photo.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(fit.width * 1.4)
+    const [top, zoomed] = await Promise.all([
+      page.locator('.cropsel [data-edge="n"]').boundingBox(),
+      photo.boundingBox(),
+    ])
+    if (!top || !zoomed) throw new Error('no crop handle')
+    await dragBy(middle(top), 0, 30)
+    const scale = 1200 / zoomed.width
+    const height = Math.round(zoomed.height * scale)
+    const saved = await savedCrop()
     expect(saved).toBeTruthy()
-    for (const key of ['x', 'y', 'width', 'height'] as const)
-      expect(Math.abs((saved || expected)[key] - expected[key])).toBeLessThan(3)
+    if (!saved) return
+    expect(saved.x).toBe(0)
+    expect(saved.width).toBe(1200)
+    expect(Math.abs(saved.y - 30 * scale)).toBeLessThan(3)
+    expect(Math.abs(saved.y + saved.height - height)).toBeLessThan(2)
   },
 )
 

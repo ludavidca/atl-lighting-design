@@ -206,6 +206,10 @@ export const words = {
   ratio169: { en: '16:9', cn: '16:9' },
   turnLeft: { en: 'Turn left', cn: '向左转' },
   turnRight: { en: 'Turn right', cn: '向右转' },
+  cropView: {
+    en: 'Photo to crop. Drag the box or its handles; when zoomed in, drag or use the arrow keys to move around.',
+    cn: '要裁剪的照片。拖动裁剪框或它的角；放大后拖动画面或用方向键移动。',
+  },
   zoomIn: { en: 'Zoom in', cn: '放大' },
   zoomOut: { en: 'Zoom out', cn: '缩小' },
   zoomFit: { en: 'Whole photo', cn: '看整张' },

@@ -914,13 +914,83 @@
   border-radius: var(--r);
   background: var(--photo-bg);
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.editor .cropbox.zoomed {
+  cursor: grab;
+}
+.editor .cropbox:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 .editor .cropstage {
+  position: relative;
   height: 100%;
 }
-.editor .cropbox img {
-  display: block;
-  max-width: 100%;
+.editor .croppicture,
+.editor .cropphoto,
+.editor .cropsel {
+  position: absolute;
+}
+.editor .croppicture {
+  max-width: none;
+  pointer-events: none;
+}
+.editor .cropphoto {
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.editor .cropsel {
+  outline: 1px solid #fff;
+  cursor: move;
+}
+.editor .cropbox.zoomed .cropsel {
+  cursor: grab;
+}
+.editor .cropsel span {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 999px;
+  background: #fff;
+}
+.editor .cropsel [data-edge*='n'] {
+  top: 0;
+}
+.editor .cropsel [data-edge*='s'] {
+  top: 100%;
+}
+.editor .cropsel [data-edge='e'],
+.editor .cropsel [data-edge='w'] {
+  top: 50%;
+}
+.editor .cropsel [data-edge*='w'] {
+  left: 0;
+}
+.editor .cropsel [data-edge*='e'] {
+  left: 100%;
+}
+.editor .cropsel [data-edge='n'],
+.editor .cropsel [data-edge='s'] {
+  left: 50%;
+}
+.editor .cropsel [data-edge='n'],
+.editor .cropsel [data-edge='s'] {
+  cursor: ns-resize;
+}
+.editor .cropsel [data-edge='e'],
+.editor .cropsel [data-edge='w'] {
+  cursor: ew-resize;
+}
+.editor .cropsel [data-edge='nw'],
+.editor .cropsel [data-edge='se'] {
+  cursor: nwse-resize;
+}
+.editor .cropsel [data-edge='ne'],
+.editor .cropsel [data-edge='sw'] {
+  cursor: nesw-resize;
 }
 .editor .croptools {
   display: flex;
@@ -928,20 +998,6 @@
   justify-content: space-between;
   gap: var(--s2);
   margin-top: var(--s3);
-}
-.editor .cropper-view-box {
-  outline: 1px solid #fff;
-  border-radius: 2px;
-}
-.editor .cropper-line,
-.editor .cropper-point {
-  background-color: #fff;
-}
-.editor .cropper-point {
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 999px;
-  opacity: 1 !important;
 }
 .editor .focuswrap {
   display: flex;
