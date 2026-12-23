@@ -1542,3 +1542,8 @@
 .editor dialog.preview::backdrop {
   background: transparent;
 }
+.editor .croptools > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}

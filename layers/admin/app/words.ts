@@ -206,6 +206,9 @@ export const words = {
   ratio169: { en: '16:9', cn: '16:9' },
   turnLeft: { en: 'Turn left', cn: '向左转' },
   turnRight: { en: 'Turn right', cn: '向右转' },
+  zoomIn: { en: 'Zoom in', cn: '放大' },
+  zoomOut: { en: 'Zoom out', cn: '缩小' },
+  zoomFit: { en: 'Whole photo', cn: '看整张' },
   focusHelp: {
     en: 'Small tiles cut the edges off. Click the most important spot and the tiles keep it.',
     cn: '小图会裁掉边缘。点一下照片里最重要的地方，小图会保住它。',

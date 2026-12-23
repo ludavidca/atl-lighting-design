@@ -199,6 +199,61 @@ test('resizing the window while cropping keeps the crop', { tag: '@webkit' }, as
   expect(await saved()).toEqual(before)
 })
 
+test(
+  'a crop drawn while zoomed in is saved as the drawn area in photo pixels',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await editor('zoom@example.com')
+    await signIn(page, 'zoom@example.com')
+    await page.getByRole('button', { name: '添加案例' }).first().click()
+    await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
+    await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+    await page.locator('.tile .shot').click()
+    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    const box = page.locator('.cropper-crop-box')
+    const photo = page.locator('.cropper-canvas')
+    await expect(box).toBeVisible()
+
+    const fit = await photo.boundingBox()
+    if (!fit) throw new Error('no photo')
+    await page.mouse.move(fit.x + fit.width / 2, fit.y + fit.height / 2)
+    await page.mouse.wheel(0, -300)
+    await page.getByRole('button', { name: '放大' }).click()
+    await expect
+      .poll(async () => (await photo.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(fit.width * 1.4)
+    await page.evaluate(
+      () => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))),
+    )
+    const handle = await page.locator('.cropper-point.point-se').boundingBox()
+    if (!handle) throw new Error('no crop handle')
+    await page.mouse.move(handle.x + 1, handle.y + 1)
+    await page.mouse.down()
+    await page.mouse.move(handle.x - 120, handle.y - 90, { steps: 5 })
+    await page.mouse.up()
+
+    const [drawn, zoomed] = await Promise.all([box.boundingBox(), photo.boundingBox()])
+    if (!drawn || !zoomed) throw new Error('no crop')
+    const scale = 1200 / zoomed.width
+    const expected = {
+      x: (drawn.x - zoomed.x) * scale,
+      y: (drawn.y - zoomed.y) * scale,
+      width: drawn.width * scale,
+      height: drawn.height * scale,
+    }
+    await page.getByRole('button', { name: '完成' }).click()
+    await expect(box).toHaveCount(0)
+    const saved = await page.evaluate(() => {
+      dispatchEvent(new Event('pagehide'))
+      const found = (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":(\{[^}]*\})/)
+      return found?.[1] && (JSON.parse(found[1]) as Record<'x' | 'y' | 'width' | 'height', number>)
+    })
+    expect(saved).toBeTruthy()
+    for (const key of ['x', 'y', 'width', 'height'] as const)
+      expect(Math.abs((saved || expected)[key] - expected[key])).toBeLessThan(3)
+  },
+)
+
 test('a refused publish can be dismissed or its changes discarded, and earlier versions still load', async ({
   page,
 }) => {

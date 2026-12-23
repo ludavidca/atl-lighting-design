@@ -43,7 +43,10 @@ const box = ref<Edit>({
 const cropChanged = ref(false)
 const picture = useTemplateRef<HTMLImageElement>('picture')
 let cropper: Cropper | undefined
-let settled = false
+const MAX_ZOOM = 4
+const ZOOM_STEP = 0.25
+const zoom = ref<{ ratio: number; fit: number; most: number }>({ ratio: 1, fit: 1, most: 1 })
+const zoomed = computed(() => zoom.value.ratio > zoom.value.fit * 1.001)
 
 function fitTurned() {
   if (!cropper) return
@@ -60,7 +63,63 @@ function fitTurned() {
     height,
   })
   cropper.setCropBoxData(cropper.getCanvasData())
+  measureZoom()
   shadeOnlyPhoto()
+}
+
+function measureZoom() {
+  if (!cropper) return
+  const room = cropper.getContainerData()
+  const canvas = cropper.getCanvasData()
+  const fit = Math.min(room.width / canvas.naturalWidth, room.height / canvas.naturalHeight)
+  const ratio = canvas.width / canvas.naturalWidth
+  zoom.value = { ratio, fit, most: Math.max(fit, Math.min(fit * MAX_ZOOM, 1)) }
+  cropper.setDragMode(ratio > fit * 1.001 ? 'move' : 'none')
+}
+
+function centre() {
+  if (!cropper) return
+  const room = cropper.getContainerData()
+  const { width, height } = cropper.getCanvasData()
+  cropper.setCanvasData({ left: (room.width - width) / 2, top: (room.height - height) / 2 })
+}
+
+function loosen() {
+  if (!cropper) return
+  const room = cropper.getContainerData()
+  cropper.setCropBoxData({ left: room.width / 2, top: room.height / 2, width: 1, height: 1 })
+}
+
+function follow() {
+  const img = picture.value
+  const { crop } = box.value
+  if (!cropper || !img) return
+  if (!zoomed.value) centre()
+  if (crop) cropper.setData(toCropper(crop, props.photo, img.naturalWidth))
+  else cropper.setCropBoxData(cropper.getCanvasData())
+  shadeOnlyPhoto()
+}
+
+function keep() {
+  const img = picture.value
+  if (cropper && img) box.value = fromCropper(cropper.getData(true), props.photo, img.naturalWidth)
+}
+
+let following = 0
+function followLater() {
+  cancelAnimationFrame(following)
+  following = requestAnimationFrame(() => {
+    measureZoom()
+    follow()
+  })
+}
+
+function zoomBy(step: number) {
+  cropper?.zoom(step)
+}
+
+function zoomToFit() {
+  cropper?.zoomTo(zoom.value.fit)
 }
 
 function shadeOnlyPhoto() {
@@ -83,8 +142,7 @@ function start() {
     dragMode: 'none',
     autoCropArea: 1,
     background: false,
-    zoomOnWheel: false,
-    zoomOnTouch: false,
+    wheelZoomRatio: 0.1,
     toggleDragModeOnDblclick: false,
     checkOrientation: false,
     checkCrossOrigin: false,
@@ -95,10 +153,30 @@ function start() {
         fitTurned()
       }
       if (crop) cropper.setData(toCropper(crop, props.photo, img.naturalWidth))
+      measureZoom()
       shadeOnlyPhoto()
-      settled = true
+      keep()
     },
-    cropend() {
+    zoom(event) {
+      const { ratio, oldRatio } = event.detail
+      const { fit, most } = zoom.value
+      const to = Math.min(most, Math.max(fit, ratio))
+      if (to < oldRatio) loosen()
+      if (Math.abs(to - ratio) > 1e-6) {
+        event.preventDefault()
+        if (Math.abs(to - oldRatio) > 1e-6) cropper?.zoomTo(to)
+      }
+      followLater()
+    },
+    cropmove(event) {
+      if (event.detail.action === 'move') followLater()
+    },
+    cropend(event) {
+      if (event.detail.action === 'move') {
+        followLater()
+        return
+      }
+      keep()
       cropChanged.value = true
     },
   })
@@ -107,35 +185,29 @@ function start() {
 function stop() {
   cropper?.destroy()
   cropper = undefined
-  settled = false
 }
 
 function turn(degrees: number) {
   cropper?.rotate(degrees)
   fitTurned()
+  keep()
   cropChanged.value = true
 }
 
 function chooseRatio(value: number) {
   ratio.value = value
   cropper?.setAspectRatio(value || NaN)
+  keep()
   cropChanged.value = true
-}
-
-function cropped(): Edit {
-  const img = picture.value
-  if (!cropper || !settled || !img) return box.value
-  return fromCropper(cropper.getData(true), props.photo, img.naturalWidth)
 }
 
 function save() {
   const { id, width, height } = props.photo
   const kept = focus.value && { focus: focus.value }
-  emit('save', { id, width, height, ...cropped(), ...kept })
+  emit('save', { id, width, height, ...box.value, ...kept })
 }
 
 function leaveCrop() {
-  box.value = cropped()
   stop()
   mode.value = 'focus'
 }
@@ -176,7 +248,6 @@ watch(mode, async (next) => {
 let refit = 0
 function refitLater() {
   if (!cropper) return
-  box.value = cropped()
   cancelAnimationFrame(refit)
   refit = requestAnimationFrame(() => {
     refit = 0
@@ -189,6 +260,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(refit)
+  cancelAnimationFrame(following)
   removeEventListener('resize', refitLater)
   stop()
 })
@@ -233,6 +305,29 @@ const tilePosition = computed(() => {
           </button>
         </div>
         <span>
+          <span class="seg zoomtools">
+            <button
+              type="button"
+              :aria-label="w('zoomOut')"
+              :title="w('zoomOut')"
+              :disabled="!zoomed"
+              @click="zoomBy(-ZOOM_STEP)"
+            >
+              <EditorIcon name="minus" />
+            </button>
+            <button
+              type="button"
+              :aria-label="w('zoomIn')"
+              :title="w('zoomIn')"
+              :disabled="zoom.ratio >= zoom.most * 0.999"
+              @click="zoomBy(ZOOM_STEP)"
+            >
+              <EditorIcon name="plus" />
+            </button>
+            <button type="button" :disabled="!zoomed" @click="zoomToFit">
+              <EditorIcon name="fit" />{{ w('zoomFit') }}
+            </button>
+          </span>
           <button class="btn" type="button" @click="turn(-90)">
             <EditorIcon name="turnLeft" />{{ w('turnLeft') }}
           </button>
