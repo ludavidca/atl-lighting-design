@@ -18,7 +18,15 @@ const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
 
-useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
+useHead({
+  title: () => `${t('nav.projects')} · ${t('site.name')}`,
+  script: [
+    {
+      innerHTML:
+        "if(/[?&]category=/.test(location.search))document.documentElement.classList.add('choosing')",
+    },
+  ],
+})
 
 const hydrated = ref(!nuxtApp.isHydrating)
 onMounted(() => (hydrated.value = true))
@@ -101,7 +109,7 @@ async function swapTo(id: string | null, mine: number) {
 </script>
 
 <template>
-  <div ref="page" class="projects">
+  <div ref="page" class="projects" :class="{ ready: hydrated }">
     <PageTitle class="head">
       {{ t('nav.projects') }}
       <template v-if="list.categories.length > 1" #aside>
@@ -120,6 +128,17 @@ async function swapTo(id: string | null, mine: number) {
 <style scoped>
 .projects {
   margin-bottom: calc(-1 * var(--s5));
+}
+
+:global(.choosing) .projects:not(.ready) :is(.grid, .category-filter) {
+  visibility: hidden;
+  animation: show 0s 3s forwards;
+}
+
+@keyframes show {
+  to {
+    visibility: visible;
+  }
 }
 
 .head {

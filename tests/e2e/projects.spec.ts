@@ -117,6 +117,27 @@ test.describe('projects', () => {
     }
   })
 
+  test('a shared category link never shows the unfiltered grid while scripts load', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/_nuxt/*.js', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto(`${DEV}/projects?category=hospitality`, { waitUntil: 'commit' })
+    await expect(page.locator('.grid')).toBeAttached()
+    await expect(tiles(page).first()).toBeHidden()
+    await expect(filter(page)).toBeHidden()
+    release()
+    await expect(tiles(page)).toHaveCount(1)
+    await expect(tiles(page).first()).toBeVisible()
+    await expect(filter(page).locator('[aria-current]').first()).toHaveText('Hospitality')
+  })
+
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'same in every browser')
     await page.goto(`${DEV}/projects/bodu-east-lane`)
