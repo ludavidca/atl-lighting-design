@@ -139,6 +139,9 @@ export const matches = z.strictObject({
       title: partial.optional(),
       note: z.string().optional(),
       photo: chosen.optional(),
+      focus: z
+        .strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+        .optional(),
     }),
   ),
   bodies: awards.shape.bodies,
@@ -156,6 +159,9 @@ export const matches = z.strictObject({
       drive: z.boolean().optional(),
       note: z.string().optional(),
       photo: chosen.optional(),
+      focus: z
+        .strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+        .optional(),
     }),
   ),
   excluded: z.array(

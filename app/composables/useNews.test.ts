@@ -8,6 +8,7 @@ import {
   newsPhotos,
   newsStory,
   newsSummary,
+  storyFrameWidth,
   unbrokenTitle,
 } from './useNews'
 
@@ -95,6 +96,12 @@ describe('news', () => {
     })
     expect(newsSummary(inText)).toMatchObject({ excerpt: undefined, image: { id: 'only' } })
     expect(newsPhotos(story('none', '2024-01-01'))).toEqual([])
+  })
+
+  it('never frames a story photo wider than the photo itself', () => {
+    expect(storyFrameWidth([{ id: 'small', width: 475, height: 295 }])).toBe(475)
+    expect(storyFrameWidth([{ id: 'tall', width: 600, height: 900 }])).toBe(1350)
+    expect(storyFrameWidth([photo('a'), { id: 'small', width: 475, height: 295 }])).toBe(2400)
   })
 
   it('writes the date in each language', () => {

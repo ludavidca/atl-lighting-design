@@ -46,14 +46,22 @@
       "image": {
         "id": "5fa6a5c10b90dc86",
         "width": 791,
-        "height": 492
+        "height": 492,
+        "focus": {
+          "x": 0,
+          "y": 0.5
+        }
       }
     }
   ],
   "cover": {
     "id": "5fa6a5c10b90dc86",
     "width": 791,
-    "height": 492
+    "height": 492,
+    "focus": {
+      "x": 0,
+      "y": 0.5
+    }
   },
   "hidden": false,
   "machineTranslated": [

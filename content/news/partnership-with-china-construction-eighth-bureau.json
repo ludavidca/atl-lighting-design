@@ -25,14 +25,22 @@
       "image": {
         "id": "dc331c89e2300ca0",
         "width": 475,
-        "height": 295
+        "height": 295,
+        "focus": {
+          "x": 0.25,
+          "y": 0.5
+        }
       }
     }
   ],
   "cover": {
     "id": "dc331c89e2300ca0",
     "width": 475,
-    "height": 295
+    "height": 295,
+    "focus": {
+      "x": 0.25,
+      "y": 0.5
+    }
   },
   "hidden": false,
   "machineTranslated": [

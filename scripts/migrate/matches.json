@@ -918,15 +918,24 @@
     },
     {
       "slug": "cies-award-2017-indoor-first-prize",
-      "cn": 60
+      "cn": 60,
+      "photo": {
+        "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/projects/zen-state-scenery-%E2%80%93-usnisa-palace-1.jpg",
+        "reason": "The Chinese list cover is 475 px; the award went to the Usnisa Palace interior"
+      }
     },
     {
       "slug": "partnership-with-china-construction-eighth-bureau",
-      "cn": 61
+      "cn": 61,
+      "focus": { "x": 0.25, "y": 0.5 }
     },
     {
       "slug": "cultural-tourism-lighting-salon",
-      "cn": 63
+      "cn": 63,
+      "photo": {
+        "url": "https://atllightingdesign.com/wp-content/uploads/2023/05/YJL-5.jpg",
+        "reason": "The Chinese list cover is a 475 px slide; the salon was held at Jinling Town"
+      }
     },
     {
       "slug": "three-projects-win-17th-cies-awards",
@@ -942,7 +951,11 @@
     },
     {
       "slug": "guanyin-altar-opens",
-      "cn": 68
+      "cn": 68,
+      "photo": {
+        "url": "https://storage.googleapis.com/atllightingdesign.appspot.com/awards/guanyin-altar-1.jpg",
+        "reason": "The Chinese list cover is 475 px; the story is the Guanyin Altar's opening"
+      }
     },
     {
       "slug": "jiangsu-garden-expo-park-opens",
@@ -990,15 +1003,24 @@
     },
     {
       "slug": "course-at-ming-classroom",
-      "cn": 84
+      "cn": 84,
+      "focus": { "x": 0, "y": 0.5 }
     },
     {
       "slug": "national-standard-led-indoor-lighting-published",
-      "cn": 85
+      "cn": 85,
+      "photo": {
+        "url": "drive:2024/01 项目/04-张江之尚/微信图片_20240725102600.jpg",
+        "reason": "The Chinese list cover is a web page screenshot; an ATL interior instead"
+      }
     },
     {
       "slug": "national-standard-led-indoor-lighting-in-force",
-      "cn": 86
+      "cn": 86,
+      "photo": {
+        "url": "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1612.jpg",
+        "reason": "The Chinese list cover is a web page screenshot; an ATL interior instead"
+      }
     },
     {
       "slug": "two-projects-win-6th-magnolia-awards",
@@ -1038,7 +1060,11 @@
     },
     {
       "slug": "exhibition-building-lighting-standard-review",
-      "cn": 98
+      "cn": 98,
+      "photo": {
+        "url": "https://atllightingdesign.com/wp-content/uploads/2019/10/04.png",
+        "reason": "The Chinese list cover is a text slide; an ATL gallery interior instead"
+      }
     }
   ],
   "bodies": [

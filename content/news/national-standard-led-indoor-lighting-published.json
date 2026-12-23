@@ -16,16 +16,16 @@
     {
       "type": "image",
       "image": {
-        "id": "2f33c2a790348496",
-        "width": 1139,
-        "height": 554
+        "id": "224d31e0ff2f8445",
+        "width": 4096,
+        "height": 3072
       }
     }
   ],
   "cover": {
-    "id": "2f33c2a790348496",
-    "width": 1139,
-    "height": 554
+    "id": "224d31e0ff2f8445",
+    "width": 4096,
+    "height": 3072
   },
   "hidden": false,
   "machineTranslated": [
