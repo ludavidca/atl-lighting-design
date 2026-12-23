@@ -197,21 +197,52 @@ export function categoryButtonName(label: string, current: string, locale: Local
   return `${label}${locale === 'cn' ? '：' : ': '}${current}`
 }
 
+type ProjectAward = Public<Awards>['awards'][number]
+
+const SENTENCE_YEAR = /(?:19|20)\d\d/
+const SENTENCE_PRIZE = /(?:荣获|获得)(.+)$/
+const SENTENCE_SHORTLIST = /(入围.+)$/
+
+function citedLines(award: ProjectAward, citation: string) {
+  return citation
+    .split('\n')
+    .filter((line) => line.trim())
+    .map((line, n) => {
+      const year = SENTENCE_YEAR.exec(line)?.[0]
+      const prize = (SENTENCE_PRIZE.exec(line) ?? SENTENCE_SHORTLIST.exec(line))?.[1]?.trim()
+      return {
+        year: Number(year ?? 0),
+        line: {
+          id: `${award.id}:${String(n)}`,
+          name: prize ?? line,
+          note: year ? `${year}年` : '',
+          shortlisted: false,
+        },
+      }
+    })
+}
+
 export function projectAwards(awards: Public<Awards>, slug: string, locale: Locale): AwardLine[] {
   return awards.awards
     .filter((award) => award.projects.includes(slug))
-    .sort((a, b) => b.year - a.year)
-    .map((award) => {
+    .flatMap((award) => {
+      const citation = locale === 'cn' ? award.citation?.cn : undefined
+      if (citation) return citedLines(award, citation)
       const name = award.name[locale]
       const body = awards.bodies.find((item) => item.id === award.body)?.name[locale]
       const year = locale === 'cn' ? `${String(award.year)}年` : String(award.year)
       return {
-        id: award.id,
-        name,
-        note: locale === 'en' && body && !name.includes(body) ? `${body} · ${year}` : year,
-        shortlisted: award.result === 'shortlisted',
+        year: award.year,
+        line: {
+          id: award.id,
+          name,
+          note: locale === 'en' && body && !name.includes(body) ? `${body} · ${year}` : year,
+          shortlisted: award.result === 'shortlisted',
+        },
       }
     })
+    .sort((a, b) => b.year - a.year)
+    .map(({ line }) => line)
 }
 
 export function projectIndex<P extends Pick<Project, 'slug' | 'year' | 'category'>>(

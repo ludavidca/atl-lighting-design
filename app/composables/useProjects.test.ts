@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { project as projectRule } from '../../shared/schema/content'
 import han from '../../tests/fixtures/content/projects/han-culture-museum.json'
-import cn from '../../i18n/locales/cn.json'
 import {
   arrivedFrom,
   chosenCategory,
@@ -13,7 +12,6 @@ import {
   projectIndex,
   projectPage,
   gridOrder,
-  prizeText,
   summary,
   chineseToCome,
   plainClick,
@@ -195,12 +193,6 @@ describe('tile layout', () => {
     })
   })
 
-  it('wraps a shortlisted prize as the language says: 入围 and the name, nothing between', () => {
-    const wrap = (name: string) => cn.awards.shortlisted.replace('{name}', name)
-    expect(prizeText({ name: '高预算场所', shortlisted: true }, wrap)).toBe('入围高预算场所')
-    expect(prizeText({ name: '金奖', shortlisted: false }, wrap)).toBe('金奖')
-  })
-
   it('marks the tiles that touch the left edge of the screen', () => {
     const left = (count: number) => tileEdges(count).flatMap((edge, i) => (edge ? [i] : []))
     expect(left(10)).toEqual([0, 6, 8])
@@ -290,6 +282,47 @@ describe('awards on a project', () => {
 
   it('shows only the year, with its unit, in Chinese', () => {
     expect(projectAwards(awards, 'p', 'cn').map((line) => line.note)).toEqual(['2020年', '2019年'])
+  })
+
+  it('T009-6 shows an award shared by two projects on both their pages', () => {
+    const shared = {
+      ...awards,
+      awards: [{ ...awards.awards[1], id: 'shared', projects: ['p', 'q'] }],
+    }
+    expect(projectAwards(shared, 'p', 'en').map((line) => line.id)).toEqual(['shared'])
+    expect(projectAwards(shared, 'q', 'en').map((line) => line.id)).toEqual(['shared'])
+  })
+
+  it('takes the Chinese prize from the award’s own sentence, with a year only where the sentence has one', () => {
+    const cited = {
+      ...awards,
+      awards: [
+        { ...awards.awards[1], id: 'won', citation: { cn: '燕集里荣获IES奖特别之光' } },
+        {
+          ...awards.awards[0],
+          id: 'two-lines',
+          citation: { cn: '2021年宾舍获得二等奖\n2021年宾舍获得银奖' },
+        },
+        { ...awards.awards[0], id: 'listed', citation: { cn: '拈花仓入围2019年[d]arc短名单' } },
+      ],
+    }
+    expect(
+      projectAwards(cited, 'p', 'cn').map(({ name, note, shortlisted }) => [
+        name,
+        note,
+        shortlisted,
+      ]),
+    ).toEqual([
+      ['二等奖', '2021年', false],
+      ['银奖', '2021年', false],
+      ['入围2019年[d]arc短名单', '2019年', false],
+      ['IES奖特别之光', '', false],
+    ])
+    expect(projectAwards(cited, 'p', 'en').map(({ name }) => name)).toEqual([
+      'IES Award',
+      'First Prize',
+      'First Prize',
+    ])
   })
 
   it('builds a project page with its neighbours, category name and awards in both languages', () => {
