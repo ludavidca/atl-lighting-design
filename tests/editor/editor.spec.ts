@@ -123,12 +123,35 @@ const inside = async (inner: Locator, outer: Locator) => {
   )
 }
 
+const own = (name: string) => {
+  const { project, repeatEachIndex } = test.info()
+  return `${name}-${project.name}-${String(repeatEachIndex)}@example.com`
+}
+
+async function settled(page: Page, locator: Locator) {
+  await expect
+    .poll(async () => {
+      const before = await locator.boundingBox()
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      const after = await locator.boundingBox()
+      return before && after
+        ? Math.abs(before.x - after.x) +
+            Math.abs(before.y - after.y) +
+            Math.abs(before.width - after.width)
+        : 99
+    })
+    .toBeLessThan(0.5)
+}
+
 test(
   'a tall photo stays inside the viewer, and turning it keeps the whole photo in the crop',
   { tag: '@webkit' },
   async ({ page }) => {
-    await editor('tall@example.com')
-    await signIn(page, 'tall@example.com')
+    const email = own('tall')
+    await editor(email)
+    await signIn(page, email)
     await page.getByRole('button', { name: '添加案例' }).first().click()
     const tall = await sharp('app/assets/images/dev/bridge.jpg')
       .extract({ left: 470, top: 0, width: 267, height: 801 })
@@ -171,8 +194,9 @@ test(
   'resizing the window while cropping keeps a drawn crop and a turned 3:2 crop',
   { tag: '@webkit' },
   async ({ page }) => {
-    await editor('resize@example.com')
-    await signIn(page, 'resize@example.com')
+    const email = own('resize')
+    await editor(email)
+    await signIn(page, email)
     await page.getByRole('button', { name: '添加案例' }).first().click()
     await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
     await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
@@ -208,6 +232,7 @@ test(
       ]) {
         await page.setViewportSize(size)
         await laidOut()
+        await settled(page, page.locator('.cropphoto'))
       }
       return saved()
     }
@@ -215,9 +240,7 @@ test(
     await crop.click()
     await expect(box).toBeVisible()
     await laidOut()
-    await page.evaluate(
-      () => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))),
-    )
+    await settled(page, page.locator('.cropphoto'))
     const handle = await page.locator('.cropsel [data-edge="se"]').boundingBox()
     if (!handle) throw new Error('no crop handle')
     await page.mouse.move(handle.x + 6, handle.y + 6)
@@ -248,6 +271,7 @@ async function openCrop(page: Page, email: string) {
   await page.getByRole('button', { name: '裁剪', exact: true }).click()
   const photo = page.locator('.cropphoto')
   await expect(page.locator('.cropsel')).toBeVisible()
+  await settled(page, photo)
   const fit = await photo.boundingBox()
   if (!fit) throw new Error('no photo')
   const savedCrop = async () => {
@@ -277,7 +301,7 @@ test(
   'zooming in and dragging the photo moves only the view, never the crop',
   { tag: '@webkit' },
   async ({ page }) => {
-    const { photo, fit, savedCrop, dragBy } = await openCrop(page, 'pan@example.com')
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, own('pan'))
     const corner = await page.locator('.cropsel [data-edge="se"]').boundingBox()
     if (!corner) throw new Error('no crop handle')
     await dragBy(middle(corner), -120, -90)
@@ -293,6 +317,7 @@ test(
     expect(zoomed.width).toBeGreaterThan(fit.width * 1.4)
     await dragBy(middle(fit), 80, 60)
     await expect.poll(async () => (await photo.boundingBox())?.x).toBeGreaterThan(zoomed.x + 40)
+    await page.getByRole('button', { name: '自由' }).click()
     await page.getByRole('button', { name: '看整张' }).click()
     await expect(page.getByRole('button', { name: '放大' })).toBeFocused()
     expect(await savedCrop()).toEqual(drawn)
@@ -303,7 +328,7 @@ test(
   'a handle nudged while zoomed in moves only its own edge',
   { tag: '@webkit' },
   async ({ page }) => {
-    const { photo, fit, savedCrop, dragBy } = await openCrop(page, 'nudge@example.com')
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, own('nudge'))
     await page.mouse.move(fit.x + fit.width / 2, fit.y + 1)
     await page.mouse.wheel(0, -300)
     await expect
