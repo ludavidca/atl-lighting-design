@@ -5,16 +5,20 @@ project="$1"
 source_dir="${FUNCTIONS_SRC:-functions/src}"
 
 ours=$(grep -rhoE 'export const \w+ = (editorCall|onCall)\(' "$source_dir" | cut -d' ' -f3 | tr '[:upper:]' '[:lower:]')
-services=$(gcloud functions list --project "$project" --format=json |
-  jq -r --arg ours "$ours" '($ours | split("\n")) as $names | .[]
-    | select(.labels["deployment-callable"] == "true")
-    | select((.name | split("/") | last | ascii_downcase) as $n | $names | index($n))
-    | .serviceConfig.service // empty')
 
 warn() {
   echo "::error::$1"
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '### Editor functions\n%s\n' "$1" >>"$GITHUB_STEP_SUMMARY"; fi
 }
+
+if ! deployed=$(gcloud functions list --project "$project" --format=json); then
+  warn "The check couldn't run: the deployed functions could not be listed in $project."
+  exit 1
+fi
+services=$(jq -r --arg ours "$ours" '($ours | split("\n")) as $names | .[]
+    | select(.labels["deployment-callable"] == "true")
+    | select((.name | split("/") | last | ascii_downcase) as $n | $names | index($n))
+    | .serviceConfig.service // empty' <<<"$deployed")
 
 if [ -z "$services" ]; then
   warn "None of this repository's callable functions were found in $project."
