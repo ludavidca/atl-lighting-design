@@ -167,6 +167,38 @@ test(
   },
 )
 
+test('a refused publish can be dismissed or its changes discarded, and earlier versions still load', async ({
+  page,
+}) => {
+  await editor('refused@example.com')
+  await signIn(page, 'refused@example.com')
+  await page.getByRole('link', { name: '亳都东巷老街' }).click()
+  await page.getByLabel('地点（英文）').fill('Zhengzhou, Henan')
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('atl-editor-draft') ?? ''))
+    .toContain('Zhengzhou')
+  const refuse = () =>
+    page.evaluate(() => {
+      localStorage.setItem('atl-editor-publishing', JSON.stringify({ kind: 'invalid', errors: [] }))
+    })
+  const refused = page.getByText('发布没有成功：检查发现了问题。')
+
+  await refuse()
+  await page.goto('/admin/publish')
+  await expect(refused).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('网站更新').first()).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(refused).toBeHidden()
+  await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
+
+  await refuse()
+  await page.reload()
+  await page.getByRole('button', { name: '放弃我的修改，载入最新内容' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: '放弃修改' }).click()
+  await expect(refused).toBeHidden()
+  await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeHidden()
+})
+
 test('help opens from sign-in, the sidebar and the offline banner, with the editor address and email', async ({
   page,
   context,

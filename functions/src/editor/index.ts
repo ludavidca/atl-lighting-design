@@ -16,7 +16,7 @@ import {
 import { bucketStore } from '../photos/store.ts'
 import { rateLimit, refuse, requireEditor } from './access.ts'
 import { github, GithubError, type Repo } from './github.ts'
-import { deployStatus, publish as publishChanges } from './publish.ts'
+import { deployStatus, loadVersion, markLive, publish as publishChanges } from './publish.ts'
 
 const githubToken = defineSecret('GITHUB_TOKEN')
 
@@ -47,7 +47,7 @@ function repo(): Repo {
 function editorCall<S extends z.ZodType, T>(
   name: keyof typeof limits,
   input: S,
-  work: (data: z.infer<S>, repo: Repo, editor: string) => Promise<T>,
+  work: (data: z.infer<S>, repo: Repo) => Promise<T>,
 ) {
   return onCall(options, async (request: CallableRequest) => {
     const editor = requireEditor(request)
@@ -55,7 +55,7 @@ function editorCall<S extends z.ZodType, T>(
     const parsed = input.safeParse(request.data)
     if (!parsed.success) throw refuse('invalid-argument', 'invalid-request')
     try {
-      return await work(parsed.data, repo(), editor.email)
+      return await work(parsed.data, repo())
     } catch (error) {
       if (error instanceof HttpsError) throw error
       logger.error(`${name} failed`, {
@@ -69,14 +69,19 @@ function editorCall<S extends z.ZodType, T>(
 const photoReady = async (folder: string) =>
   (await bucketStore().read(`derived/${folder}/meta.json`)) !== undefined
 
-export const loadContent = editorCall('loadContent', loadRequest, (data, repo) =>
-  repo.read(data?.commit),
-)
+export const loadContent = editorCall('loadContent', loadRequest, async (data, repo) => {
+  const snapshot = await loadVersion(repo, data?.commit)
+  if (snapshot === 'unknown') throw refuse('invalid-argument', 'invalid-request')
+  return snapshot
+})
 
-export const listVersions = editorCall('listVersions', versionsRequest, (_, repo) => repo.history())
+export const listVersions = editorCall('listVersions', versionsRequest, async (_, repo) => {
+  const [versions, runs] = await Promise.all([repo.history(), repo.runs()])
+  return markLive(versions, runs)
+})
 
-export const publish = editorCall('publish', publishRequest, (data, repo, editor) =>
-  publishChanges(repo, photoReady, data, editor),
+export const publish = editorCall('publish', publishRequest, (data, repo) =>
+  publishChanges(repo, photoReady, data),
 )
 
 export const publishStatus = editorCall('publishStatus', statusRequest, async (data, repo) => ({

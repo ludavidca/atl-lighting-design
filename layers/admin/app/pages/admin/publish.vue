@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Version } from '~~/shared/schema/publish'
+import type { Text } from '~~/shared/schema/content'
+import type { ListedVersion as Version } from '~~/shared/schema/publish'
 import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
 import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
@@ -11,6 +12,7 @@ import {
   type ChangeLine,
   type Publishing,
 } from '../../logic/publishing'
+import type { PreparedRestore } from '../../services/editor'
 import { useEditorPage } from '../../services/page'
 import { fill, words, type WordKey } from '../../words'
 
@@ -126,8 +128,10 @@ const stepClass = (index: number) => {
 type Restoring =
   | { kind: 'idle' }
   | { kind: 'drafts'; version: Version }
-  | { kind: 'confirm'; version: Version; prepared: Draft }
+  | { kind: 'confirm'; version: Version; prepared: PreparedRestore }
   | { kind: 'newer' }
+  | { kind: 'refused' }
+  | { kind: 'unreachable'; message: Text }
 
 const versions = ref<Version[] | 'loading' | 'failed'>('loading')
 const restoring = ref<Restoring>({ kind: 'idle' })
@@ -175,16 +179,16 @@ function askRestore(version: Version) {
   else void prepare(version)
 }
 
-async function restore(prepared: Draft) {
+async function restore(prepared: PreparedRestore) {
   restoring.value = { kind: 'idle' }
-  if ((await editor.restore(prepared)) === 'newer') {
-    restoring.value = { kind: 'newer' }
-    void loadVersions()
-  }
+  const restored = await editor.restore(prepared)
+  if (restored.kind === 'restoring') return
+  restoring.value = restored
+  if (restored.kind === 'newer') void loadVersions()
 }
 
 const summary = computed(() =>
-  restoring.value.kind === 'confirm' ? summarise(restoring.value.prepared) : undefined,
+  restoring.value.kind === 'confirm' ? summarise(restoring.value.prepared.draft) : undefined,
 )
 
 function restoreLabel(prepared: Draft, path: string): string {
@@ -265,6 +269,12 @@ const SUMMARY: {
       </div>
       <div v-else-if="state.kind === 'invalid'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ w('refusedByCheck') }}</span>
+        <button class="btn" type="button" @click="editor.closePublishing()">
+          {{ w('dismiss') }}
+        </button>
+        <button class="btn" type="button" @click="discarding = true">
+          {{ w('discardMine') }}
+        </button>
       </div>
       <template v-if="lines.length">
         <section class="list">
@@ -348,6 +358,16 @@ const SUMMARY: {
       @ok="restoring = { kind: 'idle' }"
       @cancel="restoring = { kind: 'idle' }"
     />
+    <ConfirmDialog
+      v-if="restoring.kind === 'refused' || restoring.kind === 'unreachable'"
+      :title="w(restoring.kind === 'refused' ? 'restoreRefusedTitle' : 'restoreFailedTitle')"
+      :body="restoring.kind === 'refused' ? w('restoreRefusedBody') : restoring.message[frame.lang]"
+      :ok="w('done')"
+      :cancel="w('close')"
+      :close="w('close')"
+      @ok="restoring = { kind: 'idle' }"
+      @cancel="restoring = { kind: 'idle' }"
+    />
     <EditorDialog
       v-if="restoring.kind === 'confirm' && summary"
       :close="w('close')"
@@ -368,7 +388,7 @@ const SUMMARY: {
           <div v-for="path in summary[item.part]" :key="path" class="row diff-row">
             <span class="muted"><EditorIcon :name="item.icon" /></span>
             <div class="txt">
-              <b>{{ restoreLabel(restoring.prepared, path) }}</b>
+              <b>{{ restoreLabel(restoring.prepared.draft, path) }}</b>
             </div>
           </div>
         </template>

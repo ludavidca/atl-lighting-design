@@ -19,6 +19,10 @@ export function restoreDraft(now: ContentSnapshot, then: ContentSnapshot): Draft
   }
 }
 
+export function landedIn(restored: Draft, now: ContentSnapshot): boolean {
+  return changes(restored).every(({ path, text }) => (now.files[path]?.text ?? null) === text)
+}
+
 export function summarise(draft: Draft): RestoreSummary {
   const summary: RestoreSummary = { back: [], revert: [], gone: [] }
   for (const { path, version, text } of changes(draft)) {
@@ -29,8 +33,6 @@ export function summarise(draft: Draft): RestoreSummary {
   return summary
 }
 
-const PUBLISH = /^Publish by ([^:]+): /
+const FROM_EDITOR = /^ATL editor: /
 
-export function publishedBy(message: string): string | undefined {
-  return PUBLISH.exec(message)?.[1]
-}
+export const fromEditor = (message: string) => FROM_EDITOR.test(message)
