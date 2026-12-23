@@ -12,6 +12,15 @@ const project = (slug: string): AwardProject => ({
 })
 const projects = [project('fangxia'), project('nianhuacang')]
 
+const won = (id: string, body: string, projects: string[]) => ({
+  id,
+  year: 2023,
+  name: text('Merit'),
+  body,
+  result: 'won' as const,
+  projects,
+})
+
 const content: Public<Awards> = {
   bodies: [
     { id: 'ies', name: text('IES'), international: true },
@@ -80,11 +89,11 @@ const outline = (locale: 'en' | 'cn') =>
   }))
 
 describe('awards', () => {
-  it('T009-6 groups by year, newest first, one entry per project in hand order; a two-project award shows under each', () => {
+  it('T009-6 groups by year, newest first, one entry per project in hand order; a two-project award shows once, under its first project', () => {
     expect(outline('cn')).toEqual([
       {
         year: 2023,
-        entries: ['nianhuacang: ies-2023', 'fangxia: ies-2023, ies-2023-merit, cies-2023'],
+        entries: ['nianhuacang: ies-2023', 'fangxia: ies-2023-merit, cies-2023'],
       },
       { year: 2022, entries: ['fangxia: darc-2022'] },
       { year: 2014, entries: ['-: cies-2014', '-: ies-2014'] },
@@ -93,7 +102,7 @@ describe('awards', () => {
 
   it('T009-4 T009-7 English keeps international awards with a visible project; Chinese keeps all', () => {
     expect(outline('en')).toEqual([
-      { year: 2023, entries: ['nianhuacang: ies-2023', 'fangxia: ies-2023, ies-2023-merit'] },
+      { year: 2023, entries: ['nianhuacang: ies-2023', 'fangxia: ies-2023-merit'] },
       { year: 2022, entries: ['fangxia: darc-2022'] },
     ])
   })
@@ -103,25 +112,90 @@ describe('awards', () => {
       {
         entries: [
           { project: { image: { id: 'certificate' } } },
-          { project: { image: { id: 'certificate' } }, bodies: [text('IES'), text('CIES')] },
+          { project: { image: { id: 'fangxia-cover' } }, bodies: [text('IES'), text('CIES')] },
         ],
       },
       {
         entries: [
           {
             project: { image: { id: 'fangxia-cover' } },
-            lines: [{ id: 'darc-2022', name: text('High Budget Places'), result: 'shortlisted' }],
+            lines: [{ id: 'darc-2022', name: 'High Budget Places 中', shortlisted: true }],
           },
         ],
       },
-      { entries: [{ project: undefined, title: text('CIES'), bodies: [] }, {}] },
+      { entries: [{ project: undefined, title: 'CIES 中', bodies: [] }, {}] },
+    ])
+  })
+
+  it("heads an entry with the award's own title in that language, so one project can have two entries", () => {
+    const own: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [
+        { ...won('night', 'ies', ['fangxia']), displayTitle: { en: 'Fangxia: Night', cn: '夜景' } },
+        { ...won('inside', 'ies', ['fangxia']), displayTitle: { cn: '室内' } },
+        { ...won('venue', 'cies', []), displayTitle: { cn: '昆山鳗鲤湖' } },
+      ],
+    }
+    const titles = (locale: 'en' | 'cn') =>
+      awardYears(own, projects, locale).flatMap(({ entries }) => entries.map((e) => e.title))
+    expect(titles('cn')).toEqual(['夜景', '室内', '昆山鳗鲤湖'])
+    expect(titles('en')).toEqual(['Fangxia: Night', 'fangxia'])
+  })
+
+  it('pictures an award with its photo for that language, else its own photo', () => {
+    const photo = (id: string) => ({ id, width: 4, height: 3 })
+    const pictured: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [
+        {
+          ...won('bronze', 'ies', ['fangxia']),
+          image: photo('street'),
+          displayImage: { cn: photo('dusk') },
+        },
+      ],
+    }
+    const image = (locale: 'en' | 'cn') =>
+      awardYears(pictured, projects, locale)[0]?.entries[0]?.project?.image.id
+    expect([image('en'), image('cn')]).toEqual(['street', 'dusk'])
+  })
+
+  it("shows the award's own sentence in place of its prize, a line for each line", () => {
+    const cited: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [
+        {
+          ...won('darc', 'darc', ['fangxia']),
+          result: 'shortlisted',
+          citation: { cn: '放下客栈入围\n\n放下客栈二等奖\n' },
+        },
+      ],
+    }
+    const lines = (locale: 'en' | 'cn') =>
+      awardYears(cited, projects, locale)[0]?.entries[0]?.lines.map(({ name, shortlisted }) => [
+        name,
+        shortlisted,
+      ])
+    expect(lines('cn')).toEqual([
+      ['放下客栈入围', false],
+      ['放下客栈二等奖', false],
+    ])
+    expect(lines('en')).toEqual([['Merit', true]])
+  })
+
+  it('lists a shared award under its first project that is shown', () => {
+    const shared: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [won('shared', 'ies', ['hidden-project', 'fangxia', 'nianhuacang'])],
+    }
+    expect(awardYears(shared, projects, 'en')[0]?.entries.map((e) => e.project?.slug)).toEqual([
+      'fangxia',
     ])
   })
 
   it('marks only the first photos as first-screen, passing over entries without one', () => {
     const entry = (key: string, image: boolean): AwardEntry => ({
       key,
-      title: text(key),
+      title: key,
       project: image ? { slug: key, image: photo(key) } : undefined,
       lines: [],
       bodies: [],

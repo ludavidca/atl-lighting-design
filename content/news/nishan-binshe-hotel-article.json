@@ -138,8 +138,21 @@
         "en": "The Nishan Binshe Hotel interior lighting design won the Silver Award, Hotel Space, in the national final of the 13th CBDA Lighting Application Design Competition 2021, organised by the China Building Decoration Association",
         "cn": "尼山宾舍酒店室内照明设计项目荣获由中国建筑装饰协会举办的2021年CBDA第十三届照明应用设计大赛全国总决赛•酒店空间银奖"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "7047b828f92315a5",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "7047b828f92315a5",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

@@ -117,8 +117,21 @@
         "en": "According to government and scenic-area data, more than 673,000 visits were recorded during the National Day holiday, 48% of them at night, clearly showing the appeal of the night-time experience. The lighting system creates a people-friendly night-time environment, improving safety, wayfinding, visual clarity and immersion, and helping Huishan build a vibrant cultural quarter and achieve sustainable development.",
         "cn": "据政府及景区数据调查显示，国庆假期期间游客总数超过67.3万人次，其中48%的游客在夜间到访，充分展现了夜间体验的吸引力。照明系统营造出人性化的夜间环境，提升了安全性、导向性、视觉清晰度和沉浸感，助力惠山打造充满活力的文化街区，实现可持续发展。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "37411bc0106ebd36",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "37411bc0106ebd36",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

@@ -33,6 +33,7 @@ export function fakeGithub(start: Record<string, string>) {
       })
     },
     history: () => Promise.resolve(versions),
+    onMain: (commit) => Promise.resolve(snapshots.has(commit)),
     commit: (change) => {
       if (failures > 0) {
         failures--
@@ -57,6 +58,11 @@ export function fakeGithub(start: Record<string, string>) {
     failNextCommit: () => {
       failures++
     },
+    codeCommit: () => {
+      head = blob(`code ${String(snapshots.size)}`)
+      snapshots.set(head, new Map(files))
+      return head
+    },
     editElsewhere: (path: string, text: string) => {
       files.set(path, text)
       head = blob(`elsewhere ${text}`)
@@ -68,7 +74,7 @@ export function fakeGithub(start: Record<string, string>) {
           failures++
         },
         'build-failed': () => {
-          runs.unshift({ commit: head, state: 'failed' })
+          runs.unshift({ commit: head, at: new Date().toISOString(), state: 'failed' })
         },
         file: (path: string) => files.get(path),
         'edit-elsewhere': (path: string) => {
@@ -120,11 +126,18 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
             })),
           )
         }
+        const compare = /\/compare\/([^.]+)\.\.\./.exec(request.url ?? '')
+        if (compare) {
+          if (compare[1] && (await repo.onMain(compare[1]))) return reply({ status: 'ahead' })
+          response.statusCode = 404
+          return reply({})
+        }
         if (request.url?.includes('/actions/')) {
           const runs = await repo.runs()
           return reply({
             workflow_runs: runs.map((run) => ({
               head_sha: run.commit,
+              created_at: run.at,
               ...GITHUB_STATE[run.state],
             })),
           })

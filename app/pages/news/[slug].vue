@@ -14,6 +14,7 @@ const found = data.value
 
 const title = computed(() => found.story.title[lang.value])
 const photos = newsPhotos(found.story, found.stand)
+const frameWidth = `${String(storyFrameWidth(photos))}px`
 const links = computed(() =>
   [found.newer, found.older].map(
     (item) =>
@@ -39,7 +40,15 @@ await usePageSeo(() => ({
         <h1>{{ unbrokenTitle(title, lang) }}</h1>
         <p class="date">{{ newsDate(found.story.date, lang) }}</p>
       </header>
-      <MediaViewer v-if="photos.length" :photos="photos" :title="title" priority strip="row" />
+      <MediaViewer
+        v-if="photos.length"
+        class="photos"
+        :style="{ maxWidth: frameWidth }"
+        :photos="photos"
+        :title="title"
+        priority
+        strip="row"
+      />
       <div class="body">
         <template v-for="(block, n) in found.story.body" :key="n">
           <p v-if="block.type === 'paragraph'">{{ block.text[lang] }}</p>
@@ -88,6 +97,10 @@ await usePageSeo(() => ({
   border-bottom: 1.5px solid currentColor;
   border-left: 1.5px solid currentColor;
   transform: rotate(45deg);
+}
+
+.photos {
+  margin-inline: auto;
 }
 
 h1 {

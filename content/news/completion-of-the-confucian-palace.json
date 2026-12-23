@@ -16,24 +16,24 @@
     {
       "type": "image",
       "image": {
-        "id": "ee08c0125cca94a9",
-        "width": 2560,
-        "height": 1629
+        "id": "a3694a35d640fcf7",
+        "width": 5088,
+        "height": 3239
       }
     },
     {
       "type": "image",
       "image": {
-        "id": "6aded797db5756b0",
-        "width": 1600,
-        "height": 1059
+        "id": "6ca6dde48341ae20",
+        "width": 3015,
+        "height": 1997
       }
     }
   ],
   "cover": {
-    "id": "ee08c0125cca94a9",
-    "width": 2560,
-    "height": 1629
+    "id": "a3694a35d640fcf7",
+    "width": 5088,
+    "height": 3239
   },
   "hidden": false,
   "machineTranslated": [

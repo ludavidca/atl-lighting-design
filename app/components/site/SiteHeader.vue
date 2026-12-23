@@ -147,6 +147,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   display: block;
   width: 176px;
   height: auto;
+  translate: 0 6px;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.75)) drop-shadow(0 0 14px rgb(0 0 0 / 0.45));
 }
 
