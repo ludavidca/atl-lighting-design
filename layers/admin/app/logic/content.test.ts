@@ -328,31 +328,33 @@ describe('page text and offices', () => {
     expect(unlinked.slides.at(-1)).toEqual({ image: photo })
   })
 
-  it('an emptied designer role goes; the biography is one paragraph per line and stays to be filled in', () => {
+  it('an emptied designer role goes; the biography is one paragraph per line, empty lines dropped', () => {
     let draft = start()
     for (const side of ['en', 'cn'] as const)
       draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, 'role', side, ''))
-    draft = updatePage(draft, 'pages/home.json', (page) =>
-      setBio(setBio(page, 'en', 'First\n\nSecond\n'), 'cn', ''),
-    )
+    const typed = ['First\nSecond', 'First\n\nSecond', 'First\nN\nSecond', 'First\nNew\nSecond\n']
+    for (const text of typed)
+      draft = updatePage(draft, 'pages/home.json', (page) => setBio(page, 'en', text))
+    draft = updatePage(draft, 'pages/home.json', (page) => setBio(page, 'cn', '\n'))
     const home = readPage(draft, 'pages/home.json')
     if (!home) throw new Error('no home page')
     expect(home.designer).not.toHaveProperty('role')
-    expect(home.designer.bio).toEqual({ en: ['First', 'Second', ''], cn: [''] })
-    expect(bioText(home)).toEqual({ en: 'First\nSecond\n', cn: '' })
-    expect(
-      problemFor(fieldProblems(problems(draft), 'pages/home.json'), 'designer.bio.cn'),
-    ).toBeDefined()
+    expect(home.designer.bio).toEqual({ en: ['First', 'New', 'Second'], cn: [] })
+    expect(bioText(home)).toEqual({ en: 'First\nNew\nSecond', cn: '' })
+    const found = fieldProblems(problems(draft), 'pages/home.json')
+    expect(problemFor(found, 'designer.bio.cn')).toBeDefined()
+    expect(problemFor(found, 'designer.bio.en')).toBeUndefined()
   })
 
   it('appointments can be removed, and added when there were none', () => {
     const home = readPage(start(), 'pages/home.json')
     if (!home) throw new Error('no home page')
+    const row = { organisation: 'Org', title: 'Title' }
+    expect(setPositions(home, () => []).designer.positions).toEqual({ cn: [] })
     const { positions: _old, ...designer } = home.designer
-    const row = { organisation: '上海市照明学会', title: '理事' }
-    expect(setPositions(home, (list) => list.slice(1)).designer.positions).toEqual({ cn: [] })
-    const added = setPositions({ ...home, designer }, (list) => [...list, row])
-    expect(added.designer.positions).toEqual({ cn: [row] })
+    expect(
+      setPositions({ ...home, designer }, (list) => [...list, row]).designer.positions,
+    ).toEqual({ cn: [row] })
   })
 })
 

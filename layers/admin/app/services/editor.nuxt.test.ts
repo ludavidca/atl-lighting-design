@@ -199,6 +199,19 @@ describe('the editor', () => {
     }
   })
 
+  it('says the build could not be checked after the status check keeps failing', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      const editor = await editorWith({ publishStatus: () => Promise.reject(new Error('down')) })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('unreachable')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('an article deleted while its publish is sending stays deleted', async () => {
     const result = later<PublishResult>()
     let live = snapshot('a'.repeat(40))
