@@ -342,6 +342,61 @@ test.describe('page changes', () => {
     await expect(site).toHaveCSS('color', 'rgb(236, 232, 225)')
   })
 
+  for (const [start, lang, name] of [
+    ['/news', 'en', 'the News link'],
+    ['/cn/news', 'zh-Hans', 'the News link'],
+    ['/', 'en', 'the logo'],
+  ] as const)
+    test(`${name} on ${start} during a stalled language switch gives the words back at once`, async ({
+      page,
+    }) => {
+      test.skip(isPhone(page), 'the language switch sits in the phone menu')
+      await open(page, start)
+      let arrive = () => {}
+      const stalled = new Promise<void>((resolve) => (arrive = resolve))
+      await page.route('**/_i18n/**/messages.json', async (route) => {
+        await stalled
+        await route.continue()
+      })
+      const site = page.locator('.site')
+      const shown = await site.evaluate((el) => getComputedStyle(el).color)
+      await page.locator('.site > .site-header .language-switch').first().click()
+      await expect(site).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+      await page.locator(`.site > .site-header a[href="${start}"]`).first().click()
+      await expect(site).toHaveCSS('color', shown, { timeout: 1000 })
+      const answered = page.waitForResponse('**/_i18n/**/messages.json')
+      arrive()
+      await answered
+      await idle(page)
+      await settled(page)
+      expect(new URL(page.url()).pathname).toBe(start)
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await expect(site).toHaveCSS('color', shown)
+    })
+
+  test('a second click on the language switch during a slow download fades the words out only once', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'the language switch sits in the phone menu')
+    await open(page, '/news')
+    await page.route('**/_i18n/**/cn/messages.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await route.continue()
+    })
+    const list = await recordMotion(page, async () => {
+      const language = page.locator('.site > .site-header .language-switch').first()
+      await language.click()
+      await expect(page.locator('.site')).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+      await language.click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+      await idle(page)
+    })
+    expect(find(list, 'div.site', 'color').map((m) => m.to)).toEqual([
+      'rgba(0, 0, 0, 0)',
+      'rgb(236, 232, 225)',
+    ])
+  })
+
   for (const order of ['switch first', 'link first'] as const)
     test(`on a slow connection, a page link and a language switch (${order}) end on the last one, fully shown`, async ({
       page,

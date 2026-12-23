@@ -1,4 +1,8 @@
-import type { RouteLocationNormalized } from 'vue-router'
+import {
+  isNavigationFailure,
+  NavigationFailureType,
+  type RouteLocationNormalized,
+} from 'vue-router'
 import { carryPhoto, canCarry, motionOff } from './carry'
 import { photoId } from './motionRules'
 import { keepPlace } from './places'
@@ -77,9 +81,8 @@ export function usePageChange() {
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
   let opened: { list: string; index: number } | undefined
   let timers: ReturnType<typeof setTimeout>[] = []
-  let headStart: { path: string } | undefined
+  let headStart = false
   let abandon: ReturnType<typeof setTimeout> | undefined
-  const inFlight = new Set<RouteLocationNormalized>()
   let turn = 0
 
   const pageShown = () =>
@@ -122,7 +125,7 @@ export function usePageChange() {
     })
     if (motion !== 'fade' && motion !== 'direct' && motion !== 'relang') return
     root().classList.add(...(motion === 'relang' ? ['relanging', 'relang'] : ['leaving']))
-    headStart = { path: link.pathname }
+    headStart = true
     clearTimeout(abandon)
     abandon = setTimeout(() => {
       if (event.defaultPrevented) abandon = setTimeout(giveBack, STALLED - ABANDON)
@@ -130,11 +133,11 @@ export function usePageChange() {
     }, ABANDON)
   }
   function dropHeadStart() {
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relanging', 'relang')
   }
   function giveBack() {
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relang')
     timers.push(
       setTimeout(() => {
@@ -150,7 +153,7 @@ export function usePageChange() {
     turn++
     clearTimers()
     clearTimeout(abandon)
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relanging', 'relang', 'direct')
   }
   function langChange() {
@@ -268,7 +271,6 @@ export function usePageChange() {
   }
 
   const stopGuard = router.beforeEach((to, from) => {
-    inFlight.add(to)
     const plan = scrollPlan({
       from: from.path,
       to: to.path,
@@ -298,7 +300,6 @@ export function usePageChange() {
   }
 
   function land(to: RouteLocationNormalized) {
-    inFlight.clear()
     const html = root()
     const after = localeOf(to.path) === nuxtApp.$i18n.locale.value ? undefined : langChange()
     settleLocale()
@@ -312,7 +313,7 @@ export function usePageChange() {
     const came = arrival
     arrival = 'click'
     clearTimeout(abandon)
-    headStart = undefined
+    headStart = false
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
       if (from.matched.length) restore()
       return
@@ -329,15 +330,12 @@ export function usePageChange() {
     if (motion === 'fade' || motion === 'direct') return leave()
   }
   const stopMotion = router.beforeResolve(motionGuard)
-  const stopErrors = router.onError(() => {
-    inFlight.clear()
-    restore()
-  })
+  const stopErrors = router.onError(restore)
 
   const stopScroll = router.afterEach((to, _from, failure) => {
-    inFlight.delete(to)
     if (failure) {
-      if (!inFlight.size && (!headStart || samePage(headStart.path, to.path))) restore()
+      const replaced = isNavigationFailure(failure, NavigationFailureType.cancelled)
+      if (!replaced) restore()
       return
     }
     land(to)
