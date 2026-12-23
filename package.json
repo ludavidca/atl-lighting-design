@@ -62,6 +62,7 @@
     "firebase-tools": "15.39.0",
     "happy-dom": "^21.0.4",
     "knip": "^6.56.0",
+    "lighthouse": "13.9.1",
     "prettier": "^3.10.2",
     "sharp": "^0.35.6",
     "sirv-cli": "^3.0.1",

@@ -140,7 +140,7 @@ test.describe('projects', () => {
     await expect(filter(page).locator('[aria-current]').first()).toHaveText('Hospitality')
   })
 
-  test('an unknown category hides nothing, and Back from a project shows the list at once', async ({
+  test('an unknown category hides nothing, and Back or the menu from another page shows the list at once', async ({
     page,
     browserName,
   }) => {
@@ -156,6 +156,14 @@ test.describe('projects', () => {
     await page.goBack()
     await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
     await expect(page.locator('.site-main')).toBeVisible({ timeout: 500 })
+
+    await page.locator('.site-header nav').getByRole('link', { name: 'News' }).click()
+    await expect(page).toHaveURL(/\/news$/)
+    await page.locator('.site-header nav').getByRole('link', { name: 'Projects' }).click()
+    await expect(page).toHaveURL(/category=hospitality/)
+    await expect(page.locator('.site-header')).toBeVisible({ timeout: 500 })
+    await expect(page.locator('h1')).toBeVisible({ timeout: 500 })
+    await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
