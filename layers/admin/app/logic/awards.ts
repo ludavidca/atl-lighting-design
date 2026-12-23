@@ -47,12 +47,13 @@ export function moveAward(draft: Draft, id: string, year: number, index: number)
 export type AwardOverride = 'displayTitle' | 'citation'
 
 export function setOverride(award: Award, field: AwardOverride, side: Side, value: string): Award {
-  const { [field]: old, ...rest } = award
-  const next = { ...old, [side]: value }
+  const next = { ...award[field], [side]: value }
   const kept = Object.fromEntries(
     (['en', 'cn'] as const).flatMap((key) => (next[key]?.trim() ? [[key, next[key]]] : [])),
   )
-  return Object.keys(kept).length ? { ...rest, [field]: kept } : rest
+  if (Object.keys(kept).length) return { ...award, [field]: kept }
+  const { [field]: _gone, ...rest } = award
+  return rest
 }
 
 export function updateAward(draft: Draft, id: string, change: (award: Award) => Award): Draft {

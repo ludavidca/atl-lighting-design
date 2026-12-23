@@ -15,6 +15,7 @@ import {
   toggleProject,
   updateAward,
   updateBody,
+  type AwardOverride,
 } from './awards'
 import {
   changes,
@@ -60,6 +61,7 @@ import {
 } from './pages'
 import { fromEditor, landedIn, restoreDraft, summarise } from './restore'
 import { fieldProblems, problemFor, problems } from './publishing'
+import type { Side } from './text'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -197,23 +199,21 @@ describe('removing something new while its publish is being sent', () => {
 describe('awards', () => {
   it('a website title and prize lines keep only the languages filled in, and still validate', () => {
     const id = 'ies-2023-fangxia'
-    const set = (
-      draft: Draft,
-      field: 'displayTitle' | 'citation',
-      side: 'en' | 'cn',
-      value: string,
-    ) => updateAward(draft, id, (award) => setOverride(award, field, side, value))
+    const set = (draft: Draft, field: AwardOverride, side: Side, value: string) =>
+      updateAward(draft, id, (award) => setOverride(award, field, side, value))
     let draft = set(start(), 'displayTitle', 'cn', '放下客栈 · 夜景')
     draft = set(draft, 'citation', 'en', 'Award of Merit\nSpecial Citation')
+    draft = set(draft, 'citation', 'cn', '优秀奖')
+    draft = set(draft, 'citation', 'en', 'Award of Merit')
     expect(findAward(draft, id)).toMatchObject({
       displayTitle: { cn: '放下客栈 · 夜景' },
-      citation: { en: 'Award of Merit\nSpecial Citation' },
+      citation: { en: 'Award of Merit', cn: '优秀奖' },
     })
     expect(valid(draft)).toEqual([])
     expect(fieldWord('awards.json', 'awards.0.citation.en')).toBe('prizeLines')
     draft = set(set(draft, 'displayTitle', 'cn', '  '), 'citation', 'en', '')
     expect(findAward(draft, id)).not.toHaveProperty('displayTitle')
-    expect(findAward(draft, id)).not.toHaveProperty('citation')
+    expect(findAward(draft, id)?.citation).toEqual({ cn: '优秀奖' })
   })
 
   it('T014-2 moving an award to another year changes its year and hand order', () => {

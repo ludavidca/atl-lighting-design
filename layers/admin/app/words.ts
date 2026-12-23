@@ -362,13 +362,13 @@ export const words = {
   },
   awardTitle: { en: 'Title on the Awards page', cn: '荣誉页上的标题' },
   awardTitleHelp: {
-    en: "Empty: the project's name is shown, or the awarding body's name if there is no project.",
-    cn: '不填就显示案例名称；没有案例时显示颁奖机构。',
+    en: "Empty: the project's name is shown, or the awarding body's name if there is no project. Awards with the same title share a tile; change it on each.",
+    cn: '不填就显示案例名称；没有案例时显示颁奖机构。标题相同的奖项合在一格里，要改就每个都改。',
   },
-  prizeLines: { en: 'Prize lines', cn: '奖项说明' },
+  prizeLines: { en: 'Prize lines (one per line)', cn: '获奖说明（每行一项）' },
   prizeLinesHelp: {
-    en: 'One prize per line, shown instead of the prize name.',
-    cn: '一行一个奖项，网站上用它代替奖项名称。',
+    en: 'Shown on the Awards page instead of the prize name. The Chinese lines also give the short prize name on the Chinese project page.',
+    cn: '在荣誉页上代替奖项名称显示。中文的几行也会作为中文案例页上的简短奖项名称。',
   },
   result: { en: 'Result', cn: '结果' },
   won: { en: 'Won', cn: '获奖' },
