@@ -222,8 +222,21 @@
         "en": "In response to current epidemic prevention needs, an upper-air UV-C ultraviolet air disinfection system was specially installed in the ceiling of the creative office area. It can effectively inactivate 99.9% of the novel coronavirus in indoor air within 10 minutes, disinfecting the air continuously without affecting staff's daily work.",
         "cn": "为响应当下防疫需求，在创意办公区顶部，特地安装了上层空气UV-C紫外线空气消毒系统，该消毒系统可在10分钟内有效灭活室内空气中99.9%的新型冠状病毒，在不影响员工日常工作活动的前提下，持续对室内空气进行消毒。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "3a981d9c69f19249",
+        "width": 4096,
+        "height": 2304
+      }
     }
   ],
+  "cover": {
+    "id": "3a981d9c69f19249",
+    "width": 4096,
+    "height": 2304
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

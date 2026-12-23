@@ -54,7 +54,7 @@ const missing = computed(() => chineseToCome(props.project.description, locale.v
         <div>
           <dt class="kicker">{{ t('projects.location') }}</dt>
           <dd>{{ project.location[locale] }}</dd>
-          <dd v-if="project.address?.[locale]">{{ project.address[locale] }}</dd>
+          <dd v-if="project.address">{{ project.address[locale] }}</dd>
         </div>
         <div v-if="project.year">
           <dt class="kicker">{{ t('projects.year') }}</dt>
@@ -69,7 +69,8 @@ const missing = computed(() => chineseToCome(props.project.description, locale.v
             {{ awards.length === 1 ? t('projects.award') : t('projects.awards') }}
           </dt>
           <dd v-for="award in awards" :key="award.id" class="award">
-            {{ award.name }}<small>{{ award.note }}</small>
+            {{ prizeText(award, (name) => t('awards.shortlisted', { name }))
+            }}<small>{{ award.note }}</small>
           </dd>
         </div>
       </template>

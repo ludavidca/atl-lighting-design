@@ -24,7 +24,7 @@ import type {
   PublishRequest,
   PublishResult,
   PublishStatus,
-  Version,
+  ListedVersion,
 } from '../../../../shared/schema/publish'
 
 export type Account =
@@ -148,7 +148,7 @@ export async function connect() {
 
     loadContent: (commit?: string) =>
       call<ContentSnapshot>('loadContent', commit === undefined ? null : { commit }),
-    listVersions: () => call<Version[]>('listVersions', null),
+    listVersions: () => call<ListedVersion[]>('listVersions', null),
     publish: (request: PublishRequest) => call<PublishResult>('publish', request),
     publishStatus: async (commit: string) =>
       (await call<{ status: PublishStatus }>('publishStatus', { commit })).status,

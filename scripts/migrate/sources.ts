@@ -7,6 +7,7 @@ import {
   parseCnCaseList,
   parseCnHonor,
   parseCnNews,
+  parseCnNewsCovers,
   parseCnTeamLinks,
   parseV1,
   type CnHonor,
@@ -70,6 +71,14 @@ export function readSources(root = SOURCE): Sources {
   const absolute = (src: string) => new URL(src, where.cn).href
   const pages = readdirSync(cn).map((name) => readFileSync(join(cn, name), 'utf8'))
   const categories = parseCnCaseList(readFileSync(join(cn, 'case.php.html'), 'utf8'))
+  const lists = join(root, 'cn-news-list')
+  if (!existsSync(lists))
+    throw new Error(`${lists} is missing: save the Chinese news list pages there.`)
+  const covers = new Map(
+    readdirSync(lists)
+      .flatMap((name) => [...parseCnNewsCovers(readFileSync(join(lists, name), 'utf8'))])
+      .map(([id, src]) => [id, absolute(src)]),
+  )
   return {
     sites: where,
     v1: parseV1(readJson(join(root, 'v1/atl.json'), v1File)),
@@ -83,7 +92,8 @@ export function readSources(root = SOURCE): Sources {
         const body = news.body.map((block) =>
           block.type === 'image' ? { ...block, src: absolute(block.src) } : block,
         )
-        return { ...news, body }
+        const cover = covers.get(id)
+        return { ...news, body, ...(cover ? { cover } : {}) }
       }),
       honors: numbered(cn, 'honor').map(({ id, html }) => {
         const honor = parseCnHonor(id, html)

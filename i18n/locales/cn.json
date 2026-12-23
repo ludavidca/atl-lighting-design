@@ -111,7 +111,7 @@
     "placeholder": "ATL"
   },
   "awards": {
-    "shortlisted": "入围：{name}"
+    "shortlisted": "入围{name}"
   },
   "error": {
     "notFound": "找不到页面",

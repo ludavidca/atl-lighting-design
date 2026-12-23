@@ -47,8 +47,21 @@
         "en": "Bodu: New Vision is Zhengzhou's first street quarter themed on Central Plains culture. Set at the heart of the Shang dynasty capital site, next to the ancient city walls and the Confucian temple, it is made up of courtyards with grey brick walls and upturned eaves. It carries on three thousand years of Shang capital heritage and is a benchmark for urban renewal in which history and commerce coexist. Themed “Blending Past and Present, Letting Culture Carry the Way”, the lighting design uses light to interpret the Shang culture of the Central Plains and the beauty of the architecture. A differentiated lighting strategy creates three lighting environments, “bustle outside, calm inside, warmth at home”: the outer streets and lanes are richly layered to set off the commercial vitality, while inside the courtyards the light is soft, combining functional lighting with a quiet, cosy atmosphere for rest. Light and shadow tell the story of the space, uniting cultural expression with the cultural tourism experience.",
         "cn": "亳都・新象为郑州首个中原文化主题街区，坐落商代都城遗址核心，毗邻古城垣与文庙，由青砖飞檐院落群组成，传承三千年商都文脉，打造历史与商业共生的城市更新标杆。照明设计以“融古汇今，文以载道”为主题，用光诠释中原商文化与建筑之美。采用差异化光影策略，塑造“出则繁华、入则宁静、居则温馨”三重光环境：外部街巷层次丰富，烘托商业活力；院落内部光线柔和，兼顾功能照明与静谧温馨的休憩氛围，以光影完成空间叙事，实现文化表达与文旅体验的统一。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "df148e7b2b3b696c",
+        "width": 1920,
+        "height": 1246
+      }
     }
   ],
+  "cover": {
+    "id": "df148e7b2b3b696c",
+    "width": 1920,
+    "height": 1246
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

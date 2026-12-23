@@ -110,8 +110,21 @@
         "en": "The Nishan Auditorium interior lighting project won Second Prize at the 17th CIES China Lighting Awards in 2022",
         "cn": "尼山会堂室内照明工程于2022年荣获第十七届中照照明奖二等奖"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "05e5b229df117479",
+        "width": 1920,
+        "height": 1246
+      }
     }
   ],
+  "cover": {
+    "id": "05e5b229df117479",
+    "width": 1920,
+    "height": 1246
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

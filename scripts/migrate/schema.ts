@@ -138,6 +138,10 @@ export const matches = z.strictObject({
       cn: z.number().optional(),
       title: partial.optional(),
       note: z.string().optional(),
+      photo: chosen.optional(),
+      focus: z
+        .strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+        .optional(),
     }),
   ),
   bodies: awards.shape.bodies,

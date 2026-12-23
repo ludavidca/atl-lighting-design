@@ -194,8 +194,21 @@
         "en": "At check-in, the butler explains the sleep devices and how to use the lighting to every guest. The smart bedside control panel can also collect big data for user experience analysis, so that improvements in guests' sleep can be assessed.",
         "cn": "入住时，管家会为每位入住的客人介绍下睡眠仪器以及灯光的使用说明，同时床头智能中控面板可以通过通过大数据采集，进行用户体验分析，以便分析客人的睡眠改善情况。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "98543fbe4d031554",
+        "width": 2560,
+        "height": 1631
+      }
     }
   ],
+  "cover": {
+    "id": "98543fbe4d031554",
+    "width": 2560,
+    "height": 1631
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",
