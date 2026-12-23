@@ -251,12 +251,8 @@ async function pollStatus() {
   const api = services.value
   while (api && isWaiting(publishing.value)) {
     const { commit } = publishing.value
-    try {
-      const status = await api.publishStatus(commit)
-      publishing.value = { kind: status, commit }
-    } catch {
-      return
-    }
+    const status = await api.publishStatus(commit).catch(() => undefined)
+    if (status && isWaiting(publishing.value)) publishing.value = { kind: status, commit }
     if (isWaiting(publishing.value)) await sleep(POLL_MS)
   }
 }

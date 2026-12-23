@@ -3,11 +3,15 @@ import type { Home } from '~~/shared/schema/content'
 import { moveItem, removeAt, replaceAt } from '../../logic/lists'
 import {
   addSlide,
+  bioText,
   linkSlide,
   readPage,
+  setBio,
   setDesigner,
+  setPositions,
   updatePage,
   type DesignerText,
+  type Position,
 } from '../../logic/pages'
 import { findProject } from '../../logic/editing'
 import { fieldProblems, problemFor } from '../../logic/publishing'
@@ -72,6 +76,13 @@ function addParagraph() {
 function addValue() {
   change((page) => ({ ...page, values: [...page.values, { title: blank(), body: blank() }] }))
   void focusNewest('h-values')
+}
+function addPosition() {
+  change((page) => setPositions(page, (list) => [...list, { organisation: '', title: '' }]))
+  void focusNewest('h-positions')
+}
+const changePositions = (update: (list: Position[]) => Position[], run = editor.edit) => {
+  change((page) => setPositions(page, update), run)
 }
 function addFigure() {
   change((page) => ({ ...page, figures: [...page.figures, { value: '', label: blank() }] }))
@@ -300,12 +311,13 @@ function addFigure() {
         <BilingualField
           id="designer-bio"
           :label="words.biography"
-          :value="home.designer.bio"
+          :value="bioText(home)"
           :lang="frame.lang"
           :rows="8"
           :problems="sides('designer.bio')"
-          @update="(side: Side, value: string) => changeDesigner('bio', side, value)"
+          @update="(side: Side, value: string) => change((page) => setBio(page, side, value))"
         />
+        <p class="note soft">{{ w('biographyHelp') }}</p>
         <SinglePhoto
           :label="w('photo')"
           :photo="home.designer.photo"
@@ -331,6 +343,48 @@ function addFigure() {
           :problems="sides('designer.caption')"
           @update="(side: Side, value: string) => changeDesigner('caption', side, value)"
         />
+      </section>
+
+      <section id="h-positions" class="sec">
+        <header>
+          <h2>{{ w('positions') }}</h2>
+          <button class="btn quiet" type="button" @click="addPosition">
+            <EditorIcon name="plus" />{{ w('addPosition') }}
+          </button>
+        </header>
+        <ListEditor
+          :items="home.designer.positions?.cn ?? []"
+          layout="rows"
+          :lang="frame.lang"
+          @move="(from, to) => changePositions((list) => moveItem(list, from, to))"
+          @remove="(index) => changePositions((list) => removeAt(list, index), editor.remove)"
+        >
+          <template #default="{ item, index }">
+            <div class="figure-row">
+              <PlainField
+                :id="`position-${index}`"
+                :label="w('organisation')"
+                :value="item.organisation"
+                :problem="problemFor(found, `designer.positions.cn.${index}.organisation`)"
+                :lang="frame.lang"
+                @update="
+                  (organisation) =>
+                    changePositions((list) => replaceAt(list, index, { ...item, organisation }))
+                "
+              />
+              <PlainField
+                :id="`position-${index}-title`"
+                :label="w('positionTitle')"
+                :value="item.title"
+                :problem="problemFor(found, `designer.positions.cn.${index}.title`)"
+                :lang="frame.lang"
+                @update="
+                  (title) => changePositions((list) => replaceAt(list, index, { ...item, title }))
+                "
+              />
+            </div>
+          </template>
+        </ListEditor>
       </section>
 
       <section id="h-figures" class="sec">

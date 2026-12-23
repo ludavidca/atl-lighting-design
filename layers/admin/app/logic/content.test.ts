@@ -51,7 +51,9 @@ import {
   linkSlide,
   readPage,
   setCareers,
+  setBio,
   setDesigner,
+  bioText,
   updatePage,
 } from './pages'
 import { publishedBy, restoreDraft, summarise } from './restore'
@@ -325,14 +327,21 @@ describe('page text and offices', () => {
     expect(unlinked.slides.at(-1)).toEqual({ image: photo })
   })
 
-  it('an optional designer text goes when both languages are emptied; a required one stays to be filled in', () => {
+  it('an emptied designer role goes; the biography is one paragraph per line and stays to be filled in', () => {
     let draft = start()
-    for (const field of ['role', 'bio'] as const)
-      for (const side of ['en', 'cn'] as const)
-        draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, field, side, ''))
-    const designer = readPage(draft, 'pages/home.json')?.designer
-    expect(designer).not.toHaveProperty('role')
-    expect(designer?.bio).toEqual({ en: '', cn: '' })
+    for (const side of ['en', 'cn'] as const)
+      draft = updatePage(draft, 'pages/home.json', (page) => setDesigner(page, 'role', side, ''))
+    draft = updatePage(draft, 'pages/home.json', (page) =>
+      setBio(setBio(page, 'en', 'First\n\nSecond\n'), 'cn', ''),
+    )
+    const home = readPage(draft, 'pages/home.json')
+    if (!home) throw new Error('no home page')
+    expect(home.designer).not.toHaveProperty('role')
+    expect(home.designer.bio).toEqual({ en: ['First', 'Second', ''], cn: [''] })
+    expect(bioText(home)).toEqual({ en: 'First\nSecond\n', cn: '' })
+    expect(
+      problemFor(fieldProblems(problems(draft), 'pages/home.json'), 'designer.bio.cn'),
+    ).toBeDefined()
   })
 })
 
