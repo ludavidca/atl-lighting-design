@@ -299,9 +299,13 @@ export function chineseToCome(description: Project['description'], locale: Local
   return locale === 'cn' && !description?.cn.trim() && !!description?.en.trim()
 }
 
-export const plainClick = (
-  event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>,
-) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+export const plainClick = (event: {
+  button: number
+  metaKey: boolean
+  ctrlKey: boolean
+  shiftKey: boolean
+  altKey: boolean
+}) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 export function returnsByHistory(back: unknown, origin: Origin): boolean {
   const path = typeof back === 'string' ? back.split(/[?#]/)[0] : undefined

@@ -12,7 +12,10 @@ const { data } = await useAsyncData('contact', async () => {
   return contact ? { contact, offices: offices ?? [] } : null
 })
 
-useHead({ title: () => (data.value ? say(data.value.contact.heading) : t('nav.contact')) })
+await usePageSeo(() => ({
+  title: `${t('nav.contact')} · ${t('site.name')}`,
+  description: t('seo.contact'),
+}))
 </script>
 
 <template>

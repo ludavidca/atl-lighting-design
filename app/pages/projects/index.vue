@@ -18,7 +18,10 @@ const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
 
-useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${t('nav.projects')} · ${t('site.name')}`,
+  description: t('seo.projects'),
+}))
 
 const hydrated = ref(!nuxtApp.isHydrating)
 onMounted(() => (hydrated.value = true))
