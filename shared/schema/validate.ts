@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import * as schema from './content.ts'
 import type { Image, Project, Text } from './content.ts'
+import { LOCALES } from './locales.ts'
 import { issueMessage, MESSAGES, type MessageKey } from './messages.ts'
 
 export interface Problem {
@@ -181,6 +182,17 @@ function readFolder<T extends { slug: string; machineTranslated: string[] }>(
   })
 }
 
+function sameTitles(out: Collector, entries: Entry<{ title: Text; hidden: boolean }>[]) {
+  const shown = entries.flatMap(({ file, data }) => (data && !data.hidden ? [{ file, data }] : []))
+  for (const locale of LOCALES) {
+    const byTitle = Map.groupBy(shown, ({ data }) => data.title[locale].replace(/\s+/g, ' ').trim())
+    for (const same of byTitle.values()) {
+      if (same.length < 2) continue
+      for (const { file } of same) out.error(file, ['title', locale], 'duplicate-title')
+    }
+  }
+}
+
 export function validateContent(
   files: Readonly<Record<string, string>>,
   options: { photos: ReadonlySet<string> | 'skip' },
@@ -223,6 +235,9 @@ export function validateContent(
   single('pages/site.json', schema.site)
   const projects = readFolder(out, folders.projects, schema.project)
   const news = readFolder(out, folders.news, schema.news)
+
+  sameTitles(out, projects)
+  sameTitles(out, news)
 
   const projectsByName = new Map(projects.map((entry) => [entry.name, entry.data]))
 
@@ -276,6 +291,8 @@ export function validateContent(
     })
     awards?.awards.forEach((award, i) => {
       photo('awards.json', ['awards', i, 'image'], award.image)
+      photo('awards.json', ['awards', i, 'displayImage', 'en'], award.displayImage?.en)
+      photo('awards.json', ['awards', i, 'displayImage', 'cn'], award.displayImage?.cn)
     })
     for (const { file, data } of projects) {
       if (!data) continue

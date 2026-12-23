@@ -19,8 +19,21 @@
         "en": "With an innovative design concept, the light art design for the Jiangsu Garden Expo Park responds to the park's terrain of encircling hills and embracing water at varied heights, and to its buildings and landscape, where modern and traditional coexist and technology and nature complement each other. Using smart, energy-saving and environmentally friendly lighting equipment and a rich range of lighting techniques, it builds a layered night-time light art system that combines functional lighting, architectural and landscape lighting, small light art installations and interactive projection. It gives visitors a safe, comfortable, beautiful and playful environment for night-time visits, creating a light art garden for Nanjing where the show never ends.",
         "cn": "江苏省园博园光艺术设计以创新的设计理念，结合园博园山环水抱、高低错落的地形，建筑景观现代与传统并存、科技和自然相辉映的特点，利用智慧、节能、绿色环保的照明技术设备，采用丰富的照明手法，构建出以功能照明、建筑景观照明、光艺术装置小品和互动投影灯光相结合的立体夜景光艺术体系。为前来游玩休闲的游客提供了一个安全、舒适、唯美并充满趣味的夜游环境，打造南京永不落幕的光艺术花园。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "7cec430d4cd1da38",
+        "width": 1920,
+        "height": 1246
+      }
     }
   ],
+  "cover": {
+    "id": "7cec430d4cd1da38",
+    "width": 1920,
+    "height": 1246
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

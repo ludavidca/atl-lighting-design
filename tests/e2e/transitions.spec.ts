@@ -285,7 +285,6 @@ test.describe('page changes', () => {
   test('on a slow connection the language switch fades the words out only once', async ({
     page,
   }) => {
-    test.skip(isPhone(page), 'the language switch sits in the phone menu')
     await open(page, '/news')
     await page.route('**/_i18n/**/cn/messages.json', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500))
@@ -296,6 +295,51 @@ test.describe('page changes', () => {
       'rgba(0, 0, 0, 0)',
       'rgb(236, 232, 225)',
     ])
+  })
+
+  test('a language switch right after a page link fades the words out only once', async ({
+    page,
+  }) => {
+    await open(page, '/news')
+    await page.route('**/_i18n/**/cn/messages.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await route.continue()
+    })
+    const list = await recordMotion(page, async () => {
+      await headerLink(page, '/projects').evaluate((link: HTMLAnchorElement) => {
+        link.click()
+        setTimeout(() => {
+          document.querySelector<HTMLElement>('.site > .site-header .language-switch')?.click()
+        }, 60)
+      })
+      await expect(page).toHaveURL(/\/cn\/news$/)
+      await idle(page)
+    })
+    expect(find(list, 'div.site', 'color').map((m) => m.to)).toEqual([
+      'rgba(0, 0, 0, 0)',
+      'rgb(236, 232, 225)',
+    ])
+  })
+
+  test('a language download that stalls gives the page back, and still switches if it arrives', async ({
+    page,
+  }) => {
+    await open(page, '/news')
+    let arrive = () => {}
+    const stalled = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route('**/_i18n/**/cn/messages.json', async (route) => {
+      await stalled
+      await route.continue()
+    })
+    const site = page.locator('.site')
+    await page.locator('.site > .site-header .language-switch').first().click()
+    await expect(site).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
+    await expect(site).toHaveCSS('color', 'rgb(236, 232, 225)', { timeout: 12_000 })
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    arrive()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+    await idle(page)
+    await expect(site).toHaveCSS('color', 'rgb(236, 232, 225)')
   })
 
   for (const order of ['switch first', 'link first'] as const)

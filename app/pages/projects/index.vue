@@ -18,7 +18,10 @@ const nuxtApp = useNuxtApp()
 const memory = useCategoryMemory()
 const list = await useProjectList()
 
-useHead({ title: () => `${t('nav.projects')} · ${t('site.name')}` })
+await usePageSeo(() => ({
+  title: `${t('nav.projects')} · ${t('site.name')}`,
+  description: t('seo.projects'),
+}))
 
 const hydrated = ref(!nuxtApp.isHydrating)
 onMounted(() => (hydrated.value = true))
@@ -28,7 +31,7 @@ const category = computed(() =>
 )
 watch(category, (id) => (memory.value = id))
 
-const shown = computed(() => inCategory(list.value.projects, category.value))
+const shown = computed(() => gridOrder(list.value.projects, category.value))
 const pending = ref<{ id: string | null } | null>(null)
 const selected = computed(() => (pending.value ? pending.value.id : category.value))
 
@@ -89,7 +92,7 @@ async function swapTo(id: string | null, mine: number) {
     await change()
     return
   }
-  const next = inCategory(list.value.projects, id).slice(0, FIRST_SCREEN)
+  const next = gridOrder(list.value.projects, id).slice(0, FIRST_SCREEN)
   const sizes = tileSizes(next.length)
   await readyWithin(
     next.map((project, i) => preparePhoto(project.cover, TILE_SIZES[sizes[i] ?? 'small'])),

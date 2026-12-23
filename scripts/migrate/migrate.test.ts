@@ -9,7 +9,7 @@ import { referencedImages } from '../../shared/schema/photos.ts'
 import { uploadPhotos } from './bucket.ts'
 import type { UploadStore } from './upload-store.ts'
 import { fitted, merge, photoId, sourceUrls } from './merge.ts'
-import { isDownloaded, sameShot, shot, shows } from './photos.ts'
+import { isDownloaded, sameShot, shot, shows, type Shot } from './photos.ts'
 import {
   matches as matchesSchema,
   pages,
@@ -121,6 +121,103 @@ describe('migration', () => {
       type: 'paragraph',
       text: { en: "Zhengzhou's labels", cn: '关于郑州的标签' },
     })
+  })
+
+  it('T007-19 gives a story with no photo of its own the cover the Chinese news list shows, unless the match table picks another', () => {
+    const downloaded = sources.photos.filter(isDownloaded)
+    const listed = downloaded.find(({ url }) => url.endsWith('20260918111908_90477.jpg'))
+    const picked = downloaded.at(0)
+    if (!listed || !picked) throw new Error('The fixture lacks the photos')
+    const cover = (merged: typeof files, slug: string) =>
+      (JSON.parse(merged[`news/${slug}.json`] ?? '{}') as News).cover?.id
+    expect(cover(files, 'bodu-new-vision-part-1')).toBe(photoId(listed))
+    const chosen = merge(
+      sources,
+      {
+        ...matches,
+        news: matches.news.map((match) =>
+          match.slug === 'bodu-new-vision-part-1'
+            ? { ...match, photo: { url: picked.url, reason: 'test' } }
+            : match,
+        ),
+      },
+      readJson(join(FIXTURE, 'pages.json'), pages),
+      readJson('scripts/migrate/translations.json', translations),
+    )
+    expect(cover(chosen.files, 'bodu-new-vision-part-1')).toBe(photoId(picked))
+  })
+
+  it("T007-20 takes a larger copy of a story's photo from a project, but never another story's own cover or over a photo the match table picked", async () => {
+    const listed = sources.photos
+      .filter(isDownloaded)
+      .find(({ url }) => url.endsWith('20260918111908_90477.jpg'))
+    const project = (sourceUrls(sources, matches).get(matches.projects[0].slug) ?? [])
+      .flatMap(
+        (url) => sources.photos.filter(isDownloaded).find((photo) => photo.url === url) ?? [],
+      )
+      .at(2)
+    if (!listed || !project) throw new Error('The fixture lacks the photos')
+    const picture = readFileSync(join(FIXTURE, 'photos', 'courtyard.jpg'))
+    const small = await shot(await sharp(picture).resize(300).toBuffer())
+    const large = await shot(picture)
+    const cover = (merged: typeof files, slug: string) =>
+      (JSON.parse(merged[`news/${slug}.json`] ?? '{}') as News).cover?.id
+    const rerun = (from: typeof sources, table: typeof matches, shots: Map<string, Shot>) =>
+      merge(
+        from,
+        table,
+        readJson(join(FIXTURE, 'pages.json'), pages),
+        readJson('scripts/migrate/translations.json', translations),
+        shots,
+      ).files
+
+    const fromProject = rerun(
+      sources,
+      matches,
+      new Map([
+        [listed.sha256, small],
+        [project.sha256, large],
+      ]),
+    )
+    expect(cover(fromProject, 'bodu-new-vision-part-1')).toBe(photoId(project))
+    const picked = rerun(
+      sources,
+      {
+        ...matches,
+        news: matches.news.map((match) =>
+          match.cn === 90 ? { ...match, photo: { url: listed.url, reason: 'test' } } : match,
+        ),
+      },
+      new Map([
+        [listed.sha256, small],
+        [project.sha256, large],
+      ]),
+    )
+    expect(cover(picked, 'bodu-new-vision-part-1')).toBe(photoId(listed))
+
+    const other = {
+      ...listed,
+      url: 'http://www.atl-design.com/uploadpic/other.jpg',
+      width: 1920,
+      height: 1194,
+      sha256: 'f'.repeat(64),
+    }
+    const story = sources.cn.news.find(({ id }) => id === 90)
+    if (!story) throw new Error('The fixture lacks story 90')
+    const twoStories = rerun(
+      {
+        ...sources,
+        photos: [...sources.photos, other],
+        cn: { ...sources.cn, news: [...sources.cn.news, { ...story, id: 91, cover: other.url }] },
+      },
+      { ...matches, news: [...matches.news, { slug: 'other-story', cn: 91 }] },
+      new Map([
+        [listed.sha256, small],
+        [other.sha256, large],
+      ]),
+    )
+    expect(cover(twoStories, 'bodu-new-vision-part-1')).toBe(photoId(listed))
+    expect(cover(twoStories, 'other-story')).toBe(photoId(other))
   })
 
   it('T007-6 records both sources for an item found on both sites', () => {

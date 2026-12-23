@@ -117,8 +117,21 @@
         "en": "2024: onward we go",
         "cn": "2024 我们勇往直前"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "ea8f9bae95f79427",
+        "width": 791,
+        "height": 492
+      }
     }
   ],
+  "cover": {
+    "id": "ea8f9bae95f79427",
+    "width": 791,
+    "height": 492
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

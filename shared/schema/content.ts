@@ -22,6 +22,8 @@ const bilingual = (rules: z.ZodType<string>) => z.strictObject({ en: rules, cn: 
 const text = bilingual(words(300))
 const address = bilingual(words(500, true))
 const prose = bilingual(words(20_000, true))
+const override = (rules: z.ZodType<string>) =>
+  z.strictObject({ en: rules.optional(), cn: rules.optional() })
 
 export const slug = z
   .string()
@@ -105,6 +107,7 @@ export const project = z.strictObject({
   description: prose.optional(),
   cover: image,
   images: list(image, 200).min(1),
+  rendering: z.boolean().optional(),
   hidden: z.boolean().default(false),
   machineTranslated: fieldPaths,
   source: sources,
@@ -133,10 +136,13 @@ const award = z.strictObject({
   id: slug,
   year,
   name: text,
+  displayTitle: override(words(300)).optional(),
+  citation: override(words(2000, true)).optional(),
   body: slug,
   result: z.enum(['won', 'shortlisted']),
   projects: unique(slug, 50).default([]),
   image: image.optional(),
+  displayImage: z.strictObject({ en: image.optional(), cn: image.optional() }).optional(),
   source: sources,
 })
 

@@ -1,0 +1,179 @@
+import { expect, test, type Page } from '@playwright/test'
+import { find, OUT, recordMotion, settled, SOFT } from './support/motion'
+import { DEV } from './support/servers'
+
+async function openSearch(page: Page, path: string) {
+  await page.goto(DEV + path)
+  await page.waitForLoadState('networkidle')
+  await page.locator('.search-button:visible').click()
+  return page.getByRole('dialog')
+}
+
+test('T011-3 the index downloads only when search opens, and Escape gives focus back', async ({
+  page,
+}) => {
+  const fetched: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/search/')) fetched.push(request.url())
+  })
+  await page.goto(`${DEV}/news`)
+  await page.waitForLoadState('networkidle')
+  expect(fetched).toEqual([])
+
+  const layer = await openSearch(page, '/news')
+  await expect(layer.getByRole('combobox')).toBeFocused()
+  await expect(layer.getByRole('option', { name: 'Hospitality' })).toBeVisible()
+  expect(fetched).toEqual([`${DEV}/search/en.json`])
+
+  await page.keyboard.press('Escape')
+  await expect(layer).toBeHidden()
+  await expect(page.locator('.search-button:visible')).toBeFocused()
+})
+
+test('T011-1 T011-2 results open the project, the filtered list or the story', async ({ page }) => {
+  let layer = await openSearch(page, '/')
+  await layer.getByRole('combobox').fill('hosp')
+  await expect(layer.locator('h2').first()).toHaveText('Category')
+  await layer.getByRole('option', { name: /Hospitality.*See 1 project$/ }).click()
+  await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
+  await expect(layer).toBeHidden()
+
+  layer = await openSearch(page, '/')
+  await layer.getByRole('combobox').fill('wuxi')
+  await expect(layer.locator('.row b')).toHaveText([
+    'Huishan Ancient Town, Phase I',
+    'Fangxia Hotel',
+  ])
+  await layer.getByRole('combobox').press('ArrowDown')
+  await layer.getByRole('combobox').press('ArrowDown')
+  await layer.getByRole('combobox').press('Enter')
+  await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+test('T011-1 T011-3 Chinese search, hidden projects and nothing found', async ({ page }) => {
+  const layer = await openSearch(page, '/cn/news')
+  const box = layer.getByRole('combobox')
+  await box.fill('放下')
+  await expect(layer.locator('.row').first()).toHaveAttribute('href', '/cn/projects/fangxia-hotel')
+  await box.fill('湖畔办公楼')
+  await expect(layer.locator('.note')).toHaveText('没有找到与“湖畔办公楼”相关的内容。')
+  await expect(layer.locator('.row')).toHaveCount(0)
+  await box.fill('，。')
+  await expect(layer.locator('.note')).toHaveCount(0)
+  await expect(layer.getByRole('option', { name: '酒店餐饮' })).toBeVisible()
+})
+
+test('T011-3 keys: arrows name the chosen result, and Enter while composing Chinese does nothing', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/cn/news')
+  const box = layer.getByRole('combobox')
+  await box.fill('无锡')
+  await expect(layer.getByRole('status')).toHaveText('2 条结果')
+  await box.press('ArrowDown')
+  const chosen = layer.getByRole('option', { selected: true })
+  await expect(chosen).toHaveCount(1)
+  await expect(box).toHaveAttribute(
+    'aria-activedescendant',
+    (await chosen.getAttribute('id')) ?? '',
+  )
+
+  for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+    await box.dispatchEvent('keydown', { key: 'Enter', ...composing })
+  }
+  await expect(page).toHaveURL(`${DEV}/cn/news`)
+  await expect(layer).toBeVisible()
+})
+
+test('choosing a project carries its photo into the page, and the header fades in with it', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/news')
+  await layer.getByRole('combobox').fill('fangxia')
+  await expect(layer.locator('.row img')).toBeVisible()
+  const list = await recordMotion(page, async () => {
+    await layer.getByRole('combobox').press('Enter')
+    await expect(page.locator('.viewer')).toBeVisible()
+    await expect(layer).toBeHidden()
+    await page.waitForFunction(() => !document.documentElement.matches('.vt-page'))
+  })
+  const fades = list.filter((m) => m.property === 'fade-in' && m.pseudo?.includes('-new('))
+  expect(fades.map((m) => [m.pseudo, m.duration, m.easing])).toEqual(
+    expect.arrayContaining([
+      ['::view-transition-new(root)', 320, OUT],
+      ['::view-transition-new(site-header)', 320, OUT],
+    ]),
+  )
+  expect(list.some((m) => m.pseudo === '::view-transition-group(carry)')).toBe(true)
+  await expect(page.locator('#main')).toBeFocused()
+})
+
+test('choosing a category fades the layer away with the page behind it', async ({ page }) => {
+  const layer = await openSearch(page, '/news')
+  await settled(page)
+  const list = await recordMotion(page, async () => {
+    await layer.getByRole('option', { name: 'Hospitality' }).click()
+    await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
+    await expect(layer).toBeHidden()
+  })
+  expect(find(list, /search-layer/, 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [160, SOFT],
+  ])
+})
+
+test('T011-3 choosing the page already open closes search', async ({ page }) => {
+  const layer = await openSearch(page, '/projects/fangxia-hotel')
+  await layer.getByRole('combobox').fill('fangxia')
+  await layer.getByRole('option').first().click()
+  await expect(layer).toBeHidden()
+  await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+test('T011-3 Back closes search first, and returns from a result to the page searched from', async ({
+  page,
+}) => {
+  await page.goto(`${DEV}/projects`)
+  let layer = await openSearch(page, '/news')
+  await page.goBack()
+  await expect(layer).toBeHidden()
+  await expect(page).toHaveURL(`${DEV}/news`)
+
+  for (const y of [400, 200]) {
+    await page.evaluate(async (at) => {
+      window.scrollTo(0, at)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }, y)
+  }
+  const top = await page.evaluate(() => window.scrollY)
+  await page.locator('.search-button:visible').click()
+  layer = page.getByRole('dialog')
+  await layer.getByRole('option', { name: 'Hospitality' }).click()
+  await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
+  await expect(layer).toBeHidden()
+  await settled(page)
+  await page.goBack()
+  await expect(page).toHaveURL(`${DEV}/news`)
+  await expect(layer).toBeHidden()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top)
+  await page.locator('.search-button:visible').click()
+  await page.keyboard.press('Escape')
+  await expect(layer).toBeHidden()
+  await page.goBack()
+  await expect(page).toHaveURL(`${DEV}/projects`)
+})
+
+for (const [path, heading, lang, other] of [
+  ['/no-such-page', 'Page not found', 'en', '/cn'],
+  ['/cn/no-such-page', '找不到页面', 'zh-Hans', '/'],
+]) {
+  test(`T011-4 a missing page says so in its language (${path})`, async ({ page }) => {
+    await page.route(DEV + path, (route) =>
+      route.fulfill({ status: 404, path: 'node_modules/.cache/dev-site/public/404.html' }),
+    )
+    await page.goto(DEV + path)
+    await expect(page.locator('h1')).toHaveText(heading)
+    await expect(page).toHaveTitle(new RegExp(`^${heading} · `))
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('.site-header .language-switch')).toHaveAttribute('href', other)
+  })
+}
