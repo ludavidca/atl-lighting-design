@@ -18,4 +18,4 @@ export interface PreviewView {
   content: 'draft' | 'earlier'
 }
 
-export type SiteStatus = 'changes' | 'publishing' | 'failed' | 'up-to-date'
+export type SiteStatus = 'changes' | 'publishing' | 'unchecked' | 'failed' | 'up-to-date'

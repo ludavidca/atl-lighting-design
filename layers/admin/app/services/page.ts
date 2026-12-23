@@ -72,9 +72,9 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
   const status = computed<SiteStatus>(() => {
     const kind = editor.publishing.value.kind
     if (editor.changeCount.value > 0) return 'changes'
-    if (kind === 'sending' || kind === 'saved' || kind === 'building' || kind === 'unchecked')
-      return 'publishing'
-    return kind === 'failed' ? 'failed' : 'up-to-date'
+    if (kind === 'sending' || kind === 'saved' || kind === 'building') return 'publishing'
+    if (kind === 'unchecked' || kind === 'failed') return kind
+    return 'up-to-date'
   })
 
   return {

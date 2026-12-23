@@ -77,6 +77,7 @@ function start() {
   const { crop, rotate } = box.value
   cropper = new Cropper(img, {
     viewMode: 1,
+    aspectRatio: ratio.value || NaN,
     dragMode: 'none',
     autoCropArea: 1,
     background: false,
@@ -168,7 +169,24 @@ watch(mode, async (next) => {
   start()
 })
 
-onBeforeUnmount(stop)
+let refit = 0
+function refitLater() {
+  cancelAnimationFrame(refit)
+  refit = requestAnimationFrame(() => {
+    if (!cropper) return
+    box.value = cropped()
+    stop()
+    start()
+  })
+}
+onMounted(() => {
+  addEventListener('resize', refitLater)
+})
+onBeforeUnmount(() => {
+  cancelAnimationFrame(refit)
+  removeEventListener('resize', refitLater)
+  stop()
+})
 
 const focusStyle = computed(() => {
   const { x, y } = focus.value ?? { x: 0.5, y: 0.5 }

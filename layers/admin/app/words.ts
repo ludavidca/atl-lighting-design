@@ -21,6 +21,7 @@ export const words = {
   publish: { en: 'Publish', cn: '发布' },
   savedHere: { en: 'Saved on this computer', cn: '已存到这台电脑' },
   upToDate: { en: 'The website is up to date', cn: '网站已是最新' },
+  notCheckedYet: { en: 'Published, not checked yet', cn: '已发布，暂未确认' },
   notLiveYet: { en: 'Last change is not live yet', cn: '上次的修改还没上线' },
   nothingToPublish: { en: 'Nothing to publish', cn: '没有要发布的修改' },
   offline: {
