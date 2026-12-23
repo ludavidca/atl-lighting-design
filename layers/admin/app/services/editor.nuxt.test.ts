@@ -216,6 +216,24 @@ describe('the editor', () => {
     }
   })
 
+  it('checks the build again as soon as the computer is back online', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      let answer = () => Promise.reject<'live'>(new Error('down'))
+      const editor = await editorWith({ publishStatus: () => answer() })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('unchecked')
+      answer = () => Promise.resolve('live')
+      window.dispatchEvent(new Event('online'))
+      await vi.advanceTimersByTimeAsync(0)
+      expect(editor.publishing.value.kind).toBe('live')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {
     const first = later<'live'>()
     const commits = ['b'.repeat(40), 'c'.repeat(40)]

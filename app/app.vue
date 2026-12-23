@@ -6,7 +6,11 @@ const { locale } = useI18n()
 useHead(() => ({
   htmlAttrs: head.value.htmlAttrs,
   link: [
-    { rel: 'manifest', href: locale.value === 'cn' ? '/site-cn.webmanifest' : '/site.webmanifest' },
+    {
+      key: 'manifest',
+      rel: 'manifest',
+      href: locale.value === 'cn' ? '/site-cn.webmanifest' : '/site.webmanifest',
+    },
   ],
 }))
 </script>

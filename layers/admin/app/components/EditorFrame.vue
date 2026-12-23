@@ -34,6 +34,16 @@ const emit = defineEmits<{
 
 const w = (key: WordKey) => words[key][props.lang]
 
+useHead(() => ({
+  link: [
+    {
+      key: 'manifest',
+      rel: 'manifest',
+      href: props.lang === 'cn' ? '/site-cn.webmanifest' : '/site.webmanifest',
+    },
+  ],
+}))
+
 const STATUS = {
   changes: 'savedHere',
   publishing: 'publishing',

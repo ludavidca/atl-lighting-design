@@ -109,7 +109,7 @@ const blockers = computed(() =>
 
 const STEPS: { kinds: string[]; label: WordKey }[] = [
   { kinds: ['sending'], label: 'stepSending' },
-  { kinds: ['saved', 'building', 'unchecked'], label: 'stepBuilding' },
+  { kinds: ['saved', 'building'], label: 'stepBuilding' },
   { kinds: ['live'], label: 'stepLive' },
 ]
 const stepClass = (index: number) => {
@@ -134,8 +134,11 @@ async function loadVersions() {
     versions.value = 'failed'
   }
 }
+const inProgress = computed(() =>
+  ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
+)
 watch(
-  () => editor.account.value.kind === 'editor' && state.value.kind === 'idle',
+  () => editor.account.value.kind === 'editor' && !inProgress.value,
   (ready) => {
     if (ready) void loadVersions()
   },
@@ -196,10 +199,6 @@ const SUMMARY: {
   { part: 'revert', label: 'goesBack', icon: 'edit' },
   { part: 'gone', label: 'takenOff', icon: 'trash' },
 ]
-
-const inProgress = computed(() =>
-  ['sending', 'saved', 'building', 'unchecked', 'live'].includes(state.value.kind),
-)
 </script>
 
 <template>

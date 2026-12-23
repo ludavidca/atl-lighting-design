@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+import sharp from 'sharp'
 import { committed, editor, fake, signIn } from './helpers'
 
 const PHOTOS = ['bridge', 'hall'].map((name) => ({
@@ -90,6 +91,81 @@ test('T013-5 a change made elsewhere stops the publish and keeps the draft', asy
   await expect(page.getByText('有人在别处改过同一项内容')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
 })
+
+test('while the build status cannot be checked, the publish page says so and can still publish and restore', async ({
+  page,
+}) => {
+  await editor('unchecked@example.com')
+  await signIn(page, 'unchecked@example.com')
+  await page.route('**/publishStatus', (route) => route.abort())
+  await page.goto('/admin/projects/fangxia-hotel')
+  await page.getByLabel('地点（英文）').fill('Shanghai')
+  await page.getByLabel('地点（英文）').blur()
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'atl-editor-publishing',
+      JSON.stringify({ kind: 'unchecked', commit: 'a'.repeat(64) }),
+    )
+  })
+  await page.goto('/admin/publish')
+  await expect(
+    page.getByText('已经发布，但编辑器暂时查不到网站有没有更新，会继续查。'),
+  ).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: /发布修改到网站/ })).toBeVisible()
+  await expect(page.getByText('以前的版本').first()).toBeVisible()
+})
+
+const inside = async (inner: Locator, outer: Locator) => {
+  const [a, b] = await Promise.all([inner.boundingBox(), outer.boundingBox()])
+  if (!a || !b) return false
+  return (
+    a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height
+  )
+}
+
+test(
+  'a tall photo stays inside the viewer, and turning it keeps the whole photo in the crop',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await editor('tall@example.com')
+    await signIn(page, 'tall@example.com')
+    await page.getByRole('button', { name: '添加案例' }).first().click()
+    const tall = await sharp('app/assets/images/dev/bridge.jpg')
+      .extract({ left: 470, top: 0, width: 267, height: 801 })
+      .jpeg()
+      .toBuffer()
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'tall.jpg', mimeType: 'image/jpeg', buffer: tall })
+    await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+
+    await page.locator('.tile .shot').click()
+    const frame = page.locator('.sheet-photo')
+    await expect(frame.locator('img')).toHaveJSProperty('complete', true)
+    expect(await inside(frame.locator('img'), frame)).toBe(true)
+
+    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    await expect(page.locator('.cropper-crop-box')).toBeVisible()
+    await page.getByRole('button', { name: '向右转' }).click()
+    const box = page.locator('.cropper-crop-box')
+    const photo = page.locator('.cropper-canvas')
+    const wholeAndTurned = async () => {
+      await expect(async () => {
+        const [a, b] = await Promise.all([box.boundingBox(), photo.boundingBox()])
+        expect(a && b && Math.abs(a.width - b.width) + Math.abs(a.height - b.height)).toBeLessThan(
+          2,
+        )
+        expect(b && b.width > b.height).toBe(true)
+      }).toPass()
+      expect(await inside(photo, page.locator('.cropstage'))).toBe(true)
+    }
+    await wholeAndTurned()
+
+    await page.getByRole('button', { name: '完成' }).click()
+    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    await wholeAndTurned()
+  },
+)
 
 test('help opens from sign-in, the sidebar and the offline banner, with the editor address and email', async ({
   page,

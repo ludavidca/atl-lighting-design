@@ -44,25 +44,36 @@ const cropChanged = ref(false)
 const picture = useTemplateRef<HTMLImageElement>('picture')
 let cropper: Cropper | undefined
 
-const shape = ref<number>()
-const boxStyle = computed(() =>
-  shape.value === undefined
-    ? undefined
-    : {
-        aspectRatio: String(shape.value),
-        height: 'auto',
-        width: `min(100%, calc(var(--crop-h) * ${String(shape.value)}))`,
-      },
-)
+function fitTurned() {
+  if (!cropper) return
+  const room = cropper.getContainerData()
+  cropper.setCropBoxData({ left: room.width / 2, top: room.height / 2, width: 1, height: 1 })
+  const canvas = cropper.getCanvasData()
+  const scale = Math.min(room.width / canvas.width, room.height / canvas.height)
+  const width = canvas.width * scale
+  const height = canvas.height * scale
+  cropper.setCanvasData({
+    left: (room.width - width) / 2,
+    top: (room.height - height) / 2,
+    width,
+    height,
+  })
+  cropper.setCropBoxData(cropper.getCanvasData())
+  shadeOnlyPhoto()
+}
+
+function shadeOnlyPhoto() {
+  const shade = picture.value?.parentElement?.querySelector<HTMLElement>('.cropper-modal')
+  if (!cropper || !shade) return
+  const room = cropper.getContainerData()
+  const { left, top, width, height } = cropper.getCanvasData()
+  const px = (value: number) => `${String(Math.max(0, value))}px`
+  shade.style.clipPath = `inset(${px(top)} ${px(room.width - left - width)} ${px(room.height - top - height)} ${px(left)})`
+}
 
 function start() {
   const img = picture.value
   if (!img || cropper) return
-  if (shape.value === undefined && img.naturalWidth && img.naturalHeight) {
-    shape.value = img.naturalWidth / img.naturalHeight
-    void nextTick(start)
-    return
-  }
   const { crop, rotate } = box.value
   cropper = new Cropper(img, {
     viewMode: 1,
@@ -76,8 +87,12 @@ function start() {
     checkCrossOrigin: false,
     ready() {
       if (!cropper) return
-      if (rotate) cropper.rotateTo(rotate)
+      if (rotate) {
+        cropper.rotateTo(rotate)
+        fitTurned()
+      }
       if (crop) cropper.setData(toCropper(crop, props.photo, img.naturalWidth))
+      shadeOnlyPhoto()
     },
     cropend() {
       cropChanged.value = true
@@ -92,7 +107,7 @@ function stop() {
 
 function turn(degrees: number) {
   cropper?.rotate(degrees)
-  cropper?.setCropBoxData(cropper.getCanvasData())
+  fitTurned()
   cropChanged.value = true
 }
 
@@ -177,8 +192,10 @@ const tilePosition = computed(() => {
       </button>
     </div>
     <template v-if="mode === 'crop'">
-      <div class="cropbox" :style="boxStyle">
-        <img v-if="original" ref="picture" :src="original" alt="" @load="start" />
+      <div class="cropbox">
+        <div class="cropstage">
+          <img v-if="original" ref="picture" :src="original" alt="" @load="start" />
+        </div>
       </div>
       <div class="croptools">
         <div class="seg">
@@ -218,7 +235,7 @@ const tilePosition = computed(() => {
           @click="setFocus"
           @keydown="moveFocus"
         >
-          <img v-if="edited" :src="edited" alt="" /><i :style="focusStyle" />
+          <span><img v-if="edited" :src="edited" alt="" /><i :style="focusStyle" /></span>
         </div>
         <div class="tileprev">
           <span class="small muted">{{ w('inLists') }}</span>

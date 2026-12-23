@@ -4,6 +4,7 @@
   --card: #18181b;
   --fill: #232327;
   --photo-bg: #6b6b6b;
+  --photo-gap: 16px;
   --fill-2: #2d2d32;
   --fill-3: #3a3a40;
   --line: rgba(255, 255, 255, 0.08);
@@ -507,7 +508,7 @@
   width: 100%;
   aspect-ratio: 3/2;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
   transition:
     transform 0.25s var(--spring),
@@ -907,11 +908,15 @@
   margin-bottom: var(--s3);
 }
 .editor .cropbox {
-  --crop-h: min(52vh, 520px);
-  height: var(--crop-h);
-  margin: 0 auto;
+  height: min(52vh, 520px);
+  padding: var(--photo-gap);
+  box-sizing: border-box;
   border-radius: var(--r);
+  background: var(--photo-bg);
   overflow: hidden;
+}
+.editor .cropstage {
+  height: 100%;
 }
 .editor .cropbox img {
   display: block;
@@ -945,13 +950,19 @@
   margin-top: var(--s3);
 }
 .editor .focusbox {
-  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   justify-content: center;
+  padding: var(--photo-gap);
+  border-radius: var(--r);
+  background: var(--photo-bg);
   cursor: crosshair;
   border-radius: var(--r);
+}
+.editor .focusbox span {
+  position: relative;
+  min-width: 0;
 }
 .editor .focusbox img {
   max-width: 100%;
@@ -979,6 +990,7 @@
 }
 .editor .tileprev div {
   border-radius: var(--r);
+  background: var(--photo-bg);
   overflow: hidden;
   margin-bottom: var(--s2);
 }
@@ -1022,7 +1034,7 @@
   height: 56px;
   border-radius: var(--r-s);
   flex: none;
-  background: var(--fill-2);
+  background: var(--photo-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1497,23 +1509,19 @@
   height: 100%;
   border: 0;
 }
-.editor .sheet-photo,
-.editor .cropbox {
-  background: var(--photo-bg);
-}
 .editor .sheet-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   width: 100%;
   aspect-ratio: 3 / 2;
   max-height: min(60vh, 640px);
+  background: var(--photo-bg);
 }
 .editor .sheet-photo img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  position: absolute;
+  inset: var(--photo-gap);
+  width: calc(100% - 2 * var(--photo-gap));
+  height: calc(100% - 2 * var(--photo-gap));
+  object-fit: scale-down;
 }
 .editor .sheet-nav {
   display: flex;

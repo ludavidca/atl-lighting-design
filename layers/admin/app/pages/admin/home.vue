@@ -320,7 +320,8 @@ function addFigure() {
         />
         <BilingualField
           id="designer-bio"
-          :label="words.biographyLines"
+          :label="words.biographyEnglish"
+          :side-labels="{ en: words.biographyEnglish, cn: words.biographyChinese }"
           :value="{ ...bioText(home), ...typing }"
           :lang="frame.lang"
           :rows="8"

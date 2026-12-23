@@ -377,7 +377,8 @@ export const words = {
   personName: { en: 'Name', cn: '姓名' },
   role: { en: 'Role', cn: '职务' },
   biography: { en: 'Biography', cn: '履历' },
-  biographyLines: { en: 'Biography (one per line)', cn: '履历（一行一条）' },
+  biographyEnglish: { en: 'Biography, English (one per line)', cn: '履历（英文，一行一条）' },
+  biographyChinese: { en: 'Biography, Chinese (one per line)', cn: '履历（中文，一行一条）' },
   positions: { en: 'Appointments (Chinese site only)', cn: '社会任职（只在中文网站显示）' },
   positionsShort: { en: 'Appointments', cn: '社会任职' },
   statusUnknown: {
