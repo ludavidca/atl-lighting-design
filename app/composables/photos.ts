@@ -71,7 +71,7 @@ export type Step = -1 | 0 | 1
 export function swipeStep(moved: Point, turned = false): Step {
   const along = turned ? moved.y : moved.x
   const across = turned ? moved.x : moved.y
-  if (Math.abs(along) < SWIPE || Math.abs(along) < Math.abs(across)) return 0
+  if (Math.abs(along) <= SWIPE || Math.abs(along) < Math.abs(across)) return 0
   return along < 0 ? 1 : -1
 }
 

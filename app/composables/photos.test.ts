@@ -86,7 +86,7 @@ describe('swipes', () => {
   it('T005-2 a sideways swipe steps; a mostly upright one scrolls', () => {
     expect(swipeStep({ x: -80, y: 10 })).toBe(1)
     expect(swipeStep({ x: 80, y: 10 })).toBe(-1)
-    expect(swipeStep({ x: 30, y: 0 })).toBe(0)
+    expect(swipeStep({ x: 40, y: 0 })).toBe(0)
     expect(swipeStep({ x: 60, y: 90 })).toBe(0)
   })
 

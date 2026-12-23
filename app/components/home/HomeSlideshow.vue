@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Image } from '~~/shared/schema/content'
+import { keepPlace, keptPlace } from '~/composables/places'
 
 export interface Slide {
   image: Image
@@ -8,19 +9,34 @@ export interface Slide {
 
 const props = defineProps<{ slides: Slide[]; aboutId: string }>()
 
-const ADVANCE = 5000
+const ADVANCE = 6000
+const HOLD = 9000
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()
-const index = ref(0)
-const paused = ref(false)
-const arriving = import.meta.server || nuxtApp.isHydrating
+const index = ref(keptPlace('slide', '/') ?? 0)
+const paused = ref(keptPlace('paused', '/') ?? false)
+watch(index, (at) => {
+  keepPlace('slide', '/', at)
+})
+watch(paused, (now) => {
+  keepPlace('paused', '/', now)
+})
+const pace = ref<'auto' | 'asked'>('auto')
+const motion = ref<'full' | 'still'>('full')
+const stage = useTemplateRef<HTMLElement>('stage')
+let holdUntil = 0
+const arriving = ref(import.meta.server || nuxtApp.isHydrating)
+const ARRIVE = 1280
+const ARRIVE_CAP = 2000
+const AFTER_PAGE = 40
 
 const total = computed(() => props.slides.length)
 const many = computed(() => total.value > 1)
+if (index.value >= total.value) index.value = 0
 const current = computed(() => props.slides[index.value] ?? props.slides[0])
 
-const kept = ref(new Set<number>([0]))
+const kept = ref(new Set<number>([0, index.value]))
 watch(index, (at) => {
   for (const step of [0, 1]) kept.value.add(stepIndex(at, step, total.value))
 })
@@ -31,30 +47,72 @@ const shown = computed(() =>
 let timer: ReturnType<typeof setInterval> | undefined
 let still: MediaQueryList | undefined
 
+function waiting() {
+  return (
+    document.hidden ||
+    paused.value ||
+    Date.now() < holdUntil ||
+    !!stage.value?.matches(':focus-visible, :has(:focus-visible)')
+  )
+}
+
 function restart() {
   clearInterval(timer)
   timer = undefined
-  if (!many.value || paused.value || still?.matches) return
+  motion.value = still?.matches ? 'still' : 'full'
+  if (!many.value || motion.value === 'still') return
   timer = setInterval(() => {
-    if (!document.hidden) index.value = stepIndex(index.value, 1, total.value)
+    if (waiting()) return
+    pace.value = 'auto'
+    index.value = stepIndex(index.value, 1, total.value)
   }, ADVANCE)
 }
 
-function step(by: number) {
-  index.value = stepIndex(index.value, by, total.value)
-  restart()
+function hold() {
+  holdUntil = Date.now() + HOLD
+}
+
+async function step(by: number) {
+  hold()
+  pace.value = 'asked'
+  const to = stepIndex(index.value, by, total.value)
+  if (!kept.value.has(to)) {
+    kept.value.add(to)
+    await nextTick()
+    stage.value?.querySelectorAll('.slide').forEach((slide) => getComputedStyle(slide).opacity)
+  }
+  index.value = to
 }
 
 function togglePause() {
   paused.value = !paused.value
-  restart()
 }
+
+async function lightUp() {
+  const first = stage.value?.querySelector<HTMLElement>('.slide')
+  const img = first?.querySelector('img')
+  if (img) await Promise.race([img.decode().catch(() => {}), wait(ARRIVE_CAP)])
+  await wait(AFTER_PAGE)
+  arriving.value = false
+  if (!first || still?.matches) return
+  first.animate(
+    [
+      { opacity: 0, filter: 'brightness(.15) contrast(1.3)' },
+      { opacity: 1, offset: 0.45 },
+      { opacity: 1, filter: 'brightness(1) contrast(1)' },
+    ],
+    { duration: ARRIVE, easing: 'cubic-bezier(.2,.7,.2,1)' },
+  )
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 onMounted(() => {
   still = window.matchMedia('(prefers-reduced-motion: reduce)')
   still.addEventListener('change', restart)
-  kept.value.add(stepIndex(0, 1, total.value))
+  kept.value.add(stepIndex(index.value, 1, total.value))
   restart()
+  if (arriving.value) void lightUp()
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
@@ -62,8 +120,8 @@ onBeforeUnmount(() => {
 })
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === 'ArrowLeft') step(-1)
-  else if (event.key === 'ArrowRight') step(1)
+  if (event.key === 'ArrowLeft') void step(-1)
+  else if (event.key === 'ArrowRight') void step(1)
   else return
   event.preventDefault()
 }
@@ -78,7 +136,7 @@ function onTouchEnd(event: TouchEvent) {
   if (!touch || !point) return
   const by = swipeStep({ x: point.clientX - touch.x, y: point.clientY - touch.y })
   touch = undefined
-  if (by) step(by)
+  if (by) void step(by)
 }
 
 function toAbout(event: MouseEvent) {
@@ -93,8 +151,9 @@ function toAbout(event: MouseEvent) {
 
 <template>
   <section
+    ref="stage"
     class="slideshow"
-    :class="{ arriving }"
+    :class="[pace, { arriving }]"
     tabindex="0"
     :aria-roledescription="t('home.carousel')"
     :aria-label="t('home.slideshow')"
@@ -111,13 +170,23 @@ function toAbout(event: MouseEvent) {
       :alt="n === index ? (slide.link?.title ?? '') : ''"
       :aria-hidden="n === index ? undefined : 'true'"
       :priority="n === 0"
+      sizes="max(100vw, 160vh)"
       fill
     />
     <div class="shade" />
-    <NuxtLink v-if="current?.link" :key="index" class="caption" :to="current.link.to">
-      <span class="title">{{ current.link.title }}</span>
-      <span class="place kicker">{{ current.link.place }}</span>
-    </NuxtLink>
+    <Transition name="caption">
+      <NuxtLink
+        v-if="current?.link"
+        :key="index"
+        class="caption"
+        :to="current.link.to"
+        @mouseenter="hold"
+        @focus="hold"
+      >
+        <span class="title">{{ current.link.title }}</span>
+        <span class="place kicker">{{ current.link.place }}</span>
+      </NuxtLink>
+    </Transition>
     <div class="controls">
       <div v-if="many" class="steps">
         <button
@@ -129,6 +198,7 @@ function toAbout(event: MouseEvent) {
           <i aria-hidden="true" />
         </button>
         <button
+          v-if="motion === 'full'"
           class="pause"
           type="button"
           :aria-label="paused ? t('home.play') : t('home.pause')"
@@ -154,34 +224,35 @@ function toAbout(event: MouseEvent) {
   overflow: hidden;
   background: var(--bg);
   touch-action: pan-y;
-  outline-offset: -4px;
+}
+
+.slideshow:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
+  content: '';
+  pointer-events: none;
 }
 
 .slide {
   opacity: 0;
-  transition: opacity 1.2s var(--soft);
+  transition: opacity var(--travel) var(--soft);
+}
+
+.asked .slide {
+  transition-duration: var(--change);
 }
 
 .slide.current {
   opacity: 1;
 }
 
-.arriving .slide:first-child {
-  animation: arrive 1280ms var(--out) both;
-}
-
-@keyframes arrive {
-  from {
+@media (prefers-reduced-motion: no-preference) {
+  .js .arriving .slide:first-child {
     opacity: 0;
-    filter: brightness(0.15);
-  }
-
-  45% {
-    opacity: 1;
-  }
-
-  to {
-    filter: brightness(1);
+    animation: lift 0s 3s forwards;
   }
 }
 
@@ -201,11 +272,29 @@ function toAbout(event: MouseEvent) {
   left: var(--pad);
   max-width: min(620px, calc(100% - 2 * var(--pad)));
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
-  animation: fade-in var(--change) var(--out) both;
+}
+
+.caption-enter-active {
+  transition: opacity var(--change) linear var(--quick);
+}
+
+.caption-leave-active {
+  pointer-events: none;
+  transition: opacity var(--quick) linear;
+}
+
+.caption-enter-from,
+.caption-leave-to {
+  opacity: 0;
+}
+
+.caption:hover .title {
+  color: var(--hi);
 }
 
 .caption .title {
   display: block;
+  transition: color 200ms var(--soft);
   font-family: var(--f-display);
   font-size: var(--fs-head);
   line-height: 1.15;
@@ -226,7 +315,6 @@ function toAbout(event: MouseEvent) {
   align-items: center;
   gap: var(--s3);
   color: var(--ink-2);
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
 }
 
 .steps {
@@ -264,14 +352,23 @@ function toAbout(event: MouseEvent) {
   transform: translateX(-2px) rotate(45deg);
 }
 
+.steps .pause {
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .steps button:hover {
+    color: var(--hi);
+  }
+}
+
 .pause i {
   box-sizing: border-box;
-  opacity: 0.8;
 }
 
 .bars {
   width: 8px;
-  height: 12px;
+  height: 13px;
   border-right: 1.5px solid;
   border-left: 1.5px solid;
 }
@@ -279,9 +376,9 @@ function toAbout(event: MouseEvent) {
 .play {
   width: 0;
   height: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 10px solid;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid;
 }
 
 .down {
@@ -292,8 +389,12 @@ function toAbout(event: MouseEvent) {
 }
 
 .down::after {
-  content: '↓' / '';
-  margin-left: 0.3em;
+  content: '\a0↓' / '';
+}
+
+:lang(zh) .caption .title {
+  font-weight: 500;
+  text-wrap: balance;
 }
 
 @media (max-width: 760px) {
@@ -312,7 +413,7 @@ function toAbout(event: MouseEvent) {
   }
 
   .steps {
-    margin-left: -12px;
+    margin-left: -17px;
   }
 
   .down {

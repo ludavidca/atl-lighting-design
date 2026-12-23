@@ -1,30 +1,88 @@
 {
   "slug": "minnan-time-and-light",
-  "category": "arts-and-culture",
+  "category": "commercial",
   "year": 2025,
   "title": {
-    "en": "Minnan Time and Light Experience",
-    "cn": "屿见闽南 · 时光幻境"
+    "en": "Xiamen Yujian Shiguang",
+    "cn": "厦门屿见时光"
   },
   "location": {
     "en": "Xiamen, China",
-    "cn": "中国厦门"
+    "cn": "厦门"
+  },
+  "address": {
+    "en": "Cruise City area, west side of Xiamen Island",
+    "cn": "厦门岛西侧邮轮城片区"
+  },
+  "description": {
+    "en": "The project is located in the Cruise City area on the west side of Xiamen Island. It brings together Xiamen International Cruise City, Haishang Shijie, the Xiamen–Gulangyu ferry terminal, Tongyi Wharf, the Mountain-and-Sea Trail and other resources to build “6+1” super-feature spaces centered on a cruise home port, a super atrium, super retail, a super show venue, a super boardwalk, a super terminal and a super hotel. Total floor area: 150,750.59 m², of which super retail: 32,383.7 m².\n\nThe lighting design creates a panoramic, immersive spatial experience through a sightseeing line, a story line and an emotional line.\n\nIt strengthens the function and sense of place of each area, giving every space its own story and atmosphere so that people can have different experiences within it.\n\nThe various retail formats naturally create large areas of light glowing from within, enriching the tones and brightness of the streets and bringing together the décor styles of each format to draw visitors in to shop.\n\nImmersive, interactive scene lighting throughout creates an indoor cultural and commercial show venue with distinctive Minnan character, making it a nationally famous new cultural and commercial landmark for Xiamen and an all-hours destination that young people flock to visit.",
+    "cn": "本项目位于厦门岛西侧邮轮城片区，项目整合了厦门国际邮轮城、海上世界、厦鼓码头、同益码头、山海步道等多方资源，建造以邮轮母港、超级中庭、超级商业、超级秀场、超级栈道、超级航厦、超级酒店为主体的“6+1”超级特色空间。项目总建筑面积：150750.59㎡，其中超级商业面积：32383.7㎡。\n\n照明设计从游览线、故事线、情绪线打造全景沉浸式空间体验场所。\n\n强化不同区域的功能性和场所感，使每个空间都有其独特的故事和氛围，让人们在其中能够获得不同的体验。\n\n通过不同零售业态，自然形成大面积的内透光环境，丰富街区色调和亮度，集合各业态装修风格，以达到吸引游客进行消费。\n\n以全体系沉浸式互动场景灯光打造一个独具闽南特色风情的室内文化商业秀场，使之成为全国闻名的厦门市新的文化商业地标，吸引年轻人争相前来打卡的全时游览目的地。"
   },
   "cover": {
-    "id": "ec585500755f10a5",
-    "width": 487,
-    "height": 302
+    "id": "8f1e8ca27d0fda84",
+    "width": 11547,
+    "height": 8660
   },
   "images": [
     {
-      "id": "ec585500755f10a5",
-      "width": 487,
-      "height": 302
+      "id": "8f1e8ca27d0fda84",
+      "width": 11547,
+      "height": 8660
     },
     {
-      "id": "16029d7b3a835098",
-      "width": 1920,
-      "height": 1246
+      "id": "1f3924d079f4d706",
+      "width": 11547,
+      "height": 8660
+    },
+    {
+      "id": "a02fd5464d5381d6",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "d977df7d904c4cc1",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "1e2b4ce5752369dc",
+      "width": 8660,
+      "height": 11547
+    },
+    {
+      "id": "a0966de11a3fe498",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "84e5f9c8d313fb79",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "8505654501d0e52f",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "3d6393f0985f2357",
+      "width": 8192,
+      "height": 5464
+    },
+    {
+      "id": "aac0d8d4fa6eed79",
+      "width": 9552,
+      "height": 6368
+    },
+    {
+      "id": "cb72c6c36b442c02",
+      "width": 6654,
+      "height": 5532
+    },
+    {
+      "id": "96bf5dc068a03859",
+      "width": 11547,
+      "height": 8660
     },
     {
       "id": "57140a99ec2c88c5",
@@ -52,75 +110,17 @@
       "height": 719
     },
     {
-      "id": "1f3924d079f4d706",
-      "width": 11547,
-      "height": 8660
-    },
-    {
       "id": "a4bc68515ca40ffe",
       "width": 9160,
       "height": 5404
-    },
-    {
-      "id": "a02fd5464d5381d6",
-      "width": 9552,
-      "height": 6368
-    },
-    {
-      "id": "8f1e8ca27d0fda84",
-      "width": 11547,
-      "height": 8660
-    },
-    {
-      "id": "d977df7d904c4cc1",
-      "width": 8192,
-      "height": 5464
-    },
-    {
-      "id": "84e5f9c8d313fb79",
-      "width": 9552,
-      "height": 6368
-    },
-    {
-      "id": "96bf5dc068a03859",
-      "width": 11547,
-      "height": 8660
-    },
-    {
-      "id": "a0966de11a3fe498",
-      "width": 9552,
-      "height": 6368
-    },
-    {
-      "id": "3d6393f0985f2357",
-      "width": 8192,
-      "height": 5464
-    },
-    {
-      "id": "1e2b4ce5752369dc",
-      "width": 8660,
-      "height": 11547
-    },
-    {
-      "id": "8505654501d0e52f",
-      "width": 9552,
-      "height": 6368
-    },
-    {
-      "id": "cb72c6c36b442c02",
-      "width": 6654,
-      "height": 5532
-    },
-    {
-      "id": "aac0d8d4fa6eed79",
-      "width": 9552,
-      "height": 6368
     }
   ],
   "hidden": false,
   "machineTranslated": [
     "title.en",
-    "location.en"
+    "location.en",
+    "address.en",
+    "description.en"
   ],
   "source": [
     "cn-site",

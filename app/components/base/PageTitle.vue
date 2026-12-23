@@ -19,6 +19,7 @@
 @media (max-width: 760px) {
   .page-title {
     padding-top: var(--s7);
+    padding-bottom: var(--s2);
   }
 }
 </style>

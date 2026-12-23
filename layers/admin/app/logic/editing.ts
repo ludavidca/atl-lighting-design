@@ -1,9 +1,9 @@
 import { orderProjects } from '../../../../app/composables/useProjects'
 import type { Image as Photo, Order as OrderFile } from '../../../../shared/schema/content'
 import {
+  alike,
   readContentFile,
   readProject,
-  serialise,
   writeFile,
   type Draft,
   type ProjectFile,
@@ -113,12 +113,6 @@ export function addProject(draft: Draft, category: string): { draft: Draft; slug
 const isPublished = (draft: Draft, slug: string) =>
   draft.base.files[projectPath(slug)] !== undefined
 
-function forget(draft: Draft, path: string): Draft {
-  if (draft.base.files[path] !== undefined) return writeFile(draft, path, null)
-  const { [path]: _gone, ...edits } = draft.edits
-  return { ...draft, edits }
-}
-
 export function renameProject(
   draft: Draft,
   from: string,
@@ -136,7 +130,7 @@ export function renameProject(
       slugs.map((item) => (item === from ? slug : item)),
     ]),
   )
-  const renamed = writeFile(forget(draft, projectPath(from)), projectPath(slug), {
+  const renamed = writeFile(writeFile(draft, projectPath(from), null), projectPath(slug), {
     ...project,
     slug,
   })
@@ -145,7 +139,7 @@ export function renameProject(
 
 export function deleteProject(draft: Draft, slug: string): Draft {
   let next = writeFile(
-    forget(draft, projectPath(slug)),
+    writeFile(draft, projectPath(slug), null),
     'order.json',
     withoutSlug(readOrder(draft), slug),
   )
@@ -228,9 +222,7 @@ export function editPhoto(project: ProjectFile, photo: Photo): ProjectFile {
 export function projectState(draft: Draft, slug: string): 'new' | 'changed' | 'live' {
   const base = draft.base.files[projectPath(slug)]
   if (!base) return 'new'
-  return serialise(JSON.parse(base.text)) === serialise(findProject(draft, slug))
-    ? 'live'
-    : 'changed'
+  return alike(JSON.parse(base.text), findProject(draft, slug)) ? 'live' : 'changed'
 }
 
 export function missingLanguage(project: ProjectFile): 'en' | 'cn' | undefined {

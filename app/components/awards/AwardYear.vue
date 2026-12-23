@@ -9,7 +9,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 <template>
   <section :id="`y${year}`" class="award-year">
-    <h2 class="year" data-reveal="self">{{ year }}</h2>
+    <h2 class="year">{{ year }}</h2>
     <div class="entries">
       <component
         :is="item.to ? NuxtLink : 'div'"
@@ -22,16 +22,15 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
         <span class="words">
           <h3 class="name">{{ item.title }}</h3>
           <span v-for="(line, n) in item.lines" :key="n" class="prize">{{ line }}</span>
-          <span v-if="item.bodies" class="kicker">{{ item.bodies }}</span>
+          <span
+            v-if="item.bodies"
+            class="kicker"
+            :class="{ asis: item.bodies.includes('[d]arc') }"
+            >{{ item.bodies }}</span
+          >
         </span>
-        <span v-if="item.image" class="photo" data-reveal-photo>
-          <AppImage
-            :image="item.image"
-            :alt="item.title"
-            :sizes="SIZES"
-            :priority="item.priority"
-            fill
-          />
+        <span v-if="item.image" class="photo" data-reveal-photo data-lift="photo">
+          <AppImage :image="item.image" alt="" :sizes="SIZES" :priority="item.priority" fill />
         </span>
       </component>
     </div>
@@ -48,7 +47,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 .year {
   position: sticky;
-  top: 0;
+  top: 64px;
   align-self: start;
   padding: var(--s4) 0;
   font-size: clamp(30px, 2.5vw, 36px);
@@ -73,6 +72,10 @@ a.entry:hover {
   color: inherit;
 }
 
+a.entry:focus-visible {
+  outline-offset: 4px;
+}
+
 a.entry:is(:hover, :focus-visible) .name {
   color: var(--hi);
 }
@@ -91,6 +94,8 @@ a.entry:is(:hover, :focus-visible) .name {
 }
 
 .name {
+  width: fit-content;
+  max-width: 100%;
   font-size: clamp(21px, 1.7vw, 24px);
   line-height: 1.3;
   transition: color 200ms var(--soft);
@@ -110,6 +115,9 @@ a.entry:is(:hover, :focus-visible) .name {
 
 .kicker {
   margin-top: 4px;
+}
+
+.kicker.asis {
   text-transform: none;
 }
 
@@ -120,7 +128,7 @@ a.entry:is(:hover, :focus-visible) .name {
   width: clamp(240px, 25vw, 360px);
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: var(--surface);
+  background: #151518;
 }
 
 @media (max-width: 1000px) {
@@ -131,6 +139,7 @@ a.entry:is(:hover, :focus-visible) .name {
   .year {
     position: static;
     padding: var(--s4) 0 var(--s3);
+    color: var(--ink-3);
     font-size: 28px;
   }
 
@@ -169,10 +178,21 @@ a.entry:is(:hover, :focus-visible) .name {
 @media (max-width: 760px) {
   .year {
     position: sticky;
+    top: 0;
     z-index: 2;
     margin: 0 calc(var(--pad) * -1);
     padding: var(--s3) var(--pad) 12px;
     background: var(--bg);
+    color: var(--ink);
+    transition: top var(--change) var(--soft);
+  }
+
+  :root[data-header='shown'][data-header-shade='over'] .year {
+    top: 56px;
+  }
+
+  :root:is(.leaving, .vt-page) .year {
+    transition: none;
   }
 
   .year::after {

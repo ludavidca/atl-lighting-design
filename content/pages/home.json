@@ -12,63 +12,72 @@
         "id": "949b293fb6c1e54e",
         "width": 5616,
         "height": 3744
-      }
+      },
+      "project": "lingshan-buddhist-palace"
     },
     {
       "image": {
         "id": "2df4644e2ec947fa",
         "width": 2560,
         "height": 1615
-      }
+      },
+      "project": "jinling-town"
     },
     {
       "image": {
         "id": "9b6142be762a86f4",
         "width": 9504,
         "height": 6336
-      }
+      },
+      "project": "guanyin-altar"
     },
     {
       "image": {
         "id": "db639f9840920015",
         "width": 3450,
         "height": 1725
-      }
+      },
+      "project": "k2-pomegranate-club"
     },
     {
       "image": {
         "id": "097ed0552c89e09d",
         "width": 1600,
         "height": 1069
-      }
+      },
+      "project": "bacheng-town"
     },
     {
       "image": {
         "id": "efc330e425eb579d",
         "width": 3055,
         "height": 1969
-      }
+      },
+      "project": "confucian-palace"
     },
     {
       "image": {
         "id": "f3d20ad585e3e88c",
         "width": 2304,
         "height": 1533
-      }
+      },
+      "project": "nianhua-bay-guesthouses"
     },
     {
       "image": {
-        "id": "14ab5ce03a616fa8",
-        "width": 1280,
-        "height": 685
-      }
+        "id": "a82916ce66b55a02",
+        "width": 1600,
+        "height": 1066
+      },
+      "project": "usnisa-palace"
     },
     {
       "image": {
         "id": "6249144e0f00eb53",
         "width": 2560,
         "height": 1707
-      }
+      },
+      "project": "jinling-town"
     }
   ],
   "designer": {
@@ -81,33 +90,71 @@
       "cn": "创始人兼总设计师"
     },
     "bio": {
-      "en": "Master's degree, Department of Light Sources and Illuminating Engineering, Fudan University. More than 30 years in the lighting industry. National Class 1 Lighting Designer. Member, China Lighting Designers Working Committee. Member, Low-Carbon Lighting Research Centre, Chinese Society for Urban Studies. Council member, Shanghai Illuminating Engineering Society. Deputy Director, Cultural Tourism and Art Lighting Committee, Shanghai Illuminating Engineering Society. Deputy Director, Lighting Designers Committee, Shanghai Illuminating Engineering Society. Consulting expert for the revision of the Standard for Urban Night Scene Lighting Design (JGJ/T 163). Drafter of the national standard Technical Requirements for LED Indoor Lighting Applications (GB/T 31831-2025).",
-      "cn": "复旦大学光源与照明工程系硕士；深耕照明行业30余年；国家一级照明设计师；中国照明设计师工作委员会委员；中国城市科学研究会低碳照明研究中心委员；上海市照明学会理事；上海市照明学会文旅艺术照明委员会副主任；上海市照明学会照明设计师专业委员会副主任；《城市夜景照明设计标准》JGJ/T163修编咨询专家；《LED室内照明应用技术要求》GB/T31831-2025起草人。"
+      "en": [
+        "Fudan University MSc. Joined Philips Lighting in 1995. MBA from HKU and Fudan. AALD senior fellow and CIE China director."
+      ],
+      "cn": [
+        "复旦大学光源与照明工程系硕士",
+        "深耕照明行业30余年",
+        "国家一级照明设计师"
+      ]
+    },
+    "positions": {
+      "cn": [
+        {
+          "organisation": "中国照明设计师工作委员会",
+          "title": "委员"
+        },
+        {
+          "organisation": "中国城市科学研究会低碳照明研究中心",
+          "title": "委员"
+        },
+        {
+          "organisation": "上海市照明学会",
+          "title": "理事"
+        },
+        {
+          "organisation": "上海市照明学会文旅艺术照明委员会",
+          "title": "副主任"
+        },
+        {
+          "organisation": "上海市照明学会照明设计师专业委员会",
+          "title": "副主任"
+        },
+        {
+          "organisation": "《城市夜景照明设计标准》JGJ/T163修编",
+          "title": "咨询专家"
+        },
+        {
+          "organisation": "《LED室内照明应用技术要求》GB/T31831-2025",
+          "title": "起草人"
+        }
+      ]
     },
     "caption": {
-      "en": "The ATL design team",
-      "cn": "艾特照明设计团队"
+      "en": "Richard Wang (centre) with our principal designers",
+      "cn": "汪建平（中）与主创设计师"
     },
     "photo": {
       "id": "e2224f5f341ddda0",
       "width": 1920,
-      "height": 1246
+      "height": 1246,
+      "focus": {
+        "x": 0.5,
+        "y": 0.07
+      }
     }
   },
   "about": [
     {
-      "en": "Founded in 2006, ATL is a leading architectural lighting design firm specializing in China's cultural and tourism sectors.",
-      "cn": "上海艾特照明设计有限公司（简称“艾特照明设计”、ATL）最初为2006年成立的艾特照明设计工作室，由几位照明界资深人士创建。专注于为中国的建筑和城市景观项目提供照明设计和咨询服务。自成立以来，艾特照明设计已设计完成国内众多工程项目，设计项目范围包括宗教文化建筑综合体、商业办公楼宇、城市街道亮化规划、高档住宅会所、政府行政中心、规划及文化展示馆、城市地标建筑、城市广场和公园等。"
-    },
-    {
-      "en": "Our expert team has completed over 300 projects, blending artistic vision with cutting-edge lighting technology. ATL's commitment to excellence has earned us numerous top awards nationally and internationally, establishing our reputation as pioneers in cultural and tourism lighting design.",
-      "cn": "艾特照明设计在设计中重视对建筑和景观的理解，强调对项目的功能和使用者需求分析，力图在照明项目的设计中融入艺术的创造（Art），结合照明的最新科技（Technology），实现最理想的照明效果（Lighting）。"
+      "en": "Founded in 2006, ATL is a leading architectural lighting design firm specializing in China's cultural and tourism sectors. Our expert team has completed over 300 projects, blending artistic vision with cutting-edge lighting technology. ATL's commitment to excellence has earned us numerous top awards nationally and internationally, establishing our reputation as pioneers in cultural and tourism lighting design.",
+      "cn": "上海艾特照明设计有限公司（简称“艾特照明设计”、ATL）最初为2006年成立的艾特照明设计工作室，由几位照明界资深人士创建。专注于为中国的建筑和城市景观项目提供照明设计和咨询服务。\n\n自成立以来，艾特照明设计已设计完成国内众多工程项目，设计项目范围包括宗教文化建筑综合体、商业办公楼宇、城市街道亮化规划、高档住宅会所、政府行政中心、规划及文化展示馆、城市地标建筑、城市广场和公园等。\n\n艾特照明设计在设计中重视对建筑和景观的理解，强调对项目的功能和使用者需求分析，力图在照明项目的设计中融入艺术的创造（Art），结合照明的最新科技（Technology），实现最理想的照明效果（Lighting）。"
     }
   ],
   "values": [
     {
       "title": {
-        "en": "People-Centric",
+        "en": "People-centric",
         "cn": "以人为本"
       },
       "body": {
@@ -117,22 +164,12 @@
     },
     {
       "title": {
-        "en": "Purpose-Driven",
+        "en": "Purpose-driven",
         "cn": "功用为先"
       },
       "body": {
-        "en": "The lighting design focuses on the purpose of the architecture, and highlights each of its unique characteristic.",
+        "en": "The lighting design focuses on the purpose of the architecture, and highlights each of its unique characteristics.",
         "cn": "照明首先满足项目的功用，同时在设计中力求表达建筑的气质和特点。"
-      }
-    },
-    {
-      "title": {
-        "en": "Energy Saving",
-        "cn": "重视节能"
-      },
-      "body": {
-        "en": "Energy-saving design runs through the whole design process.",
-        "cn": "将节能设计贯彻于设计的始终。"
       }
     },
     {
@@ -142,7 +179,7 @@
       },
       "body": {
         "en": "ATL contributes to a sustainable world by continuously adopting cutting-edge and energy efficient technology.",
-        "cn": "照明设计需不断随着建筑和照明技术的发展而同步发展。"
+        "cn": "将节能设计贯彻于设计的始终；照明设计需不断随着建筑和照明技术的发展而同步发展。"
       }
     }
   ],
@@ -151,21 +188,21 @@
       "value": "20+",
       "label": {
         "en": "People",
-        "cn": "人"
+        "cn": "团队成员"
       }
     },
     {
       "value": "50+",
       "label": {
         "en": "Awards",
-        "cn": "奖项"
+        "cn": "设计奖项"
       }
     },
     {
       "value": "300+",
       "label": {
         "en": "Projects",
-        "cn": "项目"
+        "cn": "完成项目"
       }
     }
   ],

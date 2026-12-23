@@ -15,7 +15,7 @@ const priorities = (html: string) =>
 
 describe('ProjectGrid', () => {
   it('marks only the tiles now on the first screen as priority', async () => {
-    const grid = await mountSuspended(ProjectGrid, { props: { tiles, carried: null } })
+    const grid = await mountSuspended(ProjectGrid, { props: { tiles } })
     expect(priorities(grid.html())).toEqual([
       'high',
       'high',

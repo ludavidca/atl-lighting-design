@@ -21,7 +21,9 @@ const DEVICES: { id: Device; label: WordKey }[] = [
 <template>
   <dialog ref="root" class="preview" :aria-label="w('preview')" @cancel.prevent="emit('close')">
     <div class="bar">
-      <span class="small muted">{{ w('previewNotPublished') }}</span>
+      <span class="small muted">{{
+        w(view.content === 'earlier' ? 'previewEarlier' : 'previewNotPublished')
+      }}</span>
       <div class="seg" role="group" :aria-label="w('previewLanguage')">
         <button
           v-for="item in LANGS"

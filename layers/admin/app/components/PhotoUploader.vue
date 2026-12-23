@@ -52,13 +52,6 @@ function dropped(event: DragEvent) {
   const files = [...(event.dataTransfer?.files ?? [])]
   if (files.length) emit('add', files)
 }
-
-const stageText = (job: Job) => {
-  if (job.stage === 'uploading') return `${w('uploading')} ${String(Math.round(job.progress))}%`
-  if (job.stage === 'processing') return w('makingSizes')
-  if (job.stage === 'interrupted') return w('uploadInterrupted')
-  return job.message?.[props.lang] ?? w('uploadFailed')
-}
 </script>
 
 <template>
@@ -111,42 +104,15 @@ const stageText = (job: Job) => {
         </span>
       </div>
     </div>
-    <div v-for="job in jobs" :key="job.key" class="tile" :data-job="job.key">
-      <div class="shot">
-        <div
-          class="veil"
-          :class="{ bad: job.stage === 'failed' || job.stage === 'interrupted' }"
-          role="status"
-        >
-          <EditorIcon
-            :name="job.stage === 'failed' || job.stage === 'interrupted' ? 'alert' : 'upload'"
-          />
-          <span>{{ stageText(job) }}</span>
-        </div>
-        <div v-if="job.stage === 'uploading'" class="prog">
-          <i :style="{ width: `${String(job.progress)}%` }" />
-        </div>
-      </div>
-      <div class="acts">
-        <span v-if="job.stage === 'uploading' || job.stage === 'processing'" class="small muted">{{
-          job.name
-        }}</span>
-        <template v-else>
-          <button
-            v-if="retryable.includes(job.key)"
-            class="btn quiet"
-            type="button"
-            @click="emit('retry', job.key)"
-          >
-            <EditorIcon name="retry" />{{ w('retry') }}
-          </button>
-          <span v-else class="small muted">{{ job.name }}</span>
-          <button class="btn del" type="button" @click="emit('dismiss', job.key)">
-            {{ w('remove') }}
-          </button>
-        </template>
-      </div>
-    </div>
+    <UploadTile
+      v-for="job in jobs"
+      :key="job.key"
+      :job="job"
+      :retryable="retryable.includes(job.key)"
+      :lang="lang"
+      @retry="emit('retry', job.key)"
+      @dismiss="emit('dismiss', job.key)"
+    />
     <label
       class="drop"
       :class="{ big: !photos.length && !jobs.length, over }"

@@ -14,7 +14,9 @@ const SIZES = '(max-width: 760px) 50vw, 144px'
       :to="link.to"
       :class="i ? 'next' : 'previous'"
     >
-      <span class="photo"><AppImage :image="link.cover" alt="" :sizes="SIZES" fill /></span>
+      <span class="photo" data-lift="framed"
+        ><AppImage :image="link.cover" alt="" :sizes="SIZES" fill
+      /></span>
       <span class="words">
         <small class="kicker">{{ link.label }}</small>
         <span class="name">{{ link.title }}</span>
@@ -29,7 +31,7 @@ const SIZES = '(max-width: 760px) 50vw, 144px'
   grid-template-columns: 1fr 1fr;
   gap: var(--s5);
   padding-top: var(--s5);
-  border-top: 1px solid var(--line);
+  box-shadow: inset 0 1px var(--line);
 }
 
 a {
@@ -65,16 +67,25 @@ small {
   display: block;
   font-family: var(--f-display);
   font-size: var(--fs-name);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25;
   text-wrap: balance;
   overflow-wrap: anywhere;
   transition: color 200ms var(--soft);
 }
 
-a:hover .name,
+:lang(zh-Hans) .name {
+  font-weight: 500;
+}
+
 a:focus-visible .name {
   color: var(--hi);
+}
+
+@media (hover: hover) {
+  a:hover .name {
+    color: var(--hi);
+  }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -106,6 +117,10 @@ a:focus-visible .name {
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;
+  }
+
+  .name {
+    font-size: var(--fs-body);
   }
 }
 </style>

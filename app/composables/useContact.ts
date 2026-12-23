@@ -25,3 +25,7 @@ export function telLink(phone: string): string {
 export function addressLines(address: string): string[] {
   return address.split('\n').filter((line) => line.trim())
 }
+
+export function careersText({ email, phone }: { email?: string; phone?: string }): boolean {
+  return !email && !phone
+}

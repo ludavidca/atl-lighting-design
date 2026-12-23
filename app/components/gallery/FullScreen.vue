@@ -5,10 +5,11 @@ const props = defineProps<{
   photos: Image[]
   shots: { n: number; photo: Image }[]
   label: (n: number) => string
-  closing?: boolean
 }>()
 const index = defineModel<number>('index', { required: true })
 const emit = defineEmits<{ close: [] }>()
+
+const CROSS = '×'
 
 const { t } = useI18n()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -82,6 +83,12 @@ async function toggleSideways() {
   }
   sideways.value = sidewaysAfterToggle(sideways.value, locked)
   busy = false
+  await nextTick()
+  if (!motionOff())
+    dialog.value?.querySelector('.shot.current img')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 320,
+      easing: 'cubic-bezier(.4,0,.2,1)',
+    })
 }
 
 function onKey(event: KeyboardEvent) {
@@ -91,7 +98,10 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
+const settled = ref(false)
+
 onMounted(() => {
+  requestAnimationFrame(() => (settled.value = true))
   measure()
   dialog.value?.showModal()
   closeButton.value?.focus()
@@ -110,10 +120,10 @@ onBeforeUnmount(() => {
     ref="dialog"
     class="full"
     :aria-label="label(index)"
+    :data-settled="settled || undefined"
     :data-turn="sideways === 'turned' || undefined"
     :data-wide="view.wide || undefined"
     :data-near="thumbs.near.value || undefined"
-    :data-closing="closing || undefined"
     @cancel.prevent="emit('close')"
     @keydown="onKey"
     @touchstart.passive="swipe.onTouchStart"
@@ -143,7 +153,7 @@ onBeforeUnmount(() => {
       :aria-label="t('gallery.close')"
       @click="emit('close')"
     >
-      <i aria-hidden="true" />
+      <span aria-hidden="true">{{ CROSS }}</span>
     </button>
     <template v-if="many">
       <button
@@ -216,6 +226,7 @@ onBeforeUnmount(() => {
 
 .stage {
   position: relative;
+  isolation: isolate;
   grid-column: 2;
   grid-row: 2;
   width: 100%;
@@ -231,11 +242,16 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
+.stage:has(.shot:not(.current)) .shot {
+  mix-blend-mode: plus-lighter;
+}
+
 button {
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink);
+  transition: color 200ms var(--soft);
 }
 
 .close {
@@ -243,32 +259,9 @@ button {
   grid-row: 1;
   width: 44px;
   height: 44px;
-}
-
-.close i {
-  position: relative;
-  width: 18px;
-  height: 18px;
-}
-
-.close i::before,
-.close i::after {
-  position: absolute;
-  top: calc(50% - 1.5px);
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: currentColor;
-  content: '';
-  transform: rotate(45deg);
-}
-
-.close i::after {
-  transform: rotate(-45deg);
-}
-
-.full[data-closing] :is(.close, .arrow, .count, .turn, .thumbs) {
-  visibility: hidden;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
 }
 
 .arrow {
@@ -352,7 +345,7 @@ button {
 }
 
 @media (hover: hover) {
-  button:hover,
+  .close:hover,
   .turn:hover {
     color: var(--hi);
   }

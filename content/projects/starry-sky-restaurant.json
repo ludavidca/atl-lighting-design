@@ -8,22 +8,22 @@
   },
   "location": {
     "en": "Nanjing, China",
-    "cn": "中国南京"
+    "cn": "南京"
   },
   "description": {
-    "en": "Starry Sky Restaurant is in the Tangshan Quarry Park in Nanjing. The building looks \"like a spaceship moored on the mountaintop\", with a flowing exterior and a simple interior. The interior is spread over three floors, including a public dining area, private rooms, a terrace dining area and ancillary service rooms.\n\nThe interior design takes \"interstellar\" as its theme, starting from the concept of \"the sun, moon and stars\". The lighting design works with the functional zones and the decorative features, and uses an intelligent control system to create a modern, mysterious, science-fiction lighting atmosphere. The public dining area has large floor-to-ceiling windows and plenty of daylight, so guests can enjoy the sunrise and sunset while they dine. Specially designed planet lamps are suspended or placed on the floor throughout the dining space. By day, the planet lamps decorate the space; after nightfall, not only are there stars outside, but points of starlight light up indoors too, as the control system makes the planet lamps pulse, brightening and dimming and shifting between blue and white, as if floating in infinite outer space.",
-    "cn": "星空餐厅位于南京汤山矿坑公园内，整体建筑“像一艘停泊在山顶的宇宙飞船”，建筑外形流畅、内部简约，室内空间共分为三层，包含公共就餐区、包房区、露台就餐区、以及附属配套功能用房。\n\n装饰设计以“星际”为主题，围绕“日月星辰”这个概念作为设计出发点，灯光设计配合功能分区以及装饰特色，并采用智能控制系统，打造现代、神秘、科幻的灯光氛围。公共就餐区内有大面积的落地玻璃，光线充足，客人在品尝美味时，亦可欣赏晨昏日落。特殊设计的星球灯或悬浮或落地布置在整个就餐空间中，白天的星球灯作为装饰点缀空间；夜幕降临后不止户外的星辰，室内也亮起点点星光，星球灯通过控制系统呈现忽明忽暗、蓝白变化的律动，宛如置身无限宇宙太空之中。"
+    "en": "The restaurant is in the Tangshan quarry park in Nanjing. The building is like a spaceship moored on the hilltop, smooth outside and simple inside, on three levels with public dining, private rooms, terraces and service rooms.\n\nThe interior takes interstellar space as its theme, starting from the sun, moon and stars. The lighting follows the plan and decoration and uses intelligent control for a modern, mysterious, science-fiction mood. Large windows let guests watch dawn and dusk. Specially designed planet lamps hang or stand throughout: ornaments by day, and at night they pulse between blue and white, as if the room floated in space.",
+    "cn": "星空餐厅位于南京汤山矿坑公园内，整体建筑“像一艘停泊在山顶的宇宙飞船”，建筑外形流畅、内部简约，室内空间共分为三层 ，包含公共就餐区、包房区、露台就餐区、以及附属配套功能用房。\n\n装饰设计以“星际”为主题，围绕“日月星辰”这个概念作为设计出发点，灯光设计配合功能分区以及装饰特色，并采用智能控制系统，打造现代、神秘、科幻的灯光氛围。公共就餐区内有大面积的落地玻璃，光线充足，客人在品尝美味时，亦可欣赏晨昏日落。特殊设计的星球灯或悬浮或落地布置在整个就餐空间中，白天的星球灯作为装饰点缀空间；夜幕降临后不止户外的星辰，室内也亮起点点星光，星球灯通过控制系统呈现忽明忽暗、蓝白变化的律动，宛如置身无限宇宙太空之中。"
   },
   "cover": {
-    "id": "6ac1f3ccf53a21fc",
-    "width": 1920,
-    "height": 937
+    "id": "e28b292843ed3c44",
+    "width": 570,
+    "height": 878
   },
   "images": [
     {
-      "id": "6ac1f3ccf53a21fc",
-      "width": 1920,
-      "height": 937
+      "id": "e28b292843ed3c44",
+      "width": 570,
+      "height": 878
     },
     {
       "id": "32cca47e328a4bab",
@@ -31,14 +31,14 @@
       "height": 937
     },
     {
-      "id": "29ff2d0ad97c343a",
-      "width": 1920,
-      "height": 937
+      "id": "aa697981e3cce8e7",
+      "width": 1386,
+      "height": 877
     },
     {
-      "id": "487d5a9077b3ee89",
-      "width": 1920,
-      "height": 937
+      "id": "d1cbc83b1db6712f",
+      "width": 1464,
+      "height": 877
     },
     {
       "id": "d2e58969f4b09c0b",
@@ -46,9 +46,9 @@
       "height": 937
     },
     {
-      "id": "90430a6727436e4a",
-      "width": 1920,
-      "height": 937
+      "id": "d680cff355aa2db7",
+      "width": 586,
+      "height": 878
     }
   ],
   "hidden": false,
@@ -58,6 +58,7 @@
     "description.en"
   ],
   "source": [
-    "cn-site"
+    "cn-site",
+    "drive"
   ]
 }

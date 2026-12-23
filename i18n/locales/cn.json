@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "上海艾特照明设计",
-    "owner": "© {year} 上海艾特照明设计有限公司",
+    "owner": "© 上海艾特照明设计有限公司",
     "places": "上海 · 西安 · 卡尔加里"
   },
   "nav": {
@@ -10,18 +10,20 @@
     "news": "新闻",
     "awards": "荣誉",
     "contact": "联系",
-    "home": "上海艾特照明设计，首页",
+    "home": "ATL Lighting Design",
     "menu": "菜单",
     "closeMenu": "关闭菜单",
     "skip": "跳到正文"
   },
   "projects": {
     "all": "全部",
-    "categories": "项目类别",
+    "categories": "类别",
     "category": "类别",
     "location": "地点",
     "year": "年份",
-    "awards": "奖项",
+    "award": "荣誉",
+    "awards": "荣誉",
+    "chineseToCome": "中文内容待补",
     "previous": "上一个项目",
     "next": "下一个项目"
   },
@@ -43,8 +45,8 @@
     "viewUpright": "竖屏查看"
   },
   "home": {
-    "carousel": "轮播图",
-    "slideshow": "精选案例",
+    "carousel": "图片轮播",
+    "slideshow": "案例",
     "previous": "上一张",
     "next": "下一张",
     "pause": "暂停",
@@ -53,12 +55,19 @@
     "company": "品牌介绍",
     "values": "设计理念",
     "designers": "主创设计师",
-    "valuesArt": "艺术（Art）、科技（Technology）、照明（Lighting）：ATL 三个字母",
-    "ledBy": "带领"
+    "valuesArt": "艺术、科技、照明",
+    "positions": "社会任职",
+    "ledBy": "带领",
+    "tiles": {
+      "art": "艺术",
+      "technology": "科技",
+      "lighting": "照明"
+    }
   },
   "contact": {
-    "map": "在地图应用中打开{name}",
-    "careers": "招聘信息"
+    "map": "在地图中打开：{address}",
+    "careers": "招聘信息",
+    "mapWord": "地图"
   },
   "dev": {
     "title": "组件",

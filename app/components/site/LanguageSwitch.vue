@@ -21,5 +21,6 @@ defineProps<{ to: string; targetLang: string }>()
   min-height: 44px;
   padding: 0 14px;
   margin: 0 -14px;
+  transition: color 200ms var(--soft);
 }
 </style>

@@ -7,7 +7,12 @@ import {
 } from 'firebase-functions/https'
 import { defineSecret } from 'firebase-functions/params'
 import type { z } from 'zod'
-import { loadRequest, publishRequest, statusRequest } from '../../../shared/schema/publish.ts'
+import {
+  loadRequest,
+  publishRequest,
+  statusRequest,
+  versionsRequest,
+} from '../../../shared/schema/publish.ts'
 import { bucketStore } from '../photos/store.ts'
 import { rateLimit, refuse, requireEditor } from './access.ts'
 import { github, GithubError, type Repo } from './github.ts'
@@ -29,6 +34,7 @@ const limits = {
   loadContent: rateLimit(10, MINUTE),
   publish: rateLimit(10, MINUTE),
   publishStatus: rateLimit(30, MINUTE),
+  listVersions: rateLimit(10, MINUTE),
 }
 
 function repo(): Repo {
@@ -63,7 +69,11 @@ function editorCall<S extends z.ZodType, T>(
 const photoReady = async (folder: string) =>
   (await bucketStore().read(`derived/${folder}/meta.json`)) !== undefined
 
-export const loadContent = editorCall('loadContent', loadRequest, (_, repo) => repo.read())
+export const loadContent = editorCall('loadContent', loadRequest, (data, repo) =>
+  repo.read(data?.commit),
+)
+
+export const listVersions = editorCall('listVersions', versionsRequest, (_, repo) => repo.history())
 
 export const publish = editorCall('publish', publishRequest, (data, repo, editor) =>
   publishChanges(repo, photoReady, data, editor),

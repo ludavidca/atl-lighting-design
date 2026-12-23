@@ -27,17 +27,29 @@ const keys = computed(() => [
 const link = (key: string | undefined) =>
   key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
 
+let away: 'no' | 'pointer' | 'keyboard' = 'no'
+
+function go(event: MouseEvent, to: string) {
+  const link = event.currentTarget
+  if (link instanceof HTMLAnchorElement && link.pathname !== location.pathname)
+    away = event.detail ? 'pointer' : 'keyboard'
+  emit('choose', to)
+}
+
 watch(
   () => props.open,
   (open) => {
     if (open && !dialog.value?.open) {
+      away = 'no'
       dialog.value?.showModal()
       input.value?.focus()
     } else if (!open && dialog.value?.open) {
       dialog.value.close()
       // WebKit checks focusability against the layout from before the dialog left the top layer
       button.value?.getBoundingClientRect()
-      button.value?.focus()
+      if (away === 'no') button.value?.focus()
+      else if (away === 'pointer') button.value?.blur()
+      else document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
     }
   },
 )
@@ -138,7 +150,7 @@ function onKeydown(event: KeyboardEvent) {
                   :aria-selected="isSelected(item.key)"
                   :data-row="item.key"
                   :class="{ selected: isSelected(item.key) }"
-                  @click="emit('choose', item.to)"
+                  @click="go($event, item.to)"
                 >
                   {{ item.name }}
                 </NuxtLink>
@@ -163,7 +175,7 @@ function onKeydown(event: KeyboardEvent) {
                 class="row"
                 :class="{ selected: isSelected(row.key) }"
                 :data-row="row.key"
-                @click="emit('choose', row.to)"
+                @click="go($event, row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
                 <span class="words">
@@ -216,7 +228,7 @@ function onKeydown(event: KeyboardEvent) {
 .search-layer[open] {
   display: flex;
   flex-direction: column;
-  animation: search-in 0.2s ease both;
+  animation: search-in 0.2s ease;
 }
 
 .search-layer::backdrop {

@@ -4,11 +4,11 @@
   "year": 2015,
   "title": {
     "en": "Lingshan Town · Nianhua Bay",
-    "cn": "灵山耿湾禅意小镇"
+    "cn": "无锡 灵山耿湾禅意小镇"
   },
   "location": {
     "en": "Wuxi, China",
-    "cn": "中国无锡"
+    "cn": "无锡"
   },
   "description": {
     "en": "Lingshan Town · Nianhua Bay locates on the shore of Taihu Lake in Wuxi, China. It is a world-class Zen culture resort. Covering about 100 hectares, the resort integrates commercial district, ecological wetland, vacation residential area, conference center, and a boutique hotel. It aims to promote green lifestyle with the wisdom of oriental Zen culture.\n\nRespecting architecture and landscape design concepts, ATL consultants focused on the richness of “Zen”, emphasizing the unique poetic mood of “Zen Life” in harmony with nature, with “hidden, soft, simple, beautiful and concise”. Lighting performance is the main starting point to create a new landmark for the revitalization of traditional culture.\n\nThe commercial streets convey a cheerful and pleasant environment, with the lighting based on 2700K warm light color, and the multi-level lighting forms a freehand effect. The lighting is mainly transmitted through the interior, supplemented by signboards, lanterns, underground lamps, and direction lights. Forming a commercial atmosphere, the lighting not only creates a beautiful nightscape but also attracts visitors lingering in the streets. The floodlighting luminaires are hidden to the utmost extent, resulting in the effect of “invisible fixture but visible light”. The position of every lantern is carefully considered, and the Zen effect of the light is formed as “one light one scene”. The ambience light is fully considered in landscape lighting planning. While providing normal basic lighting, the entire space environment is also concerned in landscape lighting, a lantern is part of the landscape, part of the building, and part of the space environment.\n\nThe Lighting design of Lingshan Town · Nianhua Bay won the 2nd prize of Shanghai Magnolia Lighting Design Award 2018, and the 3rd prize of AALD Lighting Design 2016.",
@@ -66,13 +66,8 @@
       "height": 784
     },
     {
-      "id": "b54495f32ba15a14",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "895d2fad98c70705",
-      "width": 1920,
+      "id": "42b67316da95b0fa",
+      "width": 1650,
       "height": 937
     },
     {
@@ -81,19 +76,14 @@
       "height": 937
     },
     {
-      "id": "53e37462ca4272e1",
-      "width": 1920,
-      "height": 937
+      "id": "780055d5af3f577e",
+      "width": 4928,
+      "height": 2808
     },
     {
-      "id": "b439f014a3cffc16",
-      "width": 1920,
-      "height": 937
-    },
-    {
-      "id": "ead4168f47232d1a",
-      "width": 1920,
-      "height": 937
+      "id": "bbead1e2265732bb",
+      "width": 4928,
+      "height": 3280
     }
   ],
   "hidden": false,

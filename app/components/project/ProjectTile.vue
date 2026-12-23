@@ -3,23 +3,21 @@ import type { Image } from '~~/shared/schema/content'
 import type { TileSize } from '~/composables/useProjects'
 
 defineProps<{
-  slug: string
   to: string
   title: string
   place: string
   cover: Image
   size: TileSize
+  edge: boolean
   sizes: string
   priority: boolean
-  carried: boolean
 }>()
-defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <NuxtLink :to="to" class="tile" :class="[size, { carried }]" @click="$emit('open')">
+  <NuxtLink :to="to" class="tile" :class="[size, { edge }]" data-lift="tile">
     <AppImage :image="cover" alt="" :sizes="sizes" :priority="priority" fill />
-    <span class="label" :style="{ '--name': `name-${slug}` }">
+    <span class="label" data-carry-cap>
       <span class="name">{{ title }}</span>
       <span v-if="place" class="place kicker">{{ place }}</span>
     </span>
@@ -55,10 +53,6 @@ defineEmits<{ open: [] }>()
   grid-column: 1 / -1;
 }
 
-.carried :deep(.app-image) {
-  view-transition-name: project-photo;
-}
-
 .label {
   position: absolute;
   right: 0;
@@ -70,18 +64,20 @@ defineEmits<{ open: [] }>()
   background: linear-gradient(rgb(8 8 10 / 0), rgb(8 8 10 / 0.78));
 }
 
-html[data-names='out'] .label {
-  view-transition-name: var(--name);
-}
-
-html[data-names='in'] .label {
-  animation: fade-in var(--names-in) var(--out) var(--names-in) both;
-}
-
 .big .label,
 .big-right .label,
 .full .label {
-  padding: 110px var(--s5) var(--s4) var(--pad);
+  padding: 110px var(--s5) var(--s4);
+}
+
+@media (min-width: 761px) {
+  .edge .label {
+    padding-left: var(--pad);
+  }
+
+  :lang(zh-Hans) .place {
+    letter-spacing: 0.05em;
+  }
 }
 
 .name {
@@ -106,20 +102,28 @@ html[data-names='in'] .label {
   display: block;
   margin-top: var(--s2);
   color: var(--ink-2);
-  letter-spacing: 0.1em;
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
 }
 
-.tile:hover .name,
+.tile:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
 .tile:focus-visible .name {
   color: var(--hi);
 }
 
-.tile :deep(img) {
-  transition: transform 1.4s var(--soft);
-}
-
-.tile:hover :deep(img) {
-  transform: scale(1.02);
+@media (hover: hover) {
+  .tile:hover .name {
+    color: var(--hi);
+  }
 }
 
 @media (max-width: 760px) {
@@ -129,6 +133,7 @@ html[data-names='in'] .label {
 
   .label {
     padding: var(--s6) 12px 12px;
+    background: linear-gradient(rgb(8 8 10 / 0), rgb(8 8 10 / 0.72) 55%, rgb(8 8 10 / 0.9));
   }
 
   .name {

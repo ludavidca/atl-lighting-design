@@ -91,8 +91,9 @@ export function useReveal(root: Ref<HTMLElement | null>) {
     const page = root.value
     if (!page) return
     const from = router.options.history.state.back
-    if (!still().matches && !isLanguageSwitch(typeof from === 'string' ? from : '', route.path))
-      animations = reveal(page)
+    const carried = document.documentElement.classList.contains('vt-page')
+    const relang = isLanguageSwitch(typeof from === 'string' ? from : '', route.path)
+    if (!still().matches && !carried && !relang) animations = reveal(page)
     page.dataset.revealed = ''
     motion = still()
     motion.addEventListener('change', stop, { once: true })

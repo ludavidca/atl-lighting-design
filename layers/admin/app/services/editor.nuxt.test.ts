@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
-import { changes, startDraft } from '../logic/draft'
+import { changes, draftSnapshot, startDraft } from '../logic/draft'
 import { addProject, findProject, setText, updateProject } from '../logic/editing'
+import { addNews, deleteNews } from '../logic/news'
+import { readPage } from '../logic/pages'
 import type { Services } from './firebase'
 
 const fixture = readContent('tests/fixtures/content')
@@ -24,6 +26,8 @@ function later<T>() {
 }
 
 const uploaded = new Set<string>()
+const bridge = () =>
+  new File([readFileSync('app/assets/images/dev/bridge.jpg')], 'bridge.jpg', { type: 'image/jpeg' })
 let signInAgain: () => void = () => undefined
 const fake = (overrides: Partial<Services>): Services => ({
   watchAccount: (listener) => {
@@ -38,6 +42,7 @@ const fake = (overrides: Partial<Services>): Services => ({
   finishLink: () => Promise.resolve('not-a-link'),
   signOut: () => Promise.resolve(),
   loadContent: () => Promise.resolve(snapshot('a'.repeat(40))),
+  listVersions: () => Promise.resolve([]),
   publish: () => Promise.resolve({ outcome: 'published', commit: 'b'.repeat(40) }),
   publishStatus: () => Promise.resolve('live'),
   photoEdited: () => Promise.resolve(null),
@@ -120,11 +125,7 @@ describe('the editor', () => {
     })
     const added = addProject(draftOf(editor), 'commercial')
     editor.draft.value = added.draft
-    editor.addFiles(added.slug, [
-      new File([readFileSync('app/assets/images/dev/bridge.jpg')], 'bridge.jpg', {
-        type: 'image/jpeg',
-      }),
-    ])
+    editor.addFiles(added.slug, [bridge()])
     editor.edit((current) =>
       updateProject(current, added.slug, (item) => setText(item, 'title', 'en', 'Lake House')),
     )
@@ -135,6 +136,87 @@ describe('the editor', () => {
       expect(editor.jobs.value).toEqual([])
     })
     expect(findProject(draftOf(editor), slug)?.images).toHaveLength(1)
+  })
+
+  it('says so when a photo finishes uploading after its article was deleted', async () => {
+    const upload = later<undefined>()
+    const editor = await editorWith({
+      upload: async (id: string) => {
+        await upload.promise
+        uploaded.add(id)
+      },
+    })
+    const slug = editor.editWith((draft) => addNews(draft, '2026-12-14'))?.slug ?? ''
+    editor.addFiles(`news:${slug}`, [bridge()])
+    editor.edit((draft) => deleteNews(draft, slug))
+    upload.release(undefined)
+    await vi.waitFor(() => {
+      expect(editor.notAdded.value.map((file) => file.name)).toEqual(['bridge.jpg'])
+    })
+    expect(editor.jobs.value).toEqual([])
+  })
+
+  it('a new choice of photo replaces the upload that failed; a refused file does not', async () => {
+    let refuse = true
+    const editor = await editorWith({
+      upload: (id: string) => {
+        if (refuse) return Promise.reject(new Error('offline'))
+        uploaded.add(id)
+        return Promise.resolve()
+      },
+    })
+    const stages = () => editor.jobs.value.map((job) => job.stage)
+    editor.replaceFile('careers:', [bridge()])
+    await vi.waitFor(() => {
+      expect(stages()).toEqual(['failed'])
+    })
+    editor.replaceFile('careers:', [new File(['x'], 'notes.txt', { type: 'text/plain' })])
+    expect(stages()).toEqual(['failed'])
+    expect(editor.notAdded.value.map((file) => file.name)).toEqual(['notes.txt'])
+    refuse = false
+    editor.replaceFile('careers:', [bridge()])
+    await vi.waitFor(() => {
+      expect(editor.jobs.value).toEqual([])
+    })
+    expect(readPage(draftOf(editor), 'pages/contact.json')?.careers.photo).toMatchObject({
+      width: 3000,
+    })
+  })
+
+  it('an article deleted while its publish is sending stays deleted', async () => {
+    const result = later<PublishResult>()
+    let live = snapshot('a'.repeat(40))
+    const editor = await editorWith({
+      publish: () => result.promise,
+      loadContent: () => Promise.resolve(live),
+    })
+    const slug = editor.editWith((draft) => addNews(draft, '2026-12-14'))?.slug ?? ''
+    live = draftSnapshot(draftOf(editor))
+    const sending = editor.publish()
+    editor.edit((draft) => deleteNews(draft, slug))
+    result.release({ outcome: 'published', commit: 'b'.repeat(40) })
+    await sending
+    expect(changes(draftOf(editor))).toMatchObject([{ path: `news/${slug}.json`, text: null }])
+  })
+
+  it('offers to undo a removal for a few seconds, then stops', async () => {
+    const editor = await editorWith()
+    const before = draftOf(editor)
+    vi.useFakeTimers()
+    try {
+      editor.remove((draft) => deleteNews(draft, 'ies-awards-2026'))
+      expect(editor.canUndo.value).toBe(true)
+      editor.undo()
+      expect(changes(draftOf(editor))).toEqual(changes(before))
+      expect(editor.canUndo.value).toBe(false)
+
+      editor.remove((draft) => deleteNews(draft, 'ies-awards-2026'))
+      vi.advanceTimersByTime(10_000)
+      expect(editor.canUndo.value).toBe(false)
+      expect(changes(draftOf(editor))).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps edits made while a publish is sending, and sends only once', async () => {
@@ -272,6 +354,18 @@ describe('the editor', () => {
     expect(commitOf(editor)).toBe('a'.repeat(40))
     result.release({ outcome: 'published', commit: 'b'.repeat(40) })
     await sending
+  })
+
+  it('previews an earlier version without touching the draft', async () => {
+    const old = bumped('d'.repeat(40), LAKE)
+    const editor = await editorWith({
+      loadContent: (commit) => Promise.resolve(commit ? old : snapshot('a'.repeat(40))),
+    })
+    renameLake(editor, 'Lake')
+    const draft = draftOf(editor)
+    await editor.previewVersion(old.commit)
+    expect(editor.preview.value).toMatchObject({ content: old, view: { content: 'earlier' } })
+    expect(draftOf(editor)).toBe(draft)
   })
 
   it('keeps the newer of two overlapping loads', async () => {

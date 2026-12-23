@@ -9,21 +9,24 @@ import {
   keepLaterEdits,
   rebase,
   startDraft,
+  undoEdit,
   type Draft,
 } from '../logic/draft'
 import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
-import { addPhotos, editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
+import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
+import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import { restoreDraft } from '../logic/restore'
 import {
   isPending,
   photoId,
   restoreJobs,
   screenFiles,
   type Job,
-  type Refusal,
+  type NotAdded,
 } from '../logic/uploads'
 import type { PreviewView } from '../screens'
-import type { Lang } from '../words'
+import { words, type Lang } from '../words'
 import type { Account, LinkOutcome, PhotoSize, Services } from './firebase'
 
 type Loading = 'loading' | 'ready' | 'failed'
@@ -45,6 +48,7 @@ const POLL_MS = 15_000
 const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
 const SAVE_DELAY_MS = 300
+const UNDO_MS = 8_000
 
 function forget(key: string) {
   try {
@@ -82,6 +86,7 @@ const lang = ref<Lang>('cn')
 const draft = shallowRef<Draft>()
 const loading = ref<Loading>('loading')
 const jobs = ref<Job[]>([])
+const notAdded = ref<NotAdded[]>([])
 const publishing = ref<Publishing>({ kind: 'idle' })
 const online = ref(true)
 const urls = reactive(new Map<string, string>())
@@ -95,6 +100,10 @@ const changeCount = computed(() => (draft.value ? changes(draft.value).length : 
 
 function setJob(key: string, change: Partial<Job>) {
   jobs.value = jobs.value.map((job) => (job.key === key ? { ...job, ...change } : job))
+}
+
+function moveJobs(from: string, to: string) {
+  jobs.value = jobs.value.map((job) => (job.project === from ? { ...job, project: to } : job))
 }
 
 let latestLoad = 0
@@ -153,12 +162,12 @@ async function runJob(key: string) {
       return
     }
     if (state.kind !== 'ready') throw new Error('photo not ready')
-    const project = jobs.value.find((item) => item.key === key)?.project ?? job.project
-    edit((current) =>
-      updateProject(current, project, (item) =>
-        addPhotos(item, [{ id, width: state.width, height: state.height }]),
-      ),
-    )
+    const target = jobs.value.find((item) => item.key === key)?.project
+    if (target === undefined || !draft.value) return
+    const next = attachPhoto(draft.value, target, { id, width: state.width, height: state.height })
+    if (next === 'gone')
+      notAdded.value = [...notAdded.value, { name: job.name, reason: words.photoHomeGone }]
+    else draft.value = next
     jobs.value = jobs.value.filter((item) => item.key !== key)
     files.delete(key)
   } catch {
@@ -181,8 +190,8 @@ function photoUrl(image: Image, size: PhotoSize = 'thumb'): string | undefined {
 
 const preview = shallowRef<{ content: ContentSnapshot; view: PreviewView } | null>(null)
 
-function openPreview(content: ContentSnapshot) {
-  preview.value = { content, view: { lang: lang.value, device: 'computer' } }
+function openPreview(content: ContentSnapshot, kind: PreviewView['content'] = 'draft') {
+  preview.value = { content, view: { lang: lang.value, device: 'computer', content: kind } }
 }
 
 function writePreview(page: PreviewPage) {
@@ -207,6 +216,37 @@ function edit(change: (current: Draft) => Draft) {
   if (draft.value) draft.value = change(draft.value)
 }
 
+function editWith<R extends { draft: Draft }>(change: (current: Draft) => R): R | undefined {
+  if (!draft.value) return undefined
+  const result = change(draft.value)
+  draft.value = result.draft
+  return result
+}
+
+const removal = shallowRef<{ before: Draft; after: Draft }>()
+const undone = computed(() => {
+  if (!draft.value || !removal.value) return undefined
+  return undoEdit(removal.value.before, removal.value.after, draft.value)
+})
+
+function remove(change: (current: Draft) => Draft) {
+  const before = draft.value
+  if (!before) return
+  const after = change(before)
+  if (after === before) return
+  const latest = { before, after }
+  draft.value = after
+  removal.value = latest
+  setTimeout(() => {
+    if (removal.value === latest) removal.value = undefined
+  }, UNDO_MS)
+}
+
+function undo() {
+  if (undone.value) draft.value = undone.value
+  removal.value = undefined
+}
+
 async function pollStatus() {
   const api = services.value
   while (api && isWaiting(publishing.value)) {
@@ -218,6 +258,31 @@ async function pollStatus() {
       return
     }
     if (isWaiting(publishing.value)) await sleep(POLL_MS)
+  }
+}
+
+async function publishDraft() {
+  const api = services.value
+  const sent = draft.value
+  if (!api || !sent || publishing.value.kind === 'sending') return
+  publishing.value = { kind: 'sending' }
+  latestLoad++
+  let result: PublishResult
+  try {
+    result = await api.publish({ changes: changes(sent) })
+  } catch (error) {
+    const text = (error as { text?: Text }).text
+    publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
+    return
+  }
+  publishing.value = afterPublish(result)
+  if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
+  void pollStatus()
+  try {
+    const fresh = await freshContent(api)
+    if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
+  } catch {
+    setTimeout(() => void load(), POLL_MS)
   }
 }
 
@@ -289,12 +354,17 @@ export function useEditor() {
     draft,
     loading,
     jobs,
+    notAdded,
     publishing,
     online,
     found,
     pending,
     changeCount,
     edit,
+    editWith,
+    remove,
+    undo,
+    canUndo: computed(() => undone.value !== undefined),
     load,
     sendLink: (email: string) => services.value?.sendLink(email, lang.value),
     finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
@@ -303,12 +373,14 @@ export function useEditor() {
       preview.value = null
       for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
       draft.value = undefined
+      removal.value = undefined
       jobs.value = []
+      notAdded.value = []
       publishing.value = { kind: 'idle' }
       await services.value?.signOut()
     },
 
-    addFiles(project: string, chosen: readonly File[]): Refusal[] {
+    addFiles(project: string, chosen: readonly File[]) {
       const { accepted, refused } = screenFiles(chosen)
       for (const file of accepted) {
         const key = crypto.randomUUID()
@@ -319,7 +391,16 @@ export function useEditor() {
         ]
         void runJob(key)
       }
-      return refused
+      notAdded.value = [
+        ...notAdded.value,
+        ...refused.map(({ name, problem }) => ({ name, reason: MESSAGES[problem] })),
+      ]
+    },
+    replaceFile(target: string, chosen: readonly File[]) {
+      const before = jobs.value.filter((job) => job.project === target)
+      this.addFiles(target, chosen.slice(0, 1))
+      const added = jobs.value.some((job) => job.project === target && !before.includes(job))
+      if (added) for (const { key } of before) this.removeJob(key)
     },
     retry: (key: string) => runJob(key),
     rename(from: string): string {
@@ -328,11 +409,10 @@ export function useEditor() {
       if (!current || name === undefined) return from
       const renamed = renameProject(current, from, name)
       draft.value = renamed.draft
-      jobs.value = jobs.value.map((job) =>
-        job.project === from ? { ...job, project: renamed.slug } : job,
-      )
+      moveJobs(from, renamed.slug)
       return renamed.slug
     },
+    moveJobs,
     canRetry: (key: string) => files.has(key),
     removeJob(key: string) {
       files.delete(key)
@@ -351,6 +431,18 @@ export function useEditor() {
       return undefined
     },
 
+    async editSharedPhoto(image: Image): Promise<Text | undefined> {
+      const api = services.value
+      if (!api) return MESSAGES['publish-failed']
+      try {
+        if (image.rotate || image.crop) await api.photoEdited(image)
+      } catch {
+        return MESSAGES['photo-edit']
+      }
+      edit((current) => editPhotoEverywhere(current, image))
+      return undefined
+    },
+
     photoUrl,
     preview,
     writePreview,
@@ -362,29 +454,28 @@ export function useEditor() {
       preview.value = view && preview.value ? { ...preview.value, view } : null
     },
 
-    async publish() {
+    publish: publishDraft,
+    async listVersions() {
+      return (await services.value?.listVersions()) ?? []
+    },
+    async prepareRestore(commit: string): Promise<Draft | undefined> {
       const api = services.value
-      const sent = draft.value
-      if (!api || !sent || publishing.value.kind === 'sending') return
-      publishing.value = { kind: 'sending' }
-      latestLoad++
-      let result: PublishResult
-      try {
-        result = await api.publish({ changes: changes(sent) })
-      } catch (error) {
-        const text = (error as { text?: Text }).text
-        publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
-        return
-      }
-      publishing.value = afterPublish(result)
-      if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
-      void pollStatus()
-      try {
-        const fresh = await freshContent(api)
-        if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
-      } catch {
-        setTimeout(() => void load(), POLL_MS)
-      }
+      if (!api) return undefined
+      const [now, then] = await Promise.all([api.loadContent(), api.loadContent(commit)])
+      return restoreDraft(now, then)
+    },
+    async previewVersion(commit: string) {
+      const old = await services.value?.loadContent(commit)
+      if (old) openPreview(old, 'earlier')
+    },
+    async restore(prepared: Draft): Promise<'restoring' | 'newer'> {
+      draft.value = prepared
+      await publishDraft()
+      if (publishing.value.kind !== 'conflict') return 'restoring'
+      publishing.value = { kind: 'idle' }
+      draft.value = startDraft(prepared.base)
+      await load()
+      return 'newer'
     },
     async discardAndReload() {
       const api = services.value

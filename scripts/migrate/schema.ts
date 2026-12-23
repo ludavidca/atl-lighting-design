@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { awards } from '../../shared/schema/content.ts'
+import { awards, image, slug } from '../../shared/schema/content.ts'
 
 const bilingual = z.strictObject({ en: z.string(), cn: z.string() })
 
@@ -65,8 +65,51 @@ export type Failure = z.infer<typeof failures>[number]
 
 const partial = bilingual.partial()
 
+const chosen = z.strictObject({ url: z.string(), reason: z.string() })
+
+const paragraphs = z.strictObject({ en: z.array(z.string()), cn: z.array(z.string()) })
+
+export const prototype = z.strictObject({
+  projects: z.array(
+    z.strictObject({
+      slug: z.string(),
+      title: bilingual,
+      location: bilingual,
+      address: bilingual.optional(),
+      year: z.number().optional(),
+      category: slug,
+      description: paragraphs,
+      photos: z.array(z.string()),
+      translated: z.array(z.enum(['description.en'])).optional(),
+    }),
+  ),
+  awards: z.array(
+    z.strictObject({
+      project: z.string().nullable(),
+      also: z.array(z.string()).optional(),
+      year: z.number(),
+      body: z.string(),
+      name: partial.extend({ en: z.string() }),
+      picture: z.string().optional(),
+    }),
+  ),
+  bodies: z.record(z.string(), z.string()),
+  news: z.array(
+    z.strictObject({
+      slug: z.string(),
+      date: z.iso.date(),
+      photos: z.array(z.string()),
+      title: partial.extend({ en: z.string() }),
+      paragraphs: paragraphs.partial().extend({ en: z.array(z.string()) }),
+    }),
+  ),
+  exact: z.array(z.string()),
+})
+export type Prototype = z.infer<typeof prototype>
+
 export const matches = z.strictObject({
   places: z.partialRecord(z.string(), z.string()),
+  trimmed: z.array(z.string()).default([]),
   projects: z.array(
     z.strictObject({
       slug: z.string(),
@@ -84,6 +127,8 @@ export const matches = z.strictObject({
       yearNote: z.string().optional(),
       match: z.string().optional(),
       categoryNote: z.string().optional(),
+      drop: z.array(chosen).optional(),
+      first: chosen.optional(),
     }),
   ),
   news: z.array(
@@ -109,6 +154,7 @@ export const matches = z.strictObject({
       honor: z.number().optional(),
       drive: z.boolean().optional(),
       note: z.string().optional(),
+      photo: chosen.optional(),
     }),
   ),
   excluded: z.array(
@@ -125,9 +171,12 @@ const page = z.record(z.string(), z.unknown())
 
 export const pages = z.strictObject({
   slides: z.array(z.string()),
+  slideProjects: z.array(z.string()).optional(),
   homePhoto: z.string(),
   designerPhoto: z.string(),
+  designerPhotoFocus: image.shape.focus,
   officePhotos: z.record(z.string(), z.string()),
+  careersPhoto: z.string().optional(),
   home: z.looseObject({ designer: z.record(z.string(), z.unknown()) }),
   contact: page,
   site: page,
@@ -149,6 +198,18 @@ export const shrunkPhotos = z.record(
   z.strictObject({ from: z.number(), to: z.number(), quality: z.number() }),
 )
 export type Shrunk = z.infer<typeof shrunkPhotos>[string]
+
+export const shots = z.record(
+  z.string(),
+  z.strictObject({
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    grey: z.base64(),
+    frame: z.base64(),
+    bars: z.boolean(),
+    colour: z.tuple([z.number(), z.number(), z.number()]),
+  }),
+)
 
 export const readJson = <T>(path: string, schema: z.ZodType<T>): T =>
   schema.parse(JSON.parse(readFileSync(path, 'utf8')))

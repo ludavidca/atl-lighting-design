@@ -17,9 +17,19 @@ import { MAX_DERIVED_BYTES, MAX_PHOTO_BYTES, photoWidths } from '../../shared/sc
 import { CACHE } from './cache.ts'
 import { readContent } from '../lib/content-files.ts'
 import { fitted, merge, photoId } from './merge.ts'
-import type { Downloaded } from './photos.ts'
+import { isDownloaded, shot, type Downloaded, type Shot } from './photos.ts'
 import { report } from './report.ts'
-import { matches, pages, readJson, shrunkPhotos, translations, type Shrunk } from './schema.ts'
+import { validateContent } from '../../shared/schema/validate.ts'
+import {
+  matches,
+  pages,
+  prototype,
+  readJson,
+  shots as shotsFile,
+  shrunkPhotos,
+  translations,
+  type Shrunk,
+} from './schema.ts'
 import { readSources } from './sources.ts'
 import { unaccounted, unredirected } from './audit.ts'
 
@@ -35,11 +45,28 @@ const { values } = parseArgs({
 const sources = readSources()
 const table = readJson('scripts/migrate/matches.json', matches)
 const text = readJson('scripts/migrate/pages.json', pages)
+
+const shotRecord = '.cache/migrate/shots-v2.json'
+const saved = existsSync(shotRecord)
+  ? shotsFile.safeParse(JSON.parse(readFileSync(shotRecord, 'utf8')))
+  : undefined
+const shots = new Map<string, Shot>(saved?.success ? Object.entries(saved.data) : [])
+const unseen = sources.photos.filter(isDownloaded).filter((photo) => !shots.has(photo.sha256))
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let next = unseen.shift(); next; next = unseen.shift())
+      shots.set(next.sha256, await shot(readFileSync(join(CACHE, next.sha256))))
+  }),
+)
+writeFileSync(shotRecord, JSON.stringify(Object.fromEntries(shots)))
+
 const merged = merge(
   sources,
   table,
   text,
   readJson('scripts/migrate/translations.json', translations),
+  shots,
+  readJson('scripts/migrate/prototype.json', prototype),
 )
 
 const gaps = [...unaccounted(sources, table), ...unredirected(sources.cn.links, merged.redirects)]
@@ -71,6 +98,15 @@ if (existsSync(values.out) && !values.force) {
     process.exit(1)
   }
 }
+
+const { errors } = validateContent(merged.files, { photos: 'skip' })
+if (errors.length) {
+  for (const { file, field, message } of errors)
+    console.error(`error  ${file}  ${field}  ${message.en}`)
+  console.error('The migrated content is invalid. Nothing was written.')
+  process.exit(1)
+}
+for (const entry of merged.unmatched) console.warn(`prototype.json: ${entry} matches nothing`)
 
 const staging = `${values.out}.migrating`
 const previous = `${values.out}.previous`
