@@ -9,6 +9,7 @@ import {
   findAward,
   giveNewBody,
   moveAward,
+  setOverride,
   newBodyProblems,
   readAwards,
   toggleProject,
@@ -194,6 +195,27 @@ describe('removing something new while its publish is being sent', () => {
 })
 
 describe('awards', () => {
+  it('a website title and prize lines keep only the languages filled in, and still validate', () => {
+    const id = 'ies-2023-fangxia'
+    const set = (
+      draft: Draft,
+      field: 'displayTitle' | 'citation',
+      side: 'en' | 'cn',
+      value: string,
+    ) => updateAward(draft, id, (award) => setOverride(award, field, side, value))
+    let draft = set(start(), 'displayTitle', 'cn', '放下客栈 · 夜景')
+    draft = set(draft, 'citation', 'en', 'Award of Merit\nSpecial Citation')
+    expect(findAward(draft, id)).toMatchObject({
+      displayTitle: { cn: '放下客栈 · 夜景' },
+      citation: { en: 'Award of Merit\nSpecial Citation' },
+    })
+    expect(valid(draft)).toEqual([])
+    expect(fieldWord('awards.json', 'awards.0.citation.en')).toBe('prizeLines')
+    draft = set(set(draft, 'displayTitle', 'cn', '  '), 'citation', 'en', '')
+    expect(findAward(draft, id)).not.toHaveProperty('displayTitle')
+    expect(findAward(draft, id)).not.toHaveProperty('citation')
+  })
+
   it('T014-2 moving an award to another year changes its year and hand order', () => {
     const draft = moveAward(start(), 'cies-2014-guishui', 2023, 0)
     expect(years(draft)).toEqual([

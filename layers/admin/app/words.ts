@@ -355,6 +355,21 @@ export const words = {
   },
   shownChinese: { en: 'Shown on the Chinese site only.', cn: '这个奖只在中文网站显示。' },
   prize: { en: 'Prize', cn: '奖项名称' },
+  onTheWebsite: { en: 'On the website', cn: '网站上的显示' },
+  onTheWebsiteHelp: {
+    en: 'Both are optional. Fill in only what should differ from the usual text.',
+    cn: '两项都可以不填，只在想和平常显示不一样时才填。',
+  },
+  awardTitle: { en: 'Title on the Awards page', cn: '荣誉页上的标题' },
+  awardTitleHelp: {
+    en: "Empty: the project's name is shown, or the awarding body's name if there is no project.",
+    cn: '不填就显示案例名称；没有案例时显示颁奖机构。',
+  },
+  prizeLines: { en: 'Prize lines', cn: '奖项说明' },
+  prizeLinesHelp: {
+    en: 'One prize per line, shown instead of the prize name.',
+    cn: '一行一个奖项，网站上用它代替奖项名称。',
+  },
   result: { en: 'Result', cn: '结果' },
   won: { en: 'Won', cn: '获奖' },
   shortlisted: { en: 'Shortlisted', cn: '入围' },

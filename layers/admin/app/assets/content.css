@@ -233,3 +233,6 @@
 .editor .empty + .sec {
   margin-top: var(--s3);
 }
+.editor .fieldhelp {
+  margin: calc(-1 * var(--s2)) 0 var(--s4);
+}
