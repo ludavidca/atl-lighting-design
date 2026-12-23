@@ -489,9 +489,11 @@ export function merge(
     )
     const own = [told?.photos ?? [], v1?.images ?? []].find((urls) => urls.length)
     const listed = match.photo?.url ?? cn?.cover
-    const pictures = images(own ?? (listed ? [listed] : []), match.slug, projectPhotos).map(
-      (picture, n) => (n === 0 && match.focus ? { ...picture, focus: match.focus } : picture),
-    )
+    const pictures = images(
+      own ?? (listed ? [listed] : []),
+      match.slug,
+      own || !match.photo ? projectPhotos : [],
+    ).map((picture, n) => (n === 0 && match.focus ? { ...picture, focus: match.focus } : picture))
     const title: Text = { en: titleEn ?? '', cn: titleCn ?? '' }
     const source: Source[] = [
       ...(v1 ? (['en-site'] as const) : []),

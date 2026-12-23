@@ -147,7 +147,7 @@ describe('migration', () => {
     expect(cover(chosen.files, 'bodu-new-vision-part-1')).toBe(photoId(picked))
   })
 
-  it("T007-20 takes a larger copy of a story's photo from a project, never another story's own cover", async () => {
+  it("T007-20 takes a larger copy of a story's photo from a project, but never another story's own cover or over a photo the match table picked", async () => {
     const listed = sources.photos
       .filter(isDownloaded)
       .find(({ url }) => url.endsWith('20260918111908_90477.jpg'))
@@ -180,6 +180,20 @@ describe('migration', () => {
       ]),
     )
     expect(cover(fromProject, 'bodu-new-vision-part-1')).toBe(photoId(project))
+    const picked = rerun(
+      sources,
+      {
+        ...matches,
+        news: matches.news.map((match) =>
+          match.cn === 90 ? { ...match, photo: { url: listed.url, reason: 'test' } } : match,
+        ),
+      },
+      new Map([
+        [listed.sha256, small],
+        [project.sha256, large],
+      ]),
+    )
+    expect(cover(picked, 'bodu-new-vision-part-1')).toBe(photoId(listed))
 
     const other = {
       ...listed,

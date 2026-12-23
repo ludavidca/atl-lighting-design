@@ -968,7 +968,11 @@
     },
     {
       "slug": "guanyin-culture-park-wins-zhan-tianyou-award",
-      "cn": 75
+      "cn": 75,
+      "photo": {
+        "url": "http://www.atl-design.com/uploadpic/image/202603/20260331183245_62572.jpg",
+        "reason": "The 1920 px copy of its own cover; the larger-looking project copy blows out the skylight"
+      }
     },
     {
       "slug": "hill-of-light-first-light-artwork",
@@ -1019,7 +1023,7 @@
       "slug": "national-standard-led-indoor-lighting-in-force",
       "cn": 86,
       "photo": {
-        "url": "drive:2024/01 项目/01-大有秋竺山（息壤酒店室外）/YJSY1612.jpg",
+        "url": "https://atllightingdesign.com/wp-content/uploads/2019/10/02-2.png",
         "reason": "The Chinese list cover is a web page screenshot; an ATL interior instead"
       }
     },
