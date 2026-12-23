@@ -403,6 +403,18 @@ html.vt-close::view-transition-new(root) {
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0.02;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site {
+    animation: page-in 0.32s var(--out);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal-root]:not([data-revealed]) {
     & [data-reveal='self'],

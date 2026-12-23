@@ -37,3 +37,4 @@ playwright-report/
 
 setup-github-deploy.sh
 public/photos/
+/lighthouse/

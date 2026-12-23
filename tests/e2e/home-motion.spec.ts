@@ -67,7 +67,7 @@ async function openStill(page: Page, url = '/') {
   await calm(page)
 }
 
-test('the page shows from the HTML, and the first photo rises out of the dark, on the first load only', async ({
+test('the page fades in from the HTML without waiting for scripts, and the first photo rises out of the dark, on the first load only', async ({
   page,
 }) => {
   await watchMotionFromLoad(page)
@@ -79,7 +79,8 @@ test('the page shows from the HTML, and the first photo rises out of the dark, o
     [true, 'filter,opacity', 'brightness(0.15) contrast(1.3)', 'brightness(1) contrast(1)'],
   ])
   expect(timing(arrival)).toEqual([[1280, 0, OUT]])
-  expect(find(await motions(page), 'div.site', 'opacity')).toEqual([])
+  await expect(page.locator('div.site')).toHaveCSS('animation-name', 'page-in')
+  await expect(page.locator('div.site')).toHaveCSS('animation-duration', '0.32s')
 
   await page.locator('.site-header a[href$="/projects"]').first().click()
   await expect(page).toHaveURL(/\/projects$/)
