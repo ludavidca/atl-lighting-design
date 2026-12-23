@@ -11,6 +11,7 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
+  renderingsSmall,
   chineseToCome,
   plainClick,
   returnsByHistory,
@@ -169,6 +170,14 @@ describe('tile layout', () => {
     expect(tileSizes(8).slice(5)).toEqual(['big', 'wide', 'wide'])
   })
 
+  it('keeps a rendering off a large tile by swapping it with the first small photo from four tiles before it', () => {
+    const tiles = (rendered: string[]) =>
+      'abcdefghij'.split('').map((slug) => ({ slug, rendering: rendered.includes(slug) }))
+    expect(slugs(renderingsSmall(tiles(['f'])))).toEqual('afcdebghij'.split(''))
+    expect(slugs(renderingsSmall(tiles(['a', 'b'])))).toEqual('cbadefghij'.split(''))
+    expect(slugs(renderingsSmall(tiles(['c'])))).toEqual('abcdefghij'.split(''))
+  })
+
   it('marks the tiles that touch the left edge of the screen', () => {
     const left = (count: number) => tileEdges(count).flatMap((edge, i) => (edge ? [i] : []))
     expect(left(10)).toEqual([0, 6, 8])
@@ -226,7 +235,7 @@ describe('awards on a project', () => {
         year: 2019,
         name: name('First Prize'),
         body: 'cies',
-        result: 'won' as const,
+        result: 'shortlisted' as const,
         projects: ['p'],
       },
       {
@@ -248,10 +257,10 @@ describe('awards on a project', () => {
     ],
   }
 
-  it('lists the project’s awards newest first, naming the body unless the award already does', () => {
+  it('lists the project’s awards newest first, naming the body unless the award already does, and marks a shortlisting', () => {
     expect(projectAwards(awards, 'p', 'en')).toEqual([
-      { id: 'two', name: 'IES Award', note: '2020' },
-      { id: 'one', name: 'First Prize', note: 'CIES · 2019' },
+      { id: 'two', name: 'IES Award', note: '2020', shortlisted: false },
+      { id: 'one', name: 'First Prize', note: 'CIES · 2019', shortlisted: true },
     ])
     expect(projectAwards(awards, 'q', 'en')).toEqual([])
   })

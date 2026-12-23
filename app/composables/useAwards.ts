@@ -8,13 +8,13 @@ export type AwardProject = Pick<Project, 'slug' | 'title' | 'cover'>
 
 export interface AwardPrize {
   id: string
-  name: Text
-  result: Award['result']
+  name: string
+  shortlisted: boolean
 }
 
 export interface AwardEntry {
   key: string
-  title: Text
+  title: string
   project: { slug: string; image: Image } | undefined
   lines: AwardPrize[]
   bodies: Text[]
@@ -35,7 +35,15 @@ export interface AwardYear {
   entries: AwardEntry[]
 }
 
-const line = ({ id, name, result }: Award): AwardPrize => ({ id, name, result })
+function prizes(award: Award, locale: Locale): AwardPrize[] {
+  const citation = award.citation?.[locale]
+  if (!citation) {
+    return [{ id: award.id, name: award.name[locale], shortlisted: award.result === 'shortlisted' }]
+  }
+  return citation
+    .split('\n')
+    .map((name, n) => ({ id: `${award.id}:${String(n)}`, name, shortlisted: false }))
+}
 
 export function awardYears(
   content: Public<Awards>,
@@ -49,36 +57,25 @@ export function awardYears(
   for (const award of content.awards) {
     const body = bodies.get(award.body)
     if (!body) continue
-    const linked = award.projects.flatMap((slug) => shown.get(slug) ?? [])
-    if (locale === 'en' && (!body.international || linked.length === 0)) continue
+    const project = award.projects.flatMap((slug) => shown.get(slug) ?? [])[0]
+    if (locale === 'en' && (!body.international || !project)) continue
     const entries = years.get(award.year) ?? new Map<string, AwardEntry>()
     years.set(award.year, entries)
-
-    if (linked.length === 0) {
-      entries.set(`award:${award.id}`, {
-        key: award.id,
-        title: body.name,
-        project: undefined,
-        lines: [line(award)],
-        bodies: [],
+    const title = award.displayTitle?.[locale] ?? project?.title[locale] ?? body.name[locale]
+    const key = project ? `${project.slug}|${title}` : `award:${award.id}`
+    const entry = entries.get(key)
+    if (!entry) {
+      entries.set(key, {
+        key,
+        title,
+        project: project && { slug: project.slug, image: award.image ?? project.cover },
+        lines: prizes(award, locale),
+        bodies: project ? [body.name] : [],
       })
       continue
     }
-    for (const project of linked) {
-      const entry = entries.get(project.slug)
-      if (!entry) {
-        entries.set(project.slug, {
-          key: project.slug,
-          title: project.title,
-          project: { slug: project.slug, image: award.image ?? project.cover },
-          lines: [line(award)],
-          bodies: [body.name],
-        })
-        continue
-      }
-      entry.lines.push(line(award))
-      if (!entry.bodies.includes(body.name)) entry.bodies.push(body.name)
-    }
+    entry.lines.push(...prizes(award, locale))
+    if (!entry.bodies.includes(body.name)) entry.bodies.push(body.name)
   }
 
   return [...years]

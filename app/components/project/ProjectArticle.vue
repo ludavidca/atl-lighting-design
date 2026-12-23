@@ -4,7 +4,10 @@ import type { AwardLine, PagerLink } from '~/composables/useProjects'
 import type { Public } from '~/composables/usePublicContent'
 
 const props = defineProps<{
-  project: Pick<Public<Project>, 'slug' | 'title' | 'location' | 'year' | 'images' | 'description'>
+  project: Pick<
+    Public<Project>,
+    'slug' | 'title' | 'location' | 'address' | 'year' | 'images' | 'description'
+  >
   category: Text | undefined
   awards: AwardLine[]
   backTo: string
@@ -51,6 +54,7 @@ const missing = computed(() => chineseToCome(props.project.description, locale.v
         <div>
           <dt class="kicker">{{ t('projects.location') }}</dt>
           <dd>{{ project.location[locale] }}</dd>
+          <dd v-if="project.address">{{ project.address[locale] }}</dd>
         </div>
         <div v-if="project.year">
           <dt class="kicker">{{ t('projects.year') }}</dt>
@@ -65,7 +69,8 @@ const missing = computed(() => chineseToCome(props.project.description, locale.v
             {{ awards.length === 1 ? t('projects.award') : t('projects.awards') }}
           </dt>
           <dd v-for="award in awards" :key="award.id" class="award">
-            {{ award.name }}<small>{{ award.note }}</small>
+            {{ award.shortlisted ? t('awards.shortlisted', { name: award.name }) : award.name
+            }}<small>{{ award.note }}</small>
           </dd>
         </div>
       </template>

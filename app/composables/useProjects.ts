@@ -4,7 +4,7 @@ import type { Public } from './usePublicContent'
 
 export type ProjectSummary = Pick<
   Project,
-  'slug' | 'category' | 'year' | 'title' | 'location' | 'cover'
+  'slug' | 'category' | 'year' | 'title' | 'location' | 'cover' | 'rendering'
 >
 
 export type TileSize = 'big' | 'big-right' | 'small' | 'wide' | 'full'
@@ -40,6 +40,7 @@ export interface AwardLine {
   id: string
   name: string
   note: string
+  shortlisted: boolean
 }
 
 export type Origin = 'projects' | 'awards'
@@ -123,6 +124,23 @@ export function tileSizes(count: number): TileSize[] {
   return [...groups, ...(TAILS[count % GROUP] ?? [])]
 }
 
+export function renderingsSmall<T extends Pick<Project, 'rendering'>>(list: T[]): T[] {
+  const sizes = tileSizes(list.length)
+  const placed = [...list]
+  list.forEach((item) => {
+    const at = placed.indexOf(item)
+    if (!item.rendering || sizes[at] === 'small' || sizes[at] === 'wide') return
+    const swap = sizes.findIndex(
+      (size, i) => size === 'small' && i > at - GROUP && !placed[i]?.rendering,
+    )
+    const other = placed[swap]
+    if (!other) return
+    placed[at] = other
+    placed[swap] = item
+  })
+  return placed
+}
+
 const LEFT_IN_PAIR = [0, 6, 8]
 
 export function tileEdges(count: number): boolean[] {
@@ -179,6 +197,7 @@ export function projectAwards(awards: Public<Awards>, slug: string, locale: Loca
         id: award.id,
         name,
         note: locale === 'en' && body && !name.includes(body) ? `${body} · ${year}` : year,
+        shortlisted: award.result === 'shortlisted',
       }
     })
 }
@@ -192,8 +211,16 @@ export function projectIndex<P extends Pick<Project, 'slug' | 'year' | 'category
   return { ordered, categories: shownCategories(categories ?? [], ordered) }
 }
 
-export function summary({ slug, category, year, title, location, cover }: ProjectSummary) {
-  return { slug, category, year, title, location, cover }
+export function summary({
+  slug,
+  category,
+  year,
+  title,
+  location,
+  cover,
+  rendering,
+}: ProjectSummary) {
+  return { slug, category, year, title, location, cover, rendering }
 }
 
 export function projectPage<P extends ProjectSummary>(
