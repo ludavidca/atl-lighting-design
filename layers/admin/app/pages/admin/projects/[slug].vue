@@ -20,7 +20,7 @@ import { fill, words, type WordKey } from '../../../words'
 
 definePageMeta({ i18n: false, layout: false })
 
-type TextField = 'title' | 'location' | 'description'
+type TextField = 'title' | 'location' | 'address' | 'description'
 type Side = 'en' | 'cn'
 
 const route = useRoute()
@@ -44,6 +44,7 @@ const urls = computed(() =>
 const LABELS: Record<TextField, WordKey> = {
   title: 'fieldName',
   location: 'fieldPlace',
+  address: 'address',
   description: 'fieldDescription',
 }
 const label = (field: TextField): Text => words[LABELS[field]]
@@ -205,6 +206,19 @@ function hideInstead() {
             (side: Side, value: string) => change((item) => setText(item, 'location', side, value))
           "
           @confirm="(side: Side) => change((item) => confirmTranslation(item, `location.${side}`))"
+        />
+        <BilingualField
+          id="address"
+          :label="label('address')"
+          :value="project.address"
+          :lang="frame.lang"
+          :rows="2"
+          :problems="problems('address')"
+          :marked="marked('address')"
+          @update="
+            (side: Side, value: string) => change((item) => setText(item, 'address', side, value))
+          "
+          @confirm="(side: Side) => change((item) => confirmTranslation(item, `address.${side}`))"
         />
         <div class="field">
           <span class="lab">{{ w('year') }}</span>

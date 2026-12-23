@@ -45,6 +45,7 @@ const KEYS = {
 } as const
 
 const POLL_MS = 15_000
+const STATUS_TRIES = 4
 const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
 const SAVE_DELAY_MS = 300
@@ -247,16 +248,21 @@ function undo() {
   removal.value = undefined
 }
 
+let polling = 0
+
 async function pollStatus() {
   const api = services.value
-  while (api && isWaiting(publishing.value)) {
+  const run = ++polling
+  let failures = 0
+  while (api && run === polling && isWaiting(publishing.value)) {
     const { commit } = publishing.value
-    try {
-      const status = await api.publishStatus(commit)
-      publishing.value = { kind: status, commit }
-    } catch {
+    const status = await api.publishStatus(commit).catch(() => undefined)
+    failures = status ? 0 : failures + 1
+    if (run !== polling || !isWaiting(publishing.value) || publishing.value.commit !== commit)
       return
-    }
+    if (status) publishing.value = { kind: status, commit }
+    else if (failures >= STATUS_TRIES)
+      publishing.value = { kind: 'unreachable', message: words.statusUnknown }
     if (isWaiting(publishing.value)) await sleep(POLL_MS)
   }
 }
