@@ -57,12 +57,7 @@
     "designers": "Our Principal Designers",
     "valuesArt": "Art, Technology, Lighting",
     "positions": "Appointments",
-    "ledBy": "Led by",
-    "tiles": {
-      "art": "Art",
-      "technology": "Technology",
-      "lighting": "Lighting"
-    }
+    "ledBy": "Led by"
   },
   "contact": {
     "map": "Open in maps: {address}",

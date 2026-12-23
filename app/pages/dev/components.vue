@@ -36,7 +36,7 @@ const colours = [
   '--ink-3',
   '--hi',
   '--red',
-  '--red-text',
+  '--selection',
 ]
 const sizes = ['--fs-page', '--fs-head', '--fs-name', '--fs-lead', '--fs-body', '--fs-small']
 </script>

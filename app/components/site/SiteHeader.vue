@@ -190,7 +190,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
 }
 
 .nav a.on {
-  color: var(--red-text);
+  color: var(--red);
   font-weight: 500;
 }
 

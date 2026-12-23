@@ -189,7 +189,7 @@ watch(
 }
 
 .links a.on {
-  color: var(--red-text);
+  color: var(--red);
 }
 
 .language {

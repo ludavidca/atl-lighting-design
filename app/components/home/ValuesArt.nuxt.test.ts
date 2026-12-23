@@ -3,22 +3,11 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ValuesArt from './ValuesArt.vue'
 
 describe('ValuesArt', () => {
-  it('holds a tapped tile until Escape or a tap outside the tiles', async () => {
-    const wrapper = await mountSuspended(ValuesArt, { attachTo: document.body })
-    const tile = wrapper.findAll('.tile')[1]
-    const held = () => wrapper.findAll('.tile').map((item) => item.attributes('aria-pressed'))
+  it('is one image for screen readers, with nothing to tab to', async () => {
+    const wrapper = await mountSuspended(ValuesArt)
 
-    await tile?.trigger('click')
-    expect(held()).toEqual(['false', 'true', 'false'])
-
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await nextTick()
-    expect(held()).toEqual(['false', 'false', 'false'])
-
-    await tile?.trigger('click')
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-    await nextTick()
-    expect(held()).toEqual(['false', 'false', 'false'])
-    wrapper.unmount()
+    expect(wrapper.attributes('role')).toBe('img')
+    expect(wrapper.attributes('aria-label')).toBe('Art, Technology, Lighting')
+    expect(wrapper.findAll('button, [tabindex], a')).toHaveLength(0)
   })
 })
