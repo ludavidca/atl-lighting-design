@@ -71,6 +71,7 @@ export interface CnNews {
   title: string
   date: string
   body: Block[]
+  cover?: string
 }
 
 export interface CnHonor {
@@ -137,6 +138,15 @@ export function parseCnCaseList(html: string): Map<number, number> {
   )) {
     found.set(Number(id), Number(category))
   }
+  return found
+}
+
+export function parseCnNewsCovers(html: string): Map<number, string> {
+  const found = new Map<number, string>()
+  for (const [, id, src] of html.matchAll(
+    /about-news-info\.php\?id=(\d+)"[^>]*>\s*<div class="img[^"]*">\s*<div\s+class="bjcover"\s+style="background-image:\s*url\(([^)]+)\)/g,
+  ))
+    found.set(Number(id), src)
   return found
 }
 

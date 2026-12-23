@@ -77,9 +77,13 @@ jobs:
       - run: printf 'GITHUB_REPOSITORY=%s\n' "$GITHUB_REPOSITORY" > functions/.env
       - run: npm run redirects -- --built
       - run: bash scripts/deploy/deploy-functions.sh functions:oldAddress
+      - run: scripts/deploy/public-callables.sh "${{ steps.project.outputs.id }}"
+        continue-on-error: true
       - run: npx firebase deploy --only hosting --non-interactive --message "$GITHUB_SHA"
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c scripts/deploy/smoke.config.ts
         env:
           SMOKE_URL: https://${{ steps.project.outputs.id }}.web.app
       - run: bash scripts/deploy/deploy-functions.sh functions,storage
+      - run: scripts/deploy/public-callables.sh "${{ steps.project.outputs.id }}"
+        continue-on-error: true

@@ -12,8 +12,21 @@
         "en": "We are honoured that ATL Lighting Design, as a participating drafting organisation for this national standard, drew on years of technical expertise and practical experience in LED lighting to take part in the research, discussion and drafting of the revision. In future, ATL Lighting Design will be among the first to respond to the new standard, delivering more outstanding designs in line with healthy, intelligent and low-carbon principles, while actively sharing technical experience and working with industry partners to move China's LED lighting industry into a new stage of higher-quality development.",
         "cn": "很荣幸，作为本次国家标准的参编单位，上海艾特照明凭借多年在 LED 照明领域的技术深耕与实践经验，参与此次标准修订的调研、讨论与起草工作。未来，上海艾特照明将率先响应新标准要求，推出更多符合健康、智能、低碳理念的优秀设计，同时积极分享技术经验，与行业伙伴共同推动我国 LED 照明产业迈向更高质量发展新阶段。"
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "224d31e0ff2f8445",
+        "width": 4096,
+        "height": 3072
+      }
     }
   ],
+  "cover": {
+    "id": "224d31e0ff2f8445",
+    "width": 4096,
+    "height": 3072
+  },
   "hidden": false,
   "machineTranslated": [
     "title.en",

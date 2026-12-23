@@ -1,5 +1,6 @@
 import type { Image, News, Text } from '~~/shared/schema/content'
 import { LANGUAGE_TAGS, type Locale } from '../../shared/schema/locales'
+import { editedSize } from '../../shared/schema/photos'
 import { joinWords } from './useProjects'
 
 type Story = Pick<News, 'slug' | 'date' | 'title' | 'body' | 'cover'>
@@ -36,6 +37,16 @@ export function newsPhotos(item: Story, stand?: Image): Image[] {
     (image, index) => all.findIndex((other) => other.id === image.id) === index,
   )
   return own.length || !stand ? own : [stand]
+}
+
+export function storyFrameWidth(photos: Image[], ratio = 1.5): number {
+  return Math.max(
+    0,
+    ...photos.map((photo) => {
+      const { width, height } = editedSize(photo)
+      return Math.max(width, Math.round(height * ratio))
+    }),
+  )
 }
 
 export function newsSummary(item: Story, stand?: Image): NewsSummary {

@@ -808,5 +808,14 @@
     "fingerprint": "3bbc1c1c2d26e68d",
     "sha256": "6a68950a787c2f7e1b41fb859a92809014c004e2d7d0b33ea0a4c71dd4a7c18d",
     "detail": "8f822fa0a7c0e6d0a3d007e2a5d8a4e124e38cf38cf6be1c9e09d87fc3b3c6fc"
+  },
+  {
+    "url": "http://www.atl-design.com/uploadpic/image/202609/20260918111908_90477.jpg",
+    "source": "cn-site",
+    "width": 791,
+    "height": 492,
+    "fingerprint": "4e4e8f8b07071763",
+    "sha256": "cbc2bbe5c383dc9d489a5e4d6b1b4299f73b6e14b4bf930bd794352b77b4acb9",
+    "detail": "40d338fb38f9c0cf61f640be40ce055f055a049b109d533f11bbcd199d0f2b27"
   }
 ]

@@ -116,7 +116,7 @@
     "placeholder": "ATL"
   },
   "awards": {
-    "shortlisted": "入围：{name}"
+    "shortlisted": "入围{name}"
   },
   "search": {
     "label": "搜索",

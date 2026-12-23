@@ -2,7 +2,7 @@ import type { Awards, Categories, Image, News, Order, Project } from '../../shar
 import type { Locale } from '../../shared/schema/locales'
 import { awardYears } from './useAwards'
 import { newestFirst, newsDate } from './useNews'
-import { orderProjects, projectAwards } from './useProjects'
+import { orderProjects, prizeText, projectAwards } from './useProjects'
 import type { Public } from './usePublicContent'
 
 export interface SearchIndex {
@@ -64,9 +64,6 @@ export function buildIndex(input: {
   const other: Locale = locale === 'en' ? 'cn' : 'en'
   const projects = orderProjects(input.projects, input.order)
   const categoryName = new Map(input.categories.map((item) => [item.id, item.name[locale]]))
-  const results = new Map(input.awards.awards.map((award) => [award.id, award.result]))
-  const prize = (id: string, name: string) =>
-    results.get(id) === 'shortlisted' ? input.shortlisted(name) : name
   const join = (parts: (string | number | undefined)[]) => parts.filter(Boolean).join(' · ')
 
   return {
@@ -84,8 +81,8 @@ export function buildIndex(input: {
       other: project.title[other],
       place: project.location[locale],
       line: join([project.location[locale], project.year, categoryName.get(project.category)]),
-      awards: projectAwards(input.awards, project.slug, locale).map(({ id, name, note }) =>
-        join([prize(id, name), note]),
+      awards: projectAwards(input.awards, project.slug, locale).map((award) =>
+        join([prizeText(award, input.shortlisted), award.note]),
       ),
       text: project.description?.[locale] ?? '',
       cover: project.cover,
@@ -104,8 +101,8 @@ export function buildIndex(input: {
         .map((entry) => ({
           id: entry.key,
           year,
-          name: entry.title[locale],
-          prize: join(entry.lines.map(({ id, name }) => prize(id, name[locale]))),
+          name: entry.title,
+          prize: join(entry.lines.map((line) => prizeText(line, input.shortlisted))),
         })),
     ),
   }
