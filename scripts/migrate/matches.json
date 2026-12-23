@@ -914,7 +914,8 @@
     },
     {
       "slug": "lighting-reveals-the-spirit-of-place-talk",
-      "cn": 59
+      "cn": 59,
+      "focus": { "x": 0, "y": 0.5 }
     },
     {
       "slug": "cies-award-2017-indoor-first-prize",

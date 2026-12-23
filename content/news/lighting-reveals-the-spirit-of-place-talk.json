@@ -32,14 +32,22 @@
       "image": {
         "id": "d25b8a80046a0335",
         "width": 720,
-        "height": 405
+        "height": 405,
+        "focus": {
+          "x": 0,
+          "y": 0.5
+        }
       }
     }
   ],
   "cover": {
     "id": "d25b8a80046a0335",
     "width": 720,
-    "height": 405
+    "height": 405,
+    "focus": {
+      "x": 0,
+      "y": 0.5
+    }
   },
   "hidden": false,
   "machineTranslated": [
