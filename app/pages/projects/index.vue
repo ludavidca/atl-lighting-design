@@ -20,16 +20,20 @@ const list = await useProjectList()
 
 useHead({
   title: () => `${t('nav.projects')} · ${t('site.name')}`,
-  script: [
-    {
-      innerHTML:
-        "if(/[?&]category=/.test(location.search))document.documentElement.classList.add('choosing')",
-    },
-  ],
+  script: import.meta.server
+    ? [
+        {
+          innerHTML: `if(${JSON.stringify(list.value.categories.map((item) => item.id))}.includes(new URLSearchParams(location.search).get('category')))document.documentElement.classList.add('choosing')`,
+        },
+      ]
+    : [],
 })
 
-const hydrated = ref(!nuxtApp.isHydrating)
-onMounted(() => (hydrated.value = true))
+const hydrated = ref(import.meta.client && !nuxtApp.isHydrating)
+onMounted(() => {
+  hydrated.value = true
+  document.documentElement.classList.remove('choosing')
+})
 
 const category = computed(() =>
   hydrated.value ? chosenCategory(route.query.category, list.value.categories) : null,
@@ -128,17 +132,6 @@ async function swapTo(id: string | null, mine: number) {
 <style scoped>
 .projects {
   margin-bottom: calc(-1 * var(--s5));
-}
-
-:global(.choosing) .projects:not(.ready) :is(.grid, .category-filter) {
-  visibility: hidden;
-  animation: show 0s 3s forwards;
-}
-
-@keyframes show {
-  to {
-    visibility: visible;
-  }
 }
 
 .head {

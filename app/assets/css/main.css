@@ -440,3 +440,14 @@ html.vt-close::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+.choosing .projects:not(.ready) :is(.grid, .category-filter) {
+  visibility: hidden;
+  animation: projects-show 0s 3s forwards;
+}
+
+@keyframes projects-show {
+  to {
+    visibility: visible;
+  }
+}

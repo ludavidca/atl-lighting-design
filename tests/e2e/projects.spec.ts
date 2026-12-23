@@ -132,10 +132,30 @@ test.describe('projects', () => {
     await expect(page.locator('.grid')).toBeAttached()
     await expect(tiles(page).first()).toBeHidden()
     await expect(filter(page)).toBeHidden()
+    await expect(page.locator('.site-header')).toBeVisible()
+    await expect(page.locator('.site-footer')).toBeVisible()
     release()
     await expect(tiles(page)).toHaveCount(1)
-    await expect(tiles(page).first()).toBeVisible()
+    await expect(tiles(page).first()).toBeVisible({ timeout: 1000 })
     await expect(filter(page).locator('[aria-current]').first()).toHaveText('Hospitality')
+  })
+
+  test('an unknown category hides nothing, and Back from a project shows the list at once', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    await page.route('**/_nuxt/*.js', (route) => route.abort())
+    await page.goto(`${DEV}/projects?category=no-such-category`)
+    await expect(tiles(page).first()).toBeVisible({ timeout: 1000 })
+    await page.unroute('**/_nuxt/*.js')
+    await page.goto(`${DEV}/projects?category=hospitality`)
+    await expect(tiles(page)).toHaveCount(1)
+    await tiles(page).first().click()
+    await expect(page.locator('h1')).not.toHaveText('Projects')
+    await page.goBack()
+    await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
+    await expect(page.locator('.site-main')).toBeVisible({ timeout: 500 })
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
