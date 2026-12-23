@@ -308,6 +308,25 @@ describe('the editor', () => {
     expect(editor.draft.value).toBeUndefined()
   })
 
+  it('still reports a failed build after a later publish could not be sent', async () => {
+    const build = later<'failed'>()
+    let send = () => Promise.resolve({ outcome: 'published' as const, commit: 'b'.repeat(40) })
+    const editor = await editorWith({
+      publish: () => send(),
+      publishStatus: () => build.promise,
+    })
+    renameLake(editor, 'Lake Office')
+    await editor.publish()
+    send = () => Promise.reject(new Error('down'))
+    renameLake(editor, 'Lake House')
+    await editor.publish()
+    expect(editor.publishing.value.kind).toBe('unreachable')
+    build.release('failed')
+    await vi.waitFor(() => {
+      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+    })
+  })
+
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {
     const first = later<'live'>()
     const commits = ['b'.repeat(40), 'c'.repeat(40)]

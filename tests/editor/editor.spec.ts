@@ -144,11 +144,12 @@ test(
     await expect(frame.locator('img')).toHaveJSProperty('complete', true)
     expect(await inside(frame.locator('img'), frame)).toBe(true)
 
-    await page.getByRole('button', { name: '裁剪', exact: true }).click()
-    await expect(page.locator('.cropper-crop-box')).toBeVisible()
-    await page.getByRole('button', { name: '向右转' }).click()
     const box = page.locator('.cropper-crop-box')
     const photo = page.locator('.cropper-canvas')
+    const crop = page.getByRole('button', { name: '裁剪', exact: true })
+
+    await crop.click()
+    await page.getByRole('button', { name: '向右转' }).click()
     const wholeAndTurned = async () => {
       await expect(async () => {
         const [a, b] = await Promise.all([box.boundingBox(), photo.boundingBox()])
@@ -160,12 +161,43 @@ test(
       expect(await inside(photo, page.locator('.cropstage'))).toBe(true)
     }
     await wholeAndTurned()
-
     await page.getByRole('button', { name: '完成' }).click()
-    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    await crop.click()
     await wholeAndTurned()
   },
 )
+
+test('resizing the window while cropping keeps the crop', { tag: '@webkit' }, async ({ page }) => {
+  await editor('resize@example.com')
+  await signIn(page, 'resize@example.com')
+  await page.getByRole('button', { name: '添加案例' }).first().click()
+  await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
+  await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+  await page.locator('.tile .shot').click()
+  const box = page.locator('.cropper-crop-box')
+  const crop = page.getByRole('button', { name: '裁剪', exact: true })
+  const saved = async () => {
+    await page.getByRole('button', { name: '完成' }).click()
+    await expect(box).toHaveCount(0)
+    return page.evaluate(() => {
+      dispatchEvent(new Event('pagehide'))
+      return (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":\{[^}]*\}/g)
+    })
+  }
+
+  await crop.click()
+  await page.getByRole('button', { name: '3:2' }).click()
+  await page.getByRole('button', { name: '向右转' }).click()
+  const before = await saved()
+  expect(before?.length).toBeGreaterThan(0)
+  await crop.click()
+  await expect(box).toBeVisible()
+  await page.setViewportSize({ width: 1100, height: 600 })
+  await expect(box).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(box).toBeVisible()
+  expect(await saved()).toEqual(before)
+})
 
 test('a refused publish can be dismissed or its changes discarded, and earlier versions still load', async ({
   page,

@@ -43,6 +43,7 @@ const box = ref<Edit>({
 const cropChanged = ref(false)
 const picture = useTemplateRef<HTMLImageElement>('picture')
 let cropper: Cropper | undefined
+let settled = false
 
 function fitTurned() {
   if (!cropper) return
@@ -77,6 +78,7 @@ function start() {
   const { crop, rotate } = box.value
   cropper = new Cropper(img, {
     viewMode: 1,
+    responsive: false,
     aspectRatio: ratio.value || NaN,
     dragMode: 'none',
     autoCropArea: 1,
@@ -94,6 +96,7 @@ function start() {
       }
       if (crop) cropper.setData(toCropper(crop, props.photo, img.naturalWidth))
       shadeOnlyPhoto()
+      settled = true
     },
     cropend() {
       cropChanged.value = true
@@ -104,6 +107,7 @@ function start() {
 function stop() {
   cropper?.destroy()
   cropper = undefined
+  settled = false
 }
 
 function turn(degrees: number) {
@@ -120,7 +124,7 @@ function chooseRatio(value: number) {
 
 function cropped(): Edit {
   const img = picture.value
-  if (!cropper || !img) return box.value
+  if (!cropper || !settled || !img) return box.value
   return fromCropper(cropper.getData(true), props.photo, img.naturalWidth)
 }
 
@@ -171,10 +175,11 @@ watch(mode, async (next) => {
 
 let refit = 0
 function refitLater() {
+  if (!cropper) return
+  box.value = cropped()
   cancelAnimationFrame(refit)
   refit = requestAnimationFrame(() => {
-    if (!cropper) return
-    box.value = cropped()
+    refit = 0
     stop()
     start()
   })

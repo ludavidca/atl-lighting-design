@@ -254,20 +254,32 @@ function undo() {
 }
 
 let polling = 0
+let unsettled: string | undefined
+
+const following = (commit: string) =>
+  isWaiting(publishing.value) ? publishing.value.commit === commit : unsettled === commit
 
 async function pollStatus() {
   const api = services.value
+  const start = publishing.value
+  if (!api || !isWaiting(start)) return
+  const { commit } = start
   const run = ++polling
+  unsettled = commit
   let failures = 0
-  while (api && run === polling && isWaiting(publishing.value)) {
-    const { commit } = publishing.value
+  while (run === polling && following(commit)) {
     const status = await api.publishStatus(commit).catch(() => undefined)
     failures = status ? 0 : failures + 1
-    if (run !== polling || !isWaiting(publishing.value) || publishing.value.commit !== commit)
+    if (run !== polling || !following(commit)) return
+    const shown = isWaiting(publishing.value)
+    if (status === 'live' || status === 'failed') {
+      unsettled = undefined
+      if (shown || status === 'failed') publishing.value = { kind: status, commit }
       return
-    if (status) publishing.value = { kind: status, commit }
-    else if (failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', commit }
-    if (isWaiting(publishing.value)) await sleep(failures >= STATUS_TRIES ? SLOW_POLL_MS : POLL_MS)
+    }
+    if (shown && status) publishing.value = { kind: status, commit }
+    else if (shown && failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', commit }
+    await sleep(failures >= STATUS_TRIES ? SLOW_POLL_MS : POLL_MS)
   }
 }
 
@@ -431,6 +443,7 @@ export function useEditor() {
       removal.value = undefined
       jobs.value = []
       notAdded.value = []
+      unsettled = undefined
       publishing.value = { kind: 'idle' }
       await services.value?.signOut()
     },

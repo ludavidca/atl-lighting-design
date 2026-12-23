@@ -958,7 +958,6 @@
   border-radius: var(--r);
   background: var(--photo-bg);
   cursor: crosshair;
-  border-radius: var(--r);
 }
 .editor .focusbox span {
   position: relative;
