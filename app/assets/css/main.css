@@ -172,13 +172,6 @@ html.direct :is(.site-main, .site-footer) {
   transition: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .js .site.waiting {
-    opacity: 0;
-    animation: lift 0s 3s forwards;
-  }
-}
-
 html.relanging .site,
 html.relanging .site * {
   transition:
