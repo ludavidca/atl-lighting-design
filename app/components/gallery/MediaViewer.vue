@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { inFullScreenEntry, leaveStaleFullScreenEntry } from './fullScreenHistory'
 import { nextTick } from 'vue'
 import type { Image } from '~~/shared/schema/content'
 import { editedSize } from '~~/shared/schema/photos'
+import { keepPlace, keptPlace, takePlace } from '~/composables/places'
+import { isLanguageSwitch, pathWithoutLocale } from '~/composables/useSiteNav'
 
 const props = withDefaults(
   defineProps<{
@@ -20,6 +23,27 @@ const props = withDefaults(
   },
 )
 const index = defineModel<number>('index', { default: 0 })
+const route = useRoute()
+const where = pathWithoutLocale(route.path)
+const firstPhoto = props.photos[0]?.id ?? ''
+if (import.meta.client) {
+  const opensOn = takePlace('opensOn', where)
+  const at = opensOn ? props.photos.findIndex((photo) => photo.id === opensOn) : -1
+  const came = (history.state as { back?: unknown } | null)?.back
+  const before =
+    typeof came === 'string' && isLanguageSwitch(came, route.path)
+      ? keptPlace('photo', firstPhoto)
+      : undefined
+  if (at >= 0) index.value = at
+  else if (before !== undefined && before < props.photos.length) index.value = before
+}
+watch(
+  index,
+  (at) => {
+    keepPlace('photo', firstPhoto, at)
+  },
+  { immediate: true },
+)
 
 const { t } = useI18n()
 const root = useTemplateRef<HTMLElement>('root')
@@ -73,32 +97,62 @@ function onKey(event: KeyboardEvent) {
 }
 
 const full = ref(false)
+const settled = ref(false)
+const CENTRE_AFTER = 40
+watch(index, () => {
+  setTimeout(() => {
+    const row = root.value?.querySelector<HTMLElement>('.thumbs')
+    const current = row?.querySelector<HTMLElement>('.current')
+    if (row && current)
+      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+  }, CENTRE_AFTER)
+})
+
+let entry = false
+function onPop() {
+  if (!entry || !full.value || inFullScreenEntry()) return
+  entry = false
+  closeFull()
+}
+function askClose() {
+  if (entry) {
+    entry = false
+    history.back()
+  }
+  closeFull()
+}
+onMounted(() => {
+  leaveStaleFullScreenEntry()
+  requestAnimationFrame(() => (settled.value = true))
+  window.addEventListener('popstate', onPop)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPop)
+})
 let opener: HTMLElement | null = null
 
 const shotIn = (scope: string) =>
-  root.value?.querySelector<HTMLElement>(`${scope} .shot.current img`) ?? null
+  root.value?.querySelector<HTMLImageElement>(`${scope} .shot.current img`) ?? null
 
-function carry(from: HTMLElement | null, change: () => void, to: () => HTMLElement | null) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!from || still || !('startViewTransition' in document)) {
+function carry(
+  from: HTMLImageElement | null,
+  change: () => void,
+  to: () => HTMLImageElement | null,
+  kind: 'vt-open' | 'vt-close',
+) {
+  if (!canCarry(from)) {
     change()
     return
   }
-  from.style.viewTransitionName = 'viewer-photo'
-  document.documentElement.dataset.carry = ''
-  const transition = document.startViewTransition(async () => {
-    from.style.viewTransitionName = ''
-    change()
-    await nextTick()
-    const target = to()
-    if (target) target.style.viewTransitionName = 'viewer-photo'
-  })
-  const clear = () => {
-    delete document.documentElement.dataset.carry
-    const target = to()
-    if (target) target.style.viewTransitionName = ''
-  }
-  transition.finished.then(clear, clear)
+  carryPhoto(
+    from,
+    async () => {
+      change()
+      await nextTick()
+    },
+    to,
+    kind,
+  )
 }
 
 function openFull(event: MouseEvent) {
@@ -109,22 +163,22 @@ function openFull(event: MouseEvent) {
     shotIn('.frame'),
     () => (full.value = true),
     () => shotIn('.full'),
+    'vt-open',
   )
+  history.pushState({ ...history.state, fullScreen: true }, '')
+  entry = true
 }
 
-const closing = ref(false)
-async function closeFull() {
+function closeFull() {
   const back = opener?.isConnected ? opener : frame.value
-  closing.value = true
-  await nextTick()
   carry(
     shotIn('.full'),
     () => {
       full.value = false
-      closing.value = false
       void nextTick(() => back?.focus({ preventScroll: true }))
     },
     () => shotIn('.frame'),
+    'vt-close',
   )
 }
 </script>
@@ -133,6 +187,7 @@ async function closeFull() {
   <div
     ref="root"
     class="viewer"
+    :data-settled="settled || undefined"
     :data-strip="strip"
     :data-near="thumbs.near.value || undefined"
     :style="{ '--ratio': ratio }"
@@ -227,6 +282,7 @@ async function closeFull() {
       :label="label"
       :loaded="strip === 'row' || thumbs.wanted.value"
       sizes="88px"
+      :brighten="false"
       @pick="index = $event"
       @want="thumbs.want"
     />
@@ -237,8 +293,7 @@ async function closeFull() {
       :photos="photos"
       :shots="shots"
       :label="label"
-      :closing="closing"
-      @close="closeFull"
+      @close="askClose"
     />
   </div>
 </template>
@@ -388,6 +443,12 @@ async function closeFull() {
   display: none;
 }
 
+@media (hover: hover) {
+  .viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
+    opacity: 0.8;
+  }
+}
+
 .viewer[data-strip='row'] .thumbs :deep(button) {
   flex: none;
   width: 88px;
@@ -396,7 +457,7 @@ async function closeFull() {
   opacity: 0.4;
 }
 
-.viewer[data-strip='row'] .thumbs :deep(button:hover) {
+.viewer[data-strip='row'] .thumbs :deep(button:hover:not(.current, :focus-visible)) {
   opacity: 0.8;
 }
 
@@ -502,23 +563,11 @@ async function closeFull() {
 </style>
 
 <style>
-::view-transition-group(viewer-photo) {
-  animation-duration: var(--travel);
-  animation-timing-function: var(--out);
-}
-
-:root[data-carry]::view-transition-new(root) {
-  animation-duration: var(--travel);
-}
-
-:root[data-carry] .site > .site-header {
-  view-transition-name: none;
-}
-
-::view-transition-old(viewer-photo),
-::view-transition-new(viewer-photo) {
-  height: 100%;
-  object-fit: contain;
+@starting-style {
+  .viewer[data-settled] .frame .shot.current,
+  .full[data-settled] .shot.current {
+    opacity: 0;
+  }
 }
 
 :root:has(dialog.full[open]) {

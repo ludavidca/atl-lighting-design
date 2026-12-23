@@ -5,7 +5,6 @@ const props = defineProps<{
   photos: Image[]
   shots: { n: number; photo: Image }[]
   label: (n: number) => string
-  closing?: boolean
 }>()
 const index = defineModel<number>('index', { required: true })
 const emit = defineEmits<{ close: [] }>()
@@ -84,6 +83,12 @@ async function toggleSideways() {
   }
   sideways.value = sidewaysAfterToggle(sideways.value, locked)
   busy = false
+  await nextTick()
+  if (!motionOff())
+    dialog.value?.querySelector('.shot.current img')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 320,
+      easing: 'cubic-bezier(.4,0,.2,1)',
+    })
 }
 
 function onKey(event: KeyboardEvent) {
@@ -93,7 +98,10 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
+const settled = ref(false)
+
 onMounted(() => {
+  requestAnimationFrame(() => (settled.value = true))
   measure()
   dialog.value?.showModal()
   closeButton.value?.focus()
@@ -112,10 +120,10 @@ onBeforeUnmount(() => {
     ref="dialog"
     class="full"
     :aria-label="label(index)"
+    :data-settled="settled || undefined"
     :data-turn="sideways === 'turned' || undefined"
     :data-wide="view.wide || undefined"
     :data-near="thumbs.near.value || undefined"
-    :data-closing="closing || undefined"
     @cancel.prevent="emit('close')"
     @keydown="onKey"
     @touchstart.passive="swipe.onTouchStart"
@@ -218,6 +226,7 @@ onBeforeUnmount(() => {
 
 .stage {
   position: relative;
+  isolation: isolate;
   grid-column: 2;
   grid-row: 2;
   width: 100%;
@@ -233,11 +242,16 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
+.stage:has(.shot:not(.current)) .shot {
+  mix-blend-mode: plus-lighter;
+}
+
 button {
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink);
+  transition: color 200ms var(--soft);
 }
 
 .close {
@@ -248,10 +262,6 @@ button {
   font-size: 30px;
   font-weight: 300;
   line-height: 1;
-}
-
-.full[data-closing] :is(.close, .arrow, .count, .turn, .thumbs) {
-  visibility: hidden;
 }
 
 .arrow {
@@ -335,7 +345,7 @@ button {
 }
 
 @media (hover: hover) {
-  button:hover,
+  .close:hover,
   .turn:hover {
     color: var(--hi);
   }

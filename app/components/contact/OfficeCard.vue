@@ -85,7 +85,6 @@ h2 {
   margin: -12px 0 -12px -4px;
   color: var(--ink-2);
   vertical-align: middle;
-  transition: color 200ms var(--soft);
 }
 
 .pin:hover,

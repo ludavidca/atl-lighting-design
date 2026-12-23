@@ -20,17 +20,41 @@ export function nextHeaderState(state: HeaderState, y: number): HeaderState {
   return { y, run, visibility, shade: y >= TOP ? 'over' : 'clear' }
 }
 
+export function settledHeader(y: number): HeaderState {
+  return { y, run: 0, visibility: 'shown', shade: y >= TOP ? 'over' : 'clear' }
+}
+
+export function headerAfterScroll(state: HeaderState, y: number, pageMade: boolean): HeaderState {
+  return pageMade ? settledHeader(y) : nextHeaderState(state, y)
+}
+
+const SETTLE = 100
+
 export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
-    state.value = nextHeaderState(state.value, window.scrollY)
+    const pageMade = document.documentElement.matches('.leaving, .vt-page')
+    state.value = headerAfterScroll(state.value, window.scrollY, pageMade)
   }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stopSettle = useNuxtApp().hook('page:finish', () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => (state.value = settledHeader(window.scrollY)), SETTLE)
+  })
+  const ownScroll = () => {
+    clearTimeout(timer)
+  }
+  const INPUTS = ['wheel', 'touchmove', 'keydown'] as const
   onMounted(() => {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+    for (const input of INPUTS) window.addEventListener(input, ownScroll, { passive: true })
   })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll)
+    for (const input of INPUTS) window.removeEventListener(input, ownScroll)
+    stopSettle()
+    clearTimeout(timer)
   })
   return state
 }

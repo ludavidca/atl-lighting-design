@@ -7,8 +7,6 @@ const router = useRouter()
 const localePath = useLocalePath()
 const nuxtApp = useNuxtApp()
 const data = await useProject(String(route.params.slug))
-const carried = useCarriedPhoto()
-if (carried.value.slug !== route.params.slug) carried.value = { slug: null, top: 0 }
 
 const page = data.value
 if (!page) throw createError({ status: 404, fatal: true })

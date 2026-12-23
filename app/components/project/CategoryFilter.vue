@@ -9,7 +9,7 @@ const current = computed(() => props.items.find((item) => item.current) ?? props
 
 function pick(item: FilterItem) {
   if (item.current) open.value = false
-  else emit('choose', item.id)
+  emit('choose', item.id)
 }
 
 watch(
@@ -45,6 +45,14 @@ watch(
         <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
       </svg>
     </button>
+    <button
+      v-if="open"
+      class="shade"
+      type="button"
+      tabindex="-1"
+      aria-hidden="true"
+      @click="open = false"
+    />
     <ul v-show="open" id="category-sheet" class="sheet">
       <li v-for="item in items" :key="item.id ?? ''">
         <a
@@ -117,7 +125,23 @@ a.on:hover {
   }
 
   .toggle svg {
-    transition: transform var(--quick) var(--soft);
+    transition: transform 0.25s ease;
+  }
+
+  .sheet {
+    animation: drop 240ms var(--out);
+  }
+
+  .shade {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 3;
+    background: var(--bg);
+    cursor: default;
+    animation: fade-in 220ms ease;
   }
 
   .toggle svg.up {
@@ -131,7 +155,6 @@ a.on:hover {
     left: 0;
     z-index: 4;
     display: block;
-    min-height: 100vh;
     padding: 0 var(--pad);
     background: var(--bg);
   }
@@ -154,6 +177,13 @@ a.on:hover {
   .sheet a.on {
     color: var(--red);
     font-weight: 500;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 </style>

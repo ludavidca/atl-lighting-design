@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import './project-transitions.css'
 import type { Project, Text } from '~~/shared/schema/content'
 import type { AwardLine, PagerLink } from '~/composables/useProjects'
 import type { Public } from '~/composables/usePublicContent'
@@ -120,10 +119,6 @@ h1 {
   line-height: 1.15;
   text-wrap: pretty;
   overflow-wrap: anywhere;
-}
-
-.viewer :deep(.frame) {
-  view-transition-name: project-photo;
 }
 
 .award {

@@ -9,7 +9,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
 
 <template>
   <section :id="`y${year}`" class="award-year">
-    <h2 class="year" data-reveal="self">{{ year }}</h2>
+    <h2 class="year">{{ year }}</h2>
     <div class="entries">
       <component
         :is="item.to ? NuxtLink : 'div'"
@@ -29,7 +29,7 @@ const SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 50vw, 
             >{{ item.bodies }}</span
           >
         </span>
-        <span v-if="item.image" class="photo" data-reveal-photo>
+        <span v-if="item.image" class="photo" data-reveal-photo data-lift="photo">
           <AppImage :image="item.image" alt="" :sizes="SIZES" :priority="item.priority" fill />
         </span>
       </component>
@@ -184,10 +184,15 @@ a.entry:is(:hover, :focus-visible) .name {
     padding: var(--s3) var(--pad) 12px;
     background: var(--bg);
     color: var(--ink);
+    transition: top var(--change) var(--soft);
   }
 
-  :root[data-header='shown'] .year {
+  :root[data-header='shown'][data-header-shade='over'] .year {
     top: 56px;
+  }
+
+  :root:is(.leaving, .vt-page) .year {
+    transition: none;
   }
 
   .year::after {

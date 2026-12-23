@@ -9,11 +9,20 @@ const props = defineProps<{
   switchPath: string
   targetLang: string
 }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [stay: boolean] }>()
 const CROSS = '×'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const state = ref<'closed' | 'open' | 'closing'>('closed')
+
+let away: 'no' | 'pointer' | 'keyboard' = 'no'
+
+function leave(event: MouseEvent) {
+  const link = event.currentTarget
+  if (link instanceof HTMLAnchorElement && link.pathname !== location.pathname)
+    away = event.detail ? 'pointer' : 'keyboard'
+  close()
+}
 
 function close() {
   if (state.value !== 'open') return
@@ -31,17 +40,18 @@ function onAnimationEnd(event: AnimationEvent) {
 function finish() {
   state.value = 'closed'
   dialog.value?.close()
-  emit('close')
-}
-
-function leaveFor(to: string) {
-  if (to === props.path) finish()
+  if (away === 'pointer' && document.activeElement instanceof HTMLElement)
+    document.activeElement.blur()
+  if (away === 'keyboard')
+    document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+  emit('close', away === 'no')
+  away = 'no'
 }
 
 watch(
   () => props.path,
   () => {
-    if (state.value !== 'closed') finish()
+    if (state.value === 'open') finish()
   },
 )
 
@@ -63,15 +73,11 @@ watch(
     :class="state"
     :aria-label="$t('nav.menu')"
     @cancel.prevent="close"
+    @close="state !== 'closed' && finish()"
     @animationend="onAnimationEnd"
   >
     <div class="row">
-      <NuxtLink
-        class="logo"
-        :to="homePath"
-        :aria-label="$t('nav.home')"
-        @click="leaveFor(homePath)"
-      >
+      <NuxtLink class="logo" :to="homePath" :aria-label="$t('nav.home')" @click="leave">
         <img src="~/assets/images/logo.png" alt="" width="176" height="24" />
       </NuxtLink>
       <button type="button" class="close" :aria-label="$t('nav.closeMenu')" @click="close">
@@ -86,12 +92,12 @@ watch(
         :class="{ on: item.current }"
         :aria-current="item.current ? 'page' : undefined"
         :autofocus="i === 0"
-        @click="leaveFor(item.path)"
+        @click="leave"
       >
         {{ $t(`nav.${item.section}`) }}
       </NuxtLink>
     </nav>
-    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" />
+    <LanguageSwitch class="language" :to="switchPath" :target-lang="targetLang" @click="leave" />
   </dialog>
 </template>
 
@@ -131,7 +137,7 @@ watch(
 }
 
 .site-menu.closing {
-  animation: fade-out var(--quick) var(--soft) both;
+  animation: fade-out var(--quick) linear both;
 }
 
 .row {
@@ -159,6 +165,7 @@ watch(
   width: 44px;
   height: 44px;
   margin-right: -13px;
+  transition: color 200ms var(--soft);
   font-size: 30px;
   font-weight: 300;
   line-height: 1;

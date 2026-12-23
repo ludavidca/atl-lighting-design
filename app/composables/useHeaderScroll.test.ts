@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { HEADER_START, nextHeaderState, type HeaderState } from './useHeaderScroll'
+import {
+  HEADER_START,
+  headerAfterScroll,
+  nextHeaderState,
+  settledHeader,
+  type HeaderState,
+} from './useHeaderScroll'
 
 const at = (y: number): HeaderState => ({ ...HEADER_START, y })
 
@@ -45,5 +51,17 @@ describe('header on scroll', () => {
     expect(scrollThrough([79]).shade).toBe('clear')
     expect(scrollThrough([80]).shade).toBe('over')
     expect(scrollThrough([80, 10]).shade).toBe('clear')
+  })
+
+  it('shows again after a page change, wherever the new page lands', () => {
+    const settled = settledHeader(900)
+    expect(settled).toMatchObject({ visibility: 'shown', shade: 'over' })
+    expect(scrollThrough([920], settled).visibility).toBe('shown')
+  })
+
+  it('stays shown through a scroll the page change made', () => {
+    const gone = scrollThrough([400, 500, 600])
+    expect(headerAfterScroll(gone, 1200, true).visibility).toBe('shown')
+    expect(headerAfterScroll(gone, 1200, false).visibility).toBe('gone')
   })
 })

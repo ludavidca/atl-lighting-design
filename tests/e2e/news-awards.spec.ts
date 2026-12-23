@@ -1,6 +1,15 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { box } from './support/layout'
+import {
+  OUT,
+  SOFT,
+  motions,
+  recordMotion,
+  settled,
+  watchMotionFromLoad,
+  type Motion,
+} from './support/motion'
 import { DEV } from './support/servers'
 
 const folder = 'tests/fixtures/content/news'
@@ -97,20 +106,154 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('before scripts run, the Awards title, each year and its entries start in low light', async ({
+test('before scripts run, Awards units start at .2 and photos at .22; the years stay lit', async ({
   page,
 }) => {
   await page.route('**/_nuxt/*.js', (route) => route.abort())
   for (const prefix of ['', '/cn']) {
     await page.goto(`${DEV}${prefix}/awards`)
-    const opacities = await page.evaluate(() =>
-      ['h1', '.award-year .year', '.award-year .entry > .words'].map((selector) =>
-        Number(getComputedStyle(document.querySelector(selector) ?? document.body).opacity),
+    const light = await page.evaluate(() =>
+      ['h1', '.award-year .year', '.award-year .entry > .words', '.award-year .entry > .photo'].map(
+        (selector) =>
+          Number(getComputedStyle(document.querySelector(selector) ?? document.body).opacity),
       ),
     )
-    for (const opacity of opacities) expect(opacity, prefix).toBeLessThan(0.5)
+    expect(light, prefix).toEqual([0.2, 1, 0.2, 0.22])
   }
 })
+
+const timing = ({ target, duration, delay, easing }: Motion) => ({
+  target,
+  duration,
+  delay,
+  easing,
+})
+const byText = (a: object, b: object) => JSON.stringify(a).localeCompare(JSON.stringify(b))
+
+const firstScreenArrival = (page: Page) =>
+  page.evaluate(
+    ([out, soft]) =>
+      [...document.querySelectorAll<HTMLElement>('[data-reveal]')]
+        .filter((unit) => {
+          const r = unit.getBoundingClientRect()
+          return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+        })
+        .flatMap((unit, i) => {
+          const delay = Math.min(i, 3) * 80 + 80
+          const parts = unit.dataset.reveal === 'self' ? [unit] : [...unit.children]
+          return parts.map((part) => {
+            const classes = [...part.classList].map((c) => `.${c}`).join('')
+            const target = `${part.tagName.toLowerCase()}${classes}`
+            if (part.matches('img, [data-reveal-photo]')) {
+              return { target, duration: 960, delay, easing: soft }
+            }
+            return { target, duration: 640, delay: part === unit ? delay : delay + 80, easing: out }
+          })
+        }),
+    [OUT, SOFT],
+  )
+
+async function arrive(page: Page, path: string) {
+  await page.goto(DEV + path)
+  await expect(page.locator('[data-revealed]')).toHaveCount(1)
+  await settled(page)
+  return motions(page)
+}
+
+test(
+  'News and Awards: the first screen arrives in steps on entry, and nothing moves on scrolling down',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await watchMotionFromLoad(page)
+    for (const path of ['/news', '/awards']) {
+      const arrival = (await arrive(page, path)).filter(
+        (m) => m.property === 'opacity' && m.target !== 'div.site',
+      )
+      expect(arrival.map(timing).toSorted(byText), path).toEqual(
+        (await firstScreenArrival(page)).toSorted(byText),
+      )
+      const starts = arrival.map((m) => m.start)
+      expect(Math.max(...starts) - Math.min(...starts), path).toBeLessThanOrEqual(40)
+      const scrolled = await recordMotion(page, async () => {
+        await page.evaluate(() => {
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+        })
+        await page.waitForFunction(
+          () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+        )
+      })
+      expect(
+        scrolled.filter(
+          (m) =>
+            !m.target.startsWith('header.site-header') &&
+            !(m.target.startsWith('h2.year') && m.property === 'top'),
+        ),
+        path,
+      ).toEqual([])
+    }
+  },
+)
+
+const photoMotion = (list: Motion[]) =>
+  list
+    .filter((m) => m.target === 'img')
+    .map(({ property, to, duration, delay, easing }) => ({ property, to, duration, delay, easing }))
+    .toSorted((a, b) => a.property.localeCompare(b.property))
+
+test('hovering a News or Awards photo lifts it softly, framed on News, and it settles back', async ({
+  page,
+}) => {
+  const soft = { duration: 1400, delay: 0, easing: SOFT }
+  await watchMotionFromLoad(page)
+  for (const [path, lift, framed] of [
+    ['/news', 'framed', true],
+    ['/awards', 'photo', false],
+  ] as const) {
+    await arrive(page, path)
+    const holder = page.locator(`[data-lift="${lift}"]`).first()
+    const photo = holder.locator('img')
+    const lifted = await recordMotion(page, async () => {
+      await holder.hover()
+      await expect(photo).toHaveCSS('transform', 'matrix(1.03, 0, 0, 1.03, 0, 0)')
+    })
+    expect(photoMotion(lifted), path).toEqual([
+      ...(framed ? [{ property: 'clip-path', to: 'inset(1.456%)', ...soft }] : []),
+      { property: 'filter', to: 'brightness(1.08)', ...soft },
+      { property: 'transform', to: 'scale(1.03)', ...soft },
+    ])
+    const fell = await recordMotion(page, async () => {
+      await page.mouse.move(0, 0)
+      await expect(photo).toHaveCSS('transform', 'none')
+    })
+    expect(photoMotion(fell), path).toEqual([
+      ...(framed ? [{ property: 'clip-path', to: 'inset(0px)', ...soft }] : []),
+      { property: 'filter', to: 'none', ...soft },
+      { property: 'transform', to: 'none', ...soft },
+    ])
+  }
+})
+
+test(
+  'with reduced motion News and Awards arrive and answer hover without moving',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await watchMotionFromLoad(page)
+    for (const path of ['/news', '/awards']) {
+      expect(await arrive(page, path), path).toEqual([])
+      if ((page.viewportSize()?.width ?? 0) <= 760) continue
+      const holder = page.locator('[data-lift]').first()
+      const photo = holder.locator('img')
+      const hovered = await recordMotion(page, async () => {
+        await holder.hover()
+        await expect(photo).toHaveCSS('filter', 'brightness(1.08)')
+      })
+      expect(hovered, path).toEqual([])
+      await expect(photo).toHaveCSS('transform', 'none')
+      await page.mouse.move(0, 0)
+    }
+  },
+)
 
 test.describe('layout', () => {
   for (const width of [390, 768, 1440]) {

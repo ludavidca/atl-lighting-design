@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { findEditorFields } from '../../scripts/lib/output-checks'
-import { recordTransition } from './support/transitions'
+import { OUT, SOFT, find, recordMotion, settled, type Motion } from './support/motion'
 import { DEV } from './support/servers'
 
 const VISIBLE = [
@@ -27,6 +27,37 @@ async function chooseCategory(page: Page, name: string) {
     await filter(page).locator('.row').getByRole('link', { name, exact: true }).click()
   }
 }
+
+async function chooseOpenCategory(page: Page, name: string) {
+  await filter(page)
+    .locator(isPhone(page) ? '.sheet' : '.row')
+    .getByRole('link', { name, exact: true })
+    .click()
+}
+
+const placesOnScreen = (page: Page) =>
+  tiles(page).evaluateAll((links) =>
+    links
+      .map((link) => ({ link, box: link.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0 && box.bottom > 0 && box.top < window.innerHeight)
+      .map(({ link, box }) =>
+        [link.querySelector('img')?.getAttribute('src'), box.left, box.top, box.width, box.height]
+          .map((v) => (typeof v === 'number' ? Math.round(v) : v))
+          .join(' '),
+      ),
+  )
+
+const photoOf = (place: string) => place.split(' ')[0]
+const timing = ({ duration, delay, easing }: Motion) => ({ duration, delay, easing })
+const fadeOut = { duration: 120, delay: 0, easing: 'linear' }
+const fadeIn = { duration: 160, delay: 160, easing: 'linear' }
+const sheetDrops = (list: Motion[]) =>
+  list.filter((m) => m.target.includes('.sheet') && m.property.startsWith('drop'))
+const photoMotion = (list: Motion[]) =>
+  list
+    .filter((m) => m.target === 'img')
+    .map((m) => ({ property: m.property, to: m.to, ...timing(m) }))
+    .toSorted((a, b) => a.property.localeCompare(b.property))
 
 async function switchLanguage(page: Page) {
   if (isPhone(page)) {
@@ -107,6 +138,7 @@ test.describe('projects', () => {
   })
 
   test('T008-4 Back from a project returns to the same category and place', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: page.viewportSize()?.width ?? 1440, height: 420 })
     await page.goto(`${DEV}/projects`)
     await page.waitForLoadState('networkidle')
@@ -187,23 +219,184 @@ test.describe('projects', () => {
   })
 
   test(
-    'the category switch dissolves without a flash',
+    'a category shows as chosen at once, and the last click wins while its photos load',
     { tag: '@phone' },
-    async ({ page }, testInfo) => {
+    async ({ page }) => {
+      const held: Promise<void>[] = []
+      let release = () => {}
+      const hold = async () => {
+        await page.unroute('**/photos/**')
+        held.length = 0
+        const gate = new Promise<void>((resolve) => {
+          release = resolve
+        })
+        await page.route('**/photos/**', (route) => {
+          held.push(gate.then(() => route.continue()))
+        })
+      }
+      const landed = async () => {
+        release()
+        await Promise.all(held)
+        await page.waitForLoadState('networkidle')
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete))
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        )
+        await settled(page)
+      }
+
       await page.goto(`${DEV}/projects`)
       await page.waitForLoadState('networkidle')
-      if (isPhone(page)) await filter(page).locator('.toggle').click()
-      const link = filter(page)
-        .locator(isPhone(page) ? '.sheet' : '.row')
-        .getByRole('link', { name: 'Hospitality', exact: true })
-      const problems = await recordTransition(
-        page,
-        () => link.click(),
-        { expectedMs: 320, still: { header: '.site > .site-header .logo' } },
-        testInfo,
+      const all = await tiles(page).count()
+      await hold()
+      await chooseCategory(page, 'Hospitality')
+      const chosen = isPhone(page)
+        ? filter(page).locator('.toggle')
+        : filter(page).locator('.row [aria-current]')
+      await expect(chosen).toHaveText('Hospitality')
+      await expect(tiles(page)).toHaveCount(all)
+      await chooseCategory(page, 'All')
+      await landed()
+      await expect(page).toHaveURL(/\/projects$/)
+      await expect(tiles(page)).toHaveCount(all)
+
+      await hold()
+      await chooseCategory(page, 'Hospitality')
+      await page
+        .locator('.site > .site-header a[href$="/news"]')
+        .first()
+        .evaluate((a: HTMLAnchorElement) => {
+          a.click()
+        })
+      await landed()
+      await expect(page).toHaveURL(/\/news$/)
+    },
+  )
+
+  test(
+    'choosing a category dissolves a still of the old grid over the new one, fading only the labels of tiles that moved',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.goto(`${DEV}/projects`)
+      await page.waitForLoadState('networkidle')
+      if (isPhone(page)) {
+        const opened = await recordMotion(page, () => filter(page).locator('.toggle').click())
+        expect(sheetDrops(opened).map(timing)).toEqual([{ duration: 240, delay: 0, easing: OUT }])
+      }
+      const before = await placesOnScreen(page)
+      const stillTiles = page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            new MutationObserver((_, observer) => {
+              const count = document.querySelectorAll('[data-grid-still] > .grid > *').length
+              if (!count) return
+              observer.disconnect()
+              resolve(count)
+            }).observe(document.body, { childList: true, subtree: true })
+          }),
       )
-      await expect(tiles(page)).toHaveCount(1)
-      expect(problems).toEqual([])
+      const list = await recordMotion(page, async () => {
+        await chooseOpenCategory(page, 'City & Landscape')
+        expect(await stillTiles).toBe(8)
+        await expect(tiles(page)).toHaveCount(5)
+        await expect(page.locator('[data-grid-still]')).toHaveCount(0)
+      })
+      const after = await placesOnScreen(page)
+      const stayed = new Set(before.filter((place) => after.includes(place)).map(photoOf))
+      const still = list.filter((m) => m.target === 'div' && m.property === 'opacity')
+      const labels = find(list, 'span.label', 'opacity')
+      expect(still.map(timing)).toEqual([{ duration: 320, delay: 0, easing: SOFT }])
+      expect(labels.filter((m) => m.delay === 0).map(timing)).toEqual(
+        before.filter((place) => !stayed.has(photoOf(place))).map(() => fadeOut),
+      )
+      expect(labels.filter((m) => m.delay > 0).map(timing)).toEqual(
+        after.filter((place) => !before.includes(place)).map(() => fadeIn),
+      )
+      for (const label of labels) {
+        expect(Math.abs(label.start - (still[0]?.start ?? 0))).toBeLessThanOrEqual(40)
+      }
+      expect(find(list, /./, 'opacity')).toHaveLength(still.length + labels.length)
+      expect(list.filter((m) => m.target.startsWith('img'))).toEqual([])
+    },
+  )
+
+  test('hovering a tile slowly lifts its photo after a pause, and it settles back faster', async ({
+    page,
+  }) => {
+    await page.goto(`${DEV}/projects`)
+    await page.waitForLoadState('networkidle')
+    const photo = tiles(page).first().locator('img')
+    const lift = await recordMotion(page, async () => {
+      await tiles(page).first().hover()
+      await expect(photo).toHaveCSS('transform', 'matrix(1.04, 0, 0, 1.04, 0, 0)')
+    })
+    const slow = { duration: 2400, delay: 150, easing: 'cubic-bezier(0.33,0,0.2,1)' }
+    expect(photoMotion(lift)).toEqual([
+      { property: 'filter', to: 'brightness(1.08)', ...slow },
+      { property: 'transform', to: 'scale(1.04)', ...slow },
+    ])
+    const fall = await recordMotion(page, async () => {
+      await page.mouse.move(0, 0)
+      await expect(photo).toHaveCSS('transform', 'none')
+    })
+    const back = { duration: 1400, delay: 0, easing: SOFT }
+    expect(photoMotion(fall)).toEqual([
+      { property: 'filter', to: 'none', ...back },
+      { property: 'transform', to: 'none', ...back },
+    ])
+  })
+
+  test(
+    'on a phone the category list drops over a still shade, and a tap on the shade closes it',
+    { tag: '@phone' },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'phone only')
+      await page.goto(`${DEV}/projects`)
+      await page.waitForLoadState('networkidle')
+      const opened = await recordMotion(page, async () => {
+        await filter(page).locator('.toggle').click()
+        await expect(filter(page).locator('.sheet')).toBeVisible()
+      })
+      expect(
+        opened.map((m) => [
+          m.target.split('.')[0],
+          m.property.replace(/-[0-9a-f]{8}$/, ''),
+          m.duration,
+          m.delay,
+          m.easing,
+        ]),
+      ).toEqual(
+        expect.arrayContaining([
+          ['button', 'fade-in', 220, 0, 'ease'],
+          ['ul#category-sheet', 'drop', 240, 0, OUT],
+        ]),
+      )
+      await page.mouse.click(20, (page.viewportSize()?.height ?? 800) - 20)
+      await expect(filter(page).locator('.sheet')).toBeHidden()
+    },
+  )
+
+  test(
+    'with reduced motion the category switch and tile hover do not move',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(`${DEV}/projects`)
+      await page.waitForLoadState('networkidle')
+      const switched = await recordMotion(page, async () => {
+        await chooseCategory(page, 'Hospitality')
+        await expect(tiles(page)).toHaveCount(1)
+      })
+      expect(switched).toEqual([])
+      if (isPhone(page)) return
+      const photo = tiles(page).first().locator('img')
+      const hovered = await recordMotion(page, async () => {
+        await tiles(page).first().hover()
+        await expect(photo).toHaveCSS('filter', 'brightness(1.08)')
+      })
+      expect(hovered).toEqual([])
+      await expect(photo).toHaveCSS('transform', 'none')
     },
   )
 })

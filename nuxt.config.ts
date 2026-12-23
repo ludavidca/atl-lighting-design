@@ -16,6 +16,7 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
   alias: { '#content': resolve(process.env.ATL_CONTENT ?? 'content') },
   css: ['~/assets/css/main.css'],
+  experimental: { navigationRepaint: false },
   app: {
     head: {
       link: [
@@ -28,7 +29,6 @@ export default defineNuxtConfig({
       script: [{ innerHTML: "document.documentElement.classList.add('js')" }],
     },
   },
-  experimental: { viewTransition: true },
   compatibilityDate: '2025-07-15',
   nitro: {
     prerender: { failOnError: true },
@@ -49,5 +49,6 @@ export default defineNuxtConfig({
       file: `${code}.json`,
     })),
     detectBrowserLanguage: false,
+    skipSettingLocaleOnNavigate: true,
   },
 })

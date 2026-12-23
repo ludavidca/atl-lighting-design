@@ -32,14 +32,16 @@ a {
   text-decoration: underline 1px transparent;
   text-underline-offset: 6px;
   transition:
-    color 320ms var(--soft),
-    text-decoration-color 320ms var(--soft);
+    color 200ms var(--soft),
+    text-decoration-color 200ms var(--soft);
 }
 
-a:hover,
-a:focus-visible {
+a:is(:hover, :focus-visible) {
   color: var(--hi);
   text-decoration-color: currentcolor;
+}
+
+a:hover {
   transition-duration: var(--quick);
 }
 </style>
