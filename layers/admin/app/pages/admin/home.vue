@@ -77,6 +77,15 @@ function addValue() {
   change((page) => ({ ...page, values: [...page.values, { title: blank(), body: blank() }] }))
   void focusNewest('h-values')
 }
+const typing = ref<Partial<Record<Side, string>>>({})
+function typeBio(side: Side, value: string) {
+  typing.value = { ...typing.value, [side]: value }
+  change((page) => setBio(page, side, value))
+}
+function settleBio(side: Side) {
+  const { [side]: _done, ...rest } = typing.value
+  typing.value = rest
+}
 function addPosition() {
   change((page) => setPositions(page, (list) => [...list, { organisation: '', title: '' }]))
   void focusNewest('h-positions')
@@ -109,6 +118,7 @@ function addFigure() {
           { id: 'h-company', label: w('company') },
           { id: 'h-values', label: w('values') },
           { id: 'h-designer', label: w('designerShort') },
+          { id: 'h-positions', label: w('positionsShort') },
           { id: 'h-figures', label: w('figures') },
         ]"
       />
@@ -312,11 +322,12 @@ function addFigure() {
         <BilingualField
           id="designer-bio"
           :label="words.biography"
-          :value="bioText(home)"
+          :value="{ ...bioText(home), ...typing }"
           :lang="frame.lang"
           :rows="8"
           :problems="sides('designer.bio')"
-          @update="(side: Side, value: string) => change((page) => setBio(page, side, value))"
+          @update="typeBio"
+          @settle="settleBio"
         />
         <SinglePhoto
           :label="w('photo')"

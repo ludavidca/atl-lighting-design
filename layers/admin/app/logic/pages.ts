@@ -54,8 +54,7 @@ export const bioText = (home: Home): Text => ({
 })
 
 export function setBio(home: Home, side: Side, value: string): Home {
-  const lines = value.split('\n')
-  const kept = lines.filter((line, at) => line.trim() || at === lines.length - 1)
+  const kept = value.split('\n').filter((line) => line.trim())
   const bio = { ...home.designer.bio, [side]: kept }
   return { ...home, designer: { ...home.designer, bio } }
 }
