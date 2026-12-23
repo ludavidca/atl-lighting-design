@@ -163,6 +163,7 @@ test('Our Company arrives scene by scene as it is met from above, and climbing b
 }) => {
   await page.goto('/')
   await expect(page.locator('.slideshow')).not.toHaveClass(/arriving/)
+  await page.locator('.slideshow .pause').press('Enter')
   await calm(page)
   await watchMotion(page)
   const down = await scrollThrough(page, 'down')
