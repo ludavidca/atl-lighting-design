@@ -1,6 +1,6 @@
 import { isLanguageSwitch, pathWithoutLocale } from './useSiteNav'
 
-const UMAMI = 'https://cloud.umami.is/api/send'
+const UMAMI = 'https://gateway.umami.is/api/send'
 
 type EventName = 'language-switch' | 'filter' | 'project-open' | 'phone' | 'email' | 'address'
 

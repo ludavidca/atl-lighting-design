@@ -1,7 +1,7 @@
 import type { Awards, Categories, Image, News, Order, Project } from '../../shared/schema/content'
 import type { Locale } from '../../shared/schema/locales'
 import { awardYears } from './useAwards'
-import { newestFirst } from './useNews'
+import { newestFirst, newsDate } from './useNews'
 import { orderProjects, projectAwards } from './useProjects'
 import type { Public } from './usePublicContent'
 
@@ -111,46 +111,110 @@ export function buildIndex(input: {
   }
 }
 
-const SKIPPED = '[\\p{P}\\p{S}]'
+const JOINED = "['’‘`]"
+const BREAK = '[\\s\\p{P}\\p{S}]'
+const CHINESE = /\p{Script=Han}/u
+
+interface Term {
+  whole: RegExp
+  alone: RegExp
+  parts: RegExp[]
+}
 
 interface Query {
   text: string
-  pattern: RegExp
+  terms: Term[]
+  phrase: RegExp | undefined
+}
+
+interface Span {
+  start: number
+  end: number
 }
 
 function fold(value: string): string {
-  return value.replace(new RegExp(SKIPPED, 'gu'), '').replace(/\s+/gu, ' ').trim().toLowerCase()
+  return value
+    .replace(new RegExp(JOINED, 'gu'), '')
+    .replace(new RegExp(`${BREAK}+`, 'gu'), ' ')
+    .trim()
+    .toLowerCase()
+}
+
+const spaced = (text: string, between: string) => Array.from(text).join(`${between}*`)
+const fromWordStart = (body: string, after = '') =>
+  new RegExp(`((?:^|[^a-z0-9'’])['’]*)${body}${after}`, 'iu')
+
+function toTerm(text: string): Term {
+  if (!CHINESE.test(text)) {
+    const body = spaced(text, '[\\p{P}\\p{S}]')
+    return { whole: fromWordStart(body), alone: fromWordStart(body, '(?![a-z0-9])'), parts: [] }
+  }
+  const anywhere = (part: string) => new RegExp(`()${spaced(part, BREAK)}`, 'iu')
+  const words =
+    'Segmenter' in Intl
+      ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)].map(
+          ({ segment }) => segment,
+        )
+      : []
+  const splits = words.length > 1 && words.every((word) => word.length > 1)
+  return { whole: anywhere(text), alone: /(?:)/, parts: splits ? words.map(anywhere) : [] }
 }
 
 function toQuery(input: string): Query {
   const text = fold(input)
-  const parts = Array.from(text).map((char) =>
-    char === ' ' ? `[\\s${SKIPPED.slice(1, -1)}]+` : char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-  )
-  return { text, pattern: new RegExp(parts.join(`${SKIPPED}*`), 'iu') }
+  const words = text.split(' ').filter(Boolean)
+  return {
+    text,
+    terms: words.map(toTerm),
+    phrase:
+      words.length > 1 && !CHINESE.test(text)
+        ? fromWordStart(spaced(words.join(''), BREAK))
+        : undefined,
+  }
 }
 
-const has = (value: string, query: Query) => query.pattern.test(value)
+const hasTerm = (value: string, { whole, parts }: Term) =>
+  whole.test(value) || (parts.length > 0 && parts.every((part) => part.test(value)))
+
+const has = (value: string, { terms, phrase }: Query) =>
+  !!phrase?.test(value) || (terms.length > 0 && terms.every((term) => hasTerm(value, term)))
+
+function spanOf(value: string, pattern: RegExp): Span[] {
+  const found = pattern.exec(value)
+  if (!found) return []
+  return [{ start: found.index + (found[1]?.length ?? 0), end: found.index + found[0].length }]
+}
+
+function spans(value: string, { terms, phrase }: Query): Span[] {
+  const together = phrase ? spanOf(value, phrase) : []
+  if (together.length) return together
+  return terms
+    .flatMap(({ whole, parts }) => {
+      const found = spanOf(value, whole)
+      return found.length ? found : parts.flatMap((part) => spanOf(value, part))
+    })
+    .sort((a, b) => a.start - b.start)
+}
 
 function mark(value: string, query: Query): Piece[] {
-  const found = query.pattern.exec(value)
-  if (!found) return [{ text: value, hit: false }]
-  const end = found.index + found[0].length
-  return [
-    { text: value.slice(0, found.index), hit: false },
-    { text: found[0], hit: true },
-    { text: value.slice(end), hit: false },
-  ].filter((piece) => piece.text)
+  const pieces: Piece[] = []
+  let at = 0
+  for (const { start, end } of spans(value, query)) {
+    if (start < at) continue
+    pieces.push({ text: value.slice(at, start), hit: false })
+    pieces.push({ text: value.slice(start, end), hit: true })
+    at = end
+  }
+  return [...pieces, { text: value.slice(at), hit: false }].filter((piece) => piece.text)
 }
 
-function excerpt(value: string, found: RegExpExecArray, locale: Locale): string {
+function excerpt(value: string, found: Span, locale: Locale): string {
   const [before, after] = locale === 'cn' ? [14, 22] : [30, 56]
-  const end = found.index + found[0].length
-  let from = Math.max(0, found.index - before)
-  let to = Math.min(value.length, end + after)
+  let from = Math.max(0, found.start - before)
+  let to = Math.min(value.length, found.end + after)
   if (locale === 'en') {
-    if (from > 0) from = Math.min(found.index, value.indexOf(' ', from) + 1)
-    if (to < value.length) to = Math.max(end, value.lastIndexOf(' ', to))
+    if (from > 0) from = Math.min(found.start, value.indexOf(' ', from) + 1)
+    if (to < value.length) to = Math.max(found.end, value.lastIndexOf(' ', to))
   }
   return `${from ? '…' : ''}${value.slice(from, to).trim()}${to < value.length ? '…' : ''}`
 }
@@ -176,7 +240,7 @@ function distance(a: string, b: string): number {
 
 type ProjectEntry = SearchIndex['projects'][number]
 
-const NO_QUERY: Query = { text: '', pattern: /$^/ }
+const NO_QUERY = toQuery('')
 
 function projectRow(project: ProjectEntry, query: Query, reason = project.line): Row {
   return {
@@ -189,18 +253,25 @@ function projectRow(project: ProjectEntry, query: Query, reason = project.line):
 }
 
 function projectMatch(project: ProjectEntry, query: Query, locale: Locale) {
-  if ([project.title, project.other].some((name) => fold(name).startsWith(query.text)))
-    return { rank: 1, row: projectRow(project, query) }
-  if (has(project.title, query) || has(project.other, query)) {
-    return { rank: 2, row: projectRow(project, query) }
+  const names = `${project.title}\n${project.other}`
+  const label = `${names}\n${project.line}`
+  if (!has([label, ...project.awards, project.text].join('\n'), query)) return undefined
+  const partial = !query.terms.every((term) => term.alone.test(label))
+  const first = query.text.split(' ', 1).join('')
+  if (has(names, query)) {
+    const starts = [project.title, project.other].some((name) => fold(name).startsWith(first))
+    return { partial, rank: starts ? 1 : 2, row: projectRow(project, query) }
   }
-  if (has(project.line, query)) return { rank: 3, row: projectRow(project, query) }
-  const award = project.awards.find((line) => has(line, query))
-  if (award) return { rank: 3, row: projectRow(project, query, award) }
-  const found = query.pattern.exec(project.text)
-  if (found)
-    return { rank: 4, row: projectRow(project, query, excerpt(project.text, found, locale)) }
-  return undefined
+  if (has(label, query)) return { partial, rank: 3, row: projectRow(project, query) }
+
+  const rest = { ...query, terms: query.terms.filter((term) => !hasTerm(label, term)) }
+  const award =
+    project.awards.find((line) => has(line, rest)) ??
+    project.awards.find((line) => rest.terms.some((term) => hasTerm(line, term)))
+  if (award) return { partial, rank: 3, row: projectRow(project, query, award) }
+  const [found] = spans(project.text, rest)
+  const reason = found && excerpt(project.text, found, locale)
+  return { partial, rank: 4, row: projectRow(project, query, reason) }
 }
 
 const longWords = (text: string) => text.split(/[^a-z]+/).filter((word) => word.length > 3)
@@ -238,16 +309,16 @@ export function search(index: SearchIndex, input: string): Found {
 
   const projects = index.projects
     .flatMap((project) => projectMatch(project, query, index.locale) ?? [])
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => Number(a.partial) - Number(b.partial) || a.rank - b.rank)
     .map((match) => match.row)
 
   const news: Row[] = index.news
-    .filter((item) => has(item.title, query) || has(item.text, query))
+    .filter((item) => has(`${item.title}\n${item.text}`, query))
     .map((item) => ({
       kind: 'news',
       slug: item.slug,
       name: mark(item.title, query),
-      meta: [{ text: item.date, hit: false }],
+      meta: [{ text: newsDate(item.date, index.locale), hit: false }],
     }))
 
   const awards: Row[] = index.awards

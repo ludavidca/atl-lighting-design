@@ -8,7 +8,18 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
-const { open: searching, query, status, groups, note, count, browse, choose } = useSearch()
+const {
+  open: searching,
+  show,
+  hide,
+  query,
+  status,
+  groups,
+  note,
+  count,
+  browse,
+  choose,
+} = useSearch()
 usePageChange()
 const year = useState('build-year', () => new Date().getFullYear())
 onMounted(() => {
@@ -61,8 +72,8 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
           :note="note"
           :count="count"
           :browse="browse"
-          @open="searching = true"
-          @close="searching = false"
+          @open="show"
+          @close="hide"
           @choose="choose"
         />
       </template>

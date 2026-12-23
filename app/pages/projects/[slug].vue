@@ -12,12 +12,15 @@ const page = data.value
 if (!page) throw createError({ status: 404, fatal: true })
 const project = page.project
 const title = computed(() => project.title[locale.value])
+const description = computed(() => {
+  const about = { title: title.value, place: project.location[locale.value] }
+  const text = project.description?.[locale.value]
+  return text ? t('seo.projectText', { ...about, text }) : t('seo.project', about)
+})
 
 await usePageSeo(() => ({
   title: `${title.value} · ${t('nav.projects')} · ${t('site.name')}`,
-  description:
-    project.description?.[locale.value] ??
-    t('seo.project', { title: title.value, place: project.location[locale.value] }),
+  description: description.value,
   image: project.cover,
 }))
 

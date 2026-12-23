@@ -129,6 +129,39 @@ test('T011-3 choosing the page already open closes search', async ({ page }) => 
   await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
 })
 
+test('T011-3 Back closes search first, and returns from a result to the page searched from', async ({
+  page,
+}) => {
+  await page.goto(`${DEV}/projects`)
+  let layer = await openSearch(page, '/news')
+  await page.goBack()
+  await expect(layer).toBeHidden()
+  await expect(page).toHaveURL(`${DEV}/news`)
+
+  for (const y of [400, 200]) {
+    await page.evaluate(async (at) => {
+      window.scrollTo(0, at)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }, y)
+  }
+  const top = await page.evaluate(() => window.scrollY)
+  await page.locator('.search-button:visible').click()
+  layer = page.getByRole('dialog')
+  await layer.getByRole('option', { name: 'Hospitality' }).click()
+  await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
+  await expect(layer).toBeHidden()
+  await settled(page)
+  await page.goBack()
+  await expect(page).toHaveURL(`${DEV}/news`)
+  await expect(layer).toBeHidden()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top)
+  await page.locator('.search-button:visible').click()
+  await page.keyboard.press('Escape')
+  await expect(layer).toBeHidden()
+  await page.goBack()
+  await expect(page).toHaveURL(`${DEV}/projects`)
+})
+
 for (const [path, heading, lang, other] of [
   ['/no-such-page', 'Page not found', 'en', '/cn'],
   ['/cn/no-such-page', '找不到页面', 'zh-Hans', '/'],

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { DEV } from './support/servers'
 
-const UMAMI = 'https://cloud.umami.is/api/send'
+const UMAMI = 'https://gateway.umami.is/api/send'
 
 interface Sent {
   payload: { name?: string; url: string; title: string; website: string; data?: { value: string } }

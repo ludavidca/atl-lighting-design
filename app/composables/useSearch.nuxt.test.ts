@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { defineComponent, h, nextTick } from 'vue'
 import { useSearch } from './useSearch'
@@ -42,13 +42,17 @@ const settle = () =>
     await nextTick()
   })
 
+afterEach(() => {
+  history.replaceState({}, '')
+})
+
 describe('T011-3 the search index', () => {
   it('says so when the index cannot be downloaded', async () => {
     registerEndpoint('/search/en.json', () => {
       throw new Error('offline')
     })
     const search = await mounted()
-    search.open.value = true
+    search.show()
     await vi.waitFor(() => {
       expect(search.status.value).toBe('failed')
     })
@@ -61,7 +65,7 @@ describe('T011-3 the search index', () => {
     const search = await mounted()
     expect(served).not.toHaveBeenCalled()
 
-    search.open.value = true
+    search.show()
     await vi.waitFor(() => {
       expect(search.status.value).toBe('ready')
     })
@@ -71,9 +75,9 @@ describe('T011-3 the search index', () => {
     await settle()
     expect(search.note.value).toContain('aquarium')
 
-    search.open.value = false
+    search.hide()
     await settle()
-    search.open.value = true
+    search.show()
     await settle()
     expect(search.query.value).toBe('')
     expect(served).toHaveBeenCalledOnce()
@@ -83,7 +87,7 @@ describe('T011-3 the search index', () => {
       expect(search.open.value).toBe(false)
     })
 
-    search.open.value = true
+    search.show()
     search.choose('/news')
     expect(search.open.value).toBe(true)
     search.choose('/projects?category=hospitality')
