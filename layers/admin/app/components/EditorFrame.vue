@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import '../assets/editor.css'
+import '../assets/content.css'
+import type { NotAdded } from '../logic/uploads'
 import type { Device, PreviewView, Screen, Section, SiteStatus } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 import type { IconName } from './EditorIcon.vue'
@@ -14,6 +16,8 @@ const props = defineProps<{
   online: boolean
   loadFailed: boolean
   preview: PreviewView | null
+  notAdded: NotAdded[]
+  canUndo: boolean
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +28,8 @@ const emit = defineEmits<{
   previewLanguage: [lang: Lang]
   previewDevice: [device: Device]
   closePreview: []
+  closeNotAdded: []
+  undo: []
 }>()
 
 const w = (key: WordKey) => words[key][props.lang]
@@ -37,10 +43,10 @@ const STATUS = {
 
 const NAV: { id: Section; icon: IconName; to?: string }[] = [
   { id: 'projects', icon: 'projects', to: '/admin' },
-  { id: 'news', icon: 'news' },
-  { id: 'awards', icon: 'awards' },
-  { id: 'home', icon: 'home' },
-  { id: 'contact', icon: 'contact' },
+  { id: 'news', icon: 'news', to: '/admin/news' },
+  { id: 'awards', icon: 'awards', to: '/admin/awards' },
+  { id: 'home', icon: 'home', to: '/admin/home' },
+  { id: 'contact', icon: 'contact', to: '/admin/contact' },
 ]
 </script>
 
@@ -155,6 +161,13 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
         </div>
         <slot />
       </div>
+      <UndoToast :shown="canUndo" :lang="lang" @undo="emit('undo')" />
+      <NotAddedDialog
+        v-if="notAdded.length"
+        :files="notAdded"
+        :lang="lang"
+        @close="emit('closeNotAdded')"
+      />
       <PreviewPanel
         v-if="preview"
         :lang="lang"

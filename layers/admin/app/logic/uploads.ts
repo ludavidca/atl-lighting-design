@@ -14,9 +14,9 @@ export interface Job {
   message?: Text
 }
 
-export interface Refusal {
+export interface NotAdded {
   name: string
-  problem: MessageKey
+  reason: Text
 }
 
 const hex = (bytes: ArrayBuffer) =>
@@ -28,9 +28,9 @@ export async function photoId(bytes: ArrayBuffer): Promise<string> {
 
 export function screenFiles<F extends { name: string; type: string; size: number }>(
   files: readonly F[],
-): { accepted: F[]; refused: Refusal[] } {
+): { accepted: F[]; refused: { name: string; problem: MessageKey }[] } {
   const accepted: F[] = []
-  const refused: Refusal[] = []
+  const refused: { name: string; problem: MessageKey }[] = []
   for (const file of files) {
     const problem = uploadProblem(file)
     if (problem) refused.push({ name: file.name, problem })
