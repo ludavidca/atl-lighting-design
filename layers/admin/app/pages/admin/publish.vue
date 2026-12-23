@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { readFile, readProject, startDraft } from '../../logic/draft'
+import type { Version } from '~~/shared/schema/publish'
+import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
 import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
+import { summarise } from '../../logic/restore'
 import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
 import { useEditorPage } from '../../services/page'
 import { fill, words, type WordKey } from '../../words'
@@ -115,6 +117,86 @@ const stepClass = (index: number) => {
   if (state.value.kind === 'live' || index < at) return 'done'
   return index === at ? 'now' : ''
 }
+type Restoring =
+  | { kind: 'idle' }
+  | { kind: 'drafts'; version: Version }
+  | { kind: 'confirm'; version: Version; prepared: Draft }
+  | { kind: 'newer' }
+
+const versions = ref<Version[] | 'loading' | 'failed'>('loading')
+const restoring = ref<Restoring>({ kind: 'idle' })
+
+async function loadVersions() {
+  versions.value = 'loading'
+  try {
+    versions.value = await editor.listVersions()
+  } catch {
+    versions.value = 'failed'
+  }
+}
+watch(
+  () => editor.account.value.kind === 'editor' && state.value.kind === 'idle',
+  (ready) => {
+    if (ready) void loadVersions()
+  },
+  { immediate: true },
+)
+
+const opening = ref(false)
+async function open(load: () => Promise<unknown>) {
+  opening.value = true
+  try {
+    await load()
+  } catch {
+    versions.value = 'failed'
+  }
+  opening.value = false
+}
+
+function prepare(version: Version) {
+  restoring.value = { kind: 'idle' }
+  return open(async () => {
+    const prepared = await editor.prepareRestore(version.commit)
+    if (prepared) restoring.value = { kind: 'confirm', version, prepared }
+  })
+}
+
+function askRestore(version: Version) {
+  if (lines.value.length > 0) restoring.value = { kind: 'drafts', version }
+  else void prepare(version)
+}
+
+async function restore(prepared: Draft) {
+  restoring.value = { kind: 'idle' }
+  if ((await editor.restore(prepared)) === 'newer') {
+    restoring.value = { kind: 'newer' }
+    void loadVersions()
+  }
+}
+
+const summary = computed(() =>
+  restoring.value.kind === 'confirm' ? summarise(restoring.value.prepared) : undefined,
+)
+
+function restoreLabel(prepared: Draft, path: string): string {
+  const old = prepared.base.files[path]
+  const item = (readFile(prepared, path) ?? (old && JSON.parse(old.text))) as
+    { title?: { en: string; cn: string } } | undefined
+  const title = item?.title?.[editor.lang.value] || item?.title?.en
+  const key = FILE_NAMES[path]
+  return title ?? (key ? w(key) : path)
+}
+
+const SUMMARY: {
+  part: 'back' | 'revert' | 'gone'
+  label: WordKey
+  icon: 'undo' | 'edit' | 'trash'
+}[] = [
+  { part: 'back', label: 'comesBack', icon: 'undo' },
+  { part: 'revert', label: 'goesBack', icon: 'edit' },
+  { part: 'gone', label: 'takenOff', icon: 'trash' },
+]
+
 const inProgress = computed(() =>
   ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
 )
@@ -223,7 +305,78 @@ const inProgress = computed(() =>
         <h2>{{ state.kind === 'failed' ? w('nothingToPublish') : w('upToDate') }}</h2>
         <p>{{ w('changesListedHere') }}</p>
       </div>
+      <EarlierVersions
+        :versions="versions"
+        :lang="frame.lang"
+        :opening="opening"
+        @preview="(version) => open(() => editor.previewVersion(version.commit))"
+        @restore="askRestore"
+        @retry="loadVersions"
+      />
     </main>
+    <ConfirmDialog
+      v-if="restoring.kind === 'drafts'"
+      :title="w('unpublishedTitle')"
+      :body="w('unpublishedBody')"
+      :ok="w('discardAndRestore')"
+      :cancel="w('publishFirst')"
+      :close="w('close')"
+      danger
+      @ok="restoring.kind === 'drafts' && prepare(restoring.version)"
+      @cancel="restoring = { kind: 'idle' }"
+    />
+    <ConfirmDialog
+      v-if="restoring.kind === 'newer'"
+      :title="w('newerTitle')"
+      :body="w('newerBody')"
+      :ok="w('done')"
+      :cancel="w('close')"
+      :close="w('close')"
+      @ok="restoring = { kind: 'idle' }"
+      @cancel="restoring = { kind: 'idle' }"
+    />
+    <EditorDialog
+      v-if="restoring.kind === 'confirm' && summary"
+      :close="w('close')"
+      labelledby="restore-title"
+      @close="restoring = { kind: 'idle' }"
+    >
+      <h2 id="restore-title">{{ w('restoreTitle') }}</h2>
+      <p>
+        {{
+          summary.back.length + summary.revert.length + summary.gone.length
+            ? w('restoreCompare')
+            : w('restoreSame')
+        }}
+      </p>
+      <template v-for="item in SUMMARY" :key="item.part">
+        <template v-if="summary[item.part].length">
+          <h3 class="diff-head">{{ w(item.label) }}</h3>
+          <div v-for="path in summary[item.part]" :key="path" class="row diff-row">
+            <span class="muted"><EditorIcon :name="item.icon" /></span>
+            <div class="txt">
+              <b>{{ restoreLabel(restoring.prepared, path) }}</b>
+            </div>
+          </div>
+        </template>
+      </template>
+      <p class="note soft">
+        <EditorIcon name="history" /><span>{{ w('restoreNote') }}</span>
+      </p>
+      <div class="foot">
+        <button class="btn" type="button" @click="restoring = { kind: 'idle' }">
+          {{ w('cancel') }}
+        </button>
+        <button
+          class="btn primary"
+          type="button"
+          :disabled="!(summary.back.length + summary.revert.length + summary.gone.length)"
+          @click="restoring.kind === 'confirm' && restore(restoring.prepared)"
+        >
+          <EditorIcon name="undo" />{{ w('restoreAndPublish') }}
+        </button>
+      </div>
+    </EditorDialog>
     <ConfirmDialog
       v-if="discarding"
       :title="w('discardTitle')"

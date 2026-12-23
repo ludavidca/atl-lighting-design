@@ -16,6 +16,7 @@ import { previewImages, type PreviewInput, type PreviewPage } from '../logic/pre
 import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
 import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import { restoreDraft } from '../logic/restore'
 import {
   isPending,
   photoId,
@@ -189,8 +190,8 @@ function photoUrl(image: Image, size: PhotoSize = 'thumb'): string | undefined {
 
 const preview = shallowRef<{ content: ContentSnapshot; view: PreviewView } | null>(null)
 
-function openPreview(content: ContentSnapshot) {
-  preview.value = { content, view: { lang: lang.value, device: 'computer' } }
+function openPreview(content: ContentSnapshot, kind: PreviewView['content'] = 'draft') {
+  preview.value = { content, view: { lang: lang.value, device: 'computer', content: kind } }
 }
 
 function writePreview(page: PreviewPage) {
@@ -257,6 +258,31 @@ async function pollStatus() {
       return
     }
     if (isWaiting(publishing.value)) await sleep(POLL_MS)
+  }
+}
+
+async function publishDraft() {
+  const api = services.value
+  const sent = draft.value
+  if (!api || !sent || publishing.value.kind === 'sending') return
+  publishing.value = { kind: 'sending' }
+  latestLoad++
+  let result: PublishResult
+  try {
+    result = await api.publish({ changes: changes(sent) })
+  } catch (error) {
+    const text = (error as { text?: Text }).text
+    publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
+    return
+  }
+  publishing.value = afterPublish(result)
+  if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
+  void pollStatus()
+  try {
+    const fresh = await freshContent(api)
+    if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
+  } catch {
+    setTimeout(() => void load(), POLL_MS)
   }
 }
 
@@ -428,29 +454,28 @@ export function useEditor() {
       preview.value = view && preview.value ? { ...preview.value, view } : null
     },
 
-    async publish() {
+    publish: publishDraft,
+    async listVersions() {
+      return (await services.value?.listVersions()) ?? []
+    },
+    async prepareRestore(commit: string): Promise<Draft | undefined> {
       const api = services.value
-      const sent = draft.value
-      if (!api || !sent || publishing.value.kind === 'sending') return
-      publishing.value = { kind: 'sending' }
-      latestLoad++
-      let result: PublishResult
-      try {
-        result = await api.publish({ changes: changes(sent) })
-      } catch (error) {
-        const text = (error as { text?: Text }).text
-        publishing.value = { kind: 'unreachable', message: text ?? MESSAGES['publish-failed'] }
-        return
-      }
-      publishing.value = afterPublish(result)
-      if (result.outcome !== 'published' && result.outcome !== 'unchanged') return
-      void pollStatus()
-      try {
-        const fresh = await freshContent(api)
-        if (fresh && draft.value) draft.value = keepLaterEdits(sent, draft.value, fresh)
-      } catch {
-        setTimeout(() => void load(), POLL_MS)
-      }
+      if (!api) return undefined
+      const [now, then] = await Promise.all([api.loadContent(), api.loadContent(commit)])
+      return restoreDraft(now, then)
+    },
+    async previewVersion(commit: string) {
+      const old = await services.value?.loadContent(commit)
+      if (old) openPreview(old, 'earlier')
+    },
+    async restore(prepared: Draft): Promise<'restoring' | 'newer'> {
+      draft.value = prepared
+      await publishDraft()
+      if (publishing.value.kind !== 'conflict') return 'restoring'
+      publishing.value = { kind: 'idle' }
+      draft.value = startDraft(prepared.base)
+      await load()
+      return 'newer'
     },
     async discardAndReload() {
       const api = services.value

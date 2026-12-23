@@ -42,6 +42,7 @@ const fake = (overrides: Partial<Services>): Services => ({
   finishLink: () => Promise.resolve('not-a-link'),
   signOut: () => Promise.resolve(),
   loadContent: () => Promise.resolve(snapshot('a'.repeat(40))),
+  listVersions: () => Promise.resolve([]),
   publish: () => Promise.resolve({ outcome: 'published', commit: 'b'.repeat(40) }),
   publishStatus: () => Promise.resolve('live'),
   photoEdited: () => Promise.resolve(null),
@@ -353,6 +354,18 @@ describe('the editor', () => {
     expect(commitOf(editor)).toBe('a'.repeat(40))
     result.release({ outcome: 'published', commit: 'b'.repeat(40) })
     await sending
+  })
+
+  it('previews an earlier version without touching the draft', async () => {
+    const old = bumped('d'.repeat(40), LAKE)
+    const editor = await editorWith({
+      loadContent: (commit) => Promise.resolve(commit ? old : snapshot('a'.repeat(40))),
+    })
+    renameLake(editor, 'Lake')
+    const draft = draftOf(editor)
+    await editor.previewVersion(old.commit)
+    expect(editor.preview.value).toMatchObject({ content: old, view: { content: 'earlier' } })
+    expect(draftOf(editor)).toBe(draft)
   })
 
   it('keeps the newer of two overlapping loads', async () => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { committed, editor, signIn } from './helpers'
+import { committed, editor, fake, signIn } from './helpers'
 
 const timezoneId = 'Asia/Shanghai'
 test.use({ timezoneId })
@@ -36,6 +36,40 @@ test('T014-1 a new article is dated today, shows first in the list and publishes
     title: { en: string }
   }
   expect(article).toMatchObject({ date: today(), title: { en: 'New office opens' } })
+})
+
+test('T014-5, T014-4 an earlier version previews; restoring warns about a newer publish, then puts the old version back', async ({
+  page,
+}) => {
+  await editor('restore@example.com')
+  await signIn(page, 'restore@example.com')
+  await page.getByRole('link', { name: /发布/ }).click()
+  const start = page.locator('.version').last()
+
+  await start.getByRole('button', { name: '预览这个版本' }).click()
+  await expect(page.getByText('预览：以前的版本')).toBeVisible()
+  await expect(
+    page.frameLocator('iframe[title="预览"]').getByRole('heading', { name: '案例' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: '返回编辑' }).click()
+
+  await start.getByRole('button', { name: '恢复到这个版本' }).click()
+  await expect(page.getByRole('heading', { name: '把网站恢复到这个版本？' })).toBeVisible()
+  await fake('edit-elsewhere', 'news/new-office-opens.json')
+  await page.getByRole('button', { name: '恢复并发布' }).click()
+  await expect(page.getByRole('heading', { name: '网站刚刚在别处发布过' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await page.getByRole('button', { name: '完成' }).click()
+
+  await start.getByRole('button', { name: '恢复到这个版本' }).click()
+  await page.getByRole('button', { name: '恢复并发布' }).click()
+  await expect(page.getByRole('heading', { name: '正在发布' })).toBeVisible({ timeout: 30_000 })
+  await expect
+    .poll(async () => typeof (await fake('file', 'news/new-office-opens.json')), {
+      timeout: 30_000,
+    })
+    .not.toBe('string')
 })
 
 test('T014-2, T014-3 moving an award to another year, and editing the footer and an office, publish together', async ({
