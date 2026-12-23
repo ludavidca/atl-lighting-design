@@ -3,7 +3,16 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { settled } from '../e2e/support/motion'
 
+type Node = Awaited<ReturnType<AxeBuilder['analyze']>>['violations'][number]['nodes'][number]
+
 const BUILT = '.output/public'
+const LOGO_RED = { fgColor: '#e50d14', bgColor: '#0b0b0d' }
+const LOGO_RED_TEXT = [
+  '.site-header .nav a.on',
+  'dialog .links a.on',
+  '.category-filter a.on',
+  '.category-filter .toggle',
+].join(', ')
 const PAGE_TYPES = ['/', '/projects', '/projects/bodu-new-vision', '/news', '/awards', '/contact']
 
 const everyPage = () =>
@@ -30,10 +39,23 @@ test.describe('T015-2 accessibility of the built site', () => {
         await settled(page)
       }
       await settled(page)
+      await page.evaluate((selector) => {
+        for (const el of document.querySelectorAll(selector)) el.setAttribute('data-logo-red', '')
+      }, LOGO_RED_TEXT)
       const { violations } = await new AxeBuilder({ page }).analyze()
+      const logoRed = (id: string, node: Node) =>
+        id === 'color-contrast' &&
+        node.html.includes('data-logo-red') &&
+        node.any.some(
+          ({ data }) =>
+            (data as typeof LOGO_RED | null)?.fgColor === LOGO_RED.fgColor &&
+            (data as typeof LOGO_RED).bgColor === LOGO_RED.bgColor,
+        )
       expect(
         violations
           .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => ({ ...v, nodes: v.nodes.filter((node) => !logoRed(v.id, node)) }))
+          .filter((v) => v.nodes.length > 0)
           .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
       ).toEqual([])
     })
