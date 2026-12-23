@@ -124,7 +124,7 @@ export function tileSizes(count: number): TileSize[] {
   return [...groups, ...(TAILS[count % GROUP] ?? [])]
 }
 
-export function renderingsSmall<T extends Pick<Project, 'rendering'>>(list: T[]): T[] {
+function renderingsSmall<T extends Pick<Project, 'rendering'>>(list: T[]): T[] {
   const sizes = tileSizes(list.length)
   const placed = [...list]
   list.forEach((item) => {
@@ -140,6 +140,18 @@ export function renderingsSmall<T extends Pick<Project, 'rendering'>>(list: T[])
   })
   return placed
 }
+
+export function gridOrder<T extends Pick<Project, 'category' | 'rendering'>>(
+  projects: T[],
+  category: string | null,
+): T[] {
+  return renderingsSmall(inCategory(projects, category))
+}
+
+export const prizeText = (
+  { name, shortlisted }: { name: string; shortlisted: boolean },
+  wrap: (name: string) => string,
+) => (shortlisted ? wrap(name) : name)
 
 const LEFT_IN_PAIR = [0, 6, 8]
 

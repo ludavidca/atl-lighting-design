@@ -42,6 +42,7 @@ function prizes(award: Award, locale: Locale): AwardPrize[] {
   }
   return citation
     .split('\n')
+    .filter((line) => line.trim())
     .map((name, n) => ({ id: `${award.id}:${String(n)}`, name, shortlisted: false }))
 }
 

@@ -69,7 +69,7 @@ const missing = computed(() => chineseToCome(props.project.description, locale.v
             {{ awards.length === 1 ? t('projects.award') : t('projects.awards') }}
           </dt>
           <dd v-for="award in awards" :key="award.id" class="award">
-            {{ award.shortlisted ? t('awards.shortlisted', { name: award.name }) : award.name
+            {{ prizeText(award, (name) => t('awards.shortlisted', { name }))
             }}<small>{{ award.note }}</small>
           </dd>
         </div>

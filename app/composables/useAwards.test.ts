@@ -149,7 +149,7 @@ describe('awards', () => {
         {
           ...won('darc', 'darc', ['fangxia']),
           result: 'shortlisted',
-          citation: { cn: '放下客栈入围\n放下客栈二等奖' },
+          citation: { cn: '放下客栈入围\n\n放下客栈二等奖\n' },
         },
       ],
     }
@@ -163,6 +163,16 @@ describe('awards', () => {
       ['放下客栈二等奖', false],
     ])
     expect(lines('en')).toEqual([['Merit', true]])
+  })
+
+  it('lists a shared award under its first project that is shown', () => {
+    const shared: Public<Awards> = {
+      bodies: content.bodies,
+      awards: [won('shared', 'ies', ['hidden-project', 'fangxia', 'nianhuacang'])],
+    }
+    expect(awardYears(shared, projects, 'en')[0]?.entries.map((e) => e.project?.slug)).toEqual([
+      'fangxia',
+    ])
   })
 
   it('marks only the first photos as first-screen, passing over entries without one', () => {

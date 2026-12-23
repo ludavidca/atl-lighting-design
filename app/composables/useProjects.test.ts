@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { project as projectRule } from '../../shared/schema/content'
 import han from '../../tests/fixtures/content/projects/han-culture-museum.json'
+import cn from '../../i18n/locales/cn.json'
 import {
   arrivedFrom,
   chosenCategory,
@@ -11,7 +12,9 @@ import {
   projectAwards,
   projectIndex,
   projectPage,
-  renderingsSmall,
+  gridOrder,
+  prizeText,
+  summary,
   chineseToCome,
   plainClick,
   returnsByHistory,
@@ -170,12 +173,32 @@ describe('tile layout', () => {
     expect(tileSizes(8).slice(5)).toEqual(['big', 'wide', 'wide'])
   })
 
-  it('keeps a rendering off a large tile by swapping it with the first small photo from four tiles before it', () => {
-    const tiles = (rendered: string[]) =>
-      'abcdefghij'.split('').map((slug) => ({ slug, rendering: rendered.includes(slug) }))
-    expect(slugs(renderingsSmall(tiles(['f'])))).toEqual('afcdebghij'.split(''))
-    expect(slugs(renderingsSmall(tiles(['a', 'b'])))).toEqual('cbadefghij'.split(''))
-    expect(slugs(renderingsSmall(tiles(['c'])))).toEqual('abcdefghij'.split(''))
+  describe('grid order', () => {
+    const tiles = (rendered: string[], category = 'arts') =>
+      'abcdefghij'.split('').map((slug) => ({ slug, category, rendering: rendered.includes(slug) }))
+
+    it('keeps a rendering off a large tile by swapping it with the first small photo from four tiles before it', () => {
+      expect(slugs(gridOrder(tiles(['f']), null))).toEqual('afcdebghij'.split(''))
+      expect(slugs(gridOrder(tiles(['a', 'b']), null))).toEqual('cbadefghij'.split(''))
+      expect(slugs(gridOrder(tiles(['c']), null))).toEqual('abcdefghij'.split(''))
+    })
+
+    it('arranges a category on its own', () => {
+      const list = [...tiles(['a']), project('other', 2020, 'hospitality')]
+      expect(slugs(gridOrder(list, 'arts'))).toEqual('bacdefghij'.split(''))
+    })
+
+    it('still knows a rendering once the project is summarised for the list', () => {
+      const base = projectRule.parse(han)
+      const list = tiles(['a']).map((tile) => summary({ ...base, ...tile }))
+      expect(slugs(gridOrder(list, null)).slice(0, 2)).toEqual(['b', 'a'])
+    })
+  })
+
+  it('wraps a shortlisted prize as the language says: 入围 and the name, nothing between', () => {
+    const wrap = (name: string) => cn.awards.shortlisted.replace('{name}', name)
+    expect(prizeText({ name: '高预算场所', shortlisted: true }, wrap)).toBe('入围高预算场所')
+    expect(prizeText({ name: '金奖', shortlisted: false }, wrap)).toBe('金奖')
   })
 
   it('marks the tiles that touch the left edge of the screen', () => {

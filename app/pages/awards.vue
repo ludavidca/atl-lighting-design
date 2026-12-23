@@ -21,8 +21,11 @@ const root = useTemplateRef<HTMLElement>('root')
 useReveal(root)
 useHead({ title: () => `${t('nav.awards')} · ${t('site.name')}` })
 
-const prize = ({ name, shortlisted }: AwardPrize) =>
-  unbrokenTitle(shortlisted ? t('awards.shortlisted', { name }) : name, lang.value)
+const prize = (line: AwardPrize) =>
+  unbrokenTitle(
+    prizeText(line, (name) => t('awards.shortlisted', { name })),
+    lang.value,
+  )
 
 const first = computed(() => firstScreenPhotos(years.value, FIRST_SCREEN))
 
