@@ -239,36 +239,31 @@ describe('category button', () => {
 })
 
 describe('awards on a project', () => {
+  const first = {
+    id: 'one',
+    year: 2019,
+    name: name('First Prize'),
+    body: 'cies',
+    result: 'shortlisted' as const,
+    projects: ['p'],
+  }
+  const second = {
+    id: 'two',
+    year: 2020,
+    name: name('IES Award'),
+    body: 'ies',
+    result: 'won' as const,
+    projects: ['p'],
+  }
   const awards = {
     bodies: [
       { id: 'ies', name: name('IES'), international: true },
       { id: 'cies', name: name('CIES'), international: false },
     ],
     awards: [
-      {
-        id: 'one',
-        year: 2019,
-        name: name('First Prize'),
-        body: 'cies',
-        result: 'shortlisted' as const,
-        projects: ['p'],
-      },
-      {
-        id: 'two',
-        year: 2020,
-        name: name('IES Award'),
-        body: 'ies',
-        result: 'won' as const,
-        projects: ['p'],
-      },
-      {
-        id: 'other',
-        year: 2021,
-        name: name('Other'),
-        body: 'ies',
-        result: 'won' as const,
-        projects: [],
-      },
+      first,
+      second,
+      { ...second, id: 'other', year: 2021, name: name('Other'), projects: [] },
     ],
   }
 
@@ -287,7 +282,7 @@ describe('awards on a project', () => {
   it('T009-6 shows an award shared by two projects on both their pages', () => {
     const shared = {
       ...awards,
-      awards: [{ ...awards.awards[1], id: 'shared', projects: ['p', 'q'] }],
+      awards: [{ ...second, id: 'shared', projects: ['p', 'q'] }],
     }
     expect(projectAwards(shared, 'p', 'en').map((line) => line.id)).toEqual(['shared'])
     expect(projectAwards(shared, 'q', 'en').map((line) => line.id)).toEqual(['shared'])
@@ -297,13 +292,13 @@ describe('awards on a project', () => {
     const cited = {
       ...awards,
       awards: [
-        { ...awards.awards[1], id: 'won', citation: { cn: '燕集里荣获IES奖特别之光' } },
+        { ...second, id: 'won', citation: { cn: '燕集里荣获IES奖特别之光' } },
         {
-          ...awards.awards[0],
+          ...first,
           id: 'two-lines',
           citation: { cn: '2021年宾舍获得二等奖\n2021年宾舍获得银奖' },
         },
-        { ...awards.awards[0], id: 'listed', citation: { cn: '拈花仓入围2019年[d]arc短名单' } },
+        { ...first, id: 'listed', citation: { cn: '拈花仓入围2019年[d]arc短名单' } },
       ],
     }
     expect(
