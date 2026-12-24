@@ -15,5 +15,5 @@ export async function siteFiles() {
     const folder = FOLDERS.find((name) => name === path[0]) ?? ''
     files[folder] = { ...files[folder], [`/${path.join('/')}`]: () => storage.getItem(key) }
   }
-  return publicContent(files)
+  return publicContent(files, () => import('../../shared/schema/content'))
 }

@@ -21,11 +21,6 @@ const FILES = {
 } as const
 type Rule<K extends FileName> = (typeof Rules)[(typeof FILES)[K]]
 
-const rules = () =>
-  import.meta.server || import.meta.dev
-    ? import('../../shared/schema/content')
-    : Promise.reject(new Error('Content is read only while building'))
-
 type FileName = keyof typeof FILES
 type Loader = () => Promise<unknown>
 export type Folder = '' | 'pages' | 'projects' | 'news'
@@ -51,12 +46,17 @@ export function publicFolder<S extends z.ZodType<{ hidden: boolean }>>(
     .map(publicRecord)
 }
 
-export function publicContent(content: ContentFiles) {
-  const folder = async (name: Folder) => {
+export type Schemas = () => Promise<typeof Rules>
+
+export function publicContent(content: ContentFiles, rules: Schemas) {
+  async function listed<S extends z.ZodType<{ hidden: boolean }>>(
+    name: Folder,
+    rule: (schemas: typeof Rules) => S,
+  ) {
     const loads = Object.values(content[name] ?? {})
-    return loads.length
-      ? { rules: await rules(), values: await Promise.all(loads.map((load) => load())) }
-      : undefined
+    if (!loads.length) return []
+    const values = await Promise.all(loads.map((load) => load()))
+    return publicFolder(values, rule(await rules()))
   }
   return {
     async file<K extends FileName>(name: K): Promise<Public<z.infer<Rule<K>>> | undefined> {
@@ -68,13 +68,7 @@ export function publicContent(content: ContentFiles) {
       const rule = (await rules())[FILES[name]] as Rule<K>
       return publicRecord(rule.parse(await load()) as z.infer<Rule<K>>)
     },
-    async projects() {
-      const found = await folder('projects')
-      return found ? publicFolder(found.values, found.rules.project) : []
-    },
-    async news() {
-      const found = await folder('news')
-      return found ? publicFolder(found.values, found.rules.news) : []
-    },
+    projects: () => listed('projects', (schemas) => schemas.project),
+    news: () => listed('news', (schemas) => schemas.news),
   }
 }

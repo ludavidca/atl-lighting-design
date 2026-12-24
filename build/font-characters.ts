@@ -63,9 +63,10 @@ export function fontSlices(
       score.set(character, (score.get(character) ?? 0) + weight)
     }
   }
-  const rest = [...score.keys()]
-    .filter((character) => !first.includes(character) && !isQuote(character))
-    .sort((a, b) => (score.get(b) ?? 0) - (score.get(a) ?? 0) || (a < b ? -1 : 1))
+  const rest = [...score]
+    .filter(([character]) => !first.includes(character) && !isQuote(character))
+    .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1))
+    .map(([character]) => character)
   const slices = [first]
   for (let start = 0; start < rest.length; start += size) {
     slices.push(rest.slice(start, start + size).join(''))
@@ -74,5 +75,7 @@ export function fontSlices(
 }
 
 export function unicodeRange(characters: string): string {
-  return Array.from(characters).map((c) => `U+${(c.codePointAt(0) ?? 0).toString(16)}`).join(',')
+  return Array.from(characters)
+    .map((c) => `U+${Number(c.codePointAt(0)).toString(16)}`)
+    .join(',')
 }
