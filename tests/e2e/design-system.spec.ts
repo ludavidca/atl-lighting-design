@@ -346,6 +346,26 @@ test.describe('built site', () => {
     expect(await mixed()).toEqual([])
   })
 
+  test('a Chinese page that asks to save data loads only the fonts its own text needs', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
+    })
+    const requested = new Set<string>()
+    page.on('request', (request) => {
+      if (/noto-/.test(request.url())) requested.add(request.url())
+    })
+    await page.goto('/cn/contact')
+    await expect(page.locator('html')).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    const slices = await page.evaluate(
+      () => [...document.fonts].filter((face) => face.family.includes('Noto')).length,
+    )
+    expect(requested.size).toBeGreaterThan(0)
+    expect(requested.size).toBeLessThan(slices / 2)
+  })
+
   test('a Chinese page loads its fonts from our own site within 1.5 MB, only after its first photos, and an English page loads no Chinese font', async ({
     context,
   }) => {

@@ -34,7 +34,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (everything !== 'waiting' || (navigator as Connection).connection?.saveData) return
     everything = 'loading'
     const noto = [...fonts.values()].filter((face) => face.family.includes('Noto'))
-    void Promise.allSettled(noto.map((face) => face.load())).then(() => {
+    void Promise.allSettled(noto.map((face) => face.load())).then((results) => {
+      if (results.some(({ status }) => status === 'rejected')) {
+        everything = 'waiting'
+        return
+      }
       everything = 'loaded'
       watcher.disconnect()
       schedule()
