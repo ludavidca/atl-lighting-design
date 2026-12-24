@@ -3,7 +3,6 @@ import {
   HEADER_START,
   headerAfterScroll,
   nextHeaderState,
-  restedHeader,
   settledHeader,
   type HeaderState,
 } from './useHeaderScroll'
@@ -28,22 +27,6 @@ describe('header on scroll', () => {
 
   it('never leaves above 80px', () => {
     expect(scrollThrough([20, 40, 79]).visibility).toBe('shown')
-  })
-
-  it('leaves while something marked is in its band, even near the top or scrolling up', () => {
-    expect(nextHeaderState(HEADER_START, 30, true).visibility).toBe('gone')
-    expect(scrollThrough([590, 580], scrollThrough([400, 500, 600])).visibility).toBe('shown')
-    expect(nextHeaderState(at(150), 120, true).visibility).toBe('gone')
-    expect(nextHeaderState(nextHeaderState(HEADER_START, 30, true), 0).visibility).toBe('shown')
-    expect(settledHeader(50, true).visibility).toBe('gone')
-  })
-
-  it('comes back at rest after scrolling up if the marked element is not in its band', () => {
-    const held = nextHeaderState(scrollThrough([400, 300]), 250, true)
-    expect(held.visibility).toBe('gone')
-    expect(restedHeader(held, false).visibility).toBe('shown')
-    expect(restedHeader(held, true).visibility).toBe('gone')
-    expect(restedHeader(scrollThrough([400, 500, 600]), false).visibility).toBe('gone')
   })
 
   it('returns after more than 16px up', () => {

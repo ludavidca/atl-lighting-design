@@ -53,7 +53,7 @@ watch(
       aria-hidden="true"
       @click="open = false"
     />
-    <ul v-show="open" id="category-sheet" class="sheet" data-header-clear>
+    <ul v-show="open" id="category-sheet" class="sheet">
       <li v-for="item in items" :key="item.id ?? ''">
         <a
           :href="item.to"

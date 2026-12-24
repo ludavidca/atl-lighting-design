@@ -166,11 +166,14 @@ test.describe('projects', () => {
     await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
   })
 
-  test('the header fades aside while the category filter passes under it, and shows when focused @phone', async ({
+  test('the category filter sticks under the header and follows it, without flicker @phone', async ({
     page,
     browserName,
   }) => {
-    type Watched = Window & { problems?: string[] }
+    type Watched = Window & { problems?: string[]; going?: number }
+    const header = page.locator('.site-header')
+    const filterTop = () =>
+      page.evaluate(() => document.querySelector('.category-filter')?.getBoundingClientRect().top)
     const scrollBy = async (dys: number[]) => {
       for (const dy of dys) {
         await page.evaluate((by) => {
@@ -178,72 +181,74 @@ test.describe('projects', () => {
         }, dy)
         await page.waitForTimeout(60)
       }
-      await page.waitForTimeout(400)
+      await page.waitForTimeout(500)
     }
+    const going = (direction: number) =>
+      page.evaluate((d) => ((window as Watched).going = d), direction)
     for (const prefix of ['', '/cn']) {
       await page.goto(`${DEV}${prefix}/projects`)
       await page.waitForLoadState('networkidle')
       await page.evaluate(() => {
         const problems: string[] = []
-        ;(window as Watched).problems = problems
+        const watched = window as Watched
+        watched.problems = problems
         let before = 1
         const look = () => {
-          const header = document.querySelector('.site-header')
-          const opacity = header ? Number(getComputedStyle(header).opacity) : 0
-          if (before > 0.9 && opacity < 0.1) problems.push(`${scrollY}: vanished at once`)
+          const bar = document.querySelector('.site-header')
+          const filter = document.querySelector('.category-filter')
+          const opacity = bar ? Number(getComputedStyle(bar).opacity) : 0
+          const against = (watched.going ?? 0) * (opacity - before)
+          if (against > 0.02) problems.push(`${scrollY}: opacity ${before} → ${opacity}`)
           before = opacity
-          const shown = !header?.classList.contains('gone')
-          const band = header?.getBoundingClientRect()
-          for (const el of document.querySelectorAll('.category-filter, .category-filter .sheet')) {
-            const box = el.getBoundingClientRect()
-            if (shown && band && box.height > 0 && box.top < band.bottom && box.bottom > band.top) {
-              problems.push(`${scrollY}: shown over ${el.className}`)
+          if (bar && filter && opacity > 0.99) {
+            const band = bar.getBoundingClientRect()
+            const box = filter.getBoundingClientRect()
+            if (box.top < band.bottom - 1 && box.bottom > band.top) {
+              problems.push(`${scrollY}: filter at ${box.top} under the header`)
             }
           }
           requestAnimationFrame(look)
         }
         look()
       })
-      await scrollBy([10, 10, 30, 30, 60, 200, 300, -100, -100, -100, -100, -60, -60, -60, -60])
-      const toggle = page.locator('.category-filter .toggle')
-      if (await toggle.isVisible()) {
-        await toggle.click()
-        await scrollBy([40, 40, -20, -20, -40])
-        await toggle.click()
-      }
+      await going(1)
+      await scrollBy([10, 10, 30, 30, 60, 200, 300])
+      await expect(header).toHaveClass(/gone/)
+      expect(await filterTop()).toBe(0)
+      await going(-1)
+      await scrollBy([-100])
+      await expect(header).not.toHaveClass(/gone/)
+      expect(await filterTop()).toBe((await header.boundingBox())?.height)
+      await scrollBy([-100, -100, -100, -60, -60, -60, -60])
+      await going(0)
       expect(await page.evaluate(() => (window as Watched).problems)).toEqual([])
-
-      await scrollBy([400])
-      await scrollBy([-50, -50, -50])
-      await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
     }
+
+    const toggle = page.locator('.category-filter .toggle')
+    if (await toggle.isVisible()) {
+      await scrollBy([600])
+      await toggle.click()
+      await page.locator('.category-filter .sheet').getByRole('link', { name: '酒店餐饮' }).click()
+      await expect(page).toHaveURL(/category=hospitality/)
+    }
+
     if (browserName !== 'chromium') return
     await page.goto(`${DEV}/projects`)
     await page.waitForLoadState('networkidle')
-    await page.evaluate(() => {
-      window.scrollTo(0, 60)
-    })
-    await expect(page.locator('html')).toHaveAttribute('data-header', 'gone')
+    await scrollBy([300, 300])
+    await expect(header).toHaveClass(/gone/)
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab')
       if (await page.evaluate(() => !!document.activeElement?.closest('.site-header'))) break
     }
-    await expect(page.locator('.site-header')).toHaveCSS('opacity', '1')
+    await expect(header).toHaveCSS('opacity', '1')
+    await expect.poll(filterTop).toBe((await header.boundingBox())?.height)
 
-    await page.evaluate(() => {
-      window.scrollTo(0, 600)
-    })
-    for (const y of [500, 400, 300, 250]) {
-      await page.evaluate((to) => {
-        window.scrollTo(0, to)
-      }, y)
-      await page.waitForTimeout(60)
-    }
-    await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
+    await scrollBy([-100, -100, -100, -50])
     await tiles(page).nth(3).click()
     await expect(page).not.toHaveURL(/\/projects$/)
     await page.goBack()
-    await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
+    await expect(header).not.toHaveClass(/gone/)
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {

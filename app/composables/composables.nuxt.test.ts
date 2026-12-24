@@ -27,39 +27,6 @@ describe('useHeaderScroll', () => {
     scrollTo(0)
     expect(state?.value.visibility).toBe('gone')
   })
-
-  it('steps aside while a marked element sits under the header', async () => {
-    let state: ReturnType<typeof useHeaderScroll> | undefined
-    const wrapper = await mountSuspended(
-      defineComponent({
-        setup() {
-          state = useHeaderScroll()
-          return () =>
-            h('div', { style: 'height: 4000px' }, [
-              h('header', { class: 'site-header' }),
-              h('nav', { 'data-header-clear': '' }),
-            ])
-        },
-      }),
-      { attachTo: document.body },
-    )
-    const box = (top: number, bottom: number) => () =>
-      ({ top, bottom, height: bottom - top }) as DOMRect
-    for (const el of document.querySelectorAll('.site-header'))
-      el.getBoundingClientRect = box(0, 76)
-    for (const el of document.querySelectorAll('[data-header-clear]'))
-      el.getBoundingClientRect = box(40, 84)
-    scrollTo(40)
-    expect(state?.value.visibility).toBe('gone')
-    for (const el of document.querySelectorAll('[data-header-clear]'))
-      el.getBoundingClientRect = box(-150, -100)
-    scrollTo(400)
-    scrollTo(300)
-    expect(state?.value.visibility).toBe('gone')
-    await new Promise((resolve) => setTimeout(resolve, 200))
-    expect(state?.value.visibility).toBe('shown')
-    wrapper.unmount()
-  })
 })
 
 describe('useSiteNav', () => {
