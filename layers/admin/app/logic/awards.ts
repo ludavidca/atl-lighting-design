@@ -44,6 +44,18 @@ export function moveAward(draft: Draft, id: string, year: number, index: number)
   return writeAwards(draft, { ...file, awards })
 }
 
+export type AwardOverride = 'displayTitle' | 'citation'
+
+export function setOverride(award: Award, field: AwardOverride, side: Side, value: string): Award {
+  const next = { ...award[field], [side]: value }
+  const kept = Object.fromEntries(
+    (['en', 'cn'] as const).flatMap((key) => (next[key]?.trim() ? [[key, next[key]]] : [])),
+  )
+  if (Object.keys(kept).length) return { ...award, [field]: kept }
+  const { [field]: _gone, ...rest } = award
+  return rest
+}
+
 export function updateAward(draft: Draft, id: string, change: (award: Award) => Award): Draft {
   const file = readAwards(draft)
   if (!file.awards.some((award) => award.id === id)) return draft

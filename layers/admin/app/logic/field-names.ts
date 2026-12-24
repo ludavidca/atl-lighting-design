@@ -11,6 +11,8 @@ const NAMES: [pattern: RegExp, key: WordKey][] = [
   [/^pages\/contact\.json:careers\.email/, 'careersEmail'],
   [/^pages\/contact\.json:careers\.phone/, 'careersPhone'],
   [/^awards\.json:awards\.\d+\.name/, 'prize'],
+  [/^awards\.json:awards\.\d+\.displayTitle/, 'awardTitle'],
+  [/^awards\.json:awards\.\d+\.citation/, 'prizeLines'],
   [/^awards\.json:bodies\.\d+\.name/, 'bodyName'],
 ]
 
