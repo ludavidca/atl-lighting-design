@@ -4,6 +4,7 @@ export type Section = 'projects' | 'news' | 'awards' | 'home' | 'contact' | 'pub
 
 export type SignInStep =
   | { kind: 'phone' }
+  | { kind: 'signing-in' }
   | { kind: 'form'; failed: boolean }
   | { kind: 'sent'; email: string }
   | { kind: 'need-email' }
