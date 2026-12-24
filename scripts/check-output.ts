@@ -7,6 +7,13 @@ import {
   findOversizedImages,
   type OutputFile,
 } from './lib/output-checks.ts'
+import { builtPages, loadRedirectFiles } from './redirect-files.ts'
+import {
+  findRedirectProblems,
+  reservedSlugs,
+  withFallbacks,
+  withRedirects,
+} from './lib/redirects.ts'
 import { findSeoProblems } from './lib/seo-checks.ts'
 
 const output = '.output/public'
@@ -34,12 +41,24 @@ const editorFiles = new Set<string>(
   ),
 )
 
+const redirects = loadRedirectFiles()
+const pages = builtPages(output)
+const { plan, missing } = withFallbacks(redirects.plan, pages)
+for (const to of missing) console.warn(`${to} was not built; its old addresses lead to the list`)
+const redirectsWritten =
+  JSON.stringify(withRedirects(redirects.config, redirects.plan)) ===
+    JSON.stringify(redirects.config) &&
+  JSON.stringify(redirects.plan.queries) === JSON.stringify(redirects.table) &&
+  JSON.stringify(reservedSlugs(redirects.plan)) === JSON.stringify(redirects.reserved)
+
 const problems = [
   ...findBlockedDomains(files, editorFiles),
   ...findBrokenLinks(files),
   ...findEditorFields(files, editorFiles),
   ...findOversizedImages(files),
   ...findSeoProblems(files),
+  ...findRedirectProblems(plan, pages),
+  ...(redirectsWritten ? [] : ['Redirects are out of date. Run `npm run redirects`.']),
 ]
 
 if (problems.length) {
@@ -47,5 +66,5 @@ if (problems.length) {
   process.exit(1)
 }
 console.log(
-  `Checked ${files.length} built files: domains, links, image sizes, editor-only fields and search-engine tags are fine.`,
+  `Checked ${files.length} built files: domains, links, image sizes, editor-only fields, search-engine tags and redirects are fine.`,
 )

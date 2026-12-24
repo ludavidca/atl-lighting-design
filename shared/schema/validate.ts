@@ -3,6 +3,7 @@ import * as schema from './content.ts'
 import type { Image, Project, Text } from './content.ts'
 import { LOCALES } from './locales.ts'
 import { issueMessage, MESSAGES, type MessageKey } from './messages.ts'
+import { RESERVED_SLUGS } from './reservedSlugs.ts'
 
 export interface Problem {
   file: string
@@ -166,6 +167,7 @@ function readFolder<T extends { slug: string; machineTranslated: string[] }>(
   out: Collector,
   entries: [string, string, string][],
   rules: z.ZodType<T>,
+  taken: readonly string[],
 ): Entry<T>[] {
   const seen = new Set<string>()
   return entries.map(([file, name, text]) => {
@@ -173,6 +175,7 @@ function readFolder<T extends { slug: string; machineTranslated: string[] }>(
     if (data) {
       if (data.slug !== name) out.error(file, ['slug'], 'slug-file')
       if (seen.has(data.slug)) out.error(file, ['slug'], 'duplicate')
+      if (taken.includes(data.slug)) out.error(file, ['slug'], 'old-address')
       seen.add(data.slug)
       data.machineTranslated.forEach((path, index) => {
         if (!isTextField(data, path)) out.error(file, ['machineTranslated', index], 'text-field')
@@ -233,8 +236,8 @@ export function validateContent(
   const home = single('pages/home.json', schema.home)
   const contact = single('pages/contact.json', schema.contact)
   single('pages/site.json', schema.site)
-  const projects = readFolder(out, folders.projects, schema.project)
-  const news = readFolder(out, folders.news, schema.news)
+  const projects = readFolder(out, folders.projects, schema.project, RESERVED_SLUGS.projects)
+  const news = readFolder(out, folders.news, schema.news, RESERVED_SLUGS.news)
 
   sameTitles(out, projects)
   sameTitles(out, news)

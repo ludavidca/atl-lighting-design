@@ -2,6 +2,7 @@ import { newestFirst, newsPhotos } from '../../../../app/composables/useNews'
 import type { Image, News } from '../../../../shared/schema/content'
 import { readFile, writeFile, type Draft, type Draftable } from './draft'
 import { slugFromName } from './editing'
+import { RESERVED_SLUGS } from '../../../../shared/schema/reservedSlugs'
 import { moveItem, removeAt } from './lists'
 import { blank, typed, type Side } from './text'
 
@@ -69,7 +70,7 @@ export function renameNews(
   const others = listNews(draft)
     .map((item) => item.slug)
     .filter((slug) => slug !== from)
-  const slug = slugFromName(name, others, NEW_ARTICLE)
+  const slug = slugFromName(name, [...others, ...RESERVED_SLUGS.news], NEW_ARTICLE)
   if (slug === from) return { draft, slug }
   return { draft: writeFile(deleteNews(draft, from), newsPath(slug), { ...article, slug }), slug }
 }

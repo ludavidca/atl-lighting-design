@@ -8,6 +8,7 @@ import {
   type Draft,
   type ProjectFile,
 } from './draft'
+import { RESERVED_SLUGS } from '../../../../shared/schema/reservedSlugs'
 
 export type { ProjectFile } from './draft'
 
@@ -123,7 +124,7 @@ export function renameProject(
   const others = listProjects(draft)
     .map((item) => item.slug)
     .filter((slug) => slug !== from)
-  const slug = slugFromName(name, others)
+  const slug = slugFromName(name, [...others, ...RESERVED_SLUGS.projects])
   const order = Object.fromEntries(
     Object.entries(readOrder(draft)).map(([key, slugs]) => [
       key,

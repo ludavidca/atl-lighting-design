@@ -139,6 +139,9 @@ describe('news', () => {
     const { draft, slug } = addNews(start(), '2026-12-14')
     const renamed = renameNews(draft, slug, 'Shanghai Studio')
     expect(renamed.slug).toBe('shanghai-studio')
+    expect(renameNews(draft, slug, 'Museum Lighting Workshop').slug).toBe(
+      'museum-lighting-workshop-2',
+    )
     expect(listNews(renamed.draft)[0]?.slug).toBe('shanghai-studio')
     expect(findNews(renamed.draft, slug)).toBeUndefined()
     expect(renameNews(start(), 'ies-awards-2026', 'Other').slug).toBe('ies-awards-2026')
