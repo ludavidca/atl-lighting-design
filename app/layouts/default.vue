@@ -18,6 +18,7 @@ const {
   note,
   count,
   browse,
+  previews,
   choose,
 } = useSearch()
 usePageChange()
@@ -72,6 +73,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
           :note="note"
           :count="count"
           :browse="browse"
+          :previews="previews"
           @open="show"
           @close="hide"
           @choose="choose"

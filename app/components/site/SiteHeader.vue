@@ -203,6 +203,10 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   display: contents;
 }
 
+.photo .search-slot {
+  --search-ink: var(--ink);
+}
+
 .burger {
   position: relative;
   display: none;

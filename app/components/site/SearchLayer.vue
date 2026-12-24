@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { BrowseItem, SearchGroup } from '~/composables/search'
+import { previewFor, type BrowseItem, type Preview, type SearchGroup } from '~/composables/search'
+import { layerIn, layerOut, photoIn, riseIn } from '~/composables/searchMotion'
 import type { IndexStatus } from '~/composables/useSearch'
 
 const props = defineProps<{
@@ -9,6 +10,7 @@ const props = defineProps<{
   note: string | undefined
   count: string | undefined
   browse: BrowseItem[]
+  previews: Preview[]
 }>()
 const query = defineModel<string>('query', { required: true })
 const emit = defineEmits<{ open: []; close: []; choose: [to: string] }>()
@@ -17,13 +19,22 @@ const button = useTemplateRef<HTMLButtonElement>('button')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const results = useTemplateRef<HTMLElement>('results')
+const bar = useTemplateRef<HTMLElement>('bar')
+const photos = useTemplateRef<HTMLElement>('photos')
+const caption = useTemplateRef<HTMLElement>('caption')
 const selected = ref(-1)
+const pointed = ref<string>()
 const id = useId()
 
 const keys = computed(() => [
   ...props.browse.map((item) => item.key),
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
+const shown = computed(() =>
+  previewFor(props.previews, pointed.value ?? keys.value[selected.value]),
+)
+const top = computed(() => props.previews[0])
+const lead = computed(() => (top.value?.kind === 'result' ? top.value.key : undefined))
 const link = (key: string | undefined) =>
   key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
 
@@ -36,28 +47,65 @@ function go(event: MouseEvent, to: string) {
   emit('choose', to)
 }
 
+let fading: Animation | undefined
+
+const contentParts = () => [
+  ...(results.value?.querySelectorAll(':scope > .column > .waiting, [role="listbox"] > section') ??
+    []),
+]
+
+function reveal() {
+  if (!dialog.value || !bar.value) return
+  layerIn(dialog.value)
+  riseIn([bar.value, ...contentParts()])
+  photoIn(photos.value, caption.value)
+}
+
+function shut() {
+  dialog.value?.close()
+  // WebKit checks focusability against the layout from before the dialog left the top layer
+  button.value?.getBoundingClientRect()
+  if (away === 'no') button.value?.focus()
+  else if (away === 'pointer') button.value?.blur()
+  else document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+}
+
 watch(
   () => props.open,
-  (open) => {
+  async (open) => {
+    fading?.cancel()
+    fading = undefined
     if (open && !dialog.value?.open) {
       away = 'no'
+      pointed.value = undefined
       dialog.value?.showModal()
       input.value?.focus()
+      await nextTick()
+      reveal()
     } else if (!open && dialog.value?.open) {
-      dialog.value.close()
-      // WebKit checks focusability against the layout from before the dialog left the top layer
-      button.value?.getBoundingClientRect()
-      if (away === 'no') button.value?.focus()
-      else if (away === 'pointer') button.value?.blur()
-      else document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+      if (away === 'no') fading = layerOut(dialog.value, shut)
+      else shut()
     }
   },
 )
-watch([query, () => props.groups, () => props.browse], () => (selected.value = -1))
+watch(
+  () => props.status,
+  async (now, before) => {
+    if (!props.open || before !== 'loading' || now !== 'ready') return
+    await nextTick()
+    riseIn(contentParts(), 1)
+    photoIn(photos.value, caption.value)
+  },
+)
+watch([query, () => props.groups, () => props.browse], () => {
+  selected.value = -1
+  pointed.value = undefined
+})
 
 function move(step: number) {
   const count = keys.value.length
   if (!count) return
+  pointed.value = undefined
   selected.value = (selected.value + step + count) % count
   link(keys.value[selected.value])?.scrollIntoView({ block: 'nearest' })
 }
@@ -102,7 +150,7 @@ function onKeydown(event: KeyboardEvent) {
     >
       <div class="top">
         <div class="column">
-          <div class="bar">
+          <div ref="bar" class="bar">
             <SearchIcon />
             <input
               ref="input"
@@ -129,13 +177,44 @@ function onKeydown(event: KeyboardEvent) {
       </div>
       <div ref="results" class="results">
         <div class="column">
+          <figure v-if="shown" class="preview" :class="shown.kind">
+            <div ref="photos" class="photos">
+              <Transition name="swap">
+                <AppImage
+                  :key="shown.key"
+                  class="photo"
+                  :image="shown.image"
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 53vw, 100vw"
+                />
+              </Transition>
+            </div>
+            <figcaption ref="caption">
+              <span v-if="shown.kind === 'featured'" class="kicker">
+                {{ $t('search.featured') }}
+              </span>
+              <span v-else-if="shown.key === top?.key" class="kicker">{{ $t('search.top') }}</span>
+              <span class="title">{{ shown.title }}</span>
+              <span class="line">{{ shown.line }}</span>
+              <NuxtLink class="open" :to="shown.to" @click="go($event, shown.to)">
+                {{ $t('search.openProject') }}<span class="sr-only">: {{ shown.title }}</span>
+                <i class="arrow" aria-hidden="true" />
+              </NuxtLink>
+            </figcaption>
+          </figure>
           <p role="status" :class="status === 'ready' && !note ? 'sr-only' : 'note'">
             {{ status === 'ready' ? (note ?? count) : $t(`search.${status}`) }}
           </p>
           <template v-if="status === 'loading'">
             <div v-for="n in 3" :key="n" class="waiting"><span /><em /></div>
           </template>
-          <div :id="`${id}-list`" role="listbox" :aria-label="$t('search.label')">
+          <div
+            :id="`${id}-list`"
+            role="listbox"
+            :aria-label="$t('search.label')"
+            @pointerleave="pointed = undefined"
+          >
             <section v-if="browse.length" role="group" :aria-labelledby="`${id}-browse`">
               <h2 :id="`${id}-browse`" role="presentation" class="kicker heading">
                 {{ $t('search.browse') }}
@@ -173,8 +252,9 @@ function onKeydown(event: KeyboardEvent) {
                 role="option"
                 :aria-selected="isSelected(row.key)"
                 class="row"
-                :class="{ selected: isSelected(row.key) }"
+                :class="{ selected: isSelected(row.key), lead: row.key === lead }"
                 :data-row="row.key"
+                @pointerenter="pointed = row.key"
                 @click="go($event, row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
@@ -199,10 +279,16 @@ function onKeydown(event: KeyboardEvent) {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: 0 -12px;
-  color: var(--ink-nav);
+  margin: 0 -14px;
+  color: var(--search-ink, var(--ink-nav));
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.8));
   transition: color 0.2s var(--soft);
+}
+
+.search-button svg {
+  width: 15px;
+  height: 15px;
+  translate: 0 1px;
 }
 
 .search-button:hover {
@@ -228,17 +314,10 @@ function onKeydown(event: KeyboardEvent) {
 .search-layer[open] {
   display: flex;
   flex-direction: column;
-  animation: search-in 0.2s ease;
 }
 
 .search-layer::backdrop {
   background: none;
-}
-
-@keyframes search-in {
-  from {
-    opacity: 0;
-  }
 }
 
 .column {
@@ -438,6 +517,163 @@ section:first-of-type > .heading {
   background: #1b1b1e;
 }
 
+.preview {
+  margin: 0;
+}
+
+.photos {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.swap-enter-active,
+.swap-leave-active {
+  transition: opacity var(--change) var(--soft);
+}
+
+.swap-enter-from,
+.swap-leave-to {
+  opacity: 0;
+}
+
+figcaption .kicker {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink-3);
+}
+
+figcaption .title {
+  display: block;
+  color: var(--ink);
+  font-family: var(--f-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+figcaption .line {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.open {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-decoration-color: #3a3833;
+  text-underline-offset: 6px;
+  transition:
+    color 0.2s var(--soft),
+    text-decoration-color 0.2s var(--soft);
+}
+
+.arrow {
+  font-style: normal;
+}
+
+.arrow::before {
+  content: '→';
+}
+
+.open:hover {
+  color: var(--hi);
+  text-decoration-color: currentColor;
+}
+
+@media (min-width: 1024px) {
+  .column {
+    width: 47%;
+    max-width: none;
+  }
+
+  .bar input {
+    font-size: clamp(26px, 2.2vw, 32px);
+  }
+
+  .preview {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 53%;
+  }
+
+  .photos {
+    position: absolute;
+    inset: 0;
+  }
+
+  .photos::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg), rgb(11 11 13 / 0.55) 14%, rgb(11 11 13 / 0) 34%),
+      linear-gradient(0deg, rgb(11 11 13 / 0.85), rgb(11 11 13 / 0) 42%);
+    content: '';
+  }
+
+  figcaption {
+    position: absolute;
+    right: var(--pad);
+    bottom: var(--s7);
+    left: clamp(48px, 6vw, 96px);
+  }
+
+  figcaption .title {
+    font-size: clamp(30px, 2.8vw, 44px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .results .column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview {
+    position: relative;
+    margin: 0 calc(var(--pad) * -1) var(--s5);
+  }
+
+  .preview.result {
+    order: -1;
+  }
+
+  .preview.featured {
+    order: 1;
+    margin-top: var(--s5);
+  }
+
+  .photos {
+    aspect-ratio: 16 / 10;
+  }
+
+  figcaption {
+    padding: var(--s3) var(--pad) 0;
+  }
+
+  figcaption .title {
+    font-size: 24px;
+  }
+
+  .open::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .row.lead {
+    display: none;
+  }
+}
+
 @keyframes breathe {
   50% {
     opacity: 0.45;
@@ -448,6 +684,11 @@ section:first-of-type > .heading {
   .search-button {
     margin-right: 0;
     color: var(--ink);
+  }
+
+  .search-button svg {
+    width: 18px;
+    height: 18px;
   }
 
   .top {
@@ -483,9 +724,13 @@ section:first-of-type > .heading {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-layer[open],
   .waiting {
     animation: none;
+  }
+
+  .swap-enter-active,
+  .swap-leave-active {
+    transition: none;
   }
 }
 </style>

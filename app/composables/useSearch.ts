@@ -2,7 +2,13 @@ import { searchView, type SearchIndex, type SearchView } from './search'
 
 export type IndexStatus = 'loading' | 'ready' | 'failed'
 
-const EMPTY: SearchView = { groups: [], note: undefined, count: undefined, browse: [] }
+const EMPTY: SearchView = {
+  groups: [],
+  note: undefined,
+  count: undefined,
+  browse: [],
+  previews: [],
+}
 
 const inSearchEntry = () => (history.state as { search?: boolean } | null)?.search === true
 
@@ -31,8 +37,9 @@ export function useSearch() {
   }
 
   watch(open, (now) => {
-    if (now) void load()
-    else query.value = ''
+    if (!now) return
+    query.value = ''
+    void load()
   })
   let dropped: (() => void) | undefined
   function dropEntry() {
@@ -103,5 +110,6 @@ export function useSearch() {
     note: computed(() => view.value.note),
     count: computed(() => view.value.count),
     browse: computed(() => view.value.browse),
+    previews: computed(() => view.value.previews),
   }
 }

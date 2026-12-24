@@ -85,6 +85,57 @@ test('T011-3 keys: arrows name the chosen result, and Enter while composing Chin
   await expect(layer).toBeVisible()
 })
 
+test('T011-3 the photo beside the results shows a featured project, then the top or highlighted result', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/news')
+  const preview = layer.locator('.preview')
+  await expect(preview.locator('.kicker')).toHaveText('Featured project')
+  const box = layer.getByRole('combobox')
+  await box.fill('wuxi')
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+  await expect(preview.locator('.kicker')).toHaveText('Top result')
+  await box.press('ArrowDown')
+  await box.press('ArrowDown')
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+  await preview.getByRole('link').click()
+  await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+test('search rises into place as it opens and fades as it closes, and stays still under reduced motion', async ({
+  page,
+}) => {
+  await page.goto(`${DEV}/news`)
+  await page.waitForLoadState('networkidle')
+  const layer = page.getByRole('dialog')
+  const opening = await recordMotion(page, async () => {
+    await page.locator('.search-button:visible').click()
+    await expect(layer.locator('.preview')).toBeVisible()
+  })
+  expect(
+    find(opening, 'search-layer', 'backgroundColor').map((m) => [m.duration, m.easing]),
+  ).toEqual([[320, OUT]])
+  expect(find(opening, 'div.bar', 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [640, OUT],
+  ])
+  const closing = await recordMotion(page, async () => {
+    await page.keyboard.press('Escape')
+    await expect(layer).toBeHidden()
+  })
+  expect(find(closing, 'search-layer', 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [160, SOFT],
+  ])
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const still = await recordMotion(page, async () => {
+    await page.locator('.search-button:visible').click()
+    await expect(layer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(layer).toBeHidden()
+  })
+  expect(still.filter((m) => /search-layer|bar|photos/.test(m.target))).toEqual([])
+})
+
 test('choosing a project carries its photo into the page, and the header fades in with it', async ({
   page,
 }) => {

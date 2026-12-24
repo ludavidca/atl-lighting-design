@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { newsDate } from './useNews'
-import { buildIndex, rowTarget, search, searchView, type Piece, type SearchIndex } from './search'
+import {
+  buildIndex,
+  previewFor,
+  rowTarget,
+  search,
+  searchView,
+  type Piece,
+  type SearchIndex,
+} from './search'
 
 const both = (en: string, cn = en) => ({ en, cn })
 const cover = { id: 'p', width: 3, height: 2 }
@@ -304,5 +312,31 @@ describe('what the search layer shows', () => {
     expect(
       new Set(view('a').groups.flatMap((group) => group.rows.map((row) => row.key))).size,
     ).toBe(view('a').groups.flatMap((group) => group.rows).length)
+  })
+
+  it('previews the first project before anything is typed, or when no project matches', () => {
+    const featured = {
+      key: 'featured:kongdong',
+      kind: 'featured',
+      title: 'Kongdong Xianju Hotel',
+      line: 'Wuxi, China · 2025 · Hospitality',
+      to: '/cn/projects/kongdong',
+    }
+    expect(view('').previews).toMatchObject([featured])
+    expect(view('aquarium').previews).toMatchObject([featured])
+  })
+
+  it('previews the highlighted project, or the top one when the highlight has no photo', () => {
+    const { previews, groups } = view('hosp')
+    expect(previews.map((item) => [item.kind, item.title])).toEqual([
+      ['result', 'Kongdong Xianju Hotel'],
+      ['result', 'Palace by the Lotus Lake'],
+      ['result', 'Lotus Hall'],
+    ])
+    expect(previewFor(previews, 'project:hall')?.title).toBe('Lotus Hall')
+    expect(previewFor(previews, groups[0]?.rows[0]?.key)?.title).toBe('Kongdong Xianju Hotel')
+    expect(previewFor(view('lotus').previews, undefined)?.line).toBe(
+      'Wuxi, China · 2018 · Hospitality',
+    )
   })
 })
