@@ -6,10 +6,13 @@ import { bucketStore } from './store.ts'
 
 const heavy = { memory: '2GiB', cpu: 2, timeoutSeconds: 540, concurrency: 1 } as const
 
-export const photoUploaded = onObjectFinalized({ ...heavy, retry: true }, async (event) => {
-  const [, id] = ORIGINAL.exec(event.data.name) ?? []
-  if (id) await processUpload(bucketStore(event.data.bucket), id)
-})
+export const photoUploaded = onObjectFinalized(
+  { ...heavy, maxInstances: 3, retry: true },
+  async (event) => {
+    const [, id] = ORIGINAL.exec(event.data.name) ?? []
+    if (id) await processUpload(bucketStore(event.data.bucket), id)
+  },
+)
 
 const edits = rateLimit(20, 60_000)
 

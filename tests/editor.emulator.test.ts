@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -79,6 +80,24 @@ afterAll(() => {
 })
 
 describe('editor functions in the emulator', () => {
+  it('stop a password planted before the owner signed in from working once they are granted, and print a fallback sign-in link', async () => {
+    const email = 'planted@example.com'
+    await signIn(email, { verified: true, editor: false })
+    execFileSync('node', ['scripts/grant-editor.mjs', email], {
+      env: { ...process.env, PROJECT: PROJECT_ID },
+    })
+    const planted = await identity('accounts:signInWithPassword', {
+      email,
+      password: 'emulator-password',
+      returnSecureToken: true,
+    })
+    expect(planted.idToken).toBeUndefined()
+    const printed = execFileSync('node', ['scripts/send-sign-in-link.mjs', email], {
+      env: { ...process.env, PROJECT: PROJECT_ID },
+    }).toString()
+    expect(printed).toMatch(/oobCode=.*mode=signIn|mode=signIn.*oobCode=/)
+  })
+
   it('refuse anyone who is not a verified editor', async () => {
     const callers = {
       'signed out': undefined,

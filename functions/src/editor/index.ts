@@ -22,7 +22,7 @@ const githubToken = defineSecret('GITHUB_TOKEN')
 
 const options: CallableOptions = {
   secrets: [githubToken],
-  maxInstances: 1,
+  maxInstances: 3,
   cpu: 1,
   concurrency: 20,
   timeoutSeconds: 120,

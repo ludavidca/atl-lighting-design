@@ -114,7 +114,17 @@ npm run grant-editor -- person@example.com
 npm run grant-editor -- person@example.com --remove
 ```
 
-They sign out and in again to start editing. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+Granting signs the person out everywhere and replaces any password on the account with a random one nobody knows, so a password someone set up with that email beforehand stops working. They sign in again with a new link. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+
+Editors granted before this change: run `npm run grant-editor` once more for each of them.
+
+If sign-in emails stop arriving (for example the daily email limit is reached), make a link yourself and send it to the editor another way:
+
+```bash
+npm run send-sign-in-link -- person@example.com
+```
+
+It prints the link and sends nothing. The link works once. The editor opens it on the computer they edit from and enters their email when asked.
 
 ## Alerts
 

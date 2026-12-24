@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
@@ -23,10 +24,12 @@ if (!user.emailVerified && flag !== '--remove') {
 const claims = { ...user.customClaims }
 if (flag === '--remove') delete claims.editor
 else claims.editor = true
+if (flag !== '--remove')
+  await auth.updateUser(user.uid, { password: randomBytes(32).toString('base64url') })
 await auth.setCustomUserClaims(user.uid, claims)
-if (flag === '--remove') await auth.revokeRefreshTokens(user.uid)
+await auth.revokeRefreshTokens(user.uid)
 console.log(
   flag === '--remove'
     ? `${email}: editor removed and signed out everywhere. Publishing and uploads stop within the hour.`
-    : `${email}: editor granted. They sign out of /admin and in again.`,
+    : `${email}: editor granted and signed out everywhere. They sign in to /admin again with a new link.`,
 )
