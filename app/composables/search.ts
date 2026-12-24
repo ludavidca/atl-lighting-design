@@ -13,6 +13,7 @@ export interface SearchIndex {
     title: string
     other: string
     place: string
+    otherPlace: string
     line: string
     awards: string[]
     text: string
@@ -80,6 +81,7 @@ export function buildIndex(input: {
       title: project.title[locale],
       other: project.title[other],
       place: project.location[locale],
+      otherPlace: project.location[other],
       line: join([project.location[locale], project.year, categoryName.get(project.category)]),
       awards: projectAwards(input.awards, project.slug, locale).map((award) =>
         join([prizeText(award, input.shortlisted), award.note]),
@@ -251,7 +253,7 @@ function projectRow(project: ProjectEntry, query: Query, reason = project.line):
 
 function projectMatch(project: ProjectEntry, query: Query, locale: Locale) {
   const names = `${project.title}\n${project.other}`
-  const label = `${names}\n${project.line}`
+  const label = `${names}\n${project.line}\n${project.otherPlace}`
   if (!has([label, ...project.awards, project.text].join('\n'), query)) return undefined
   const partial = !query.terms.every((term) => term.alone.test(label))
   const first = query.text.split(' ', 1).join('')
@@ -278,7 +280,9 @@ function closeMatches(index: SearchIndex, query: Query): Row[] {
   if (!typed.length) return []
   return index.projects
     .map((project) => {
-      const words = longWords(fold(`${project.title} ${project.other} ${project.place}`))
+      const words = longWords(
+        fold(`${project.title} ${project.other} ${project.place} ${project.otherPlace}`),
+      )
       const near = typed.map((word) => {
         const nearest = Math.min(...words.map((name) => distance(word, name)))
         return nearest <= (word.length > 5 ? 2 : 1) ? nearest : Infinity

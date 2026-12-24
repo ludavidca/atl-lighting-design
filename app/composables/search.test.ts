@@ -143,6 +143,13 @@ describe('T011-1 what search finds', () => {
     expect(projectNames('雕刻', 'cn')).toEqual(['灵山梵宫'])
   })
 
+  it('finds a project by its city in the other language, and shows the city in the page language', () => {
+    for (const query of ['xian', 'Xi’an']) expect(projectNames(query, 'cn')[0]).toBe('丝路街')
+    expect(projectNames('西安')).toEqual(['Silk Road Street'])
+    const row = search(index('cn'), 'xian').groups[0]?.rows[0]
+    expect(text(row?.meta ?? [])).toContain('中国西安')
+  })
+
   it('finds words typed in any order, split differently or run together, but not inside other words', () => {
     expect(projectNames('palace lingshan')).toEqual(['Lingshan Brahma Palace'])
     expect(projectNames('ling shan')).toEqual(['Lingshan Brahma Palace'])

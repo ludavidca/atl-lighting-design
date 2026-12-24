@@ -13,6 +13,7 @@ const index: SearchIndex = {
       title: 'Fangxia Hotel',
       other: '放下酒店',
       place: 'Wuxi, China',
+      otherPlace: '中国无锡',
       line: 'Wuxi, China · 2023 · Hospitality',
       awards: [],
       text: '',
