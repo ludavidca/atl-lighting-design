@@ -126,6 +126,11 @@ npm run send-sign-in-link -- person@example.com
 
 It prints the link and sends nothing. The link works once. The editor opens it on the computer they edit from and enters their email when asked.
 
+
+### Bot check on sign-in emails
+
+reCAPTCHA Enterprise guards the "send sign-in link" button (Firebase console › Authentication › Settings › reCAPTCHA, email/password provider). It loads only in `/admin`; public pages never load it, and `npm run check:output` fails if they do. Start it in **Audit** mode. After a week in which the editor signs in without trouble and the audit metrics show real sends scoring well, switch it to **Enforce**. If the editor then shows "The security check did not finish", switch back to Audit and look at the scores.
+
 ## Alerts
 
 - **Uptime:** a free monitor (UptimeRobot or Better Stack) checks `/` and `/cn/` every 5 minutes and emails when either fails. To test it, add a third check on a page that does not exist, wait for the email, then delete that check.

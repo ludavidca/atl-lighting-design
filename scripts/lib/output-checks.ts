@@ -6,6 +6,7 @@ const BLOCKED_DOMAINS = [
   'google-analytics.com',
   'googletagmanager.com',
   'google.com/recaptcha',
+  'recaptcha.net',
   'google.com/maps/embed',
   'firebaseio.com',
 ]

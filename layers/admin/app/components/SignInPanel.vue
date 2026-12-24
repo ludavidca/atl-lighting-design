@@ -75,8 +75,10 @@ function submit() {
           autocomplete="email"
           :placeholder="w('emailExample')"
         />
-        <p v-if="step.kind === 'form' && step.failed" class="note bad" role="alert">
-          <EditorIcon name="alert" /><span>{{ w('sendFailed') }}</span>
+        <p v-if="step.kind === 'form' && step.problem !== 'none'" class="note bad" role="alert">
+          <EditorIcon name="alert" /><span>{{
+            w(step.problem === 'check' ? 'robotCheckFailed' : 'sendFailed')
+          }}</span>
         </p>
       </div>
       <button class="btn primary wide" type="submit">

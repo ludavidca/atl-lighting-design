@@ -2,6 +2,7 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app'
 import {
   connectAuthEmulator,
   getAuth,
+  initializeRecaptchaConfig,
   isSignInWithEmailLink,
   onIdTokenChanged,
   sendSignInLinkToEmail,
@@ -18,6 +19,7 @@ import {
   uploadBytesResumable,
 } from 'firebase/storage'
 import type { Image, Text } from '../../../../shared/schema/content'
+import { sendFailure, type SendFailure } from '../logic/sign-in'
 import { photoFolder, photoWidths } from '../../../../shared/schema/photos'
 import type {
   ContentSnapshot,
@@ -79,6 +81,7 @@ export async function connect() {
   const auth = getAuth(app)
   const functions = getFunctions(app)
   const storage = getStorage(app)
+  if (!EMULATOR_PROJECT) void initializeRecaptchaConfig(auth).catch(() => undefined)
   if (EMULATOR_PROJECT) {
     connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${String(AUTH_PORT)}`, {
       disableWarnings: true,
@@ -118,7 +121,7 @@ export async function connect() {
       })
     },
 
-    async sendLink(email: string, lang: 'en' | 'cn'): Promise<void> {
+    async sendLink(email: string, lang: 'en' | 'cn'): Promise<'sent' | SendFailure> {
       auth.languageCode = lang === 'cn' ? 'zh-CN' : 'en'
       try {
         await sendSignInLinkToEmail(auth, email, {
@@ -126,9 +129,10 @@ export async function connect() {
           handleCodeInApp: true,
         })
       } catch (error) {
-        throw asServiceError(error)
+        return sendFailure(error)
       }
       localStorage.setItem(EMAIL_KEY, email)
+      return 'sent'
     },
 
     async finishLink(href: string, typed?: string): Promise<LinkOutcome> {

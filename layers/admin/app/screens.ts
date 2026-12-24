@@ -1,10 +1,12 @@
+import type { SendFailure } from './logic/sign-in'
+
 export type Screen = 'phone' | 'loading' | 'unavailable' | 'sign-in' | 'denied' | 'editor'
 
 export type Section = 'projects' | 'news' | 'awards' | 'home' | 'contact' | 'publish' | 'help'
 
 export type SignInStep =
   | { kind: 'phone' }
-  | { kind: 'form'; failed: boolean }
+  | { kind: 'form'; problem: 'none' | SendFailure }
   | { kind: 'sent'; email: string }
   | { kind: 'need-email' }
   | { kind: 'expired' }

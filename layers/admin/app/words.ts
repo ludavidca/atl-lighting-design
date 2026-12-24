@@ -54,6 +54,10 @@ export const words = {
     en: 'The link could not be sent. Check the VPN and the address, then try again.',
     cn: '链接没能发出。请检查 VPN 和邮箱地址后再试。',
   },
+  robotCheckFailed: {
+    en: 'The security check did not finish. Wait a moment and try again; in China, turn on the VPN first.',
+    cn: '安全验证没有完成。请稍等片刻再试；在国内请先打开 VPN。',
+  },
   openEmailOnComputer: {
     en: 'Open the email on this computer, not on your phone.',
     cn: '请在这台电脑上打开邮件，不要用手机打开。',
