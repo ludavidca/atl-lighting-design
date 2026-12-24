@@ -293,6 +293,45 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
+  test('Chinese text swaps to its own fonts all at once, even when the font files arrive at different times', async ({
+    page,
+  }) => {
+    let order = 0
+    await page.route(/noto-.*\.woff2/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 150 * (order++ % 8)))
+      await route.continue()
+    })
+    await page.addInitScript(() => {
+      const seen: string[] = []
+      ;(window as Window & { mixed?: string[] }).mixed = seen
+      const look = (until: number) => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent?.trim()
+          if (!text || !node.parentElement || !/[\u3400-\u9fff]/.test(text)) continue
+          const style = getComputedStyle(node.parentElement)
+          const font = style.fontFamily.includes('Serif SC')
+            ? '500 1em "Noto Serif SC"'
+            : `${Number(style.fontWeight) >= 500 ? 500 : 400} 1em "Noto Sans SC"`
+          if (!document.fonts.check(font, text)) seen.push(text)
+        }
+        if (performance.now() < until)
+          requestAnimationFrame(() => {
+            look(until)
+          })
+      }
+      new MutationObserver((_, observer) => {
+        if (!document.documentElement.classList.contains('cn-fonts')) return
+        observer.disconnect()
+        look(performance.now() + 1500)
+      }).observe(document, { subtree: true, attributeFilter: ['class'] })
+    })
+    await page.goto('/cn/projects/bodu-new-vision')
+    await expect(page.locator('html')).toHaveClass(/cn-fonts/)
+    await page.waitForTimeout(1600)
+    expect(await page.evaluate(() => (window as Window & { mixed?: string[] }).mixed)).toEqual([])
+  })
+
   test('a Chinese page loads its fonts from our own site within 1.5 MB, only after its first photos, and an English page loads no Chinese font', async ({
     context,
   }) => {
