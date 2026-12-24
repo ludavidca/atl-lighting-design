@@ -318,12 +318,18 @@ describe('editor check', () => {
     ['an unverified editor', { email_verified: false, editor: true }],
     ['a verified non-editor', { email_verified: true }],
     ['an editor without an email', { email: undefined, email_verified: true, editor: true }],
+    [
+      'an editor whose email changed after the grant',
+      { email_verified: true, editor: true, editorEmail: 'before@example.com' },
+    ],
   ])('refuses %s', (_, token) => {
     expect(() => requireEditor(as(token))).toThrow('Only editors')
   })
 
   it('accepts a verified editor', () => {
-    expect(requireEditor(as({ email_verified: true, editor: true }))).toEqual({
+    expect(
+      requireEditor(as({ email_verified: true, editor: true, editorEmail: 'e@example.com' })),
+    ).toEqual({
       uid: 'u1',
       email: 'e@example.com',
     })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SendFailure } from '../logic/sign-in'
 import type { SignInStep } from '../screens'
 import { words, type Lang, type WordKey } from '../words'
 
@@ -6,6 +7,11 @@ const props = defineProps<{ step: SignInStep; lang: Lang }>()
 const emit = defineEmits<{ send: [email: string]; confirm: [email: string]; again: [] }>()
 
 const w = (key: WordKey) => words[key][props.lang]
+const SEND_PROBLEMS = {
+  send: 'sendFailed',
+  check: 'robotCheckFailed',
+  unreachable: 'robotCheckUnreachable',
+} as const satisfies Record<SendFailure, WordKey>
 const email = ref('')
 const copy = ref<'idle' | 'copied' | 'failed'>('idle')
 
@@ -79,9 +85,7 @@ function submit() {
           :placeholder="w('emailExample')"
         />
         <p v-if="step.kind === 'form' && step.problem !== 'none'" class="note bad" role="alert">
-          <EditorIcon name="alert" /><span>{{
-            w(step.problem === 'check' ? 'robotCheckFailed' : 'sendFailed')
-          }}</span>
+          <EditorIcon name="alert" /><span>{{ w(SEND_PROBLEMS[step.problem]) }}</span>
         </p>
       </div>
       <button class="btn primary wide" type="submit">

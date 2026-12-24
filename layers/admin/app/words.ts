@@ -59,6 +59,10 @@ export const words = {
     en: 'The security check did not finish. Wait a moment and try again; in China, turn on the VPN first.',
     cn: '安全验证没有完成。请稍等片刻再试；在国内请先打开 VPN。',
   },
+  robotCheckUnreachable: {
+    en: "Couldn't reach the security check. Turn on your VPN or reload the page, then try again.",
+    cn: '连不上安全验证。请打开 VPN 或刷新页面后再试。',
+  },
   openEmailOnComputer: {
     en: 'Open the email on this computer, not on your phone.',
     cn: '请在这台电脑上打开邮件，不要用手机打开。',

@@ -5,7 +5,8 @@ service firebase.storage {
     function editor() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.get('editor', false) == true;
+        && request.auth.token.get('editor', false) == true
+        && request.auth.token.email.lower() == request.auth.token.get('editorEmail', '');
     }
 
     match /originals/{id} {
