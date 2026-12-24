@@ -1,28 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { focusAt, fromCropper, toCropper } from './photo-edit'
+import { editFrom, focusAt } from './photo-edit'
 import { steppedYear, typedYear, yearBounds } from './years'
 
 const photo = { id: 'p', width: 3000, height: 2000 }
 
 describe('crop and focus', () => {
-  it('turns the crop box on the shown picture into original pixels, and back', () => {
-    const edit = fromCropper({ x: 100, y: 50, width: 600, height: 400, rotate: 0 }, photo, 1500)
-    expect(edit).toEqual({ crop: { x: 200, y: 100, width: 1200, height: 800 } })
-    expect(edit.crop && toCropper(edit.crop, photo, 1500)).toEqual({
-      x: 100,
-      y: 50,
-      width: 600,
-      height: 400,
+  it('a crop over the whole photo is no crop, a quarter turn swaps the sides, and the crop stays inside', () => {
+    expect(editFrom({ x: 200.4, y: 99.6, width: 1200, height: 800 }, 0, photo)).toEqual({
+      crop: { x: 200, y: 100, width: 1200, height: 800 },
     })
-  })
-
-  it('a quarter turn swaps the sides, a box over the whole photo is no crop, and the box stays inside', () => {
-    expect(
-      fromCropper({ x: 0, y: 0, width: 1000, height: 1500, rotate: -270 }, photo, 1500),
-    ).toEqual({ rotate: 90 })
-    expect(
-      fromCropper({ x: -4, y: 900, width: 1500, height: 400, rotate: 0 }, photo, 1500),
-    ).toEqual({
+    expect(editFrom({ x: 0, y: 0, width: 2000, height: 3000 }, -270, photo)).toEqual({ rotate: 90 })
+    expect(editFrom({ x: 0, y: 0, width: 3000, height: 2000 }, undefined, photo)).toEqual({})
+    expect(editFrom({ x: -4, y: 1800, width: 3010, height: 400 }, 0, photo)).toEqual({
       crop: { x: 0, y: 1800, width: 3000, height: 200 },
     })
   })

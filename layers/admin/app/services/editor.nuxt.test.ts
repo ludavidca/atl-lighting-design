@@ -199,14 +199,36 @@ describe('the editor', () => {
     }
   })
 
-  it('says the build could not be checked after the status check keeps failing', async () => {
+  it('says the build could not be checked while the status check keeps failing, and still reports a failed build', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      const editor = await editorWith({ publishStatus: () => Promise.reject(new Error('down')) })
+      let answer = () => Promise.reject<'failed'>(new Error('down'))
+      const editor = await editorWith({ publishStatus: () => answer() })
       renameLake(editor, 'Lake Office')
       await editor.publish()
       await vi.advanceTimersByTimeAsync(60_000)
-      expect(editor.publishing.value.kind).toBe('unreachable')
+      expect(editor.publishing.value.kind).toBe('unchecked')
+      answer = () => Promise.resolve('failed')
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('failed')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('checks the build again as soon as the computer is back online', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      let answer = () => Promise.reject<'live'>(new Error('down'))
+      const editor = await editorWith({ publishStatus: () => answer() })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(editor.publishing.value.kind).toBe('unchecked')
+      answer = () => Promise.resolve('live')
+      window.dispatchEvent(new Event('online'))
+      await vi.advanceTimersByTimeAsync(0)
+      expect(editor.publishing.value.kind).toBe('live')
     } finally {
       vi.useRealTimers()
     }
@@ -284,6 +306,40 @@ describe('the editor', () => {
     result.release({ outcome: 'published', commit: 'b'.repeat(40) })
     await expect(restoring).resolves.toMatchObject({ kind: 'unreachable' })
     expect(editor.draft.value).toBeUndefined()
+  })
+
+  it('reports a failed earlier build only once a later publish has settled, and could not be sent', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      const build = later<'failed'>()
+      let refuse: (error: Error) => void = () => undefined
+      let send = () =>
+        Promise.resolve<PublishResult>({ outcome: 'published', commit: 'b'.repeat(40) })
+      const editor = await editorWith({ publish: () => send(), publishStatus: () => build.promise })
+      renameLake(editor, 'Lake Office')
+      await editor.publish()
+      send = () => new Promise<never>((_, reject) => (refuse = reject))
+      renameLake(editor, 'Lake House')
+      const sending = editor.publish()
+      build.release('failed')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(editor.publishing.value.kind).toBe('sending')
+      refuse(new Error('down'))
+      await sending
+      expect(editor.publishing.value.kind).toBe('unreachable')
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps following an earlier build after a reload', async () => {
+    localStorage.setItem('atl-editor-following', JSON.stringify('b'.repeat(40)))
+    const editor = await editorWith({ publishStatus: () => Promise.resolve('failed') })
+    await vi.waitFor(() => {
+      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+    })
   })
 
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {

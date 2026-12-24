@@ -15,20 +15,75 @@ const v1Slug = (text: string) =>
     .replace(/^-|-$/g, '')
 
 const WORDPRESS_PAGES: Record<string, string> = {
-  'projects-2/': '/projects',
+  'art-culture/': '/projects?category=arts-and-culture',
   'awards/': '/awards',
+  'bacheng-town/': '/projects/bacheng-town',
+  'boromedo-hotel-and-international-conference-center/': '/projects/boromedo-hotel',
   'career/': '/contact',
+  'category/projects/': '/projects',
+  'city-landscape/': '/projects?category=city-and-landscape',
+  'club-house-of-green-wave-gallery/': '/projects/club-house-of-green-wave-gallery',
+  'commercial/': '/projects?category=commercial',
+  'company/': '/',
+  'confucian-palace/': '/projects/confucian-palace',
   'contact/': '/contact',
+  'fangxia-hotel/': '/projects/fangxia-hotel',
+  'gou-shan-li/': '/projects/gou-shan-li',
+  'guanyin-altar/': '/projects/guanyin-altar',
+  'gui-zong-resort/': '/projects/gui-zhong-resort',
+  'headquarters-office-of-shanghai-real-estate-group/':
+    '/projects/shanghai-land-group-headquarters-office',
+  'home/': '/',
+  'hospitality/': '/projects?category=hospitality',
+  'huallywood-studio/': '/projects/huallywood-studio',
+  'huancui-tower/': '/projects/huancui-tower',
+  'jiangning-citizen-center/': '/projects/jiangning-citizen-center',
+  'jinling-town/': '/projects/jinling-town',
+  'junkang-spring-experience-centre/': '/projects/junkang-spring-experience-centre',
+  'k2-pomegranate-club/': '/projects/k2-pomegranate-club',
+  'lingshan-town-nianhua-bay/': '/projects/lingshan-town-nianhua-bay',
+  'news-1/': '/news',
+  'news-10/': '/news',
+  'news-11/': '/news',
+  'news-12/': '/news',
+  'news-2/': '/news',
+  'news-3/': '/news',
+  'news-4/': '/news',
+  'news-5/': '/news',
+  'news-6/': '/news',
+  'news-7/': '/news',
+  'news-8/': '/news',
+  'news-9-2/': '/news',
   'news/': '/news',
+  'nianhua-bay-inn/': '/projects/nianhua-bay-guesthouses',
+  'nishan-auditorium/': '/projects/nishan-auditorium',
+  'nishan-binshe-hotel/': '/projects/nishan-binshe-hotel',
+  'practice/': '/',
+  'project-2/': '/projects',
+  'project-3/': '/projects',
+  'project-4/': '/projects',
+  'projects-2/': '/projects',
+  'sales-center-and-model-room-of-wutong-family/':
+    '/projects/wutong-family-sales-center-and-showroom',
+  'show-house-lingshan-zen-town/': '/projects/show-house-lingshan-zen-town',
+  'silk-road-street/': '/projects/silk-road-street',
+  'team/': '/',
+  'thousand-buddha-hall-usnisa-palace/': '/projects/thousand-buddha-hall-usnisa-palace',
+  'usnisa-palace/': '/projects/usnisa-palace',
+  'values/': '/',
+  'walnew-house/': '/projects/walnew-house',
+  'yuan-jia-village/': '/projects/yuan-jia-village',
+  'yunshu-therapy-house/': '/projects/yunshu-therapy-house',
+  'zen-state-scenery-usnisa-palace/': '/projects/zen-state-scenery-usnisa-palace',
 }
 
 const CN_PAGES: Record<string, string> = {
-  '': '/cn/',
-  'index.php': '/cn/',
-  'main.php': '/cn/',
-  'about.php': '/cn/',
-  'about-lc.php': '/cn/',
-  'about-team.php': '/cn/',
+  '': '/cn',
+  'index.php': '/cn',
+  'main.php': '/cn',
+  'about.php': '/cn',
+  'about-lc.php': '/cn',
+  'about-team.php': '/cn',
   'case.php': '/cn/projects',
   'honor.php': '/cn/awards',
   'about-news.php': '/cn/news',
@@ -74,10 +129,6 @@ export function redirects(sources: Sources, matches: Matches): Redirect[] {
   }
   const wordpress = (path: string, to: string) =>
     found.push({ from: new URL(path, sources.sites.wordpress).href, to })
-  for (const project of sources.v1.projects) {
-    const match = matches.projects.find((m) => m.v1 === project.key)
-    if (match) wordpress(`${v1Slug(project.key)}/`, `/projects/${match.slug}`)
-  }
   for (const [page, to] of Object.entries(WORDPRESS_PAGES)) wordpress(page, to)
   for (const news of sources.v1.news) {
     const match = matches.news.find((m) => m.v1 === news.key)
@@ -97,7 +148,7 @@ export function redirects(sources: Sources, matches: Matches): Redirect[] {
   for (const honor of sources.cn.honors) cn(`honor-info.php?id=${String(honor.id)}`, '/cn/awards')
   for (const [classId, category] of cnCategories(sources, matches))
     cn(`case.php?classID=${String(classId)}`, `/cn/projects?category=${category}`)
-  for (const id of sources.cn.team) cn(`about-team-info.php?id=${String(id)}`, '/cn/')
+  for (const id of sources.cn.team) cn(`about-team-info.php?id=${String(id)}`, '/cn')
   for (let page = 1; page <= sources.cn.news.length; page++)
     cn(`about-news.php?page=${String(page)}`, '/cn/news')
   for (const [page, to] of Object.entries(CN_PAGES)) cn(page, to)

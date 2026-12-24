@@ -9,11 +9,13 @@ import {
   findAward,
   giveNewBody,
   moveAward,
+  setOverride,
   newBodyProblems,
   readAwards,
   toggleProject,
   updateAward,
   updateBody,
+  type AwardOverride,
 } from './awards'
 import {
   changes,
@@ -59,6 +61,7 @@ import {
 } from './pages'
 import { fromEditor, landedIn, restoreDraft, summarise } from './restore'
 import { fieldProblems, problemFor, problems } from './publishing'
+import type { Side } from './text'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -136,6 +139,9 @@ describe('news', () => {
     const { draft, slug } = addNews(start(), '2026-12-14')
     const renamed = renameNews(draft, slug, 'Shanghai Studio')
     expect(renamed.slug).toBe('shanghai-studio')
+    expect(renameNews(draft, slug, 'Museum Lighting Workshop').slug).toBe(
+      'museum-lighting-workshop-2',
+    )
     expect(listNews(renamed.draft)[0]?.slug).toBe('shanghai-studio')
     expect(findNews(renamed.draft, slug)).toBeUndefined()
     expect(renameNews(start(), 'ies-awards-2026', 'Other').slug).toBe('ies-awards-2026')
@@ -194,6 +200,25 @@ describe('removing something new while its publish is being sent', () => {
 })
 
 describe('awards', () => {
+  it('a website title and prize lines keep only the languages filled in, and still validate', () => {
+    const id = 'ies-2023-fangxia'
+    const set = (draft: Draft, field: AwardOverride, side: Side, value: string) =>
+      updateAward(draft, id, (award) => setOverride(award, field, side, value))
+    let draft = set(start(), 'displayTitle', 'cn', '放下客栈 · 夜景')
+    draft = set(draft, 'citation', 'en', 'Award of Merit\nSpecial Citation')
+    draft = set(draft, 'citation', 'cn', '优秀奖')
+    draft = set(draft, 'citation', 'en', 'Award of Merit')
+    expect(findAward(draft, id)).toMatchObject({
+      displayTitle: { cn: '放下客栈 · 夜景' },
+      citation: { en: 'Award of Merit', cn: '优秀奖' },
+    })
+    expect(valid(draft)).toEqual([])
+    expect(fieldWord('awards.json', 'awards.0.citation.en')).toBe('prizeLines')
+    draft = set(set(draft, 'displayTitle', 'cn', '  '), 'citation', 'en', '')
+    expect(findAward(draft, id)).not.toHaveProperty('displayTitle')
+    expect(findAward(draft, id)?.citation).toEqual({ cn: '优秀奖' })
+  })
+
   it('T014-2 moving an award to another year changes its year and hand order', () => {
     const draft = moveAward(start(), 'cies-2014-guishui', 2023, 0)
     expect(years(draft)).toEqual([
@@ -342,7 +367,7 @@ describe('page text and offices', () => {
     expect(home.designer.bio).toEqual({ en: ['First', 'New', 'Second'], cn: [] })
     expect(bioText(home)).toEqual({ en: 'First\nNew\nSecond', cn: '' })
     const found = fieldProblems(problems(draft), 'pages/home.json')
-    expect(problemFor(found, 'designer.bio.cn')).toBeDefined()
+    expect(problemFor(found, 'designer.bio.cn')?.en).toBe('Required')
     expect(problemFor(found, 'designer.bio.en')).toBeUndefined()
   })
 

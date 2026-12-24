@@ -46,9 +46,11 @@ const KEYS = {
   publishing: 'atl-editor-publishing',
   lang: 'atl-editor-language',
   preview: 'atl-editor-preview',
+  following: 'atl-editor-following',
 } as const
 
 const POLL_MS = 15_000
+const SLOW_POLL_MS = 60_000
 const STATUS_TRIES = 4
 const PHOTO_POLL_MS = 2_000
 const PHOTO_WAIT_MS = 10 * 60_000
@@ -253,21 +255,39 @@ function undo() {
 }
 
 let polling = 0
+let unsettled: string | undefined
+
+function follow(commit: string | undefined) {
+  unsettled = commit
+  if (commit) store(KEYS.following, commit)
+  else forget(KEYS.following)
+}
+
+const following = (commit: string) =>
+  isWaiting(publishing.value) ? publishing.value.commit === commit : unsettled === commit
 
 async function pollStatus() {
   const api = services.value
+  const start = publishing.value
+  const commit = isWaiting(start) ? start.commit : unsettled
+  if (!api || !commit) return
   const run = ++polling
+  follow(commit)
   let failures = 0
-  while (api && run === polling && isWaiting(publishing.value)) {
-    const { commit } = publishing.value
+  while (run === polling && following(commit)) {
     const status = await api.publishStatus(commit).catch(() => undefined)
     failures = status ? 0 : failures + 1
-    if (run !== polling || !isWaiting(publishing.value) || publishing.value.commit !== commit)
+    if (run !== polling || !following(commit)) return
+    const shown = isWaiting(publishing.value)
+    const done = status === 'live' || status === 'failed'
+    if (done && publishing.value.kind !== 'sending') {
+      follow(undefined)
+      if (shown || status === 'failed') publishing.value = { kind: status, commit }
       return
-    if (status) publishing.value = { kind: status, commit }
-    else if (failures >= STATUS_TRIES)
-      publishing.value = { kind: 'unreachable', message: words.statusUnknown }
-    if (isWaiting(publishing.value)) await sleep(POLL_MS)
+    }
+    if (shown && status) publishing.value = { kind: status, commit }
+    else if (shown && failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', commit }
+    await sleep(failures >= STATUS_TRIES ? SLOW_POLL_MS : POLL_MS)
   }
 }
 
@@ -351,9 +371,11 @@ export async function startEditor(connect: Connect = firebase) {
   jobs.value = restoreJobs(stored<Job[]>(KEYS.jobs, []))
   const before = stored<Publishing>(KEYS.publishing, { kind: 'idle' })
   publishing.value = before.kind === 'sending' ? { kind: 'idle' } : before
+  unsettled = stored<string | undefined>(KEYS.following, undefined)
   online.value = navigator.onLine
   addEventListener('online', () => {
     online.value = true
+    void pollStatus()
   })
   addEventListener('offline', () => {
     online.value = false
@@ -425,11 +447,12 @@ export function useEditor() {
       (await services.value?.finishLink(href, email)) ?? 'not-a-link',
     async signOut() {
       preview.value = null
-      for (const key of [KEYS.draft, KEYS.jobs, KEYS.publishing, KEYS.preview]) forget(key)
+      for (const key of Object.values(KEYS).filter((key) => key !== KEYS.lang)) forget(key)
       draft.value = undefined
       removal.value = undefined
       jobs.value = []
       notAdded.value = []
+      unsettled = undefined
       publishing.value = { kind: 'idle' }
       await services.value?.signOut()
     },

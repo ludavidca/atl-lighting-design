@@ -16,6 +16,7 @@ export type Publishing =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: PublishStatus; commit: string }
+  | { kind: 'unchecked'; commit: string }
   | { kind: 'conflict'; files: string[] }
   | { kind: 'invalid'; errors: Problem[] }
   | { kind: 'unreachable'; message: Text }
@@ -58,8 +59,8 @@ export function afterPublish(result: PublishResult): Publishing {
 
 export function isWaiting(
   state: Publishing,
-): state is { kind: 'saved' | 'building'; commit: string } {
-  return state.kind === 'saved' || state.kind === 'building'
+): state is { kind: 'saved' | 'building' | 'unchecked'; commit: string } {
+  return state.kind === 'saved' || state.kind === 'building' || state.kind === 'unchecked'
 }
 
 export function canPublish(

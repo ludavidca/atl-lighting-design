@@ -6,9 +6,11 @@ import {
   moveAward,
   newBodyProblems,
   readAwards,
+  setOverride,
   toggleProject,
   updateAward,
   type Award,
+  type AwardOverride,
 } from '../../../logic/awards'
 import { findProject } from '../../../logic/editing'
 import { fieldProblems, problemFor } from '../../../logic/publishing'
@@ -62,6 +64,10 @@ const coverFallback = computed(() => {
 
 function change(update: (item: Award) => Award) {
   editor.edit((draft) => updateAward(draft, id.value, update))
+}
+
+function setOverrideText(field: AwardOverride, side: Side, value: string) {
+  change((item) => setOverride(item, field, side, value))
 }
 
 function setName(side: Side, value: string) {
@@ -245,6 +251,32 @@ async function remove() {
             </button>
           </div>
         </div>
+      </section>
+
+      <section class="sec">
+        <header>
+          <h2>{{ w('onTheWebsite') }}</h2>
+          <p>{{ w('onTheWebsiteHelp') }}</p>
+        </header>
+        <BilingualField
+          id="award-title"
+          :label="words.awardTitle"
+          :value="award.displayTitle ?? {}"
+          :lang="frame.lang"
+          :problems="sides('displayTitle')"
+          @update="(side: Side, value: string) => setOverrideText('displayTitle', side, value)"
+        />
+        <p class="small muted fieldhelp">{{ w('awardTitleHelp') }}</p>
+        <BilingualField
+          id="prize-lines"
+          :label="words.prizeLines"
+          :value="award.citation ?? {}"
+          :lang="frame.lang"
+          :rows="4"
+          :problems="sides('citation')"
+          @update="(side: Side, value: string) => setOverrideText('citation', side, value)"
+        />
+        <p class="small muted fieldhelp">{{ w('prizeLinesHelp') }}</p>
       </section>
 
       <section class="sec">

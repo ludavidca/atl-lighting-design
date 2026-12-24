@@ -35,7 +35,7 @@
   width: min(300px, 100%);
   aspect-ratio: 3/2;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
 }
 .editor .photo-one img {
@@ -190,7 +190,7 @@
   align-items: flex-end;
   min-height: 88px;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
 }
 .editor .pickgrid img {
@@ -232,4 +232,7 @@
 }
 .editor .empty + .sec {
   margin-top: var(--s3);
+}
+.editor .fieldhelp {
+  margin: calc(-1 * var(--s2)) 0 var(--s4);
 }

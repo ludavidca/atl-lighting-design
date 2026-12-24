@@ -33,6 +33,14 @@ export const MESSAGES = {
   'missing-file': { en: 'This file is missing', cn: '缺少此文件' },
   'slug-file': { en: 'The slug must match the file name', cn: '标识必须与文件名一致' },
   duplicate: { en: 'Already used by another entry', cn: '已被其他条目使用' },
+  'duplicate-title': {
+    en: 'Another entry has the same title. Change one of them',
+    cn: '已有其他条目使用相同标题，请修改其中一个',
+  },
+  'old-address': {
+    en: 'The old site used this web address, so it already leads elsewhere. Choose another',
+    cn: '旧网站使用过此网址，现已跳转到其他页面，请换一个',
+  },
   'unknown-category': { en: 'No such category', cn: '没有这个分类' },
   'unknown-body': { en: 'No such award body', cn: '没有这个颁奖机构' },
   'unknown-project': { en: 'No such project', cn: '没有这个项目' },

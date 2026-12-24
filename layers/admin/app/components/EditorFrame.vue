@@ -34,9 +34,20 @@ const emit = defineEmits<{
 
 const w = (key: WordKey) => words[key][props.lang]
 
+useHead(() => ({
+  link: [
+    {
+      key: 'manifest',
+      rel: 'manifest',
+      href: props.lang === 'cn' ? '/site-cn.webmanifest' : '/site.webmanifest',
+    },
+  ],
+}))
+
 const STATUS = {
   changes: 'savedHere',
   publishing: 'publishing',
+  unchecked: 'notCheckedYet',
   failed: 'notLiveYet',
   'up-to-date': 'upToDate',
 } as const satisfies Record<SiteStatus, WordKey>
@@ -131,7 +142,9 @@ const NAV: { id: Section; icon: IconName; to?: string }[] = [
           </NuxtLink>
           <div class="end">
             <span class="state" :class="{ warn: status === 'failed' }">
-              <EditorIcon :name="status === 'failed' ? 'warn' : 'check'" />{{ w(STATUS[status]) }}
+              <EditorIcon
+                :name="status === 'failed' || status === 'unchecked' ? 'warn' : 'check'"
+              />{{ w(STATUS[status]) }}
             </span>
             <button class="btn" type="button" @click="emit('preview')">
               <EditorIcon name="eye" />{{ w('preview') }}

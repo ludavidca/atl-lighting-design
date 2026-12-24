@@ -21,6 +21,7 @@ export const words = {
   publish: { en: 'Publish', cn: '发布' },
   savedHere: { en: 'Saved on this computer', cn: '已存到这台电脑' },
   upToDate: { en: 'The website is up to date', cn: '网站已是最新' },
+  notCheckedYet: { en: 'Published, not checked yet', cn: '已发布，暂未确认' },
   notLiveYet: { en: 'Last change is not live yet', cn: '上次的修改还没上线' },
   nothingToPublish: { en: 'Nothing to publish', cn: '没有要发布的修改' },
   offline: {
@@ -205,6 +206,13 @@ export const words = {
   ratio169: { en: '16:9', cn: '16:9' },
   turnLeft: { en: 'Turn left', cn: '向左转' },
   turnRight: { en: 'Turn right', cn: '向右转' },
+  cropView: {
+    en: 'Photo to crop. Drag the box or its handles; when zoomed in, drag or use the arrow keys to move around.',
+    cn: '要裁剪的照片。拖动裁剪框或它的角；放大后拖动画面或用方向键移动。',
+  },
+  zoomIn: { en: 'Zoom in', cn: '放大' },
+  zoomOut: { en: 'Zoom out', cn: '缩小' },
+  zoomFit: { en: 'Whole photo', cn: '看整张' },
   focusHelp: {
     en: 'Small tiles cut the edges off. Click the most important spot and the tiles keep it.',
     cn: '小图会裁掉边缘。点一下照片里最重要的地方，小图会保住它。',
@@ -355,6 +363,21 @@ export const words = {
   },
   shownChinese: { en: 'Shown on the Chinese site only.', cn: '这个奖只在中文网站显示。' },
   prize: { en: 'Prize', cn: '奖项名称' },
+  onTheWebsite: { en: 'On the website', cn: '网站上的显示' },
+  onTheWebsiteHelp: {
+    en: 'Both are optional. Fill in only what should differ from the usual text.',
+    cn: '两项都可以不填，只在想和平常显示不一样时才填。',
+  },
+  awardTitle: { en: 'Title on the Awards page', cn: '荣誉页上的标题' },
+  awardTitleHelp: {
+    en: "Empty: the project's name is shown, or the awarding body's name if there is no project. Awards with the same title share a tile; change it on each.",
+    cn: '不填就显示案例名称；没有案例时显示颁奖机构。标题相同的奖项合在一格里，要改就每个都改。',
+  },
+  prizeLines: { en: 'Prize lines (one per line)', cn: '获奖说明（每行一项）' },
+  prizeLinesHelp: {
+    en: 'Shown on the Awards page instead of the prize name. The Chinese lines also give the short prize name on the Chinese project page.',
+    cn: '在荣誉页上代替奖项名称显示。中文的几行也会作为中文案例页上的简短奖项名称。',
+  },
   result: { en: 'Result', cn: '结果' },
   won: { en: 'Won', cn: '获奖' },
   shortlisted: { en: 'Shortlisted', cn: '入围' },
@@ -377,15 +400,13 @@ export const words = {
   personName: { en: 'Name', cn: '姓名' },
   role: { en: 'Role', cn: '职务' },
   biography: { en: 'Biography', cn: '履历' },
-  biographyHelp: {
-    en: 'Each line of the biography is a paragraph of its own.',
-    cn: '履历每一行是一段。',
-  },
+  biographyEnglish: { en: 'Biography, English (one per line)', cn: '履历（英文，一行一条）' },
+  biographyChinese: { en: 'Biography, Chinese (one per line)', cn: '履历（中文，一行一条）' },
   positions: { en: 'Appointments (Chinese site only)', cn: '社会任职（只在中文网站显示）' },
   positionsShort: { en: 'Appointments', cn: '社会任职' },
   statusUnknown: {
-    en: 'Published, but the editor could not check whether the website has updated. Look at the website in a few minutes.',
-    cn: '已经发布，但编辑器查不到网站有没有更新。请过几分钟看一下网站。',
+    en: 'Published, but the editor cannot check yet whether the website has updated. It keeps trying.',
+    cn: '已经发布，但编辑器暂时查不到网站有没有更新，会继续查。',
   },
   addPosition: { en: 'Add an appointment', cn: '添加一项任职' },
   organisation: { en: 'Organisation', cn: '机构' },

@@ -21,33 +21,14 @@ const emit = defineEmits<{
 const w = (key: WordKey) => words[key][props.lang]
 const last = computed(() => props.photos.length - 1)
 const photo = computed(() => props.photos[props.index])
-const ratio = ref<number>()
-watch(
-  () => props.url,
-  () => {
-    ratio.value = undefined
-  },
-)
-const fit = computed(() =>
-  ratio.value === undefined
-    ? undefined
-    : {
-        aspectRatio: String(ratio.value),
-        width: `min(100%, calc(var(--sheet-h) * ${String(ratio.value)}))`,
-      },
-)
-function measure(event: Event) {
-  const { naturalWidth, naturalHeight } = event.target as HTMLImageElement
-  if (naturalWidth && naturalHeight) ratio.value = naturalWidth / naturalHeight
-}
 </script>
 
 <template>
   <EditorDialog :close="w('close')" big labelledby="sheet-title" @close="emit('close')">
     <template v-if="photo">
       <h2 id="sheet-title">{{ fill(w('photoOf'), { n: index + 1, total: photos.length }) }}</h2>
-      <div class="sheet-photo" :class="{ fitted: fit }">
-        <img v-if="url" :src="url" alt="" :style="fit" @load="measure" />
+      <div class="sheet-photo">
+        <img v-if="url" :src="url" alt="" />
       </div>
       <div class="body sheet-nav">
         <span>

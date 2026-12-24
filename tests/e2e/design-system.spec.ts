@@ -268,13 +268,28 @@ test.describe('built site', () => {
     }
   })
 
-  test('the favicon is the single A and is linked', async ({ page }) => {
+  test('the favicon is the single A and is linked, with a manifest in each language', async ({
+    page,
+  }) => {
     await page.goto('/')
-    await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute(
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
       'href',
-      '/favicon.png',
+      '/favicon.svg',
     )
-    for (const path of ['/favicon.png', '/favicon.ico', '/apple-touch-icon.png'])
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
+    await page.goto('/cn/')
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/site-cn.webmanifest',
+    )
+    for (const path of [
+      '/favicon.svg',
+      '/favicon.ico',
+      '/apple-touch-icon.png',
+      '/icon-192.png',
+      '/icon-512.png',
+      '/icon-maskable-512.png',
+    ])
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 

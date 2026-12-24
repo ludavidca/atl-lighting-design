@@ -209,6 +209,7 @@ describe('adding, renaming, hiding and deleting projects', () => {
 
     const renamed = renameProject(added.draft, added.slug, 'Lakeside Office')
     expect(renamed.slug).toBe('lakeside-office-2')
+    expect(renameProject(added.draft, added.slug, 'Commercial').slug).toBe('commercial-2')
     expect(findProject(renamed.draft, added.slug)).toBeUndefined()
     expect(years(renamed.draft)[0]?.[1]).toContain('lakeside-office-2')
     expect(changes(renamed.draft).map((change) => change.path)).not.toContain(
