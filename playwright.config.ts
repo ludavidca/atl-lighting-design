@@ -5,7 +5,8 @@ const desktop = { viewport: { width: 1440, height: 900 } }
 const phone = { viewport: { width: 390, height: 844 } }
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: 'tests',
+  testMatch: ['e2e/**/*.spec.ts', 'acceptance/**/*.spec.ts'],
   forbidOnly: !!process.env.CI,
   use: { baseURL: PREVIEW },
   webServer: [

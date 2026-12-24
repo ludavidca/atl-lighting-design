@@ -10,7 +10,8 @@
   --ink-3: #9c978f;
   --ink-nav: rgb(236 232 225 / 0.74);
   --hi: #fff;
-  --red: #d91214;
+  --red: #e50d14;
+  --selection: #f47a7e;
 
   --f-display: Marcellus, 'Noto Serif SC', 'Songti SC', STSong, SimSun, serif;
   --f-text: Commissioner, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -36,6 +37,7 @@
 
   --quick: 160ms;
   --change: 320ms;
+  --header-h: 76px;
   --dissolve: var(--change);
   --travel: 640ms;
   --out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -54,6 +56,7 @@
 
 @media (max-width: 760px) {
   :root {
+    --header-h: 72px;
     --fs-body: 16px;
     --fs-lead: 18px;
     --fs-name: 19px;
@@ -99,8 +102,8 @@ h3 {
 }
 
 ::selection {
-  background: var(--red);
-  color: var(--hi);
+  background: var(--selection);
+  color: var(--bg);
 }
 
 a {
@@ -169,13 +172,6 @@ html.leaving :is(.site-main, .site-footer) {
 
 html.direct :is(.site-main, .site-footer) {
   transition: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .js .site.waiting {
-    opacity: 0;
-    animation: lift 0s 3s forwards;
-  }
 }
 
 html.relanging .site,
@@ -422,6 +418,18 @@ html.vt-close::view-transition-new(root) {
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0.02;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site {
+    animation: page-in 0.32s var(--out);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal-root]:not([data-revealed]) {
     & [data-reveal='self'],
@@ -445,5 +453,16 @@ html.vt-close::view-transition-new(root) {
   ::view-transition-new(*) {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.choosing .projects:not(.ready) :is(.grid, .category-filter) {
+  visibility: hidden;
+  animation: projects-show 0s 3s forwards;
+}
+
+@keyframes projects-show {
+  to {
+    visibility: visible;
   }
 }

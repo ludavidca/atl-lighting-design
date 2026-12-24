@@ -47,14 +47,14 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('About scrolls to where the photo ends, and the footer shows no year', async ({ page }) => {
+test('About scrolls to where the photo ends, and the footer shows this year', async ({ page }) => {
   await page.goto(`${DEV}/`)
   await page.locator('.slideshow .down').click()
   const bottom = await page
     .locator('.slideshow')
     .evaluate((stage) => Math.round(stage.getBoundingClientRect().height))
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(bottom)
-  await expect(page.locator('.site-footer')).not.toContainText(/\d{4}/)
+  await expect(page.locator('.site-footer')).toContainText(`© ${String(new Date().getFullYear())}`)
 })
 
 test('each slide with a project links to it, in both languages', async ({ page }) => {

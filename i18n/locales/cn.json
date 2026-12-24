@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "上海艾特照明设计",
-    "owner": "© 上海艾特照明设计有限公司",
+    "owner": "© {year} 上海艾特照明设计有限公司",
     "places": "上海 · 西安 · 卡尔加里"
   },
   "nav": {
@@ -57,12 +57,7 @@
     "designers": "主创设计师",
     "valuesArt": "艺术、科技、照明",
     "positions": "社会任职",
-    "ledBy": "带领",
-    "tiles": {
-      "art": "艺术",
-      "technology": "科技",
-      "lighting": "照明"
-    }
+    "ledBy": "带领"
   },
   "contact": {
     "map": "在地图中打开：{address}",

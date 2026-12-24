@@ -117,12 +117,155 @@ test.describe('projects', () => {
     }
   })
 
+  test('a shared category link never shows the unfiltered grid while scripts load', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/_nuxt/*.js', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto(`${DEV}/projects?category=hospitality`, { waitUntil: 'commit' })
+    await expect(page.locator('.grid')).toBeAttached()
+    await expect(tiles(page).first()).toBeHidden()
+    await expect(filter(page)).toBeHidden()
+    await expect(page.locator('.site-header')).toBeVisible()
+    await expect(page.locator('.site-footer')).toBeVisible()
+    release()
+    await expect(tiles(page)).toHaveCount(1)
+    await expect(tiles(page).first()).toBeVisible({ timeout: 1000 })
+    await expect(filter(page).locator('[aria-current]').first()).toHaveText('Hospitality')
+  })
+
+  test('an unknown category hides nothing, and Back or the menu from another page shows the list at once', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    await page.route('**/_nuxt/*.js', (route) => route.abort())
+    await page.goto(`${DEV}/projects?category=no-such-category`)
+    await expect(tiles(page).first()).toBeVisible({ timeout: 1000 })
+    await page.unroute('**/_nuxt/*.js')
+    await page.goto(`${DEV}/projects?category=hospitality`)
+    await expect(tiles(page)).toHaveCount(1)
+    await tiles(page).first().click()
+    await expect(page.locator('h1')).not.toHaveText('Projects')
+    await page.goBack()
+    await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
+    await expect(page.locator('.site-main')).toBeVisible({ timeout: 500 })
+
+    await page.locator('.site-header nav').getByRole('link', { name: 'News' }).click()
+    await expect(page).toHaveURL(/\/news$/)
+    await page.locator('.site-header nav').getByRole('link', { name: 'Projects' }).click()
+    await expect(page).toHaveURL(/category=hospitality/)
+    await expect(page.locator('.site-header')).toBeVisible({ timeout: 500 })
+    await expect(page.locator('h1')).toBeVisible({ timeout: 500 })
+    await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
+  })
+
+  test('the category filter sticks under the header and follows it, without flicker @phone', async ({
+    page,
+    browserName,
+  }) => {
+    type Watched = Window & { problems?: string[]; going?: number }
+    const header = page.locator('.site-header')
+    const filterTop = () =>
+      page.evaluate(() => document.querySelector('.category-filter')?.getBoundingClientRect().top)
+    const scrollBy = async (dys: number[]) => {
+      for (const dy of dys) {
+        await page.evaluate((by) => {
+          window.scrollBy(0, by)
+        }, dy)
+        await page.waitForTimeout(60)
+      }
+      await page.waitForTimeout(500)
+    }
+    const going = (direction: number) =>
+      page.evaluate((d) => ((window as Watched).going = d), direction)
+    for (const prefix of ['', '/cn']) {
+      await page.goto(`${DEV}${prefix}/projects`)
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => {
+        const problems: string[] = []
+        const watched = window as Watched
+        watched.problems = problems
+        let before = 1
+        const look = () => {
+          const bar = document.querySelector('.site-header')
+          const filter = document.querySelector('.category-filter')
+          const opacity = bar ? Number(getComputedStyle(bar).opacity) : 0
+          const against = (watched.going ?? 0) * (opacity - before)
+          if (against > 0.02) problems.push(`${scrollY}: opacity ${before} → ${opacity}`)
+          before = opacity
+          if (bar && filter && opacity > 0.99) {
+            const band = bar.getBoundingClientRect()
+            const box = filter.getBoundingClientRect()
+            if (box.top < band.bottom - 1 && box.bottom > band.top) {
+              problems.push(`${scrollY}: filter at ${box.top} under the header`)
+            }
+          }
+          requestAnimationFrame(look)
+        }
+        look()
+      })
+      await going(1)
+      await scrollBy([10, 10, 30, 30, 60, 200, 300])
+      await expect(header).toHaveClass(/gone/)
+      expect(await filterTop()).toBe(0)
+      await going(-1)
+      await scrollBy([-100])
+      await expect(header).not.toHaveClass(/gone/)
+      expect(await filterTop()).toBe((await header.boundingBox())?.height)
+      await scrollBy([-100, -100, -100, -60, -60, -60, -60])
+      await going(0)
+      expect(await page.evaluate(() => (window as Watched).problems)).toEqual([])
+    }
+
+    const toggle = page.locator('.category-filter .toggle')
+    if (await toggle.isVisible()) {
+      await scrollBy([600])
+      await toggle.click()
+      await page.locator('.category-filter .sheet').getByRole('link', { name: '酒店餐饮' }).click()
+      await expect(page).toHaveURL(/category=hospitality/)
+    }
+
+    if (browserName !== 'chromium') return
+    await page.goto(`${DEV}/projects`)
+    await page.waitForLoadState('networkidle')
+    await scrollBy([300, 300])
+    await expect(header).toHaveClass(/gone/)
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      if (await page.evaluate(() => !!document.activeElement?.closest('.site-header'))) break
+    }
+    await expect(header).toHaveCSS('opacity', '1')
+    await expect.poll(filterTop).toBe((await header.boundingBox())?.height)
+
+    await scrollBy([-100, -100, -100, -50])
+    await tiles(page).nth(3).click()
+    await expect(page).not.toHaveURL(/\/projects$/)
+    await page.goBack()
+    await expect(header).not.toHaveClass(/gone/)
+  })
+
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'same in every browser')
     await page.goto(`${DEV}/projects/bodu-east-lane`)
     const pager = page.locator('.pager a')
     await expect(pager.nth(0)).toHaveAttribute('href', '/projects/han-culture-museum')
     await expect(pager.nth(1)).toHaveAttribute('href', '/projects/huishan-ancient-town')
+  })
+
+  test('the location shows the long address under the place', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    await page.goto(`${DEV}/projects/bodu-east-lane`)
+    await expect(page.locator('.facts div').first().locator('dd')).toHaveText([
+      'Zhengzhou, China',
+      'Southern part of the Shang Dynasty royal city ruins',
+    ])
   })
 
   test('T008-3 a hidden project is in no list and its address gives 404', async ({

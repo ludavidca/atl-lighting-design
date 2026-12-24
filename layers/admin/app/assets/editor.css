@@ -13,7 +13,8 @@
   --ink-2: #d2d2d7;
   --ink-3: #98989f;
   --hi: #fff;
-  --red: #d91214;
+  --red: #e50d14;
+  --selection: #f47a7e;
   --red-tint: #ff5c5e;
   --warn: #ffcc66;
   --bad: #ff8a80;
@@ -84,8 +85,8 @@
   text-wrap: pretty;
 }
 .editor ::selection {
-  background: var(--red);
-  color: #fff;
+  background: var(--selection);
+  color: var(--bg);
 }
 .editor button,
 .editor input,
@@ -193,7 +194,7 @@
   color: #fff;
 }
 .editor .btn.danger:hover:not(:disabled) {
-  background: #ee2022;
+  background: color-mix(in srgb, var(--red), #fff 10%);
 }
 .editor .btn.del {
   background: transparent;
