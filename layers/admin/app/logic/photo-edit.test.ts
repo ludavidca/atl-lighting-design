@@ -10,6 +10,7 @@ describe('crop and focus', () => {
       crop: { x: 200, y: 100, width: 1200, height: 800 },
     })
     expect(editFrom({ x: 0, y: 0, width: 2000, height: 3000 }, -270, photo)).toEqual({ rotate: 90 })
+    expect(editFrom({ x: 0, y: 0, width: 3000, height: 2000 }, undefined, photo)).toEqual({})
     expect(editFrom({ x: -4, y: 1800, width: 3010, height: 400 }, 0, photo)).toEqual({
       crop: { x: 0, y: 1800, width: 3000, height: 200 },
     })

@@ -47,6 +47,24 @@ describe('crop view', () => {
     })
     const kept = resized(crop, photo, 'se', { x: -600, y: 0 }, 10, 3 / 2)
     expect(kept).toEqual({ x: 300, y: 200, width: 1800, height: 1200 })
+    expect(resized(crop, photo, 'n', { x: 0, y: -150 }, 10, 3 / 2)).toEqual({
+      x: 187.5,
+      y: 50,
+      width: 2625,
+      height: 1750,
+    })
+    expect(resized(crop, photo, 'w', { x: 300, y: 0 }, 10, 3 / 2)).toEqual({
+      x: 600,
+      y: 300,
+      width: 2100,
+      height: 1400,
+    })
+    expect(resized(crop, photo, 'nw', { x: -600, y: -600 }, 10, 2)).toEqual({
+      x: 0,
+      y: 450,
+      width: 2700,
+      height: 1350,
+    })
   })
 
   it('moving keeps the crop inside the photo, and a ratio is fitted around the crop centre', () => {
