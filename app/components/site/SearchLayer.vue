@@ -24,7 +24,7 @@ const bar = useTemplateRef<HTMLElement>('bar')
 const photos = useTemplateRef<HTMLElement>('photos')
 const caption = useTemplateRef<HTMLElement>('caption')
 const selected = ref(-1)
-const pointed = ref<string>()
+const instant = ref(false)
 const id = useId()
 
 const keys = computed(() => [
@@ -32,29 +32,52 @@ const keys = computed(() => [
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
 const PHOTO_SIZES = '(min-width: 1024px) max(53vw, 160vh), 100vw'
-const highlight = computed(() => pointed.value ?? keys.value[selected.value])
+const highlight = computed(() => keys.value[selected.value])
 const wanted = computed(() => previewFor(props.previews, highlight.value))
 const shown = shallowRef(wanted.value)
+const shownFor = ref(highlight.value)
 let loading = 0
+function showNow() {
+  loading++
+  shown.value = wanted.value
+  shownFor.value = highlight.value
+}
 watch(wanted, async (next) => {
   const ticket = ++loading
+  const forKey = highlight.value
   if (next && shown.value) await preparePhoto(next.image, PHOTO_SIZES).catch(() => undefined)
-  if (ticket === loading) shown.value = next
+  if (ticket !== loading) return
+  shown.value = next
+  shownFor.value = forKey
 })
 const top = computed(() => props.previews[0])
 const isTop = computed(
   () =>
     shown.value?.key === top.value?.key &&
-    (highlight.value === undefined || highlight.value === top.value?.key),
+    (shownFor.value === undefined || shownFor.value === top.value?.key),
 )
 
+const HOVER_INTENT = 120
 let pointer = ''
+let intent: { key: string; timer: ReturnType<typeof setTimeout> } | undefined
 function point(event: PointerEvent, key: string) {
   if (event.pointerType === 'touch') return
   const at = `${String(event.clientX)},${String(event.clientY)}`
   if (at === pointer) return
   pointer = at
-  pointed.value = key
+  if (intent?.key === key || keys.value[selected.value] === key) return
+  unpoint()
+  intent = {
+    key,
+    timer: setTimeout(() => {
+      intent = undefined
+      selected.value = keys.value.indexOf(key)
+    }, HOVER_INTENT),
+  }
+}
+function unpoint() {
+  if (intent) clearTimeout(intent.timer)
+  intent = undefined
 }
 const link = (key: string | undefined) =>
   key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
@@ -79,7 +102,7 @@ function reveal() {
   if (!dialog.value || !bar.value) return
   layerIn(dialog.value)
   riseIn([bar.value, ...contentParts()], 0, 160)
-  photoIn(photos.value?.querySelector('.photo'), caption.value)
+  photoIn(photos.value, caption.value)
 }
 
 function shut() {
@@ -98,11 +121,15 @@ watch(
     fading = undefined
     if (open && !dialog.value?.open) {
       away = 'no'
-      pointed.value = undefined
       pointer = ''
+      unpoint()
       dialog.value?.showModal()
       input.value?.focus()
       await nextTick()
+      instant.value = true
+      showNow()
+      await nextTick()
+      instant.value = false
       reveal()
     } else if (!open && dialog.value?.open) {
       if (away === 'no') fading = layerOut(dialog.value, shut)
@@ -115,19 +142,19 @@ watch(
   async (now, before) => {
     if (!props.open || before !== 'loading' || now !== 'ready') return
     await nextTick()
-    riseIn(contentParts(), 1)
-    photoIn(photos.value?.querySelector('.photo'), caption.value)
+    riseIn(contentParts(), 1, 160)
+    photoIn(photos.value, caption.value)
   },
 )
 watch([query, () => props.groups, () => props.browse], () => {
   selected.value = -1
-  pointed.value = undefined
+  unpoint()
 })
 
 function move(step: number) {
   const count = keys.value.length
   if (!count) return
-  pointed.value = undefined
+  unpoint()
   selected.value = (selected.value + step + count) % count
   link(keys.value[selected.value])?.scrollIntoView({ block: 'nearest' })
 }
@@ -199,35 +226,6 @@ function onKeydown(event: KeyboardEvent) {
       </div>
       <div ref="results" class="results">
         <div class="column">
-          <figure v-if="shown" class="preview" :class="shown.kind" aria-hidden="true">
-            <div ref="photos" class="photos">
-              <Transition name="swap">
-                <AppImage
-                  :key="shown.key"
-                  class="photo"
-                  :image="shown.image"
-                  alt=""
-                  fill
-                  :sizes="PHOTO_SIZES"
-                />
-              </Transition>
-            </div>
-            <figcaption ref="caption">
-              <Transition name="cap">
-                <div :key="shown.key" class="cap">
-                  <span v-if="shown.kind === 'featured'" class="kicker">
-                    {{ $t('search.featured') }}
-                  </span>
-                  <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
-                  <span class="title">{{ shown.title }}</span>
-                  <span class="line">{{ shown.line }}</span>
-                  <NuxtLink class="open" :to="shown.to" tabindex="-1" @click="go($event, shown.to)">
-                    {{ $t('search.openProject') }}<i class="arrow" />
-                  </NuxtLink>
-                </div>
-              </Transition>
-            </figcaption>
-          </figure>
           <p role="status" :class="status === 'ready' && !note ? 'sr-only' : 'note'">
             {{ status === 'ready' ? (note ?? count) : $t(`search.${status}`) }}
           </p>
@@ -275,6 +273,7 @@ function onKeydown(event: KeyboardEvent) {
                 :class="{ selected: isSelected(row.key) }"
                 :data-row="row.key"
                 @pointermove="point($event, row.key)"
+                @pointerleave="unpoint"
                 @click="go($event, row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
@@ -286,6 +285,50 @@ function onKeydown(event: KeyboardEvent) {
               </NuxtLink>
             </section>
           </div>
+          <figure
+            v-if="shown"
+            class="preview"
+            :class="shown.kind"
+            :aria-hidden="shown.kind === 'result' || undefined"
+          >
+            <div ref="photos" class="photos">
+              <Transition name="swap" :css="!instant">
+                <AppImage
+                  :key="shown.key"
+                  class="photo"
+                  :image="shown.image"
+                  alt=""
+                  fill
+                  :sizes="PHOTO_SIZES"
+                />
+              </Transition>
+            </div>
+            <figcaption ref="caption">
+              <Transition name="cap" :css="!instant">
+                <div :key="shown.key" class="cap">
+                  <span v-if="shown.kind === 'featured'" class="kicker">
+                    {{ $t('search.featured') }}
+                  </span>
+                  <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
+                  <span class="title">{{ shown.title }}</span>
+                  <span class="line">{{ shown.line }}</span>
+                  <NuxtLink
+                    class="open"
+                    :to="shown.to"
+                    :tabindex="shown.kind === 'result' ? -1 : undefined"
+                    :aria-label="
+                      shown.kind === 'featured'
+                        ? $t('search.openFeatured', { title: shown.title })
+                        : undefined
+                    "
+                    @click="go($event, shown.to)"
+                  >
+                    {{ $t('search.openProject') }}<i class="arrow" />
+                  </NuxtLink>
+                </div>
+              </Transition>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </dialog>
@@ -308,7 +351,11 @@ function onKeydown(event: KeyboardEvent) {
 .search-button svg {
   width: 15px;
   height: 15px;
-  translate: 0 -3.4px;
+  translate: 0 -1.2px;
+}
+
+.search-button svg:lang(zh) {
+  translate: none;
 }
 
 .search-button:hover {
@@ -543,6 +590,7 @@ section:first-of-type > .heading {
 
 .photos {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background: var(--bg);
 }
@@ -659,8 +707,9 @@ figcaption .line {
     inset: 0;
   }
 
-  .photos::after {
+  .preview::after {
     position: absolute;
+    z-index: 1;
     inset: 0;
     background:
       linear-gradient(90deg, var(--bg), rgb(11 11 13 / 0.55) 14%, rgb(11 11 13 / 0) 34%),
@@ -670,6 +719,7 @@ figcaption .line {
 
   figcaption {
     position: absolute;
+    z-index: 2;
     right: var(--pad);
     bottom: 56px;
     left: clamp(48px, 6vw, 96px);
@@ -745,6 +795,7 @@ figcaption .line {
   .search-button svg {
     width: 18px;
     height: 18px;
+    translate: none;
   }
 
   .top {

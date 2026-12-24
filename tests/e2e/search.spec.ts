@@ -91,6 +91,7 @@ test('the photo beside the results shows a featured project, then the result las
   const layer = await openSearch(page, '/news')
   const preview = layer.locator('.preview .cap:not([class*="leave"])')
   await expect(preview.locator('.kicker')).toHaveText('Featured project')
+  await expect(layer.getByRole('link', { name: /^Open project: / })).toBeVisible()
   const box = layer.getByRole('combobox')
   await box.fill('wuxi')
   await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
@@ -104,10 +105,29 @@ test('the photo beside the results shows a featured project, then the result las
   await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
 
   await fangxia.hover({ position: { x: 20, y: 10 } })
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
   await preview.locator('.open').hover()
   await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
-  await preview.locator('.open').click()
+  await box.press('Enter')
   await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+test('rows crossed on the way to the photo do not take it over', async ({ page }) => {
+  const layer = await openSearch(page, '/news')
+  await layer.getByRole('combobox').fill('china')
+  const preview = layer.locator('.preview .cap:not([class*="leave"])')
+  const first = layer.locator('.row').first()
+  const name = (await first.locator('b').textContent()) ?? ''
+  const href = (await first.getAttribute('href')) ?? ''
+  await first.hover({ position: { x: 20, y: 10 } })
+  await expect(layer.getByRole('option', { selected: true })).toHaveText(new RegExp(name))
+  const to = await preview.locator('.open').boundingBox()
+  if (!to) throw new Error('no Open project link')
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 })
+  await page.waitForTimeout(300)
+  await expect(preview.locator('.title')).toHaveText(name)
+  await preview.locator('.open').click()
+  await expect(page).toHaveURL(`${DEV}${href}`)
 })
 
 test(
