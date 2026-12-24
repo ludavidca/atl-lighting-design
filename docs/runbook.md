@@ -107,14 +107,33 @@ When it expires, Publish fails with "Could not reach GitHub".
 
 ## Add or remove an editor
 
-The person signs in to `/admin` once first (they will see "This email cannot edit the site"). Then:
+Sign-up is turned off, so only accounts made here can sign in. Run:
 
 ```bash
 npm run grant-editor -- person@example.com
+npm run grant-editor -- person@example.com --create
 npm run grant-editor -- person@example.com --remove
 ```
 
-They sign out and in again to start editing. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+Without `--create`, an email with no account is refused, so a typo never makes someone else an editor. With `--create`, the script prints the exact address and creates the account only after you type `yes`. Editor rights belong to the email they were granted for: if the account's email ever changes, publishing and uploads stop until you grant the new address. Granting also signs the person out everywhere and replaces any password on the account with a random one nobody knows, so a password someone set up with that email beforehand stops working. They sign in at `/admin` with a link sent to that email; the link proves the address, and only then do publishing and uploads work. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+
+Editors granted before the editor-email check was added can't publish or upload with the new server until they are granted again. Do it before that change is merged:
+
+1. From the branch that adds the check, run `npm run grant-editor -- <email>` for each existing editor. The running server ignores the extra claim, so nothing breaks yet.
+2. Each editor signs in to `/admin` again with a new link.
+3. Merge and deploy straight away.
+
+If sign-in emails stop arriving (for example the daily email limit is reached), make a link yourself and send it to the editor another way:
+
+```bash
+npm run send-sign-in-link -- person@example.com
+```
+
+It prints the link and sends nothing. The link opens `https://<project>.web.app/admin`; if the editor lives at another address, set it first, for example `EDITOR_URL=https://example.com/admin npm run send-sign-in-link -- person@example.com`. The link works once. The editor opens it on the computer they edit from and enters their email when asked.
+
+### Bot check on sign-in emails
+
+reCAPTCHA Enterprise guards the "send sign-in link" button (Firebase console › Authentication › Settings › reCAPTCHA, email/password provider). It loads only in `/admin`; public pages never load it, and `npm run check:output` fails if they do. Audit mode still loads Google's reCAPTCHA script before every send, so an editor who can't reach Google (in China without the VPN) can't send a link in either mode; the editor then shows "Couldn't reach the security check". Start it in **Audit** mode. After a week in which the editor signs in without trouble and the audit metrics show real sends scoring well, switch it to **Enforce**. If the editor then shows "The security check did not finish", switch back to Audit and look at the scores.
 
 ## Alerts
 

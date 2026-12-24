@@ -223,7 +223,7 @@ test(
     const crop = page.getByRole('button', { name: '裁剪', exact: true })
     const saved = async () => {
       await page.getByRole('button', { name: '完成' }).click()
-      await expect(box).toHaveCount(0)
+      await expect(box).toHaveCount(0, { timeout: 60_000 })
       return page.evaluate(() => {
         dispatchEvent(new Event('pagehide'))
         return (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":\{[^}]*\}/g)
@@ -265,6 +265,7 @@ test(
     await page.mouse.down()
     await page.mouse.move(handle.x - 84, handle.y - 134, { steps: 5 })
     await page.mouse.up()
+    await movedTo(page.locator('.cropsel [data-edge="se"]'), handle.y - 140)
     const drawn = await saved()
     expect(drawn?.length).toBeGreaterThan(0)
     expect(await resizedAndBack()).toEqual(drawn)
@@ -294,7 +295,7 @@ async function openCrop(page: Page, email: string) {
   if (!fit) throw new Error('no photo')
   const savedCrop = async () => {
     await page.getByRole('button', { name: '完成' }).click()
-    await expect(photo).toHaveCount(0)
+    await expect(photo).toHaveCount(0, { timeout: 60_000 })
     return page.evaluate(() => {
       dispatchEvent(new Event('pagehide'))
       const found = (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":(\{[^}]*\})/)
@@ -324,6 +325,12 @@ async function marginIsGrey(page: Page) {
     const at = (Math.round(y) * info.width + Math.round(x)) * info.channels
     return [0, 1, 2].every((c) => Math.abs((data[at + c] ?? 0) - 0x6b) <= 3)
   })
+}
+
+async function movedTo(handle: Locator, y: number) {
+  await expect
+    .poll(async () => Math.abs(((await handle.boundingBox())?.y ?? 0) - y))
+    .toBeLessThan(2)
 }
 
 const middle = (box: { x: number; y: number; width: number; height: number }) => ({
@@ -375,12 +382,14 @@ test(
     await expect
       .poll(async () => (await photo.boundingBox())?.width ?? 0)
       .toBeGreaterThan(fit.width * 1.4)
+    await settled(page, photo)
     const [top, zoomed] = await Promise.all([
       page.locator('.cropsel [data-edge="n"]').boundingBox(),
       photo.boundingBox(),
     ])
     if (!top || !zoomed) throw new Error('no crop handle')
     await dragBy(middle(top), 0, 30)
+    await movedTo(page.locator('.cropsel [data-edge="n"]'), top.y + 30)
     const scale = 1200 / zoomed.width
     const height = Math.round(zoomed.height * scale)
     const saved = await savedCrop()

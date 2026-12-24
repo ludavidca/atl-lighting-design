@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -41,7 +42,7 @@ async function signIn(email: string, claims: { verified: boolean; editor: boolea
     {
       localId,
       emailVerified: claims.verified,
-      customAttributes: JSON.stringify(claims.editor ? { editor: true } : {}),
+      customAttributes: JSON.stringify(claims.editor ? { editor: true, editorEmail: email } : {}),
     },
     'owner',
   )
@@ -79,6 +80,87 @@ afterAll(() => {
 })
 
 describe('editor functions in the emulator', () => {
+  const grant = (email: string, ...flags: string[]) =>
+    execFileSync('node', ['scripts/grant-editor.mjs', email, ...flags], {
+      env: { ...process.env, PROJECT: PROJECT_ID },
+      input: 'yes\n',
+    }).toString()
+  const linkPrinted = (email: string) =>
+    execFileSync('node', ['scripts/send-sign-in-link.mjs', email], {
+      env: { ...process.env, PROJECT: PROJECT_ID },
+    }).toString()
+  const validSince = async (localId: string) => {
+    const { users } = (await identity(
+      `projects/${PROJECT_ID}/accounts:lookup`,
+      { localId: [localId] },
+      'owner',
+    )) as unknown as { users: { validSince: string }[] }
+    return Number(users[0]?.validSince)
+  }
+
+  it('stop a password planted before the owner signed in from working once they are granted, print a fallback sign-in link, and sign a removed editor out', async () => {
+    const email = 'planted@example.com'
+    await signIn(email, { verified: true, editor: false })
+    const { localId } = await identity('accounts:signInWithPassword', {
+      email,
+      password: 'emulator-password',
+      returnSecureToken: true,
+    })
+    grant(email)
+    const planted = await identity('accounts:signInWithPassword', {
+      email,
+      password: 'emulator-password',
+      returnSecureToken: true,
+    })
+    expect(planted.idToken).toBeUndefined()
+    expect(linkPrinted(email)).toMatch(/oobCode=.*mode=signIn|mode=signIn.*oobCode=/)
+
+    const granted = await validSince(localId)
+    await new Promise((done) => setTimeout(done, 1100))
+    grant(email, '--remove')
+    expect(await validSince(localId)).toBeGreaterThan(granted)
+  })
+
+  it('create a new editor only when asked to, and only after the owner confirms the address', () => {
+    expect(() => grant('typo@example.com')).toThrow()
+    expect(() => linkPrinted('typo@example.com')).toThrow()
+    expect(grant('new-editor@example.com', '--create')).toContain('new-editor@example.com')
+    expect(linkPrinted('new-editor@example.com')).toMatch(/oobCode=/)
+  })
+
+  it('void editor rights when a change-email code asked for before the grant is used after it', async () => {
+    const email = 'victim@example.com'
+    const attacker = 'attacker@example.com'
+    const idToken = await signIn(email, { verified: true, editor: false })
+    const { localId: victim } = await identity('accounts:signInWithPassword', {
+      email,
+      password: 'emulator-password',
+      returnSecureToken: true,
+    })
+    await identity('accounts:sendOobCode', {
+      requestType: 'VERIFY_AND_CHANGE_EMAIL',
+      idToken,
+      newEmail: attacker,
+    })
+    grant(email)
+    const oob = async (to: string, type: string) => {
+      const { oobCodes } = (await (
+        await fetch(`${auth}/emulator/v1/projects/${PROJECT_ID}/oobCodes`)
+      ).json()) as { oobCodes: { email: string; requestType: string; oobCode: string }[] }
+      return oobCodes.filter((code) => code.email === to && code.requestType === type).at(-1)
+        ?.oobCode
+    }
+    await identity('accounts:update', { oobCode: await oob(email, 'VERIFY_AND_CHANGE_EMAIL') })
+    await identity('accounts:sendOobCode', { requestType: 'EMAIL_SIGNIN', email: attacker })
+    const taken = await identity('accounts:signInWithEmailLink', {
+      email: attacker,
+      oobCode: await oob(attacker, 'EMAIL_SIGNIN'),
+      returnSecureToken: true,
+    })
+    expect(taken.localId).toBe(victim)
+    expect([401, 403]).toContain((await call('loadContent', null, taken.idToken)).status)
+  })
+
   it('refuse anyone who is not a verified editor', async () => {
     const callers = {
       'signed out': undefined,

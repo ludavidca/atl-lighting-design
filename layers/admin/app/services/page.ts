@@ -13,7 +13,7 @@ export async function focusNewest(section: string) {
 
 const HANDHELD = '(max-width: 599px), (hover: none) and (pointer: coarse) and (max-width: 1400px)'
 
-const step = ref<SignInStep>({ kind: 'form', failed: false })
+const step = ref<SignInStep>({ kind: 'form', problem: 'none' })
 const handheld = ref(false)
 let linkChecked = false
 let watchingSize = false
@@ -34,7 +34,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
     if (linkChecked) return
     linkChecked = true
     const outcome = await editor.finishLink(location.href)
-    if (outcome === 'not-a-link') step.value = { kind: 'form', failed: false }
+    if (outcome === 'not-a-link') step.value = { kind: 'form', problem: 'none' }
     if (outcome === 'need-email') step.value = { kind: 'need-email' }
     if (outcome === 'expired') step.value = { kind: 'expired' }
     if (outcome === 'signed-in' || outcome === 'expired') await router.replace({ query: {} })
@@ -101,7 +101,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
         editor.lang.value = editor.lang.value === 'cn' ? 'en' : 'cn'
       },
       signOut: () => {
-        step.value = { kind: 'form', failed: false }
+        step.value = { kind: 'form', problem: 'none' }
         void editor.signOut()
       },
       reload: () => {
@@ -130,20 +130,17 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
     },
     onSignIn: {
       send: async (email: string) => {
-        try {
-          await editor.sendLink(email)
-          step.value = { kind: 'sent', email }
-        } catch {
-          step.value = { kind: 'form', failed: true }
-        }
+        const outcome = await editor.sendLink(email)
+        step.value =
+          outcome === 'sent' ? { kind: 'sent', email } : { kind: 'form', problem: outcome }
       },
       confirm: async (email: string) => {
         const outcome = await editor.finishLink(location.href, email)
-        step.value = outcome === 'expired' ? { kind: 'expired' } : { kind: 'form', failed: false }
+        step.value = outcome === 'expired' ? { kind: 'expired' } : { kind: 'form', problem: 'none' }
         await router.replace({ query: {} })
       },
       again: () => {
-        step.value = { kind: 'form', failed: false }
+        step.value = { kind: 'form', problem: 'none' }
       },
     },
   }

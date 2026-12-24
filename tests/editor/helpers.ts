@@ -18,7 +18,7 @@ export async function editor(email: string) {
   await identity(`projects/${PROJECT_ID}/accounts:update`, {
     localId,
     emailVerified: true,
-    customAttributes: JSON.stringify({ editor: true }),
+    customAttributes: JSON.stringify({ editor: true, editorEmail: email }),
   })
 }
 

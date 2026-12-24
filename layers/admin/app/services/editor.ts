@@ -442,7 +442,8 @@ export function useEditor() {
     undo,
     canUndo: computed(() => undone.value !== undefined),
     load,
-    sendLink: (email: string) => services.value?.sendLink(email, lang.value),
+    sendLink: async (email: string) =>
+      (await services.value?.sendLink(email, lang.value)) ?? 'send',
     finishLink: async (href: string, email?: string): Promise<LinkOutcome> =>
       (await services.value?.finishLink(href, email)) ?? 'not-a-link',
     async signOut() {

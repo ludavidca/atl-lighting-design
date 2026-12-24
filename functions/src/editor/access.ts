@@ -10,7 +10,12 @@ export const refuse = (code: Code, key: MessageKey) =>
 export function requireEditor(request: CallableRequest): { uid: string; email: string } {
   const auth = request.auth
   const email = auth?.token.email
-  if (!email || auth.token.email_verified !== true || auth.token.editor !== true) {
+  if (
+    !email ||
+    auth.token.email_verified !== true ||
+    auth.token.editor !== true ||
+    email.toLowerCase() !== auth.token.editorEmail
+  ) {
     throw refuse('permission-denied', 'editors-only')
   }
   return { uid: auth.uid, email }

@@ -2,6 +2,7 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app'
 import {
   connectAuthEmulator,
   getAuth,
+  initializeRecaptchaConfig,
   isSignInWithEmailLink,
   onIdTokenChanged,
   sendSignInLinkToEmail,
@@ -18,6 +19,7 @@ import {
   uploadBytesResumable,
 } from 'firebase/storage'
 import type { Image, Text } from '../../../../shared/schema/content'
+import { isEditor, sentWithin, type SendFailure } from '../logic/sign-in'
 import { photoFolder, photoWidths } from '../../../../shared/schema/photos'
 import type {
   ContentSnapshot,
@@ -50,6 +52,7 @@ const [AUTH_PORT, FUNCTIONS_PORT, STORAGE_PORT] = import.meta.env.ATL_EMULATOR_P
 )
 const EMULATOR_HOST = '127.0.0.1'
 const EMAIL_KEY = 'atl-editor-sign-in-email'
+const SEND_TIMEOUT_MS = 15_000
 export type PhotoSize = 'thumb' | 'large'
 const WIDTHS: Record<PhotoSize, number> = { thumb: 480, large: 1600 }
 
@@ -79,6 +82,7 @@ export async function connect() {
   const auth = getAuth(app)
   const functions = getFunctions(app)
   const storage = getStorage(app)
+  if (!EMULATOR_PROJECT) void initializeRecaptchaConfig(auth).catch(() => undefined)
   if (EMULATOR_PROJECT) {
     connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${String(AUTH_PORT)}`, {
       disableWarnings: true,
@@ -112,23 +116,24 @@ export async function connect() {
         }
         const email = user.email
         void user.getIdTokenResult().then(({ claims }) => {
-          const editor = user.emailVerified && claims.editor === true
+          const editor = isEditor(email, user.emailVerified, claims)
           listener(editor ? { kind: 'editor', email } : { kind: 'denied', email })
         })
       })
     },
 
-    async sendLink(email: string, lang: 'en' | 'cn'): Promise<void> {
+    async sendLink(email: string, lang: 'en' | 'cn'): Promise<'sent' | SendFailure> {
       auth.languageCode = lang === 'cn' ? 'zh-CN' : 'en'
-      try {
-        await sendSignInLinkToEmail(auth, email, {
-          url: `${location.origin}/admin`,
-          handleCodeInApp: true,
-        })
-      } catch (error) {
-        throw asServiceError(error)
-      }
-      localStorage.setItem(EMAIL_KEY, email)
+      const outcome = await sentWithin(
+        () =>
+          sendSignInLinkToEmail(auth, email, {
+            url: `${location.origin}/admin`,
+            handleCodeInApp: true,
+          }),
+        SEND_TIMEOUT_MS,
+      )
+      if (outcome === 'sent') localStorage.setItem(EMAIL_KEY, email)
+      return outcome
     },
 
     async finishLink(href: string, typed?: string): Promise<LinkOutcome> {
