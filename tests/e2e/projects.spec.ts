@@ -204,7 +204,9 @@ test.describe('projects', () => {
         const bar = document.querySelector('.site > .site-header') as Element
         const range = document.createRange()
         let before = true
+        let last = new Set<string>()
         const look = () => {
+          const now = new Set<string>()
           const visible = shown(bar) > 0.5
           if (visible !== before) watched.changes = (watched.changes ?? 0) + 1
           before = visible
@@ -230,11 +232,13 @@ test.describe('projects', () => {
                     line.bottom > w.top &&
                     line.top < w.bottom,
                 )
-                if (hit) watched.overlaps?.push(`${scrollY}: ${node.textContent.trim()}`)
+                if (hit) now.add(node.textContent.trim())
               }
             }
           }
-          requestAnimationFrame(look)
+          for (const text of now) if (last.has(text)) watched.overlaps?.push(`${scrollY}: ${text}`)
+          last = now
+          requestAnimationFrame(() => setTimeout(look))
         }
         look()
       })
