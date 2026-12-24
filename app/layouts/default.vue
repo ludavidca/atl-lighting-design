@@ -8,6 +8,7 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const items = useSiteNav()
 const header = useHeaderScroll()
+const guard = useHeaderGuard(header)
 const {
   open: searching,
   show,
@@ -49,7 +50,7 @@ const tone = computed(() => (pathWithoutLocale(route.path) === '/' ? 'photo' : '
       :switch-path="switchLocalePath(other) || localePath('/', other)"
       :target-lang="LANGUAGE_TAGS[other]"
       :tone="tone"
-      :visibility="header.visibility"
+      :visibility="header.visibility === 'shown' && guard === 'text' ? 'aside' : header.visibility"
       :shade="header.shade"
     >
       <template #search>
