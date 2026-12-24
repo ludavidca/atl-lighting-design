@@ -14,14 +14,16 @@ function textRuns(root: Element): TextRun[] {
 }
 
 async function swapIn() {
+  const fonts = document.fonts as FontFaceSet | undefined
+  if (!fonts) return
   const style = document.createElement('style')
   style.textContent = faces
   document.head.append(style)
   await Promise.allSettled(
-    fontLoads(textRuns(document.body)).map(({ font, text }) => document.fonts.load(font, text)),
+    fontLoads(textRuns(document.body)).map(({ font, text }) => fonts.load(font, text)),
   )
   document.documentElement.classList.add('cn-fonts')
-  document.fonts.forEach((face) => {
+  fonts.forEach((face) => {
     if (face.family.includes('Noto')) void face.load().catch(() => undefined)
   })
 }
