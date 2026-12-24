@@ -16,11 +16,12 @@ const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 
 const auth = getAuth(initializeApp({ projectId }))
-const user = await auth.getUserByEmail(email)
-if (!user.emailVerified && flag !== '--remove') {
-  console.error(`${email} has not verified its email yet: sign in to /admin with it first.`)
-  process.exit(1)
+const unknown = (error) => {
+  if (error?.code !== 'auth/user-not-found' || flag === '--remove') throw error
+  console.log(`${email}: no account yet, creating one.`)
+  return auth.createUser({ email })
 }
+const user = await auth.getUserByEmail(email).catch(unknown)
 const claims = { ...user.customClaims }
 if (flag === '--remove') delete claims.editor
 else claims.editor = true

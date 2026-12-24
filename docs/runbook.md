@@ -107,14 +107,14 @@ When it expires, Publish fails with "Could not reach GitHub".
 
 ## Add or remove an editor
 
-The person signs in to `/admin` once first (they will see "This email cannot edit the site"). Then:
+Sign-up is turned off, so only accounts made here can sign in. Run:
 
 ```bash
 npm run grant-editor -- person@example.com
 npm run grant-editor -- person@example.com --remove
 ```
 
-Granting signs the person out everywhere and replaces any password on the account with a random one nobody knows, so a password someone set up with that email beforehand stops working. They sign in again with a new link. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
+If the email has no account yet, granting creates one. Granting also signs the person out everywhere and replaces any password on the account with a random one nobody knows, so a password someone set up with that email beforehand stops working. They sign in at `/admin` with a link sent to that email; the link proves the address, and only then do publishing and uploads work. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
 
 Editors granted before this change: run `npm run grant-editor` once more for each of them.
 

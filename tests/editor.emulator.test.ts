@@ -80,7 +80,7 @@ afterAll(() => {
 })
 
 describe('editor functions in the emulator', () => {
-  it('stop a password planted before the owner signed in from working once they are granted, and print a fallback sign-in link', async () => {
+  it('stop a password planted before the owner signed in from working once they are granted, and create a new editor and print a fallback sign-in link', async () => {
     const email = 'planted@example.com'
     await signIn(email, { verified: true, editor: false })
     execFileSync('node', ['scripts/grant-editor.mjs', email], {
@@ -96,6 +96,18 @@ describe('editor functions in the emulator', () => {
       env: { ...process.env, PROJECT: PROJECT_ID },
     }).toString()
     expect(printed).toMatch(/oobCode=.*mode=signIn|mode=signIn.*oobCode=/)
+
+    execFileSync('node', ['scripts/grant-editor.mjs', 'new-editor@example.com'], {
+      env: { ...process.env, PROJECT: PROJECT_ID },
+    })
+    const fresh = execFileSync(
+      'node',
+      ['scripts/send-sign-in-link.mjs', 'new-editor@example.com'],
+      {
+        env: { ...process.env, PROJECT: PROJECT_ID },
+      },
+    ).toString()
+    expect(fresh).toMatch(/oobCode=/)
   })
 
   it('refuse anyone who is not a verified editor', async () => {
