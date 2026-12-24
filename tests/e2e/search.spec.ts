@@ -112,6 +112,25 @@ test('the photo beside the results shows a featured project, then the result las
   await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
 })
 
+test('the photo stays until the next one has loaded', async ({ page }) => {
+  const layer = await openSearch(page, '/news')
+  await layer.getByRole('combobox').fill('wuxi')
+  const preview = layer.locator('.preview .cap:not([class*="leave"])')
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route('**/photos/**', async (route) => {
+    await held
+    await route.continue()
+  })
+
+  await layer.locator('.row').nth(1).hover()
+  await page.waitForTimeout(500)
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+  release()
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+})
+
 test('rows crossed on the way to the photo do not take it over', async ({ page }) => {
   const layer = await openSearch(page, '/news')
   await layer.getByRole('combobox').fill('china')
