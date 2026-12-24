@@ -56,13 +56,14 @@ export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
     const pageMade = document.documentElement.matches('.leaving, .vt-page')
-    state.value = headerAfterScroll(state.value, window.scrollY, pageMade, markedInBand())
+    const blocked = markedInBand(pageMade ? 0 : LOOK_AHEAD)
+    state.value = headerAfterScroll(state.value, window.scrollY, pageMade, blocked)
     clearTimeout(rest)
     rest = setTimeout(atRest, REST)
   }
   let rest: ReturnType<typeof setTimeout> | undefined
   const atRest = () => (state.value = restedHeader(state.value, markedInBand(0)))
-  const settle = () => (state.value = settledHeader(window.scrollY, markedInBand()))
+  const settle = () => (state.value = settledHeader(window.scrollY, markedInBand(0)))
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {
     clearTimeout(timer)

@@ -229,6 +229,21 @@ test.describe('projects', () => {
       if (await page.evaluate(() => !!document.activeElement?.closest('.site-header'))) break
     }
     await expect(page.locator('.site-header')).toHaveCSS('opacity', '1')
+
+    await page.evaluate(() => {
+      window.scrollTo(0, 600)
+    })
+    for (const y of [500, 400, 300, 250]) {
+      await page.evaluate((to) => {
+        window.scrollTo(0, to)
+      }, y)
+      await page.waitForTimeout(60)
+    }
+    await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
+    await tiles(page).nth(3).click()
+    await expect(page).not.toHaveURL(/\/projects$/)
+    await page.goBack()
+    await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
