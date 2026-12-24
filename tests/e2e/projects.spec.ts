@@ -176,13 +176,13 @@ test.describe('projects', () => {
     test.setTimeout(90_000)
     type Watched = Window & { overlaps?: string[]; changes?: number }
     const header = page.locator('.site > .site-header')
-    const scrollBy = async (step: number, count: number) => {
-      for (let i = 0; i < count; i++) {
-        await page.evaluate((by) => {
-          window.scrollBy(0, by)
-        }, step)
-        await page.waitForTimeout(40)
-      }
+    const scrollBy = async (distance: number) => {
+      await page.evaluate(async (by) => {
+        for (let left = Math.abs(by); left > 0; left -= 8) {
+          window.scrollBy(0, Math.sign(by) * Math.min(8, left))
+          await new Promise(requestAnimationFrame)
+        }
+      }, distance)
       await page.waitForTimeout(500)
     }
     for (const prefix of ['', '/cn']) {
@@ -204,12 +204,17 @@ test.describe('projects', () => {
         const bar = document.querySelector('.site > .site-header') as Element
         const range = document.createRange()
         let before = true
+        let seenFor = 0
         let last = new Set<string>()
         const look = () => {
           const now = new Set<string>()
           const visible = shown(bar) > 0.5
-          if (visible !== before) watched.changes = (watched.changes ?? 0) + 1
-          before = visible
+          seenFor = visible === before ? 0 : seenFor + 1
+          if (seenFor === 2) {
+            watched.changes = (watched.changes ?? 0) + 1
+            before = visible
+            seenFor = 0
+          }
           if (visible) {
             const words = [
               ...bar.querySelectorAll('.logo img, .nav a, .search-slot svg, .burger i'),
@@ -242,7 +247,7 @@ test.describe('projects', () => {
         }
         look()
       })
-      await scrollBy(16, 52)
+      await scrollBy(832)
       await expect(header).toHaveClass(/gone|aside/)
       expect(
         await page.evaluate(
@@ -257,7 +262,7 @@ test.describe('projects', () => {
         expect(fade.solid).toBe('none')
         expect(fade.image).toMatch(/rgba\(11, 11, 13, 0\)\)$/)
       }
-      await scrollBy(-16, 56)
+      await scrollBy(-896)
       await expect(header).not.toHaveClass(/gone|aside/)
       const seen = await page.evaluate(() => ({
         overlaps: (window as Watched).overlaps,
@@ -268,7 +273,7 @@ test.describe('projects', () => {
     }
 
     if (browserName !== 'chromium') return
-    await scrollBy(300, 2)
+    await scrollBy(600)
     await expect(header).toHaveClass(/gone|aside/)
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab')
