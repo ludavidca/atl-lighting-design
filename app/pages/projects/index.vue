@@ -122,6 +122,7 @@ async function swapTo(id: string | null, mine: number) {
       {{ t('nav.projects') }}
       <template v-if="list.categories.length > 1" #aside>
         <CategoryFilter
+          data-header-clear
           :items="filters"
           :label="t('projects.categories')"
           :button-name="buttonName"

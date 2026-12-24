@@ -166,6 +166,38 @@ test.describe('projects', () => {
     await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
   })
 
+  test('the category filter never sits under the visible header while scrolling fast @phone', async ({
+    page,
+  }) => {
+    for (const prefix of ['', '/cn']) {
+      await page.goto(`${DEV}${prefix}/projects`)
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => {
+        const seen: string[] = []
+        ;(window as Window & { overlaps?: string[] }).overlaps = seen
+        const look = () => {
+          const header = document.querySelector('.site-header')
+          const filter = document.querySelector('.category-filter')
+          if (header && filter && Number(getComputedStyle(header).opacity) > 0) {
+            const h = header.getBoundingClientRect()
+            const f = filter.getBoundingClientRect()
+            if (f.top < h.bottom && f.bottom > h.top) seen.push(`${scrollY}: ${f.top}-${f.bottom}`)
+          }
+          requestAnimationFrame(look)
+        }
+        look()
+      })
+      for (const dy of [30, 30, 30, 60, 200, -60, -60, -60, -60, -200]) {
+        await page.mouse.wheel(0, dy)
+        await page.waitForTimeout(60)
+      }
+      await page.waitForTimeout(400)
+      expect(
+        await page.evaluate(() => (window as Window & { overlaps?: string[] }).overlaps),
+      ).toEqual([])
+    }
+  })
+
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'same in every browser')
     await page.goto(`${DEV}/projects/bodu-east-lane`)
