@@ -81,7 +81,7 @@ export function usePageChange() {
   let clicked: { link: HTMLAnchorElement; at: number } | undefined
   let opened: { list: string; index: number } | undefined
   let timers: ReturnType<typeof setTimeout>[] = []
-  let headStart: string | undefined
+  let headStart = false
   let abandon: ReturnType<typeof setTimeout> | undefined
   let turn = 0
   const started = new WeakMap<RouteLocationNormalized, number>()
@@ -100,7 +100,6 @@ export function usePageChange() {
 
   const onPopState = (event: PopStateEvent) => {
     arrival = event.hasUAVisualTransition ? 'history-drawn' : 'history'
-    headStart = undefined
   }
   const onClick = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
@@ -121,7 +120,7 @@ export function usePageChange() {
     link.target !== '_blank' &&
     !link.hasAttribute('download')
   function startEarly(link: HTMLAnchorElement, event: MouseEvent) {
-    headStart = undefined
+    newest = startedCount + 1
     const motion = pageMotion({
       from: location.pathname,
       to: link.pathname,
@@ -130,7 +129,7 @@ export function usePageChange() {
     })
     if (motion !== 'fade' && motion !== 'direct' && motion !== 'relang') return
     root().classList.add(...(motion === 'relang' ? ['relanging', 'relang'] : ['leaving']))
-    headStart = link.pathname
+    headStart = true
     clearTimeout(abandon)
     abandon = setTimeout(() => {
       if (event.defaultPrevented) abandon = setTimeout(giveBack, STALLED - ABANDON)
@@ -138,11 +137,11 @@ export function usePageChange() {
     }, ABANDON)
   }
   function dropHeadStart() {
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relanging', 'relang')
   }
   function giveBack() {
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relang')
     timers.push(
       setTimeout(() => {
@@ -158,7 +157,7 @@ export function usePageChange() {
     turn++
     clearTimers()
     clearTimeout(abandon)
-    headStart = undefined
+    headStart = false
     root().classList.remove('leaving', 'relanging', 'relang', 'direct')
   }
   function langChange() {
@@ -317,7 +316,7 @@ export function usePageChange() {
 
   function overtaken(to: RouteLocationNormalized) {
     const order = started.get(to) ?? startedCount
-    if (order < newest || (headStart && !samePage(headStart, to.path))) return true
+    if (order < newest) return true
     newest = order
     return false
   }
@@ -332,7 +331,7 @@ export function usePageChange() {
     const came = arrival
     arrival = 'click'
     clearTimeout(abandon)
-    headStart = undefined
+    headStart = false
     if (!from.matched.length || samePage(to.path, from.path) || came === 'history-drawn') {
       if (from.matched.length) restore()
       return

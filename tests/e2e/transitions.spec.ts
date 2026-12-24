@@ -467,6 +467,55 @@ test.describe('page changes', () => {
       await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
     })
 
+  for (const pending of ['language switch', 'page link'] as const)
+    test(`a category chosen while a ${pending} is still loading shows the page at once`, async ({
+      page,
+    }) => {
+      test.skip(isPhone(page), 'the language switch sits in the phone menu')
+      await open(page, '/projects')
+      await page.route(/_i18n\/.*messages\.json|\/contact\/_payload\.json/, () => undefined)
+      const html = page.locator('html')
+      if (pending === 'language switch') {
+        await page.locator('.site > .site-header .language-switch').first().click()
+        await expect(html).toHaveClass(/relang/)
+      } else {
+        await headerLink(page, '/contact').click()
+        await expect(html).toHaveClass(/leaving/)
+      }
+      await page.locator('.category-filter .row a:not(.on)').first().click()
+      await expect(html).not.toHaveClass(/leaving|relang/, { timeout: 1000 })
+      await expect(page).toHaveURL(/\/projects\?category=/)
+    })
+
+  test('Back while a page is still loading goes back, fully shown, and stays so when the data arrives', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'the menu links sit in the phone menu')
+    await open(page, '/news')
+    await go(page, '/projects', /\/projects$/)
+    let arrive = () => {}
+    const held = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route('**/contact/_payload.json*', async (route) => {
+      await held
+      await route.continue()
+    })
+    const asked = page.waitForRequest('**/contact/_payload.json*')
+    await headerLink(page, '/contact').click()
+    await asked
+    await page.goBack()
+    await expect(page).toHaveURL(/\/news$/)
+    await idle(page)
+    await settled(page)
+    const late = await recordMotion(page, async () => {
+      const answered = page.waitForResponse('**/contact/_payload.json*')
+      arrive()
+      await (await answered).finished()
+      await page.waitForTimeout(500)
+    })
+    expect(late).toEqual([])
+    await expect(page.locator('main#main')).toHaveCSS('opacity', '1')
+  })
+
   test('two quick clicks end on the page asked for, at the top and fully shown', async ({
     page,
   }) => {
