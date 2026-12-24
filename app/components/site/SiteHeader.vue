@@ -112,12 +112,24 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   transition-duration: 120ms;
 }
 
-.site-header:is(.gone, .aside):not(:has(:focus-visible)) * {
+.site-header.gone:not(:has(:focus-visible)) * {
   pointer-events: none;
 }
 
 .site-header:is(.gone, .aside):has(:focus-visible) {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .site-header.aside:hover {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .site-header.aside:not(:has(:focus-visible)) * {
+    pointer-events: none;
+  }
 }
 
 .site-header.photo:not(.over) {

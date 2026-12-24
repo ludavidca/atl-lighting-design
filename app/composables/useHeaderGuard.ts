@@ -135,7 +135,8 @@ export function useHeaderGuard(header: Ref<HeaderState>) {
       guard.value = next
       fade(w)
     }
-    if (now < activeUntil || guard.value.clearSince || faded.size) schedule()
+    if (now < activeUntil || guard.value.clearSince || faded.size || Math.abs(speed) > 0.01)
+      schedule()
   }
 
   function schedule() {

@@ -61,6 +61,9 @@ const photoMotion = (list: Motion[]) =>
 
 async function switchLanguage(page: Page) {
   if (isPhone(page)) {
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
     await page.locator('.site-header .burger').click()
     await page.locator('dialog[open] .language-switch').click()
   } else {
