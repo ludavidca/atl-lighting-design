@@ -30,3 +30,36 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+@font-face {
+  font-family: 'ATL Sans SC';
+  font-weight: 400;
+  src:
+    local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Microsoft YaHei'),
+    local('MicrosoftYaHei'), local('Noto Sans CJK SC Regular'), local('NotoSansCJKsc-Regular');
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'ATL Sans SC';
+  font-weight: 500;
+  src:
+    local('PingFang SC Medium'), local('PingFangSC-Medium'), local('Microsoft YaHei'),
+    local('MicrosoftYaHei'), local('Noto Sans CJK SC Medium'), local('NotoSansCJKsc-Medium');
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'ATL Serif SC';
+  font-weight: 500;
+  src:
+    local('Songti SC Regular'), local('STSongti-SC-Regular'), local('STSong'), local('SimSun'),
+    local('Noto Serif CJK SC Medium'), local('NotoSerifCJKsc-Medium');
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}

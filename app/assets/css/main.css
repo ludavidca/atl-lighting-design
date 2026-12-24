@@ -49,9 +49,17 @@
 }
 
 :root:lang(zh-Hans) {
+  --f-display: Marcellus, 'ATL Serif SC', 'Songti SC', STSong, SimSun, serif;
+  --f-text: Commissioner, 'ATL Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --fs-name: clamp(19px, 1.45vw, 21px);
   --fs-head: clamp(26px, 2.2vw, 31px);
   --fs-page: clamp(30px, 2.5vw, 36px);
+}
+
+:root.cn-fonts:lang(zh-Hans) {
+  --f-display: Marcellus, 'Noto Serif SC', 'ATL Serif SC', 'Songti SC', STSong, SimSun, serif;
+  --f-text:
+    Commissioner, 'Noto Sans SC', 'ATL Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 @media (max-width: 760px) {

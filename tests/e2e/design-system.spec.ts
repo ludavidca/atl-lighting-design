@@ -293,7 +293,60 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('a Chinese page loads its fonts from our own site within 1.5 MB, and an English page loads no Chinese font', async ({
+  test('Chinese text never mixes fonts while the font files arrive at different times: on loading, on switching language and on moving on early', async ({
+    page,
+  }) => {
+    let order = 0
+    await page.route(/noto-.*\.woff2/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 250 * (order++ % 5)))
+      await route.continue()
+    })
+    await page.addInitScript(() => {
+      const seen: string[] = []
+      ;(window as Window & { mixed?: string[] }).mixed = seen
+      const look = () => {
+        if (document.documentElement.classList.contains('cn-fonts')) {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.textContent?.trim()
+            if (!text || !node.parentElement || !/[\u3400-\u9fff]/.test(text)) continue
+            const style = getComputedStyle(node.parentElement)
+            const font = style.fontFamily.includes('Serif SC')
+              ? '500 1em "Noto Serif SC"'
+              : `${Number(style.fontWeight) >= 500 ? 500 : 400} 1em "Noto Sans SC"`
+            if (!document.fonts.check(font, text)) seen.push(`${location.pathname}: ${text}`)
+          }
+        }
+        requestAnimationFrame(look)
+      }
+      addEventListener('DOMContentLoaded', look)
+    })
+    const html = page.locator('html')
+    const mixed = () => page.evaluate(() => (window as Window & { mixed?: string[] }).mixed)
+
+    await page.goto('/cn/projects/bodu-new-vision')
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
+
+    await page.goto('/news')
+    await page.waitForLoadState('load')
+    await page.locator('.site > .site-header .language-switch').click()
+    await expect(page).toHaveURL(/\/cn\/news$/)
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
+
+    await page.goto('/cn/contact')
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.locator('.site > .site-header .nav a[href$="/cn/news"]').click()
+    await expect(page).toHaveURL(/\/cn\/news$/)
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
+  })
+
+  test('a Chinese page loads its fonts from our own site within 1.5 MB, only after its first photos, and an English page loads no Chinese font', async ({
     context,
   }) => {
     const outside: string[] = []
@@ -313,9 +366,21 @@ test.describe('built site', () => {
           .filter((face) => face.status === 'loaded')
           .map((face) => `${face.family} ${face.weight}`),
       )
+      const early = await page.evaluate(() => {
+        const load = Math.min(
+          ...(performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]).map(
+            (entry) => entry.loadEventStart,
+          ),
+        )
+        return performance
+          .getEntriesByType('resource')
+          .filter((entry) => /noto/.test(entry.name) && entry.startTime < load)
+          .map((entry) => entry.name)
+      })
       const sizes = await Promise.all(fonts.map((request) => request.sizes()))
       return {
         loaded,
+        early,
         urls: fonts.map((request) => request.url()),
         bytes: sizes.reduce((sum, size) => sum + size.responseBodySize, 0),
       }
@@ -329,6 +394,7 @@ test.describe('built site', () => {
       expect.arrayContaining(['Noto Serif SC 500', 'Noto Sans SC 400', 'Noto Sans SC 500']),
     )
     expect(chinese.bytes).toBeLessThan(1_500_000)
+    expect(chinese.early).toEqual([])
     expect(outside).toEqual([])
   })
 })
