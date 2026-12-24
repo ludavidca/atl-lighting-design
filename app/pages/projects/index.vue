@@ -118,15 +118,17 @@ async function swapTo(id: string | null, mine: number) {
 
 <template>
   <div ref="page" class="projects" :class="{ ready: hydrated }">
-    <PageTitle>{{ t('nav.projects') }}</PageTitle>
-    <div v-if="list.categories.length > 1" class="filter-bar">
-      <CategoryFilter
-        :items="filters"
-        :label="t('projects.categories')"
-        :button-name="buttonName"
-        @choose="choose"
-      />
-    </div>
+    <PageTitle class="head">
+      {{ t('nav.projects') }}
+      <template v-if="list.categories.length > 1" #aside>
+        <CategoryFilter
+          :items="filters"
+          :label="t('projects.categories')"
+          :button-name="buttonName"
+          @choose="choose"
+        />
+      </template>
+    </PageTitle>
     <ProjectGrid :tiles="tiles" />
   </div>
 </template>
@@ -136,50 +138,18 @@ async function swapTo(id: string | null, mine: number) {
   margin-bottom: calc(-1 * var(--s5));
 }
 
-.filter-bar {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 20;
+.head {
   display: flex;
-  justify-content: flex-end;
-  margin: calc(-1 * (var(--s3) + 37px)) 0 var(--s3);
-  padding: 0 var(--pad);
-  pointer-events: none;
-  transition: top var(--change) var(--out);
-}
-
-.filter-bar > * {
-  margin: 0 calc(-1 * var(--s3));
-  padding: 0 var(--s3);
-  background: var(--bg);
-  pointer-events: auto;
-}
-
-:root:has(.site-header.gone) .filter-bar {
-  top: 0;
-  transition-timing-function: var(--soft);
-}
-
-:root:has(.site-header.gone :focus-visible) .filter-bar {
-  top: var(--header-h);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s6);
 }
 
 @media (max-width: 860px) {
-  .filter-bar {
-    justify-content: flex-start;
-    margin-top: calc(-1 * var(--s3));
-  }
-}
-
-@media (max-width: 760px) {
-  .filter-bar {
-    margin: calc(-1 * var(--s2)) 0 var(--s2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filter-bar {
-    transition: none;
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
 }
 </style>

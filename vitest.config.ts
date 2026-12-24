@@ -32,6 +32,7 @@ export default defineConfig(async () => ({
         'app/composables/searchMotion.ts',
         'app/composables/useSiteContent.ts',
         'app/composables/usePageSeo.ts',
+        'app/composables/useHeaderGuard.ts',
       ],
       thresholds: { perFile: true, lines: 90, branches: 90 },
     },
