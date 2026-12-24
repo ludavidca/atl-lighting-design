@@ -14,12 +14,12 @@ const REGRADE: Keyframe[] = [
   { opacity: 1, filter: 'brightness(1) contrast(1)' },
 ]
 
-export function riseIn(parts: Element[], first = 0) {
+export function riseIn(parts: Element[], first = 0, after = 0) {
   if (motionOff()) return
   parts.forEach((part, index) =>
     part.animate(RISE, {
       duration: 640,
-      delay: Math.min(first + index, 3) * STAGGER,
+      delay: after + Math.min(first + index, 3) * STAGGER,
       easing: OUT,
       fill: 'backwards',
     }),
@@ -31,10 +31,10 @@ export function layerIn(layer: Element) {
   layer.animate([{ backgroundColor: 'rgb(11 11 13 / 0)' }, {}], { duration: 320, easing: OUT })
 }
 
-export function photoIn(photo: Element | null, caption: Element | null) {
+export function photoIn(photo: Element | null | undefined, caption: Element | null) {
   if (motionOff()) return
-  photo?.animate(REGRADE, { duration: 960, delay: 160, easing: SOFT, fill: 'backwards' })
-  caption?.animate(RISE, { duration: 640, delay: 400, easing: OUT, fill: 'backwards' })
+  photo?.animate(REGRADE, { duration: 960, delay: 240, easing: SOFT, fill: 'backwards' })
+  caption?.animate(RISE, { duration: 640, delay: 480, easing: OUT, fill: 'backwards' })
 }
 
 export function layerOut(layer: Element, done: () => void): Animation | undefined {

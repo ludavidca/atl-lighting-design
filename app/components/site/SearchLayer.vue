@@ -31,7 +31,7 @@ const keys = computed(() => [
   ...props.browse.map((item) => item.key),
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
-const PHOTO_SIZES = '(min-width: 1024px) 53vw, 100vw'
+const PHOTO_SIZES = '(min-width: 1024px) max(53vw, 160vh), 100vw'
 const highlight = computed(() => pointed.value ?? keys.value[selected.value])
 const wanted = computed(() => previewFor(props.previews, highlight.value))
 const shown = shallowRef(wanted.value)
@@ -78,8 +78,8 @@ const contentParts = () => [
 function reveal() {
   if (!dialog.value || !bar.value) return
   layerIn(dialog.value)
-  riseIn([bar.value, ...contentParts()])
-  photoIn(photos.value, caption.value)
+  riseIn([bar.value, ...contentParts()], 0, 160)
+  photoIn(photos.value?.querySelector('.photo'), caption.value)
 }
 
 function shut() {
@@ -116,7 +116,7 @@ watch(
     if (!props.open || before !== 'loading' || now !== 'ready') return
     await nextTick()
     riseIn(contentParts(), 1)
-    photoIn(photos.value, caption.value)
+    photoIn(photos.value?.querySelector('.photo'), caption.value)
   },
 )
 watch([query, () => props.groups, () => props.browse], () => {
@@ -213,15 +213,19 @@ function onKeydown(event: KeyboardEvent) {
               </Transition>
             </div>
             <figcaption ref="caption">
-              <span v-if="shown.kind === 'featured'" class="kicker">
-                {{ $t('search.featured') }}
-              </span>
-              <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
-              <span class="title">{{ shown.title }}</span>
-              <span class="line">{{ shown.line }}</span>
-              <NuxtLink class="open" :to="shown.to" tabindex="-1" @click="go($event, shown.to)">
-                {{ $t('search.openProject') }}<i class="arrow" />
-              </NuxtLink>
+              <Transition name="cap">
+                <div :key="shown.key" class="cap">
+                  <span v-if="shown.kind === 'featured'" class="kicker">
+                    {{ $t('search.featured') }}
+                  </span>
+                  <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
+                  <span class="title">{{ shown.title }}</span>
+                  <span class="line">{{ shown.line }}</span>
+                  <NuxtLink class="open" :to="shown.to" tabindex="-1" @click="go($event, shown.to)">
+                    {{ $t('search.openProject') }}<i class="arrow" />
+                  </NuxtLink>
+                </div>
+              </Transition>
             </figcaption>
           </figure>
           <p role="status" :class="status === 'ready' && !note ? 'sr-only' : 'note'">
@@ -304,7 +308,7 @@ function onKeydown(event: KeyboardEvent) {
 .search-button svg {
   width: 15px;
   height: 15px;
-  translate: 0 1px;
+  translate: 0 -3.4px;
 }
 
 .search-button:hover {
@@ -543,13 +547,37 @@ section:first-of-type > .heading {
   background: var(--bg);
 }
 
-.swap-enter-active,
-.swap-leave-active {
+.swap-enter-active {
+  z-index: 1;
   transition: opacity var(--change) var(--soft);
 }
 
-.swap-enter-from,
+.swap-leave-active {
+  transition: visibility var(--change);
+}
+
+.swap-enter-from {
+  opacity: 0;
+}
+
 .swap-leave-to {
+  visibility: hidden;
+}
+
+.cap-enter-active {
+  transition: opacity var(--change) var(--out) var(--quick);
+}
+
+.cap-leave-active {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: opacity var(--quick) var(--soft);
+}
+
+.cap-enter-from,
+.cap-leave-to {
   opacity: 0;
 }
 
@@ -576,6 +604,8 @@ figcaption .line {
 
 .open {
   display: inline-block;
+  margin-left: -4px;
+  padding: 0 4px;
   margin-top: var(--s2);
   line-height: 44px;
   color: var(--ink-2);
@@ -602,9 +632,14 @@ figcaption .line {
 }
 
 @media (min-width: 1024px) {
-  .column {
+  .column,
+  .results {
     width: max(47%, 560px);
     max-width: none;
+  }
+
+  .results .column {
+    width: auto;
   }
 
   .bar input {
@@ -636,7 +671,7 @@ figcaption .line {
   figcaption {
     position: absolute;
     right: var(--pad);
-    bottom: var(--s7);
+    bottom: 56px;
     left: clamp(48px, 6vw, 96px);
   }
 
@@ -671,6 +706,11 @@ figcaption .line {
 
   figcaption {
     padding: var(--s3) var(--pad) 0;
+  }
+
+  .cap-leave-active {
+    right: var(--pad);
+    left: var(--pad);
   }
 
   figcaption .title {
@@ -745,7 +785,9 @@ figcaption .line {
   }
 
   .swap-enter-active,
-  .swap-leave-active {
+  .swap-leave-active,
+  .cap-enter-active,
+  .cap-leave-active {
     transition: none;
   }
 }

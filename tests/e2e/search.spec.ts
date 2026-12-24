@@ -89,7 +89,7 @@ test('the photo beside the results shows a featured project, then the result las
   page,
 }) => {
   const layer = await openSearch(page, '/news')
-  const preview = layer.locator('.preview')
+  const preview = layer.locator('.preview .cap:not([class*="leave"])')
   await expect(preview.locator('.kicker')).toHaveText('Featured project')
   const box = layer.getByRole('combobox')
   await box.fill('wuxi')
