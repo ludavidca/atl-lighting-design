@@ -1,6 +1,6 @@
 import type { Image } from '../../shared/schema/content'
 import { LOCALES } from '../../shared/schema/locales'
-import { photoPath, photoWidths } from '../../shared/schema/photos'
+import { photoPath, photoWidths } from '../../shared/schema/photo-sizes'
 
 const DESCRIPTION_LENGTH = 155
 const SHARE_WIDTH = 1200

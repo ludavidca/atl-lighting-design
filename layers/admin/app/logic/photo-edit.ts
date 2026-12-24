@@ -1,4 +1,5 @@
-import { rotatedSize, type Image } from '../../../../shared/schema/content'
+import type { Image } from '../../../../shared/schema/content'
+import { rotatedSize } from '../../../../shared/schema/photo-sizes'
 import type { Edit } from '../../../../shared/schema/photos'
 
 type Turn = NonNullable<Image['rotate']>

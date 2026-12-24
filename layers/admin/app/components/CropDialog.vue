@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { rotatedSize, type Image } from '~~/shared/schema/content'
+import type { Image } from '~~/shared/schema/content'
+import { rotatedSize } from '~~/shared/schema/photo-sizes'
 import {
   EDGES,
   fitted,

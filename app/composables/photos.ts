@@ -1,6 +1,11 @@
 import type { InjectionKey } from 'vue'
 import type { Image } from '../../shared/schema/content'
-import { editedSize, photoPath, photoWidths, type PhotoFormat } from '../../shared/schema/photos'
+import {
+  editedSize,
+  photoPath,
+  photoWidths,
+  type PhotoFormat,
+} from '../../shared/schema/photo-sizes'
 
 export const READY_CAP = 2000
 export const FULL_SCREEN_BAND = 120
