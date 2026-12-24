@@ -226,7 +226,7 @@ test.describe('page changes', () => {
     })
     await page.waitForFunction(() => window.scrollY === 60)
     const list = await recordMotion(page, async () => {
-      await headerLink(page, '/news').click()
+      await headerLink(page, '/news').press('Enter')
       await page.waitForFunction(() => window.scrollY === 0)
     })
     await expect(page).toHaveURL(/\/news$/)

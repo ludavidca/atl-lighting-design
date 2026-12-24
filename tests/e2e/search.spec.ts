@@ -262,7 +262,7 @@ test('T011-3 Back closes search first, and returns from a result to the page sea
     }, y)
   }
   const top = await page.evaluate(() => window.scrollY)
-  await page.locator('.search-button:visible').click()
+  await page.locator('.search-button:visible').press('Enter')
   layer = page.getByRole('dialog')
   await layer.getByRole('option', { name: 'Hospitality' }).click()
   await expect(page).toHaveURL(`${DEV}/projects?category=hospitality`)
@@ -272,7 +272,7 @@ test('T011-3 Back closes search first, and returns from a result to the page sea
   await expect(page).toHaveURL(`${DEV}/news`)
   await expect(layer).toBeHidden()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top)
-  await page.locator('.search-button:visible').click()
+  await page.locator('.search-button:visible').press('Enter')
   await page.keyboard.press('Escape')
   await expect(layer).toBeHidden()
   await page.goBack()
