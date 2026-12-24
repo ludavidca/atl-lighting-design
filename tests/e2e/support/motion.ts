@@ -118,16 +118,21 @@ export async function watchMotionFromLoad(page: Page) {
 }
 
 export async function settled(page: Page) {
-  await page.evaluate(() =>
-    Promise.all(
+  await page.evaluate(async () => {
+    const running = () =>
       document
         .getAnimations()
         .filter(
-          (a) => a.playState !== 'paused' && a.effect?.getComputedTiming().endTime !== Infinity,
+          (a) =>
+            a.playState !== 'paused' &&
+            a.playState !== 'finished' &&
+            a.effect?.getComputedTiming().endTime !== Infinity,
         )
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  )
+    for (let list = running(); list.length; list = running()) {
+      await Promise.allSettled(list.map((a) => a.finished))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+  })
 }
 
 export async function motions(page: Page): Promise<Motion[]> {
