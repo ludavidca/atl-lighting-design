@@ -22,16 +22,19 @@ export async function editor(email: string) {
   })
 }
 
+export async function linkFor(email: string) {
+  const { oobCodes } = (await (
+    await fetch(`${AUTH}/emulator/v1/projects/${PROJECT_ID}/oobCodes`)
+  ).json()) as { oobCodes: { email: string; oobLink: string }[] }
+  return oobCodes.filter((code) => code.email === email).at(-1)?.oobLink ?? ''
+}
+
 export async function signIn(page: Page, email: string) {
   await page.goto('/admin')
   await page.getByLabel('邮箱').fill(email)
   await page.getByRole('button', { name: '发送登录链接' }).click()
   await expect(page.getByRole('heading', { name: '去邮箱点开链接' })).toBeVisible()
-  const { oobCodes } = (await (
-    await fetch(`${AUTH}/emulator/v1/projects/${PROJECT_ID}/oobCodes`)
-  ).json()) as { oobCodes: { email: string; oobLink: string }[] }
-  const link = oobCodes.filter((code) => code.email === email).at(-1)?.oobLink ?? ''
-  await page.goto(link)
+  await page.goto(await linkFor(email))
   await expect(page.getByRole('heading', { name: '案例' })).toBeVisible({ timeout: 30_000 })
 }
 

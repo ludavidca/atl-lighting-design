@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import sharp from 'sharp'
-import { committed, editor, fake, signIn } from './helpers'
+import { committed, editor, fake, linkFor, signIn } from './helpers'
 
 const PHOTOS = ['bridge', 'hall'].map((name) => ({
   name: `${name}.jpg`,
@@ -26,6 +26,24 @@ test('T013-6 signed out, /admin shows only sign-in; T013-10 a phone is asked to 
   await phone.goto('/admin?mode=signIn&oobCode=abc&apiKey=fake-api-key')
   await expect(phone.getByRole('heading', { name: '请用电脑打开' })).toBeVisible()
   await expect(phone.getByRole('button', { name: '发送登录链接' })).toHaveCount(0)
+})
+
+test('opening the sign-in link never shows the email form on the way into the editor', async ({
+  page,
+}) => {
+  await editor(own('linkflash'))
+  await page.goto('/admin')
+  await page.getByLabel('邮箱').fill(own('linkflash'))
+  await page.getByRole('button', { name: '发送登录链接' }).click()
+  await expect(page.getByRole('heading', { name: '去邮箱点开链接' })).toBeVisible()
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.getElementById('sign-in-email')) document.documentElement.dataset.sawForm = '1'
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto(await linkFor(own('linkflash')))
+  await expect(page.getByRole('heading', { name: '案例' })).toBeVisible({ timeout: 30_000 })
+  expect(await page.locator('html').getAttribute('data-saw-form')).toBeNull()
 })
 
 test('T013-1, T013-3, T013-4, T013-12 add a project with photos, survive a reload and a failed upload, and publish it as one commit', async ({
