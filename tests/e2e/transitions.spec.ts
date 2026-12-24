@@ -379,8 +379,10 @@ test.describe('page changes', () => {
   }) => {
     test.skip(isPhone(page), 'the language switch sits in the phone menu')
     await open(page, '/news')
+    let arrive = () => {}
+    const held = new Promise<void>((resolve) => (arrive = resolve))
     await page.route('**/_i18n/**/cn/messages.json', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await held
       await route.continue()
     })
     const list = await recordMotion(page, async () => {
@@ -388,6 +390,7 @@ test.describe('page changes', () => {
       await language.click()
       await expect(page.locator('.site')).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
       await language.click()
+      arrive()
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
       await idle(page)
     })
