@@ -5,7 +5,13 @@ import { readFile, readProject, startDraft, type Draft } from '../../logic/draft
 import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
 import { summarise } from '../../logic/restore'
-import { canPublish, changeLines, missingByFile, type ChangeLine } from '../../logic/publishing'
+import {
+  canPublish,
+  changeLines,
+  missingByFile,
+  type ChangeLine,
+  type Publishing,
+} from '../../logic/publishing'
 import type { PreparedRestore } from '../../services/editor'
 import { useEditorPage } from '../../services/page'
 import { fill, words, type WordKey } from '../../words'
@@ -194,6 +200,11 @@ function restoreLabel(prepared: Draft, path: string): string {
   return title ?? (key ? w(key) : path)
 }
 
+const EMPTY_TITLE: Partial<Record<Publishing['kind'], WordKey>> = {
+  failed: 'nothingToPublish',
+  unchecked: 'notCheckedYet',
+}
+
 const SUMMARY: {
   part: 'back' | 'revert' | 'gone'
   label: WordKey
@@ -249,6 +260,9 @@ const SUMMARY: {
         <button class="btn" type="button" @click="discarding = true">
           {{ w('discardMine') }}
         </button>
+      </div>
+      <div v-else-if="state.kind === 'unchecked'" class="hint" role="status">
+        <EditorIcon name="alert" /><span>{{ w('statusUnknown') }}</span>
       </div>
       <div v-else-if="state.kind === 'unreachable'" class="hint bad" role="alert">
         <EditorIcon name="alert" /><span>{{ state.message[frame.lang] }}</span>
@@ -311,7 +325,7 @@ const SUMMARY: {
         </div>
       </template>
       <div v-else class="empty">
-        <h2>{{ state.kind === 'failed' ? w('nothingToPublish') : w('upToDate') }}</h2>
+        <h2>{{ w(EMPTY_TITLE[state.kind] ?? 'upToDate') }}</h2>
         <p>{{ w('changesListedHere') }}</p>
       </div>
       <EarlierVersions

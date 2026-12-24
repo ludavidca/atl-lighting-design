@@ -1,7 +1,20 @@
 <script setup lang="ts">
 const head = useLocaleHead({ seo: true })
 
-useHead(() => ({ htmlAttrs: head.value.htmlAttrs, link: head.value.link, meta: head.value.meta }))
+const { locale } = useI18n()
+
+useHead(() => ({
+  htmlAttrs: head.value.htmlAttrs,
+  link: [
+    ...head.value.link,
+    {
+      key: 'manifest',
+      rel: 'manifest',
+      href: locale.value === 'cn' ? '/site-cn.webmanifest' : '/site.webmanifest',
+    },
+  ],
+  meta: head.value.meta,
+}))
 </script>
 
 <template>

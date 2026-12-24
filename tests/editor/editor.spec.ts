@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import sharp from 'sharp'
 import { committed, editor, fake, signIn } from './helpers'
 
 const PHOTOS = ['bridge', 'hall'].map((name) => ({
@@ -90,6 +91,289 @@ test('T013-5 a change made elsewhere stops the publish and keeps the draft', asy
   await expect(page.getByText('有人在别处改过同一项内容')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
 })
+
+test('while the build status cannot be checked, the publish page says so and can still publish and restore', async ({
+  page,
+}) => {
+  await editor('unchecked@example.com')
+  await signIn(page, 'unchecked@example.com')
+  await page.route('**/publishStatus', (route) => route.abort())
+  await page.goto('/admin/projects/fangxia-hotel')
+  await page.getByLabel('地点（英文）').fill('Shanghai')
+  await page.getByLabel('地点（英文）').blur()
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'atl-editor-publishing',
+      JSON.stringify({ kind: 'unchecked', commit: 'a'.repeat(64) }),
+    )
+  })
+  await page.goto('/admin/publish')
+  await expect(
+    page.getByText('已经发布，但编辑器暂时查不到网站有没有更新，会继续查。'),
+  ).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: /发布修改到网站/ })).toBeVisible()
+  await expect(page.getByText('以前的版本').first()).toBeVisible()
+})
+
+const inside = async (inner: Locator, outer: Locator) => {
+  const [a, b] = await Promise.all([inner.boundingBox(), outer.boundingBox()])
+  if (!a || !b) return false
+  return (
+    a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height
+  )
+}
+
+const own = (name: string) => {
+  const { project, repeatEachIndex } = test.info()
+  return `${name}-${project.name}-${String(repeatEachIndex)}@example.com`
+}
+
+async function settled(page: Page, locator: Locator) {
+  await expect
+    .poll(async () => {
+      const before = await locator.boundingBox()
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      const after = await locator.boundingBox()
+      return before && after
+        ? Math.abs(before.x - after.x) +
+            Math.abs(before.y - after.y) +
+            Math.abs(before.width - after.width)
+        : 99
+    })
+    .toBeLessThan(0.5)
+}
+
+test(
+  'a tall photo stays inside the viewer, and turning it keeps the whole photo in the crop',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const email = own('tall')
+    await editor(email)
+    await signIn(page, email)
+    await page.getByRole('button', { name: '添加案例' }).first().click()
+    const tall = await sharp('app/assets/images/dev/bridge.jpg')
+      .extract({ left: 470, top: 0, width: 267, height: 801 })
+      .jpeg()
+      .toBuffer()
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'tall.jpg', mimeType: 'image/jpeg', buffer: tall })
+    await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+
+    await page.locator('.tile .shot').click()
+    const frame = page.locator('.sheet-photo')
+    await expect(frame.locator('img')).toHaveJSProperty('complete', true)
+    expect(await inside(frame.locator('img'), frame)).toBe(true)
+
+    const box = page.locator('.cropsel')
+    const photo = page.locator('.cropphoto')
+    const crop = page.getByRole('button', { name: '裁剪', exact: true })
+
+    await crop.click()
+    await page.getByRole('button', { name: '向右转' }).click()
+    const wholeAndTurned = async () => {
+      await expect(async () => {
+        const [a, b] = await Promise.all([box.boundingBox(), photo.boundingBox()])
+        expect(a && b && Math.abs(a.width - b.width) + Math.abs(a.height - b.height)).toBeLessThan(
+          2,
+        )
+        expect(b && b.width > b.height).toBe(true)
+      }).toPass()
+      expect(await inside(photo, page.locator('.cropstage'))).toBe(true)
+    }
+    await wholeAndTurned()
+    await page.getByRole('button', { name: '完成' }).click()
+    await crop.click()
+    await wholeAndTurned()
+  },
+)
+
+test(
+  'resizing the window while cropping keeps a drawn crop and a turned 3:2 crop',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const email = own('resize')
+    await editor(email)
+    await signIn(page, email)
+    await page.getByRole('button', { name: '添加案例' }).first().click()
+    await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
+    await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+    await page.locator('.tile .shot').click()
+    const box = page.locator('.cropsel')
+    const crop = page.getByRole('button', { name: '裁剪', exact: true })
+    const saved = async () => {
+      await page.getByRole('button', { name: '完成' }).click()
+      await expect(box).toHaveCount(0)
+      return page.evaluate(() => {
+        dispatchEvent(new Event('pagehide'))
+        return (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":\{[^}]*\}/g)
+      })
+    }
+    const laidOut = () =>
+      expect
+        .poll(async () => {
+          const [frame, room] = await Promise.all([
+            page.locator('.cropphoto').boundingBox(),
+            page.locator('.cropstage').boundingBox(),
+          ])
+          return frame && room
+            ? Math.min(Math.abs(frame.width - room.width), Math.abs(frame.height - room.height))
+            : 99
+        })
+        .toBeLessThan(1)
+    const resizedAndBack = async () => {
+      await crop.click()
+      await expect(box).toBeVisible()
+      for (const size of [
+        { width: 1100, height: 600 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(size)
+        await laidOut()
+        await settled(page, page.locator('.cropphoto'))
+      }
+      return saved()
+    }
+
+    await crop.click()
+    await expect(box).toBeVisible()
+    await laidOut()
+    await settled(page, page.locator('.cropphoto'))
+    const handle = await page.locator('.cropsel [data-edge="se"]').boundingBox()
+    if (!handle) throw new Error('no crop handle')
+    await page.mouse.move(handle.x + 6, handle.y + 6)
+    await page.mouse.down()
+    await page.mouse.move(handle.x - 84, handle.y - 134, { steps: 5 })
+    await page.mouse.up()
+    const drawn = await saved()
+    expect(drawn?.length).toBeGreaterThan(0)
+    expect(await resizedAndBack()).toEqual(drawn)
+
+    await crop.click()
+    await page.getByRole('button', { name: '恢复原图' }).click()
+    await page.getByRole('button', { name: '3:2' }).click()
+    await page.getByRole('button', { name: '向右转' }).click()
+    const turned = await saved()
+    expect(turned).not.toEqual(drawn)
+    expect(await resizedAndBack()).toEqual(turned)
+  },
+)
+
+async function openCrop(page: Page, email: string) {
+  await editor(email)
+  await signIn(page, email)
+  await page.getByRole('button', { name: '添加案例' }).first().click()
+  await page.locator('input[type=file]').setInputFiles(PHOTOS[0] ?? [])
+  await expect(page.locator('.tile img')).toHaveCount(1, { timeout: 60_000 })
+  await page.locator('.tile .shot').click()
+  await page.getByRole('button', { name: '裁剪', exact: true }).click()
+  const photo = page.locator('.cropphoto')
+  await expect(page.locator('.cropsel')).toBeVisible()
+  await settled(page, photo)
+  const fit = await photo.boundingBox()
+  if (!fit) throw new Error('no photo')
+  const savedCrop = async () => {
+    await page.getByRole('button', { name: '完成' }).click()
+    await expect(photo).toHaveCount(0)
+    return page.evaluate(() => {
+      dispatchEvent(new Event('pagehide'))
+      const found = (localStorage.getItem('atl-editor-draft') ?? '').match(/"crop":(\{[^}]*\})/)
+      return found?.[1] && (JSON.parse(found[1]) as Record<'x' | 'y' | 'width' | 'height', number>)
+    })
+  }
+  const dragBy = async (from: { x: number; y: number }, x: number, y: number) => {
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(from.x + x, from.y + y, { steps: 5 })
+    await page.mouse.up()
+  }
+  return { photo, fit, savedCrop, dragBy }
+}
+
+async function marginIsGrey(page: Page) {
+  const shot = await page.locator('.cropbox').screenshot()
+  const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true })
+  const inset = Math.round(info.width * 0.004) + 2
+  const points = [
+    [inset, info.height / 2],
+    [info.width - 1 - inset, info.height / 2],
+    [info.width / 2, inset],
+    [info.width / 2, info.height - 1 - inset],
+  ]
+  return points.every(([x = 0, y = 0]) => {
+    const at = (Math.round(y) * info.width + Math.round(x)) * info.channels
+    return [0, 1, 2].every((c) => Math.abs((data[at + c] ?? 0) - 0x6b) <= 3)
+  })
+}
+
+const middle = (box: { x: number; y: number; width: number; height: number }) => ({
+  x: box.x + box.width / 2,
+  y: box.y + box.height / 2,
+})
+
+test(
+  'zooming in and dragging the photo moves only the view, never the crop',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, own('pan'))
+    const corner = await page.locator('.cropsel [data-edge="se"]').boundingBox()
+    if (!corner) throw new Error('no crop handle')
+    await dragBy(middle(corner), -120, -90)
+    const drawn = await savedCrop()
+    expect(drawn).toBeTruthy()
+
+    await page.getByRole('button', { name: '裁剪', exact: true }).click()
+    await page.mouse.move(fit.x + fit.width / 2, fit.y + fit.height / 2)
+    await page.mouse.wheel(0, -300)
+    await page.getByRole('button', { name: '放大' }).click()
+    const zoomed = await photo.boundingBox()
+    if (!zoomed) throw new Error('no photo')
+    expect(zoomed.width).toBeGreaterThan(fit.width * 1.4)
+    expect(await marginIsGrey(page)).toBe(true)
+    await dragBy(middle(fit), 80, 60)
+    await expect.poll(async () => (await photo.boundingBox())?.x).toBeGreaterThan(zoomed.x + 40)
+    expect(await marginIsGrey(page)).toBe(true)
+    const panned = await photo.boundingBox()
+    await page.locator('.cropbox').focus()
+    await page.keyboard.press('Control+Minus')
+    await page.keyboard.press('Alt+ArrowLeft')
+    expect(await photo.boundingBox()).toEqual(panned)
+    await page.getByRole('button', { name: '自由' }).click()
+    await page.getByRole('button', { name: '看整张' }).click()
+    await expect(page.getByRole('button', { name: '放大' })).toBeFocused()
+    expect(await savedCrop()).toEqual(drawn)
+  },
+)
+
+test(
+  'a handle nudged while zoomed in moves only its own edge',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    const { photo, fit, savedCrop, dragBy } = await openCrop(page, own('nudge'))
+    await page.mouse.move(fit.x + fit.width / 2, fit.y + 1)
+    await page.mouse.wheel(0, -300)
+    await expect
+      .poll(async () => (await photo.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(fit.width * 1.4)
+    const [top, zoomed] = await Promise.all([
+      page.locator('.cropsel [data-edge="n"]').boundingBox(),
+      photo.boundingBox(),
+    ])
+    if (!top || !zoomed) throw new Error('no crop handle')
+    await dragBy(middle(top), 0, 30)
+    const scale = 1200 / zoomed.width
+    const height = Math.round(zoomed.height * scale)
+    const saved = await savedCrop()
+    expect(saved).toBeTruthy()
+    if (!saved) return
+    expect(saved.x).toBe(0)
+    expect(saved.width).toBe(1200)
+    expect(Math.abs(saved.y - 30 * scale)).toBeLessThan(3)
+    expect(Math.abs(saved.y + saved.height - height)).toBeLessThan(2)
+  },
+)
 
 test('a refused publish can be dismissed or its changes discarded, and earlier versions still load', async ({
   page,

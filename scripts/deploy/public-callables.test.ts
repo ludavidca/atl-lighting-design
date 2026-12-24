@@ -4,9 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const fn = (name: string, callable = true) => ({
+const fn = (name: string) => ({
   name: `projects/p/locations/r/functions/${name}`,
-  labels: callable ? { 'deployment-callable': 'true' } : {},
   serviceConfig: { service: `projects/p/locations/r/services/${name.toLowerCase()}` },
 })
 const PUBLIC = { bindings: [{ role: 'roles/run.invoker', members: ['allUsers'] }] }
@@ -14,7 +13,13 @@ const PUBLIC = { bindings: [{ role: 'roles/run.invoker', members: ['allUsers'] }
 function run(fails: 'nothing' | 'binding' | 'listing') {
   const dir = mkdtempSync(join(tmpdir(), 'gcloud-'))
   const calls = join(dir, 'calls')
-  const list = [fn('loadContent'), fn('publish'), fn('photoUploaded', false), fn('somethingElse')]
+  const list = [
+    fn('loadContent'),
+    fn('publish'),
+    fn('oldAddress'),
+    fn('photoUploaded'),
+    fn('somethingElse'),
+  ]
   writeFileSync(
     join(dir, 'gcloud'),
     `#!/usr/bin/env bash
@@ -40,13 +45,14 @@ esac
   return { status: result.status, out: result.stdout, added, note: readFileSync(summary, 'utf8') }
 }
 
-describe('letting browsers call the editor functions', () => {
-  it('opens only this repository callables that are not open yet', () => {
+describe('letting browsers call the public functions', () => {
+  it('opens the editor functions and the old-address redirect if they are not open yet, and nothing else', () => {
     const { status, added, note } = run('nothing')
     expect(status).toBe(0)
     expect(note).toBe('')
-    expect(added).toHaveLength(1)
+    expect(added).toHaveLength(2)
     expect(added[0]).toContain('loadcontent')
+    expect(added[1]).toContain('oldaddress')
   })
 
   it('fails with the command to run when the deploy account is refused', () => {
@@ -56,6 +62,7 @@ describe('letting browsers call the editor functions', () => {
       'gcloud run services add-iam-policy-binding loadcontent --project p --region r --member=allUsers --role=roles/run.invoker',
     )
     expect(note).toContain('add-iam-policy-binding loadcontent')
+    expect(note).toContain('add-iam-policy-binding oldaddress')
   })
 
   it('leaves a note when the deployed functions cannot be listed', () => {
