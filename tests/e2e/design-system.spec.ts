@@ -293,7 +293,7 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('a Chinese page loads its fonts from our own site within 1.5 MB, and an English page loads no Chinese font', async ({
+  test('a Chinese page loads its fonts from our own site within 1.5 MB, only after its first photos, and an English page loads no Chinese font', async ({
     context,
   }) => {
     const outside: string[] = []
@@ -313,9 +313,21 @@ test.describe('built site', () => {
           .filter((face) => face.status === 'loaded')
           .map((face) => `${face.family} ${face.weight}`),
       )
+      const early = await page.evaluate(() => {
+        const load = Math.min(
+          ...(performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]).map(
+            (entry) => entry.loadEventStart,
+          ),
+        )
+        return performance
+          .getEntriesByType('resource')
+          .filter((entry) => /noto/.test(entry.name) && entry.startTime < load)
+          .map((entry) => entry.name)
+      })
       const sizes = await Promise.all(fonts.map((request) => request.sizes()))
       return {
         loaded,
+        early,
         urls: fonts.map((request) => request.url()),
         bytes: sizes.reduce((sum, size) => sum + size.responseBodySize, 0),
       }
@@ -329,6 +341,7 @@ test.describe('built site', () => {
       expect.arrayContaining(['Noto Serif SC 500', 'Noto Sans SC 400', 'Noto Sans SC 500']),
     )
     expect(chinese.bytes).toBeLessThan(1_500_000)
+    expect(chinese.early).toEqual([])
     expect(outside).toEqual([])
   })
 })
