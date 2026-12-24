@@ -58,21 +58,30 @@ const isTop = computed(
 )
 
 const HOVER_INTENT = 120
+const AIMING = 400
 let pointer = ''
 let intent: { key: string; timer: ReturnType<typeof setTimeout> } | undefined
 function point(event: PointerEvent, key: string) {
-  if (event.pointerType === 'touch') return
+  if (event.pointerType === 'touch' || (event.movementX === 0 && event.movementY === 0)) return
   const at = `${String(event.clientX)},${String(event.clientY)}`
   if (at === pointer) return
   pointer = at
-  if (intent?.key === key || keys.value[selected.value] === key) return
+  if (keys.value[selected.value] === key) {
+    unpoint()
+    return
+  }
+  const aiming = event.movementX > 0
+  if (intent?.key === key && !aiming) return
   unpoint()
   intent = {
     key,
-    timer: setTimeout(() => {
-      intent = undefined
-      selected.value = keys.value.indexOf(key)
-    }, HOVER_INTENT),
+    timer: setTimeout(
+      () => {
+        intent = undefined
+        selected.value = keys.value.indexOf(key)
+      },
+      aiming ? AIMING : HOVER_INTENT,
+    ),
   }
 }
 function unpoint() {
@@ -736,9 +745,14 @@ figcaption .line {
     flex-direction: column;
   }
 
+  .results {
+    container-type: inline-size;
+  }
+
   .preview {
     position: relative;
-    margin: 0 calc(var(--pad) * -1) var(--s5);
+    width: 100cqw;
+    margin: 0 0 var(--s5) calc(var(--pad) * -1);
   }
 
   .preview.result {
@@ -774,7 +788,8 @@ figcaption .line {
   }
 }
 
-@media (max-width: 1023px) and (max-height: 560px) {
+@media (max-width: 760px) and (max-height: 610px),
+  (min-width: 761px) and (max-width: 1023px) and (max-height: 690px) {
   .preview {
     display: none;
   }
