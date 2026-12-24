@@ -85,7 +85,7 @@ test('T011-3 keys: arrows name the chosen result, and Enter while composing Chin
   await expect(layer).toBeVisible()
 })
 
-test('T011-3 the photo beside the results shows a featured project, then the top or highlighted result', async ({
+test('the photo beside the results shows a featured project, then the result last hovered or highlighted', async ({
   page,
 }) => {
   const layer = await openSearch(page, '/news')
@@ -95,12 +95,39 @@ test('T011-3 the photo beside the results shows a featured project, then the top
   await box.fill('wuxi')
   await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
   await expect(preview.locator('.kicker')).toHaveText('Top result')
-  await box.press('ArrowDown')
-  await box.press('ArrowDown')
+  const fangxia = layer.locator('.row').nth(1)
+
+  await fangxia.hover()
   await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
-  await preview.getByRole('link').click()
+  await expect(preview.locator('.kicker')).toHaveCount(0)
+  await box.press('ArrowDown')
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+
+  await fangxia.hover({ position: { x: 20, y: 10 } })
+  await preview.locator('.open').hover()
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+  await preview.locator('.open').click()
   await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
 })
+
+test(
+  'on a phone the photo sits above the list, and the top result stays a visible option',
+  { tag: '@phone' },
+  async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'the photo sits beside the list here')
+    const layer = await openSearch(page, '/news')
+    const box = layer.getByRole('combobox')
+    await box.fill('wuxi')
+    const first = layer.getByRole('option').first()
+    await expect(first).toContainText('Huishan Ancient Town, Phase I')
+    await expect(first).toBeVisible()
+    const photo = await layer.locator('.preview').boundingBox()
+    const row = await first.boundingBox()
+    expect(photo && row && photo.y + photo.height <= row.y).toBe(true)
+    await box.press('ArrowDown')
+    await expect(layer.getByRole('option', { selected: true })).toBeVisible()
+  },
+)
 
 test('search rises into place as it opens and fades as it closes, and stays still under reduced motion', async ({
   page,

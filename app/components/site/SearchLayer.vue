@@ -2,6 +2,7 @@
 import { previewFor, type BrowseItem, type Preview, type SearchGroup } from '~/composables/search'
 import { layerIn, layerOut, photoIn, riseIn } from '~/composables/searchMotion'
 import type { IndexStatus } from '~/composables/useSearch'
+import { preparePhoto } from '~/composables/usePhotos'
 
 const props = defineProps<{
   open: boolean
@@ -30,11 +31,31 @@ const keys = computed(() => [
   ...props.browse.map((item) => item.key),
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
-const shown = computed(() =>
-  previewFor(props.previews, pointed.value ?? keys.value[selected.value]),
-)
+const PHOTO_SIZES = '(min-width: 1024px) 53vw, 100vw'
+const highlight = computed(() => pointed.value ?? keys.value[selected.value])
+const wanted = computed(() => previewFor(props.previews, highlight.value))
+const shown = shallowRef(wanted.value)
+let loading = 0
+watch(wanted, async (next) => {
+  const ticket = ++loading
+  if (next && shown.value) await preparePhoto(next.image, PHOTO_SIZES).catch(() => undefined)
+  if (ticket === loading) shown.value = next
+})
 const top = computed(() => props.previews[0])
-const lead = computed(() => (top.value?.kind === 'result' ? top.value.key : undefined))
+const isTop = computed(
+  () =>
+    shown.value?.key === top.value?.key &&
+    (highlight.value === undefined || highlight.value === top.value?.key),
+)
+
+let pointer = ''
+function point(event: PointerEvent, key: string) {
+  if (event.pointerType === 'touch') return
+  const at = `${String(event.clientX)},${String(event.clientY)}`
+  if (at === pointer) return
+  pointer = at
+  pointed.value = key
+}
 const link = (key: string | undefined) =>
   key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
 
@@ -78,6 +99,7 @@ watch(
     if (open && !dialog.value?.open) {
       away = 'no'
       pointed.value = undefined
+      pointer = ''
       dialog.value?.showModal()
       input.value?.focus()
       await nextTick()
@@ -177,7 +199,7 @@ function onKeydown(event: KeyboardEvent) {
       </div>
       <div ref="results" class="results">
         <div class="column">
-          <figure v-if="shown" class="preview" :class="shown.kind">
+          <figure v-if="shown" class="preview" :class="shown.kind" aria-hidden="true">
             <div ref="photos" class="photos">
               <Transition name="swap">
                 <AppImage
@@ -186,7 +208,7 @@ function onKeydown(event: KeyboardEvent) {
                   :image="shown.image"
                   alt=""
                   fill
-                  sizes="(min-width: 1024px) 53vw, 100vw"
+                  :sizes="PHOTO_SIZES"
                 />
               </Transition>
             </div>
@@ -194,12 +216,11 @@ function onKeydown(event: KeyboardEvent) {
               <span v-if="shown.kind === 'featured'" class="kicker">
                 {{ $t('search.featured') }}
               </span>
-              <span v-else-if="shown.key === top?.key" class="kicker">{{ $t('search.top') }}</span>
+              <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
               <span class="title">{{ shown.title }}</span>
               <span class="line">{{ shown.line }}</span>
-              <NuxtLink class="open" :to="shown.to" @click="go($event, shown.to)">
-                {{ $t('search.openProject') }}<span class="sr-only">: {{ shown.title }}</span>
-                <i class="arrow" aria-hidden="true" />
+              <NuxtLink class="open" :to="shown.to" tabindex="-1" @click="go($event, shown.to)">
+                {{ $t('search.openProject') }}<i class="arrow" />
               </NuxtLink>
             </figcaption>
           </figure>
@@ -209,12 +230,7 @@ function onKeydown(event: KeyboardEvent) {
           <template v-if="status === 'loading'">
             <div v-for="n in 3" :key="n" class="waiting"><span /><em /></div>
           </template>
-          <div
-            :id="`${id}-list`"
-            role="listbox"
-            :aria-label="$t('search.label')"
-            @pointerleave="pointed = undefined"
-          >
+          <div :id="`${id}-list`" role="listbox" :aria-label="$t('search.label')">
             <section v-if="browse.length" role="group" :aria-labelledby="`${id}-browse`">
               <h2 :id="`${id}-browse`" role="presentation" class="kicker heading">
                 {{ $t('search.browse') }}
@@ -252,9 +268,9 @@ function onKeydown(event: KeyboardEvent) {
                 role="option"
                 :aria-selected="isSelected(row.key)"
                 class="row"
-                :class="{ selected: isSelected(row.key), lead: row.key === lead }"
+                :class="{ selected: isSelected(row.key) }"
                 :data-row="row.key"
-                @pointerenter="pointed = row.key"
+                @pointermove="point($event, row.key)"
                 @click="go($event, row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
@@ -559,11 +575,9 @@ figcaption .line {
 }
 
 .open {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 44px;
+  display: inline-block;
   margin-top: var(--s2);
+  line-height: 44px;
   color: var(--ink-2);
   font-size: var(--fs-small);
   text-decoration: underline;
@@ -579,7 +593,7 @@ figcaption .line {
 }
 
 .arrow::before {
-  content: '→';
+  content: '\00a0\2192';
 }
 
 .open:hover {
@@ -589,7 +603,7 @@ figcaption .line {
 
 @media (min-width: 1024px) {
   .column {
-    width: 47%;
+    width: max(47%, 560px);
     max-width: none;
   }
 
@@ -602,7 +616,7 @@ figcaption .line {
     top: 0;
     right: 0;
     bottom: 0;
-    width: 53%;
+    left: max(47%, 560px);
   }
 
   .photos {
@@ -652,7 +666,7 @@ figcaption .line {
   }
 
   .photos {
-    aspect-ratio: 16 / 10;
+    height: min(62.5vw, 34vh);
   }
 
   figcaption {
@@ -668,8 +682,10 @@ figcaption .line {
     inset: 0;
     content: '';
   }
+}
 
-  .row.lead {
+@media (max-width: 1023px) and (max-height: 560px) {
+  .preview {
     display: none;
   }
 }
@@ -705,7 +721,7 @@ figcaption .line {
   }
 
   .bar input::placeholder {
-    font-size: 17px;
+    font-size: min(17px, 4.4vw);
   }
 
   .row {
