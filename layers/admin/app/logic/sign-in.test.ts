@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sendFailure, sentWithin } from './sign-in'
+import { isEditor, sendFailure, sentWithin } from './sign-in'
 
 describe('sending a sign-in link', () => {
   afterEach(() => {
@@ -32,5 +32,13 @@ describe('sending a sign-in link', () => {
         15_000,
       ),
     ).resolves.toBe('check')
+  })
+
+  it('counts as an editor only a verified email that matches the granted one', () => {
+    const granted = { editor: true, editorEmail: 'e@example.com' }
+    expect(isEditor('E@example.com', true, granted)).toBe(true)
+    expect(isEditor('e@example.com', false, granted)).toBe(false)
+    expect(isEditor('e@example.com', true, { editor: true })).toBe(false)
+    expect(isEditor('other@example.com', true, granted)).toBe(false)
   })
 })

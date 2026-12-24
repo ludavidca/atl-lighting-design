@@ -25,3 +25,6 @@ export async function sentWithin(send: () => Promise<void>, ms: number) {
     clearTimeout(timer)
   }
 }
+
+export const isEditor = (email: string, verified: boolean, claims: Record<string, unknown>) =>
+  verified && claims.editor === true && claims.editorEmail === email.toLowerCase()

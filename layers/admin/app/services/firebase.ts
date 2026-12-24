@@ -19,7 +19,7 @@ import {
   uploadBytesResumable,
 } from 'firebase/storage'
 import type { Image, Text } from '../../../../shared/schema/content'
-import { sentWithin, type SendFailure } from '../logic/sign-in'
+import { isEditor, sentWithin, type SendFailure } from '../logic/sign-in'
 import { photoFolder, photoWidths } from '../../../../shared/schema/photos'
 import type {
   ContentSnapshot,
@@ -116,7 +116,7 @@ export async function connect() {
         }
         const email = user.email
         void user.getIdTokenResult().then(({ claims }) => {
-          const editor = user.emailVerified && claims.editor === true
+          const editor = isEditor(email, user.emailVerified, claims)
           listener(editor ? { kind: 'editor', email } : { kind: 'denied', email })
         })
       })

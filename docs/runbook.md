@@ -117,7 +117,11 @@ npm run grant-editor -- person@example.com --remove
 
 Without `--create`, an email with no account is refused, so a typo never makes someone else an editor. With `--create`, the script prints the exact address and creates the account only after you type `yes`. Editor rights belong to the email they were granted for: if the account's email ever changes, publishing and uploads stop until you grant the new address. Granting also signs the person out everywhere and replaces any password on the account with a random one nobody knows, so a password someone set up with that email beforehand stops working. They sign in at `/admin` with a link sent to that email; the link proves the address, and only then do publishing and uploads work. A removed editor is signed out everywhere, and publishing and uploads stop within the hour.
 
-Editors granted before the editor-email check was added can't publish or upload until they are granted again: right after that deploy, run `npm run grant-editor -- <email>` once for each of them.
+Editors granted before the editor-email check was added can't publish or upload with the new server until they are granted again. Do it before that change is merged:
+
+1. From the branch that adds the check, run `npm run grant-editor -- <email>` for each existing editor. The running server ignores the extra claim, so nothing breaks yet.
+2. Each editor signs in to `/admin` again with a new link.
+3. Merge and deploy straight away.
 
 If sign-in emails stop arriving (for example the daily email limit is reached), make a link yourself and send it to the editor another way:
 

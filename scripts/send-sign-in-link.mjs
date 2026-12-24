@@ -17,8 +17,9 @@ const { getAuth } = require('firebase-admin/auth')
 
 const auth = getAuth(initializeApp({ projectId }))
 const user = await auth.getUserByEmail(email)
-if (user.customClaims?.editor !== true) {
-  console.error(`${email} is not an editor: run npm run grant-editor first.`)
+const claims = user.customClaims ?? {}
+if (claims.editor !== true || claims.editorEmail !== user.email?.toLowerCase()) {
+  console.error(`${email} is not an editor for this address: run npm run grant-editor first.`)
   process.exit(1)
 }
 const link = await auth.generateSignInWithEmailLink(email, { url, handleCodeInApp: true })
