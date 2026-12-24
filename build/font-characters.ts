@@ -54,7 +54,7 @@ export function fontSlices(
   for (const document of documents) {
     const weights = new Map<string, number>()
     for (const text of strings(JSON.parse(document))) {
-      const weight = [...text].length <= SHORT ? 1000 : 1
+      const weight = Array.from(text).length <= SHORT ? 1000 : 1
       for (const character of text) {
         weights.set(character, Math.max(weights.get(character) ?? 0, weight))
       }
@@ -74,5 +74,5 @@ export function fontSlices(
 }
 
 export function unicodeRange(characters: string): string {
-  return [...characters].map((c) => `U+${(c.codePointAt(0) ?? 0).toString(16)}`).join(',')
+  return Array.from(characters).map((c) => `U+${(c.codePointAt(0) ?? 0).toString(16)}`).join(',')
 }
