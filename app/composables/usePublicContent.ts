@@ -21,7 +21,10 @@ const FILES = {
 } as const
 type Rule<K extends FileName> = (typeof Rules)[(typeof FILES)[K]]
 
-const rules = () => import('../../shared/schema/content')
+const rules = () =>
+  import.meta.server || import.meta.dev
+    ? import('../../shared/schema/content')
+    : Promise.reject(new Error('Content is read only while building'))
 
 type FileName = keyof typeof FILES
 type Loader = () => Promise<unknown>
