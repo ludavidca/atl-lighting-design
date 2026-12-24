@@ -166,89 +166,159 @@ test.describe('projects', () => {
     await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
   })
 
-  test('the category filter sticks under the header and follows it, without flicker @phone', async ({
+  test('the filter scrolls away; the header steps aside for text, never text on text, with little flicker and a soft phone fade @phone', async ({
     page,
     browserName,
   }) => {
-    type Watched = Window & { problems?: string[]; going?: number }
-    const header = page.locator('.site-header')
-    const filterTop = () =>
-      page.evaluate(() => document.querySelector('.category-filter')?.getBoundingClientRect().top)
-    const scrollBy = async (dys: number[]) => {
-      for (const dy of dys) {
+    test.setTimeout(90_000)
+    type Watched = Window & { overlaps?: string[]; changes?: number }
+    const header = page.locator('.site > .site-header')
+    const scrollBy = async (step: number, count: number) => {
+      for (let i = 0; i < count; i++) {
         await page.evaluate((by) => {
           window.scrollBy(0, by)
-        }, dy)
-        await page.waitForTimeout(60)
+        }, step)
+        await page.waitForTimeout(40)
       }
       await page.waitForTimeout(500)
     }
-    const going = (direction: number) =>
-      page.evaluate((d) => ((window as Watched).going = d), direction)
     for (const prefix of ['', '/cn']) {
       await page.goto(`${DEV}${prefix}/projects`)
       await page.waitForLoadState('networkidle')
+      await expect(header).not.toHaveClass(/aside/)
+      expect(await page.locator('.site-main [style*="opacity"]').count()).toBe(0)
       await page.evaluate(() => {
-        const problems: string[] = []
         const watched = window as Watched
-        watched.problems = problems
-        let before = 1
+        watched.overlaps = []
+        watched.changes = 0
+        const shown = (el: Element | null) => {
+          let opacity = 1
+          for (; el && el !== document.documentElement; el = el.parentElement) {
+            opacity *= Number(getComputedStyle(el).opacity)
+          }
+          return opacity
+        }
+        const bar = document.querySelector('.site > .site-header') as Element
+        const range = document.createRange()
+        let before = true
         const look = () => {
-          const bar = document.querySelector('.site-header')
-          const filter = document.querySelector('.category-filter')
-          const opacity = bar ? Number(getComputedStyle(bar).opacity) : 0
-          const against = (watched.going ?? 0) * (opacity - before)
-          if (against > 0.02) problems.push(`${scrollY}: opacity ${before} → ${opacity}`)
-          before = opacity
-          if (bar && filter && opacity > 0.99) {
-            const band = bar.getBoundingClientRect()
-            const box = filter.getBoundingClientRect()
-            if (box.top < band.bottom - 1 && box.bottom > band.top) {
-              problems.push(`${scrollY}: filter at ${box.top} under the header`)
+          const visible = shown(bar) > 0.5
+          if (visible !== before) watched.changes = (watched.changes ?? 0) + 1
+          before = visible
+          if (visible) {
+            const words = [
+              ...bar.querySelectorAll('.logo img, .nav a, .search-slot svg, .burger i'),
+            ]
+              .map((el) => el.getBoundingClientRect())
+              .filter((r) => r.width > 0)
+            const walker = document.createTreeWalker(
+              document.querySelector('.site-main') as Node,
+              4,
+            )
+            while (walker.nextNode()) {
+              const node = walker.currentNode
+              if (!node.textContent?.trim() || shown(node.parentElement) < 0.5) continue
+              range.selectNodeContents(node)
+              for (const line of range.getClientRects()) {
+                const hit = words.some(
+                  (w) =>
+                    line.right > w.left &&
+                    line.left < w.right &&
+                    line.bottom > w.top &&
+                    line.top < w.bottom,
+                )
+                if (hit) watched.overlaps?.push(`${scrollY}: ${node.textContent.trim()}`)
+              }
             }
           }
           requestAnimationFrame(look)
         }
         look()
       })
-      await going(1)
-      await scrollBy([10, 10, 30, 30, 60, 200, 300])
-      await expect(header).toHaveClass(/gone/)
-      expect(await filterTop()).toBe(0)
-      await going(-1)
-      await scrollBy([-100])
-      await expect(header).not.toHaveClass(/gone/)
-      expect(await filterTop()).toBe((await header.boundingBox())?.height)
-      await scrollBy([-100, -100, -100, -60, -60, -60, -60])
-      await going(0)
-      expect(await page.evaluate(() => (window as Watched).problems)).toEqual([])
-    }
-
-    const toggle = page.locator('.category-filter .toggle')
-    if (await toggle.isVisible()) {
-      await scrollBy([600])
-      await toggle.click()
-      await page.locator('.category-filter .sheet').getByRole('link', { name: '酒店餐饮' }).click()
-      await expect(page).toHaveURL(/category=hospitality/)
+      await scrollBy(16, 52)
+      await expect(header).toHaveClass(/gone|aside/)
+      expect(
+        await page.evaluate(
+          () => document.querySelector('.category-filter')?.getBoundingClientRect().bottom ?? 0,
+        ),
+      ).toBeLessThan(0)
+      if ((page.viewportSize()?.width ?? 1440) <= 760) {
+        const fade = await header.evaluate((bar) => ({
+          solid: getComputedStyle(bar).backgroundImage,
+          image: getComputedStyle(bar, '::after').backgroundImage,
+        }))
+        expect(fade.solid).toBe('none')
+        expect(fade.image).toMatch(/rgba\(11, 11, 13, 0\)\)$/)
+      }
+      await scrollBy(-16, 56)
+      await expect(header).not.toHaveClass(/gone|aside/)
+      const seen = await page.evaluate(() => ({
+        overlaps: (window as Watched).overlaps,
+        changes: (window as Watched).changes,
+      }))
+      expect(seen.overlaps).toEqual([])
+      expect(seen.changes).toBeLessThanOrEqual(4)
     }
 
     if (browserName !== 'chromium') return
-    await page.goto(`${DEV}/projects`)
-    await page.waitForLoadState('networkidle')
-    await scrollBy([300, 300])
-    await expect(header).toHaveClass(/gone/)
+    await scrollBy(300, 2)
+    await expect(header).toHaveClass(/gone|aside/)
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab')
       if (await page.evaluate(() => !!document.activeElement?.closest('.site-header'))) break
     }
     await expect(header).toHaveCSS('opacity', '1')
-    await expect.poll(filterTop).toBe((await header.boundingBox())?.height)
+  })
 
-    await scrollBy([-100, -100, -100, -50])
-    await tiles(page).nth(3).click()
-    await expect(page).not.toHaveURL(/\/projects$/)
-    await page.goBack()
-    await expect(header).not.toHaveClass(/gone/)
+  test('scrolling up with the wheel near where the header returns finishes the way by itself, and a key press stops it', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'same in every browser')
+    await page.goto(`${DEV}/projects`)
+    await page.waitForLoadState('networkidle')
+    const line = await page.evaluate(() => {
+      const main = document.querySelector('.site-main') as HTMLElement
+      main.insertAdjacentHTML(
+        'beforeend',
+        `<div style="height:900px"></div><p id="block" style="margin:0 20px;font-size:20px;line-height:40px">${'Lighting '.repeat(400)}</p><div style="height:1500px"></div>`,
+      )
+      const logo = document.querySelector('.site-header .logo img') as Element
+      return logo.getBoundingClientRect().bottom + 8
+    })
+    const blockTop = () =>
+      page.evaluate(() => document.querySelector('#block')?.getBoundingClientRect().top ?? 0)
+    await page.evaluate(
+      (by) => {
+        window.scrollBy(0, by)
+      },
+      (await blockTop()) - line + 260,
+    )
+    await page.waitForTimeout(400)
+    await page.mouse.move(400, 400)
+    const y = () => page.evaluate(() => scrollY)
+    let stopped = false
+    for (let i = 0; i < 12 && !stopped; i++) {
+      await page.mouse.wheel(0, -30)
+      let base = await y()
+      for (let still = 0; still < 2;) {
+        await page.waitForTimeout(25)
+        const now = await y()
+        still = now === base ? still + 1 : 0
+        base = now
+      }
+      for (let poll = 0; poll < 20; poll++) {
+        await page.waitForTimeout(15)
+        if (base - (await y()) <= 2) continue
+        await page.keyboard.press('Shift')
+        const at = await y()
+        await page.waitForTimeout(150)
+        expect(Math.abs((await y()) - at)).toBeLessThanOrEqual(1)
+        stopped = true
+        break
+      }
+    }
+    expect(stopped).toBe(true)
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {

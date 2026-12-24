@@ -58,6 +58,22 @@ test.describe('layout', () => {
   )
 })
 
+test('selected text keeps its own colour on a see-through logo red', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'same in every browser')
+  await page.goto(`${DEV}/contact`)
+  const heading = page.locator('main h1')
+  const selected = await heading.evaluate((el) => ({
+    own: getComputedStyle(el).color,
+    color: getComputedStyle(el, '::selection').color,
+    background: getComputedStyle(el, '::selection').backgroundColor,
+  }))
+  expect(selected.color).toBe(selected.own)
+  expect(selected.background).toBe('rgba(229, 13, 20, 0.4)')
+})
+
 test.describe('header', () => {
   test('the current section is red and marked for screen readers', async ({ page }) => {
     test.skip(isPhone(page), 'the words sit in the menu on phones')
@@ -122,11 +138,16 @@ test.describe('header', () => {
     },
   )
 
-  test('the header fades out after 24px down past 80px and back after 16px up', async ({
+  test('with no text under it, the header fades out after 24px down past 80px and back after 16px up', async ({
     page,
   }) => {
     await page.goto(`${DEV}/dev/components`)
     await page.waitForLoadState('networkidle')
+    await page.evaluate(() => {
+      document
+        .querySelector('.site-main')
+        ?.insertAdjacentHTML('afterbegin', '<div style="height:1200px"></div>')
+    })
     const header = page.locator(live)
     await scrollTo(page, 200)
     await expect(header).toHaveClass(/gone/)

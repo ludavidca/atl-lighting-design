@@ -8,7 +8,7 @@ defineProps<{
   switchPath: string
   targetLang: string
   tone: 'photo' | 'page'
-  visibility: 'shown' | 'gone'
+  visibility: 'shown' | 'gone' | 'aside'
   shade: 'clear' | 'over'
 }>()
 
@@ -103,16 +103,20 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   background: linear-gradient(rgb(8 8 10 / 0.92), rgb(8 8 10 / 0.66) 60%, rgb(8 8 10 / 0));
 }
 
-.site-header.gone {
+.site-header:is(.gone, .aside) {
   opacity: 0;
   transition-timing-function: var(--soft);
 }
 
-.site-header.gone:not(:has(:focus-visible)) * {
+.site-header.aside {
+  transition-duration: 120ms;
+}
+
+.site-header:is(.gone, .aside):not(:has(:focus-visible)) * {
   pointer-events: none;
 }
 
-.site-header.gone:has(:focus-visible) {
+.site-header:is(.gone, .aside):has(:focus-visible) {
   opacity: 1;
 }
 
@@ -243,7 +247,25 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   }
 
   .site-header.over {
-    background: linear-gradient(var(--bg) 0 80%, rgb(11 11 13 / 0));
+    background: none;
+  }
+
+  .site-header.over::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: 110px;
+    background: linear-gradient(
+      var(--bg) 0 48%,
+      rgb(11 11 13 / 0.82) 62%,
+      rgb(11 11 13 / 0.5) 76%,
+      rgb(11 11 13 / 0.2) 89%,
+      rgb(11 11 13 / 0)
+    );
+    pointer-events: none;
   }
 
   .logo img {

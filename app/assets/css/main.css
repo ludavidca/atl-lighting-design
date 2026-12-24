@@ -11,7 +11,7 @@
   --ink-nav: rgb(236 232 225 / 0.74);
   --hi: #fff;
   --red: #e50d14;
-  --selection: #f47a7e;
+  --selection: rgb(229 13 20 / 0.4);
 
   --f-display: Marcellus, 'Noto Serif SC', 'Songti SC', STSong, SimSun, serif;
   --f-text: Commissioner, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -103,7 +103,6 @@ h3 {
 
 ::selection {
   background: var(--selection);
-  color: var(--bg);
 }
 
 a {
