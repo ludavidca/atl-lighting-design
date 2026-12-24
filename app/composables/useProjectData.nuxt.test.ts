@@ -6,12 +6,15 @@ import { useCategoryMemory, useProject, useProjectList } from './useProjectData'
 vi.mock('./useSiteContent', async () => {
   const { publicContent } = await import('./usePublicContent')
   return {
-    siteContent: publicContent({
-      '': import.meta.glob('../../tests/fixtures/content/*.json', { import: 'default' }),
-      projects: import.meta.glob('../../tests/fixtures/content/projects/*.json', {
-        import: 'default',
-      }),
-    }),
+    siteContent: publicContent(
+      {
+        '': import.meta.glob('../../tests/fixtures/content/*.json', { import: 'default' }),
+        projects: import.meta.glob('../../tests/fixtures/content/projects/*.json', {
+          import: 'default',
+        }),
+      },
+      () => import('../../shared/schema/content'),
+    ),
   }
 })
 

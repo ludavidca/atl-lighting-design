@@ -36,6 +36,9 @@ function submit() {
     </p>
     <p v-if="copy === 'failed'" class="small muted" role="alert">{{ w('copyFailed') }}</p>
   </template>
+  <template v-else-if="step.kind === 'signing-in'">
+    <h1 role="status">{{ w('signingIn') }}</h1>
+  </template>
   <template v-else-if="step.kind === 'denied'">
     <h1>{{ w('deniedTitle') }}</h1>
     <p class="muted">{{ w('deniedBody') }}</p>

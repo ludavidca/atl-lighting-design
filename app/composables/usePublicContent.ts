@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import * as rules from '../../shared/schema/content'
+import type * as Rules from '../../shared/schema/content'
 
 const EDITOR_FIELDS = ['machineTranslated', 'source'] as const
 type EditorField = (typeof EDITOR_FIELDS)[number]
@@ -11,14 +11,15 @@ export type Public<T> = T extends (infer U)[]
     : T
 
 const FILES = {
-  categories: rules.categories,
-  order: rules.order,
-  awards: rules.awards,
-  offices: rules.offices,
-  'pages/home': rules.home,
-  'pages/contact': rules.contact,
-  'pages/site': rules.site,
-}
+  categories: 'categories',
+  order: 'order',
+  awards: 'awards',
+  offices: 'offices',
+  'pages/home': 'home',
+  'pages/contact': 'contact',
+  'pages/site': 'site',
+} as const
+type Rule<K extends FileName> = (typeof Rules)[(typeof FILES)[K]]
 
 type FileName = keyof typeof FILES
 type Loader = () => Promise<unknown>
@@ -45,21 +46,29 @@ export function publicFolder<S extends z.ZodType<{ hidden: boolean }>>(
     .map(publicRecord)
 }
 
-export function publicContent(content: ContentFiles) {
-  const folder = (name: Folder) =>
-    Promise.all(Object.values(content[name] ?? {}).map((load) => load()))
+export type Schemas = () => Promise<typeof Rules>
+
+export function publicContent(content: ContentFiles, rules: Schemas) {
+  async function listed<S extends z.ZodType<{ hidden: boolean }>>(
+    name: Folder,
+    rule: (schemas: typeof Rules) => S,
+  ) {
+    const loads = Object.values(content[name] ?? {})
+    if (!loads.length) return []
+    const values = await Promise.all(loads.map((load) => load()))
+    return publicFolder(values, rule(await rules()))
+  }
   return {
-    async file<K extends FileName>(
-      name: K,
-    ): Promise<Public<z.infer<(typeof FILES)[K]>> | undefined> {
+    async file<K extends FileName>(name: K): Promise<Public<z.infer<Rule<K>>> | undefined> {
       const [where, base] = name.includes('/') ? name.split('/') : ['', name]
       const load = Object.entries(content[where as Folder] ?? {}).find(([path]) =>
         path.endsWith(`/${base}.json`),
       )?.[1]
       if (!load) return undefined
-      return publicRecord(FILES[name].parse(await load()) as z.infer<(typeof FILES)[K]>)
+      const rule = (await rules())[FILES[name]] as Rule<K>
+      return publicRecord(rule.parse(await load()) as z.infer<Rule<K>>)
     },
-    projects: async () => publicFolder(await folder('projects'), rules.project),
-    news: async () => publicFolder(await folder('news'), rules.news),
+    projects: () => listed('projects', (schemas) => schemas.project),
+    news: () => listed('news', (schemas) => schemas.news),
   }
 }

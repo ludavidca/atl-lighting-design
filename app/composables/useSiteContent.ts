@@ -1,4 +1,4 @@
-import { publicContent, type ContentFiles } from './usePublicContent'
+import { publicContent, type ContentFiles, type Schemas } from './usePublicContent'
 
 const content: ContentFiles =
   import.meta.server || import.meta.dev
@@ -10,4 +10,9 @@ const content: ContentFiles =
       }
     : {}
 
-export const siteContent = publicContent(content)
+const schemas: Schemas =
+  import.meta.server || import.meta.dev
+    ? () => import('../../shared/schema/content')
+    : () => Promise.reject(new Error('Content is read only while building'))
+
+export const siteContent = publicContent(content, schemas)

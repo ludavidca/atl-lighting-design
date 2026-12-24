@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { cssContent, fontCharacters } from './font-characters.ts'
+import { cssContent, fontCharacters, fontSlices, unicodeRange } from './font-characters.ts'
 
 it('keeps every character used in the text of the JSON files, once each', () => {
   const characters = fontCharacters([
@@ -27,4 +27,17 @@ it('keeps the characters that styles add with content', () => {
   const style = `.down::after { content: '↓' / ''; } .x::before { content: "×"; } a { align-content: start; }`
   expect(cssContent(style)).toEqual(['↓', '×'])
   expect(fontCharacters([], [style])).toContain('↓')
+})
+
+it('slices the characters: those on every page, then names and titles, then the rest by how many files use them', () => {
+  const ui = JSON.stringify({ nav: '项目' })
+  const files = [
+    { title: '灯', body: '光'.repeat(30) },
+    { title: '一', body: '光三'.repeat(15) },
+    { title: '二', body: '三'.repeat(30) },
+  ].map((file) => JSON.stringify(file))
+  const [first, ...rest] = fontSlices([ui], [ui, ...files], 3)
+  expect(first).toBe(fontCharacters([ui]))
+  expect(rest).toEqual(['一二灯', '三光'])
+  expect(unicodeRange('灯A')).toBe('U+706f,U+41')
 })
