@@ -58,6 +58,7 @@ const isTop = computed(
 )
 
 const HOVER_INTENT = 120
+const AIMING = 400
 let pointer = ''
 let intent: { key: string; timer: ReturnType<typeof setTimeout> } | undefined
 function point(event: PointerEvent, key: string) {
@@ -65,14 +66,22 @@ function point(event: PointerEvent, key: string) {
   const at = `${String(event.clientX)},${String(event.clientY)}`
   if (at === pointer) return
   pointer = at
-  if (intent?.key === key || keys.value[selected.value] === key) return
+  if (keys.value[selected.value] === key) {
+    unpoint()
+    return
+  }
+  const aiming = event.movementX > 0
+  if (intent?.key === key && !aiming) return
   unpoint()
   intent = {
     key,
-    timer: setTimeout(() => {
-      intent = undefined
-      selected.value = keys.value.indexOf(key)
-    }, HOVER_INTENT),
+    timer: setTimeout(
+      () => {
+        intent = undefined
+        selected.value = keys.value.indexOf(key)
+      },
+      aiming ? AIMING : HOVER_INTENT,
+    ),
   }
 }
 function unpoint() {
