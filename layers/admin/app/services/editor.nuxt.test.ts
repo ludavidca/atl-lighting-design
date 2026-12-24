@@ -38,7 +38,7 @@ const fake = (overrides: Partial<Services>): Services => ({
     listener({ kind: 'editor', email: 'editor@example.com' })
     return () => undefined
   },
-  sendLink: () => Promise.resolve(),
+  sendLink: () => Promise.resolve('sent' as const),
   finishLink: () => Promise.resolve('not-a-link'),
   signOut: () => Promise.resolve(),
   loadContent: () => Promise.resolve(snapshot('a'.repeat(40))),
