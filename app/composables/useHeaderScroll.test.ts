@@ -29,12 +29,12 @@ describe('header on scroll', () => {
     expect(scrollThrough([20, 40, 79]).visibility).toBe('shown')
   })
 
-  it('steps aside at once while something marked sits under it, and comes back once it has passed', () => {
-    const covered = nextHeaderState(HEADER_START, 30, true)
-    expect(covered.visibility).toBe('cleared')
-    expect(nextHeaderState(covered, 200).visibility).toBe('gone')
-    expect(nextHeaderState(covered, 0).visibility).toBe('shown')
-    expect(settledHeader(50, true).visibility).toBe('cleared')
+  it('leaves while something marked is in its band, even near the top or scrolling up', () => {
+    expect(nextHeaderState(HEADER_START, 30, true).visibility).toBe('gone')
+    expect(scrollThrough([590, 580], scrollThrough([400, 500, 600])).visibility).toBe('shown')
+    expect(nextHeaderState(at(150), 120, true).visibility).toBe('gone')
+    expect(nextHeaderState(nextHeaderState(HEADER_START, 30, true), 0).visibility).toBe('shown')
+    expect(settledHeader(50, true).visibility).toBe('gone')
   })
 
   it('returns after more than 16px up', () => {

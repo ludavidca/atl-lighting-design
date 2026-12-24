@@ -8,7 +8,7 @@ defineProps<{
   switchPath: string
   targetLang: string
   tone: 'photo' | 'page'
-  visibility: 'shown' | 'gone' | 'cleared'
+  visibility: 'shown' | 'gone'
   shade: 'clear' | 'over'
 }>()
 
@@ -108,12 +108,6 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWiden))
   transition-timing-function: var(--soft);
 }
 
-.site-header.cleared {
-  opacity: 0;
-  transition: none;
-}
-
-.site-header.cleared *,
 .site-header.gone:not(:has(:focus-visible)) * {
   pointer-events: none;
 }

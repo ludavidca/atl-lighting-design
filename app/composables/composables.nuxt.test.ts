@@ -43,13 +43,14 @@ describe('useHeaderScroll', () => {
       }),
       { attachTo: document.body },
     )
-    const box = (top: number, bottom: number) => () => ({ top, bottom }) as DOMRect
+    const box = (top: number, bottom: number) => () =>
+      ({ top, bottom, height: bottom - top }) as DOMRect
     for (const el of document.querySelectorAll('.site-header'))
       el.getBoundingClientRect = box(0, 76)
     for (const el of document.querySelectorAll('[data-header-clear]'))
       el.getBoundingClientRect = box(40, 84)
     scrollTo(40)
-    expect(state?.value.visibility).toBe('cleared')
+    expect(state?.value.visibility).toBe('gone')
     wrapper.unmount()
   })
 })

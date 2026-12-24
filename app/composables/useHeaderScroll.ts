@@ -1,7 +1,7 @@
 export interface HeaderState {
   y: number
   run: number
-  visibility: 'shown' | 'gone' | 'cleared'
+  visibility: 'shown' | 'gone'
   shade: 'clear' | 'over'
 }
 
@@ -11,40 +11,36 @@ const TOP = 80
 const LEAVE_AFTER = 24
 const RETURN_AFTER = 16
 
-export function nextHeaderState(state: HeaderState, y: number, covering = false): HeaderState {
+export function nextHeaderState(state: HeaderState, y: number, blocked = false): HeaderState {
   const dy = y - state.y
   const run = dy > 0 === state.run > 0 ? state.run + dy : dy
-  let visibility: HeaderState['visibility'] =
-    state.visibility === 'cleared' ? 'gone' : state.visibility
-  if (y < TOP || run < -RETURN_AFTER) visibility = 'shown'
+  let visibility = state.visibility
+  if (blocked) visibility = 'gone'
+  else if (y < TOP || run < -RETURN_AFTER) visibility = 'shown'
   else if (run > LEAVE_AFTER) visibility = 'gone'
-  if (covering) visibility = 'cleared'
   return { y, run, visibility, shade: y >= TOP ? 'over' : 'clear' }
 }
 
-export function settledHeader(y: number, covering = false): HeaderState {
-  return {
-    y,
-    run: 0,
-    visibility: covering ? 'cleared' : 'shown',
-    shade: y >= TOP ? 'over' : 'clear',
-  }
+export function settledHeader(y: number, blocked = false): HeaderState {
+  return { y, run: 0, visibility: blocked ? 'gone' : 'shown', shade: y >= TOP ? 'over' : 'clear' }
 }
 
 export function headerAfterScroll(
   state: HeaderState,
   y: number,
   pageMade: boolean,
-  covering = false,
+  blocked = false,
 ): HeaderState {
-  return pageMade ? settledHeader(y, covering) : nextHeaderState(state, y, covering)
+  return pageMade ? settledHeader(y, blocked) : nextHeaderState(state, y, blocked)
 }
 
-function coveringMarked(): boolean {
+const LOOK_AHEAD = 200
+
+function markedInBand(): boolean {
   const bottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
   return [...document.querySelectorAll('[data-header-clear]')].some((el) => {
     const box = el.getBoundingClientRect()
-    return box.top < bottom && box.bottom > 0
+    return box.height > 0 && box.top < bottom && box.bottom > -LOOK_AHEAD
   })
 }
 
@@ -54,9 +50,9 @@ export function useHeaderScroll() {
   const state = ref<HeaderState>(HEADER_START)
   const onScroll = () => {
     const pageMade = document.documentElement.matches('.leaving, .vt-page')
-    state.value = headerAfterScroll(state.value, window.scrollY, pageMade, coveringMarked())
+    state.value = headerAfterScroll(state.value, window.scrollY, pageMade, markedInBand())
   }
-  const settle = () => (state.value = settledHeader(window.scrollY, coveringMarked()))
+  const settle = () => (state.value = settledHeader(window.scrollY, markedInBand()))
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {
     clearTimeout(timer)

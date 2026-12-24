@@ -44,4 +44,10 @@ useHead(
   color: var(--red);
   transition: color 0.2s var(--soft);
 }
+
+@media (hover: hover) {
+  .words a:hover {
+    color: var(--hi);
+  }
+}
 </style>

@@ -166,38 +166,65 @@ test.describe('projects', () => {
     await expect(tiles(page).first()).toBeVisible({ timeout: 500 })
   })
 
-  test('the category filter never sits under the visible header while scrolling fast @phone', async ({
+  test('the header fades aside while the category filter passes under it, and shows when focused @phone', async ({
     page,
+    browserName,
   }) => {
-    for (const prefix of ['', '/cn']) {
-      await page.goto(`${DEV}${prefix}/projects`)
-      await page.waitForLoadState('networkidle')
-      await page.evaluate(() => {
-        const seen: string[] = []
-        ;(window as Window & { overlaps?: string[] }).overlaps = seen
-        const look = () => {
-          const header = document.querySelector('.site-header')
-          const filter = document.querySelector('.category-filter')
-          if (header && filter && Number(getComputedStyle(header).opacity) > 0) {
-            const h = header.getBoundingClientRect()
-            const f = filter.getBoundingClientRect()
-            if (f.top < h.bottom && f.bottom > h.top) seen.push(`${scrollY}: ${f.top}-${f.bottom}`)
-          }
-          requestAnimationFrame(look)
-        }
-        look()
-      })
-      for (const dy of [30, 30, 30, 60, 200, -60, -60, -60, -60, -200]) {
+    type Watched = Window & { problems?: string[] }
+    const scrollBy = async (dys: number[]) => {
+      for (const dy of dys) {
         await page.evaluate((by) => {
           window.scrollBy(0, by)
         }, dy)
         await page.waitForTimeout(60)
       }
       await page.waitForTimeout(400)
-      expect(
-        await page.evaluate(() => (window as Window & { overlaps?: string[] }).overlaps),
-      ).toEqual([])
     }
+    for (const prefix of ['', '/cn']) {
+      await page.goto(`${DEV}${prefix}/projects`)
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => {
+        const problems: string[] = []
+        ;(window as Watched).problems = problems
+        let before = 1
+        const look = () => {
+          const header = document.querySelector('.site-header')
+          const opacity = header ? Number(getComputedStyle(header).opacity) : 0
+          if (before > 0.9 && opacity < 0.1) problems.push(`${scrollY}: vanished at once`)
+          before = opacity
+          const shown = !header?.classList.contains('gone')
+          const band = header?.getBoundingClientRect()
+          for (const el of document.querySelectorAll('.category-filter, .category-filter .sheet')) {
+            const box = el.getBoundingClientRect()
+            if (shown && band && box.height > 0 && box.top < band.bottom && box.bottom > band.top) {
+              problems.push(`${scrollY}: shown over ${el.className}`)
+            }
+          }
+          requestAnimationFrame(look)
+        }
+        look()
+      })
+      await scrollBy([10, 10, 30, 30, 60, 200, 300, -100, -100, -100, -100, -60, -60, -60, -60])
+      const toggle = page.locator('.category-filter .toggle')
+      if (await toggle.isVisible()) {
+        await toggle.click()
+        await scrollBy([40, 40, -20, -20, -40])
+        await toggle.click()
+      }
+      expect(await page.evaluate(() => (window as Watched).problems)).toEqual([])
+    }
+    if (browserName !== 'chromium') return
+    await page.goto(`${DEV}/projects`)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => {
+      window.scrollTo(0, 60)
+    })
+    await expect(page.locator('html')).toHaveAttribute('data-header', 'gone')
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      if (await page.evaluate(() => !!document.activeElement?.closest('.site-header'))) break
+    }
+    await expect(page.locator('.site-header')).toHaveCSS('opacity', '1')
   })
 
   test('T008-2 previous and next follow list order and wrap', async ({ page, browserName }) => {
