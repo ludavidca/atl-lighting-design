@@ -1,41 +1,31 @@
 import { rotatedSize, type Image } from '../../../../shared/schema/content'
 import type { Edit } from '../../../../shared/schema/photos'
 
-export interface CropperData {
-  x: number
-  y: number
-  width: number
-  height: number
-  rotate: number
-}
-
 type Turn = NonNullable<Image['rotate']>
 const WHOLE = 0.995
 
-export function toCropper(crop: NonNullable<Image['crop']>, photo: Image, shownWidth: number) {
-  const scale = shownWidth / photo.width
-  return {
-    x: crop.x * scale,
-    y: crop.y * scale,
-    width: crop.width * scale,
-    height: crop.height * scale,
-  }
-}
+const TURNS = [undefined, 90, 180, 270] as const
 
-export function fromCropper(data: CropperData, photo: Image, shownWidth: number): Edit {
-  const rotate = (((data.rotate % 360) + 360) % 360 || undefined) as Turn | undefined
-  const bounds = rotatedSize({ width: photo.width, height: photo.height, rotate })
-  const scale = photo.width / shownWidth
-  const x = Math.max(0, Math.round(data.x * scale))
-  const y = Math.max(0, Math.round(data.y * scale))
-  const crop = {
+export const turned = (rotate: number | undefined, by: number): Turn | undefined =>
+  TURNS[((Math.round(((rotate ?? 0) + by) / 90) % 4) + 4) % 4]
+
+export function editFrom(
+  crop: { x: number; y: number; width: number; height: number },
+  rotate: number | undefined,
+  photo: Image,
+): Edit {
+  const turn = turned(rotate, 0)
+  const bounds = rotatedSize({ width: photo.width, height: photo.height, rotate: turn })
+  const x = Math.max(0, Math.round(crop.x))
+  const y = Math.max(0, Math.round(crop.y))
+  const box = {
     x,
     y,
-    width: Math.min(bounds.width - x, Math.round(data.width * scale)),
-    height: Math.min(bounds.height - y, Math.round(data.height * scale)),
+    width: Math.min(bounds.width - x, Math.round(crop.width)),
+    height: Math.min(bounds.height - y, Math.round(crop.height)),
   }
-  const whole = crop.width >= bounds.width * WHOLE && crop.height >= bounds.height * WHOLE
-  return { ...(rotate && { rotate }), ...(!whole && { crop }) }
+  const whole = box.width >= bounds.width * WHOLE && box.height >= bounds.height * WHOLE
+  return { ...(turn && { rotate: turn }), ...(!whole && { crop: box }) }
 }
 
 export const focusAt = (x: number, y: number) => ({

@@ -21,6 +21,7 @@ export const words = {
   publish: { en: 'Publish', cn: '发布' },
   savedHere: { en: 'Saved on this computer', cn: '已存到这台电脑' },
   upToDate: { en: 'The website is up to date', cn: '网站已是最新' },
+  notCheckedYet: { en: 'Published, not checked yet', cn: '已发布，暂未确认' },
   notLiveYet: { en: 'Last change is not live yet', cn: '上次的修改还没上线' },
   nothingToPublish: { en: 'Nothing to publish', cn: '没有要发布的修改' },
   offline: {
@@ -205,6 +206,13 @@ export const words = {
   ratio169: { en: '16:9', cn: '16:9' },
   turnLeft: { en: 'Turn left', cn: '向左转' },
   turnRight: { en: 'Turn right', cn: '向右转' },
+  cropView: {
+    en: 'Photo to crop. Drag the box or its handles; when zoomed in, drag or use the arrow keys to move around.',
+    cn: '要裁剪的照片。拖动裁剪框或它的角；放大后拖动画面或用方向键移动。',
+  },
+  zoomIn: { en: 'Zoom in', cn: '放大' },
+  zoomOut: { en: 'Zoom out', cn: '缩小' },
+  zoomFit: { en: 'Whole photo', cn: '看整张' },
   focusHelp: {
     en: 'Small tiles cut the edges off. Click the most important spot and the tiles keep it.',
     cn: '小图会裁掉边缘。点一下照片里最重要的地方，小图会保住它。',
@@ -392,15 +400,13 @@ export const words = {
   personName: { en: 'Name', cn: '姓名' },
   role: { en: 'Role', cn: '职务' },
   biography: { en: 'Biography', cn: '履历' },
-  biographyHelp: {
-    en: 'Each line of the biography is a paragraph of its own.',
-    cn: '履历每一行是一段。',
-  },
+  biographyEnglish: { en: 'Biography, English (one per line)', cn: '履历（英文，一行一条）' },
+  biographyChinese: { en: 'Biography, Chinese (one per line)', cn: '履历（中文，一行一条）' },
   positions: { en: 'Appointments (Chinese site only)', cn: '社会任职（只在中文网站显示）' },
   positionsShort: { en: 'Appointments', cn: '社会任职' },
   statusUnknown: {
-    en: 'Published, but the editor could not check whether the website has updated. Look at the website in a few minutes.',
-    cn: '已经发布，但编辑器查不到网站有没有更新。请过几分钟看一下网站。',
+    en: 'Published, but the editor cannot check yet whether the website has updated. It keeps trying.',
+    cn: '已经发布，但编辑器暂时查不到网站有没有更新，会继续查。',
   },
   addPosition: { en: 'Add an appointment', cn: '添加一项任职' },
   organisation: { en: 'Organisation', cn: '机构' },

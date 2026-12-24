@@ -13,8 +13,9 @@ const props = withDefaults(
     rows?: number
     problems?: Partial<Record<Side, Text>>
     marked?: Side[]
+    sideLabels?: Record<Side, Text>
   }>(),
-  { rows: 0, problems: () => ({}), marked: () => [] },
+  { rows: 0, problems: () => ({}), marked: () => [], sideLabels: undefined },
 )
 
 const emit = defineEmits<{
@@ -26,6 +27,7 @@ const emit = defineEmits<{
 const w = (key: WordKey) => words[key][props.lang]
 const sides = computed<Side[]>(() => (props.lang === 'cn' ? ['cn', 'en'] : ['en', 'cn']))
 const name = (side: Side) =>
+  props.sideLabels?.[side][props.lang] ??
   `${props.label[props.lang]}${w(side === 'cn' ? 'inChinese' : 'inEnglish')}`
 const inputValue = (event: Event) => (event.target as HTMLInputElement | HTMLTextAreaElement).value
 </script>

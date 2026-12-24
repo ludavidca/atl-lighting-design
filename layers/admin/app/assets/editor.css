@@ -3,6 +3,8 @@
   --side: #161618;
   --card: #18181b;
   --fill: #232327;
+  --photo-bg: #6b6b6b;
+  --photo-gap: 16px;
   --fill-2: #2d2d32;
   --fill-3: #3a3a40;
   --line: rgba(255, 255, 255, 0.08);
@@ -278,7 +280,9 @@
 }
 .editor .brand {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
   gap: 10px;
   min-height: 36px;
   padding: 0 12px 20px;
@@ -504,7 +508,7 @@
   width: 100%;
   aspect-ratio: 3/2;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
   transition:
     transform 0.25s var(--spring),
@@ -695,6 +699,9 @@
   line-height: 1.7;
   padding-top: 12px;
 }
+.editor textarea.input[rows='2'] {
+  min-height: 0;
+}
 .editor .note {
   display: flex;
   align-items: flex-start;
@@ -779,7 +786,7 @@
   width: 100%;
   aspect-ratio: 3/2;
   border-radius: var(--r);
-  background: var(--fill);
+  background: var(--photo-bg);
   overflow: hidden;
   cursor: grab;
 }
@@ -902,12 +909,93 @@
 }
 .editor .cropbox {
   height: min(52vh, 520px);
+  padding: var(--photo-gap);
+  box-sizing: border-box;
   border-radius: var(--r);
+  background: var(--photo-bg);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.editor .cropbox.zoomed {
+  cursor: grab;
+}
+.editor .cropstage {
+  position: relative;
+  height: 100%;
+}
+.editor .cropclip,
+.editor .cropreach {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
-.editor .cropbox img {
-  display: block;
-  max-width: 100%;
+.editor .cropreach {
+  inset: -6px;
+}
+.editor .croppicture,
+.editor .cropphoto,
+.editor .cropsel {
+  position: absolute;
+}
+.editor .croppicture {
+  max-width: none;
+  pointer-events: none;
+}
+.editor .cropphoto {
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.editor .cropsel {
+  outline: 1px solid #fff;
+  cursor: move;
+}
+.editor .cropbox.zoomed .cropsel {
+  cursor: grab;
+}
+.editor .cropsel span {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 999px;
+  background: #fff;
+}
+.editor .cropsel [data-edge*='n'] {
+  top: 0;
+}
+.editor .cropsel [data-edge*='s'] {
+  top: 100%;
+}
+.editor .cropsel [data-edge='e'],
+.editor .cropsel [data-edge='w'] {
+  top: 50%;
+}
+.editor .cropsel [data-edge*='w'] {
+  left: 0;
+}
+.editor .cropsel [data-edge*='e'] {
+  left: 100%;
+}
+.editor .cropsel [data-edge='n'],
+.editor .cropsel [data-edge='s'] {
+  left: 50%;
+}
+.editor .cropsel [data-edge='n'],
+.editor .cropsel [data-edge='s'] {
+  cursor: ns-resize;
+}
+.editor .cropsel [data-edge='e'],
+.editor .cropsel [data-edge='w'] {
+  cursor: ew-resize;
+}
+.editor .cropsel [data-edge='nw'],
+.editor .cropsel [data-edge='se'] {
+  cursor: nwse-resize;
+}
+.editor .cropsel [data-edge='ne'],
+.editor .cropsel [data-edge='sw'] {
+  cursor: nesw-resize;
 }
 .editor .croptools {
   display: flex;
@@ -916,20 +1004,6 @@
   gap: var(--s2);
   margin-top: var(--s3);
 }
-.editor .cropper-view-box {
-  outline: 1px solid #fff;
-  border-radius: 2px;
-}
-.editor .cropper-line,
-.editor .cropper-point {
-  background-color: #fff;
-}
-.editor .cropper-point {
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 999px;
-  opacity: 1 !important;
-}
 .editor .focuswrap {
   display: flex;
   gap: var(--s4);
@@ -937,13 +1011,18 @@
   margin-top: var(--s3);
 }
 .editor .focusbox {
-  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   justify-content: center;
-  cursor: crosshair;
+  padding: var(--photo-gap);
   border-radius: var(--r);
+  background: var(--photo-bg);
+  cursor: crosshair;
+}
+.editor .focusbox span {
+  position: relative;
+  min-width: 0;
 }
 .editor .focusbox img {
   max-width: 100%;
@@ -971,6 +1050,7 @@
 }
 .editor .tileprev div {
   border-radius: var(--r);
+  background: var(--photo-bg);
   overflow: hidden;
   margin-bottom: var(--s2);
 }
@@ -1014,7 +1094,7 @@
   height: 56px;
   border-radius: var(--r-s);
   flex: none;
-  background: var(--fill-2);
+  background: var(--photo-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1489,32 +1569,19 @@
   height: 100%;
   border: 0;
 }
-.editor .sheet-photo,
-.editor .cropbox {
-  --sheet-h: min(66vh, 640px);
-  background: repeating-conic-gradient(#8a8a8e 0 25%, #6c6c70 0 50%) 0 0 / 16px 16px;
-}
 .editor .sheet-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  width: 100%;
   aspect-ratio: 3 / 2;
-  max-height: var(--sheet-h);
-}
-.editor .sheet-photo.fitted {
-  aspect-ratio: auto;
-  max-height: none;
+  max-height: min(60vh, 640px);
+  background: var(--photo-bg);
 }
 .editor .sheet-photo img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-.editor .sheet-photo.fitted img {
-  max-height: none;
-  height: auto;
-  object-fit: fill;
+  position: absolute;
+  inset: var(--photo-gap);
+  width: calc(100% - 2 * var(--photo-gap));
+  height: calc(100% - 2 * var(--photo-gap));
+  object-fit: scale-down;
 }
 .editor .sheet-nav {
   display: flex;
@@ -1535,4 +1602,9 @@
 .editor dialog.scrim::backdrop,
 .editor dialog.preview::backdrop {
   background: transparent;
+}
+.editor .croptools > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
 }
