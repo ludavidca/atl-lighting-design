@@ -53,9 +53,9 @@ function install() {
       const frames = effect.getKeyframes()
       const transition = animation as Animation & { transitionProperty?: string }
       const css = animation as Animation & { animationName?: string }
-      const animated = Object.keys(frames[0] ?? {}).filter(
-        (k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k),
-      )
+      const animated = Object.keys(frames[0] ?? {})
+        .filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k))
+        .sort((a, b) => Number(a === 'opacity') - Number(b === 'opacity') || a.localeCompare(b))
       const property = transition.transitionProperty ?? css.animationName ?? animated.join(',')
       const keyed = transition.transitionProperty ?? animated.at(0) ?? ''
       const value = (frame: Keyframe | undefined) => {
