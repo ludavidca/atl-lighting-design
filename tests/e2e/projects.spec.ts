@@ -188,7 +188,7 @@ test.describe('projects', () => {
         look()
       })
       for (const dy of [30, 30, 30, 60, 200, -60, -60, -60, -60, -200]) {
-        await page.mouse.wheel(0, dy)
+        await page.evaluate((by) => window.scrollBy(0, by), dy)
         await page.waitForTimeout(60)
       }
       await page.waitForTimeout(400)

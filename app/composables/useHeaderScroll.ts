@@ -56,13 +56,11 @@ export function useHeaderScroll() {
     const pageMade = document.documentElement.matches('.leaving, .vt-page')
     state.value = headerAfterScroll(state.value, window.scrollY, pageMade, coveringMarked())
   }
+  const settle = () => (state.value = settledHeader(window.scrollY, coveringMarked()))
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {
     clearTimeout(timer)
-    timer = setTimeout(
-      () => (state.value = settledHeader(window.scrollY, coveringMarked())),
-      SETTLE,
-    )
+    timer = setTimeout(settle, SETTLE)
   })
   const ownScroll = () => {
     clearTimeout(timer)
