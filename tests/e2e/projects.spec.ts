@@ -212,6 +212,10 @@ test.describe('projects', () => {
         await toggle.click()
       }
       expect(await page.evaluate(() => (window as Watched).problems)).toEqual([])
+
+      await scrollBy([400])
+      await scrollBy([-50, -50, -50])
+      await expect(page.locator('.site-header')).not.toHaveClass(/gone/)
     }
     if (browserName !== 'chromium') return
     await page.goto(`${DEV}/projects`)

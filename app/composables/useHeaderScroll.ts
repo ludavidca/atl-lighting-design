@@ -34,13 +34,19 @@ export function headerAfterScroll(
   return pageMade ? settledHeader(y, blocked) : nextHeaderState(state, y, blocked)
 }
 
-const LOOK_AHEAD = 200
+export function restedHeader(state: HeaderState, inBand: boolean): HeaderState {
+  const heldBack = state.visibility === 'gone' && state.run < -RETURN_AFTER && !inBand
+  return heldBack ? { ...state, visibility: 'shown' } : state
+}
 
-function markedInBand(): boolean {
+const LOOK_AHEAD = 200
+const REST = 150
+
+function markedInBand(ahead = LOOK_AHEAD): boolean {
   const bottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
   return [...document.querySelectorAll('[data-header-clear]')].some((el) => {
     const box = el.getBoundingClientRect()
-    return box.height > 0 && box.top < bottom && box.bottom > -LOOK_AHEAD
+    return box.height > 0 && box.top < bottom && box.bottom > -ahead
   })
 }
 
@@ -51,7 +57,11 @@ export function useHeaderScroll() {
   const onScroll = () => {
     const pageMade = document.documentElement.matches('.leaving, .vt-page')
     state.value = headerAfterScroll(state.value, window.scrollY, pageMade, markedInBand())
+    clearTimeout(rest)
+    rest = setTimeout(atRest, REST)
   }
+  let rest: ReturnType<typeof setTimeout> | undefined
+  const atRest = () => (state.value = restedHeader(state.value, markedInBand(0)))
   const settle = () => (state.value = settledHeader(window.scrollY, markedInBand()))
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopSettle = useNuxtApp().hook('page:finish', () => {
@@ -72,6 +82,7 @@ export function useHeaderScroll() {
     for (const input of INPUTS) window.removeEventListener(input, ownScroll)
     stopSettle()
     clearTimeout(timer)
+    clearTimeout(rest)
   })
   return state
 }
