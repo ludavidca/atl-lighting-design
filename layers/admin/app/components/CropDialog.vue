@@ -219,6 +219,7 @@ const PAN_KEYS: Record<string, Point> = {
   ArrowDown: { x: 0, y: -PAN_STEP },
 }
 function stageKey(event: KeyboardEvent) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return
   const by = PAN_KEYS[event.key]
   if (by) view.value = panned(view.value, stage.value, size.value, by)
   else if (event.key === '+' || event.key === '=') zoomTo(view.value.scale * ZOOM_STEP)
