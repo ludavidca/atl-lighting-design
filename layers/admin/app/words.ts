@@ -43,6 +43,7 @@ export const words = {
     cn: '编辑网站需要笔记本或台式电脑。请在电脑上打开同一个网址，登录邮件也请在电脑上打开。',
   },
   signIn: { en: 'Sign in', cn: '登录' },
+  signingIn: { en: 'Signing in…', cn: '正在登录…' },
   signInBody: {
     en: 'No password. Enter your email and open the link we send you.',
     cn: '不用密码。输入邮箱，点开我们发给你的链接。',
