@@ -293,43 +293,57 @@ test.describe('built site', () => {
       expect((await page.request.get(path)).status(), path).toBe(200)
   })
 
-  test('Chinese text swaps to its own fonts all at once, even when the font files arrive at different times', async ({
+  test('Chinese text never mixes fonts while the font files arrive at different times: on loading, on switching language and on moving on early', async ({
     page,
   }) => {
     let order = 0
     await page.route(/noto-.*\.woff2/, async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 150 * (order++ % 8)))
+      await new Promise((resolve) => setTimeout(resolve, 250 * (order++ % 5)))
       await route.continue()
     })
     await page.addInitScript(() => {
       const seen: string[] = []
       ;(window as Window & { mixed?: string[] }).mixed = seen
-      const look = (until: number) => {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const text = node.textContent?.trim()
-          if (!text || !node.parentElement || !/[\u3400-\u9fff]/.test(text)) continue
-          const style = getComputedStyle(node.parentElement)
-          const font = style.fontFamily.includes('Serif SC')
-            ? '500 1em "Noto Serif SC"'
-            : `${Number(style.fontWeight) >= 500 ? 500 : 400} 1em "Noto Sans SC"`
-          if (!document.fonts.check(font, text)) seen.push(text)
+      const look = () => {
+        if (document.documentElement.classList.contains('cn-fonts')) {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.textContent?.trim()
+            if (!text || !node.parentElement || !/[\u3400-\u9fff]/.test(text)) continue
+            const style = getComputedStyle(node.parentElement)
+            const font = style.fontFamily.includes('Serif SC')
+              ? '500 1em "Noto Serif SC"'
+              : `${Number(style.fontWeight) >= 500 ? 500 : 400} 1em "Noto Sans SC"`
+            if (!document.fonts.check(font, text)) seen.push(`${location.pathname}: ${text}`)
+          }
         }
-        if (performance.now() < until)
-          requestAnimationFrame(() => {
-            look(until)
-          })
+        requestAnimationFrame(look)
       }
-      new MutationObserver((_, observer) => {
-        if (!document.documentElement.classList.contains('cn-fonts')) return
-        observer.disconnect()
-        look(performance.now() + 1500)
-      }).observe(document, { subtree: true, attributeFilter: ['class'] })
+      addEventListener('DOMContentLoaded', look)
     })
+    const html = page.locator('html')
+    const mixed = () => page.evaluate(() => (window as Window & { mixed?: string[] }).mixed)
+
     await page.goto('/cn/projects/bodu-new-vision')
-    await expect(page.locator('html')).toHaveClass(/cn-fonts/)
-    await page.waitForTimeout(1600)
-    expect(await page.evaluate(() => (window as Window & { mixed?: string[] }).mixed)).toEqual([])
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
+
+    await page.goto('/news')
+    await page.waitForLoadState('load')
+    await page.locator('.site > .site-header .language-switch').click()
+    await expect(page).toHaveURL(/\/cn\/news$/)
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
+
+    await page.goto('/cn/contact')
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.locator('.site > .site-header .nav a[href$="/cn/news"]').click()
+    await expect(page).toHaveURL(/\/cn\/news$/)
+    await expect(html).toHaveClass(/cn-fonts/, { timeout: 10_000 })
+    await page.waitForTimeout(1500)
+    expect(await mixed()).toEqual([])
   })
 
   test('a Chinese page loads its fonts from our own site within 1.5 MB, only after its first photos, and an English page loads no Chinese font', async ({
