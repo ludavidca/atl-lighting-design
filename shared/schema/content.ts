@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { rotatedSize } from './photo-sizes.ts'
 
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u
 const CONTROL = /[\p{Cc}\uFFFD]/u
@@ -86,16 +87,6 @@ export const image = z
     },
     { error: 'crop-outside', path: ['crop'] },
   )
-
-interface Size {
-  width: number
-  height: number
-  rotate?: 90 | 180 | 270
-}
-
-export function rotatedSize({ width, height, rotate }: Size): Size {
-  return rotate === 90 || rotate === 270 ? { width: height, height: width } : { width, height }
-}
 
 export const project = z.strictObject({
   slug,

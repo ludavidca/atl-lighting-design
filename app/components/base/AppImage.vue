@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Image } from '~~/shared/schema/content'
-import { editedSize } from '~~/shared/schema/photos'
+import { editedSize } from '~~/shared/schema/photo-sizes'
 
 type Status = 'loading' | 'loaded' | 'failed'
 

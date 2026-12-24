@@ -34,6 +34,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
     if (linkChecked) return
     linkChecked = true
     const outcome = await editor.finishLink(location.href)
+    if (outcome === 'not-a-link') step.value = { kind: 'form', problem: 'none' }
     if (outcome === 'need-email') step.value = { kind: 'need-email' }
     if (outcome === 'expired') step.value = { kind: 'expired' }
     if (outcome === 'signed-in' || outcome === 'expired') await router.replace({ query: {} })
@@ -48,6 +49,8 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
         handheld.value = query.matches
       })
     }
+    const linking = new URL(location.href).searchParams.get('mode') === 'signIn'
+    if (linking && !handheld.value && !linkChecked) step.value = { kind: 'signing-in' }
     await startEditor()
     if (!handheld.value) await checkLink()
   })

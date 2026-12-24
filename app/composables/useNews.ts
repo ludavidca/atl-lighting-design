@@ -1,6 +1,6 @@
 import type { Image, News, Text } from '~~/shared/schema/content'
 import { LANGUAGE_TAGS, type Locale } from '../../shared/schema/locales'
-import { editedSize } from '../../shared/schema/photos'
+import { editedSize } from '../../shared/schema/photo-sizes'
 import { joinWords } from './useProjects'
 
 type Story = Pick<News, 'slug' | 'date' | 'title' | 'body' | 'cover'>

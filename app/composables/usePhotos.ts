@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import type { Image } from '../../shared/schema/content'
-import { photoFolder } from '../../shared/schema/photos'
+import { photoFolder } from '../../shared/schema/photo-sizes'
 import {
   nearBottom,
   photoSources,
