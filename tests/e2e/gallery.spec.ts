@@ -268,6 +268,7 @@ test.describe('viewer motion', () => {
     'Back closes full screen with the same carry and stays on the page',
     { tag: '@phone' },
     async ({ page }) => {
+      await page.goto(`${DEV}/`)
       await open(page)
       const url = page.url()
       await main(page).locator('.go-full').click()
