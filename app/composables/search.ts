@@ -383,11 +383,21 @@ export interface BrowseItem {
   to: string
 }
 
+export interface Preview {
+  key: string
+  kind: 'featured' | 'result'
+  to: string
+  title: string
+  line: string
+  image: Image
+}
+
 export interface SearchView {
   groups: SearchGroup[]
   note: string | undefined
   count: string | undefined
   browse: BrowseItem[]
+  previews: Preview[]
 }
 
 export interface Words {
@@ -436,5 +446,27 @@ export function searchView(index: SearchIndex, input: string, words: Words): Sea
         name: item.name,
         to: words.link({ path: '/projects', query: { category: item.id } }),
       }))
-  return { groups, note, count, browse }
+  return { groups, note, count, browse, previews: previews(index, found, words) }
 }
+
+function previews(index: SearchIndex, found: Found, words: Words): Preview[] {
+  const preview = (project: ProjectEntry, kind: Preview['kind']): Preview => ({
+    key: `${kind === 'featured' ? 'featured' : 'project'}:${project.slug}`,
+    kind,
+    to: words.link({ path: `/projects/${project.slug}` }),
+    title: project.title,
+    line: project.line,
+    image: project.cover,
+  })
+  const bySlug = new Map(index.projects.map((project) => [project.slug, project]))
+  const results = found.groups
+    .flatMap((group) => group.rows)
+    .flatMap((row) => (row.kind === 'project' ? (bySlug.get(row.slug) ?? []) : []))
+    .map((project) => preview(project, 'result'))
+  if (results.length) return results
+  const [first] = index.projects
+  return first ? [preview(first, 'featured')] : []
+}
+
+export const previewFor = (list: Preview[], key: string | undefined): Preview | undefined =>
+  list.find((item) => item.key === key) ?? list[0]

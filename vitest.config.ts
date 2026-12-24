@@ -29,6 +29,7 @@ export default defineConfig(async () => ({
         'build/cn-fonts.ts',
         'app/composables/usePageChange.ts',
         'app/composables/useReveal.ts',
+        'app/composables/searchMotion.ts',
         'app/composables/useSiteContent.ts',
         'app/composables/usePageSeo.ts',
       ],

@@ -120,7 +120,7 @@
   },
   "search": {
     "label": "搜索",
-    "placeholder": "搜索项目、新闻、奖项",
+    "placeholder": "搜索案例、新闻、荣誉",
     "closeLayer": "取消",
     "loading": "正在载入…",
     "failed": "搜索暂时无法使用，请稍后再试。",
@@ -128,11 +128,15 @@
     "none": "没有找到与“{q}”相关的内容。",
     "close": "没有与“{q}”完全相符的结果，以下是相近的内容。",
     "category": "类别",
-    "projects": "项目 · {n}",
+    "projects": "案例 · {n}",
     "news": "新闻 · {n}",
     "awards": "荣誉 · {n}",
-    "seeAll": "查看全部 {n} 个项目",
-    "count": "{n} 条结果"
+    "seeAll": "查看全部 {n} 个案例",
+    "count": "{n} 条结果",
+    "featured": "精选案例",
+    "top": "最佳结果",
+    "openProject": "查看案例",
+    "openFeatured": "查看案例：{title}"
   },
   "seo": {
     "home": "上海艾特照明设计是一家建筑照明设计公司，在上海、西安和卡尔加里设有办公室，专注文化、城市、商业与酒店项目。",

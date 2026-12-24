@@ -85,6 +85,104 @@ test('T011-3 keys: arrows name the chosen result, and Enter while composing Chin
   await expect(layer).toBeVisible()
 })
 
+test('the photo beside the results shows a featured project, then the result last hovered or highlighted', async ({
+  page,
+}) => {
+  const layer = await openSearch(page, '/news')
+  const preview = layer.locator('.preview .cap:not([class*="leave"])')
+  await expect(preview.locator('.kicker')).toHaveText('Featured project')
+  await expect(layer.getByRole('link', { name: /^Open project: / })).toBeVisible()
+  const box = layer.getByRole('combobox')
+  await box.fill('wuxi')
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+  await expect(preview.locator('.kicker')).toHaveText('Top result')
+  const fangxia = layer.locator('.row').nth(1)
+
+  await fangxia.hover()
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+  await expect(preview.locator('.kicker')).toHaveCount(0)
+  await box.press('ArrowDown')
+  await expect(preview.locator('.title')).toHaveText('Huishan Ancient Town, Phase I')
+
+  await fangxia.hover({ position: { x: 20, y: 10 } })
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+  await preview.locator('.open').hover()
+  await expect(preview.locator('.title')).toHaveText('Fangxia Hotel')
+  await box.press('Enter')
+  await expect(page).toHaveURL(`${DEV}/projects/fangxia-hotel`)
+})
+
+test('rows crossed on the way to the photo do not take it over', async ({ page }) => {
+  const layer = await openSearch(page, '/news')
+  await layer.getByRole('combobox').fill('china')
+  const preview = layer.locator('.preview .cap:not([class*="leave"])')
+  const first = layer.locator('.row').first()
+  const name = (await first.locator('b').textContent()) ?? ''
+  const href = (await first.getAttribute('href')) ?? ''
+  await first.hover({ position: { x: 20, y: 10 } })
+  await expect(layer.getByRole('option', { selected: true })).toHaveText(new RegExp(name))
+  const to = await preview.locator('.open').boundingBox()
+  if (!to) throw new Error('no Open project link')
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 })
+  await page.waitForTimeout(300)
+  await expect(preview.locator('.title')).toHaveText(name)
+  await preview.locator('.open').click()
+  await expect(page).toHaveURL(`${DEV}${href}`)
+})
+
+test(
+  'on a phone the photo sits above the list, and the top result stays a visible option',
+  { tag: '@phone' },
+  async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'the photo sits beside the list here')
+    const layer = await openSearch(page, '/news')
+    const box = layer.getByRole('combobox')
+    await box.fill('wuxi')
+    const first = layer.getByRole('option').first()
+    await expect(first).toContainText('Huishan Ancient Town, Phase I')
+    await expect(first).toBeVisible()
+    const photo = await layer.locator('.preview').boundingBox()
+    const row = await first.boundingBox()
+    expect(photo && row && photo.y + photo.height <= row.y).toBe(true)
+    await box.press('ArrowDown')
+    await expect(layer.getByRole('option', { selected: true })).toBeVisible()
+  },
+)
+
+test('search rises into place as it opens and fades as it closes, and stays still under reduced motion', async ({
+  page,
+}) => {
+  await page.goto(`${DEV}/news`)
+  await page.waitForLoadState('networkidle')
+  const layer = page.getByRole('dialog')
+  const opening = await recordMotion(page, async () => {
+    await page.locator('.search-button:visible').click()
+    await expect(layer.locator('.preview')).toBeVisible()
+  })
+  expect(
+    find(opening, 'search-layer', 'backgroundColor').map((m) => [m.duration, m.easing]),
+  ).toEqual([[320, OUT]])
+  expect(find(opening, 'div.bar', 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [640, OUT],
+  ])
+  const closing = await recordMotion(page, async () => {
+    await page.keyboard.press('Escape')
+    await expect(layer).toBeHidden()
+  })
+  expect(find(closing, 'search-layer', 'opacity').map((m) => [m.duration, m.easing])).toEqual([
+    [160, SOFT],
+  ])
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const still = await recordMotion(page, async () => {
+    await page.locator('.search-button:visible').click()
+    await expect(layer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(layer).toBeHidden()
+  })
+  expect(still.filter((m) => /search-layer|bar|photos/.test(m.target))).toEqual([])
+})
+
 test('choosing a project carries its photo into the page, and the header fades in with it', async ({
   page,
 }) => {

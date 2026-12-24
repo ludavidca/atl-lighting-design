@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import type { BrowseItem, SearchGroup } from '~/composables/search'
+import { previewFor, type BrowseItem, type Preview, type SearchGroup } from '~/composables/search'
+import { layerIn, layerOut, photoIn, riseIn } from '~/composables/searchMotion'
 import type { IndexStatus } from '~/composables/useSearch'
+import { preparePhoto } from '~/composables/usePhotos'
 
 const props = defineProps<{
   open: boolean
@@ -9,6 +11,7 @@ const props = defineProps<{
   note: string | undefined
   count: string | undefined
   browse: BrowseItem[]
+  previews: Preview[]
 }>()
 const query = defineModel<string>('query', { required: true })
 const emit = defineEmits<{ open: []; close: []; choose: [to: string] }>()
@@ -17,13 +20,65 @@ const button = useTemplateRef<HTMLButtonElement>('button')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const results = useTemplateRef<HTMLElement>('results')
+const bar = useTemplateRef<HTMLElement>('bar')
+const photos = useTemplateRef<HTMLElement>('photos')
+const caption = useTemplateRef<HTMLElement>('caption')
 const selected = ref(-1)
+const instant = ref(false)
 const id = useId()
 
 const keys = computed(() => [
   ...props.browse.map((item) => item.key),
   ...props.groups.flatMap((group) => group.rows.map((row) => row.key)),
 ])
+const PHOTO_SIZES = '(min-width: 1024px) max(53vw, 160vh), 100vw'
+const highlight = computed(() => keys.value[selected.value])
+const wanted = computed(() => previewFor(props.previews, highlight.value))
+const shown = shallowRef(wanted.value)
+const shownFor = ref(highlight.value)
+let loading = 0
+function showNow() {
+  loading++
+  shown.value = wanted.value
+  shownFor.value = highlight.value
+}
+watch(wanted, async (next) => {
+  const ticket = ++loading
+  const forKey = highlight.value
+  if (next && shown.value) await preparePhoto(next.image, PHOTO_SIZES).catch(() => undefined)
+  if (ticket !== loading) return
+  shown.value = next
+  shownFor.value = forKey
+})
+const top = computed(() => props.previews[0])
+const isTop = computed(
+  () =>
+    shown.value?.key === top.value?.key &&
+    (shownFor.value === undefined || shownFor.value === top.value?.key),
+)
+
+const HOVER_INTENT = 120
+let pointer = ''
+let intent: { key: string; timer: ReturnType<typeof setTimeout> } | undefined
+function point(event: PointerEvent, key: string) {
+  if (event.pointerType === 'touch') return
+  const at = `${String(event.clientX)},${String(event.clientY)}`
+  if (at === pointer) return
+  pointer = at
+  if (intent?.key === key || keys.value[selected.value] === key) return
+  unpoint()
+  intent = {
+    key,
+    timer: setTimeout(() => {
+      intent = undefined
+      selected.value = keys.value.indexOf(key)
+    }, HOVER_INTENT),
+  }
+}
+function unpoint() {
+  if (intent) clearTimeout(intent.timer)
+  intent = undefined
+}
 const link = (key: string | undefined) =>
   key ? results.value?.querySelector<HTMLAnchorElement>(`a[data-row="${key}"]`) : undefined
 
@@ -36,28 +91,70 @@ function go(event: MouseEvent, to: string) {
   emit('choose', to)
 }
 
+let fading: Animation | undefined
+
+const contentParts = () => [
+  ...(results.value?.querySelectorAll(':scope > .column > .waiting, [role="listbox"] > section') ??
+    []),
+]
+
+function reveal() {
+  if (!dialog.value || !bar.value) return
+  layerIn(dialog.value)
+  riseIn([bar.value, ...contentParts()], 0, 160)
+  photoIn(photos.value, caption.value)
+}
+
+function shut() {
+  dialog.value?.close()
+  // WebKit checks focusability against the layout from before the dialog left the top layer
+  button.value?.getBoundingClientRect()
+  if (away === 'no') button.value?.focus()
+  else if (away === 'pointer') button.value?.blur()
+  else document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+}
+
 watch(
   () => props.open,
-  (open) => {
+  async (open) => {
+    fading?.cancel()
+    fading = undefined
     if (open && !dialog.value?.open) {
       away = 'no'
+      pointer = ''
+      unpoint()
       dialog.value?.showModal()
       input.value?.focus()
+      await nextTick()
+      instant.value = true
+      showNow()
+      await nextTick()
+      instant.value = false
+      reveal()
     } else if (!open && dialog.value?.open) {
-      dialog.value.close()
-      // WebKit checks focusability against the layout from before the dialog left the top layer
-      button.value?.getBoundingClientRect()
-      if (away === 'no') button.value?.focus()
-      else if (away === 'pointer') button.value?.blur()
-      else document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+      if (away === 'no') fading = layerOut(dialog.value, shut)
+      else shut()
     }
   },
 )
-watch([query, () => props.groups, () => props.browse], () => (selected.value = -1))
+watch(
+  () => props.status,
+  async (now, before) => {
+    if (!props.open || before !== 'loading' || now !== 'ready') return
+    await nextTick()
+    riseIn(contentParts(), 1, 160)
+    photoIn(photos.value, caption.value)
+  },
+)
+watch([query, () => props.groups, () => props.browse], () => {
+  selected.value = -1
+  unpoint()
+})
 
 function move(step: number) {
   const count = keys.value.length
   if (!count) return
+  unpoint()
   selected.value = (selected.value + step + count) % count
   link(keys.value[selected.value])?.scrollIntoView({ block: 'nearest' })
 }
@@ -102,7 +199,7 @@ function onKeydown(event: KeyboardEvent) {
     >
       <div class="top">
         <div class="column">
-          <div class="bar">
+          <div ref="bar" class="bar">
             <SearchIcon />
             <input
               ref="input"
@@ -175,6 +272,8 @@ function onKeydown(event: KeyboardEvent) {
                 class="row"
                 :class="{ selected: isSelected(row.key) }"
                 :data-row="row.key"
+                @pointermove="point($event, row.key)"
+                @pointerleave="unpoint"
                 @click="go($event, row.to)"
               >
                 <AppImage v-if="row.image" class="thumb" :image="row.image" alt="" sizes="96px" />
@@ -186,6 +285,50 @@ function onKeydown(event: KeyboardEvent) {
               </NuxtLink>
             </section>
           </div>
+          <figure
+            v-if="shown"
+            class="preview"
+            :class="shown.kind"
+            :aria-hidden="shown.kind === 'result' || undefined"
+          >
+            <div ref="photos" class="photos">
+              <Transition name="swap" :css="!instant">
+                <AppImage
+                  :key="shown.key"
+                  class="photo"
+                  :image="shown.image"
+                  alt=""
+                  fill
+                  :sizes="PHOTO_SIZES"
+                />
+              </Transition>
+            </div>
+            <figcaption ref="caption">
+              <Transition name="cap" :css="!instant">
+                <div :key="shown.key" class="cap">
+                  <span v-if="shown.kind === 'featured'" class="kicker">
+                    {{ $t('search.featured') }}
+                  </span>
+                  <span v-else-if="isTop" class="kicker">{{ $t('search.top') }}</span>
+                  <span class="title">{{ shown.title }}</span>
+                  <span class="line">{{ shown.line }}</span>
+                  <NuxtLink
+                    class="open"
+                    :to="shown.to"
+                    :tabindex="shown.kind === 'result' ? -1 : undefined"
+                    :aria-label="
+                      shown.kind === 'featured'
+                        ? $t('search.openFeatured', { title: shown.title })
+                        : undefined
+                    "
+                    @click="go($event, shown.to)"
+                  >
+                    {{ $t('search.openProject') }}<i class="arrow" />
+                  </NuxtLink>
+                </div>
+              </Transition>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </dialog>
@@ -199,10 +342,20 @@ function onKeydown(event: KeyboardEvent) {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: 0 -12px;
-  color: var(--ink-nav);
+  margin: 0 -14px;
+  color: var(--search-ink, var(--ink-nav));
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.8));
   transition: color 0.2s var(--soft);
+}
+
+.search-button svg {
+  width: 15px;
+  height: 15px;
+  translate: 0 -1.2px;
+}
+
+.search-button svg:lang(zh) {
+  translate: none;
 }
 
 .search-button:hover {
@@ -228,17 +381,10 @@ function onKeydown(event: KeyboardEvent) {
 .search-layer[open] {
   display: flex;
   flex-direction: column;
-  animation: search-in 0.2s ease;
 }
 
 .search-layer::backdrop {
   background: none;
-}
-
-@keyframes search-in {
-  from {
-    opacity: 0;
-  }
 }
 
 .column {
@@ -438,6 +584,202 @@ section:first-of-type > .heading {
   background: #1b1b1e;
 }
 
+.preview {
+  margin: 0;
+}
+
+.photos {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.swap-enter-active {
+  z-index: 1;
+  transition: opacity var(--change) var(--soft);
+}
+
+.swap-leave-active {
+  transition: visibility var(--change);
+}
+
+.swap-enter-from {
+  opacity: 0;
+}
+
+.swap-leave-to {
+  visibility: hidden;
+}
+
+.cap-enter-active {
+  transition: opacity var(--change) var(--out) var(--quick);
+}
+
+.cap-leave-active {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: opacity var(--quick) var(--soft);
+}
+
+.cap-enter-from,
+.cap-leave-to {
+  opacity: 0;
+}
+
+figcaption .kicker {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink-3);
+}
+
+figcaption .title {
+  display: block;
+  color: var(--ink);
+  font-family: var(--f-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+figcaption .line {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.open {
+  display: inline-block;
+  margin-left: -4px;
+  padding: 0 4px;
+  margin-top: var(--s2);
+  line-height: 44px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-decoration-color: #3a3833;
+  text-underline-offset: 6px;
+  transition:
+    color 0.2s var(--soft),
+    text-decoration-color 0.2s var(--soft);
+}
+
+.arrow {
+  font-style: normal;
+}
+
+.arrow::before {
+  content: '\00a0\2192';
+}
+
+.open:hover {
+  color: var(--hi);
+  text-decoration-color: currentColor;
+}
+
+@media (min-width: 1024px) {
+  .column,
+  .results {
+    width: max(47%, 560px);
+    max-width: none;
+  }
+
+  .results .column {
+    width: auto;
+  }
+
+  .bar input {
+    font-size: clamp(26px, 2.2vw, 32px);
+  }
+
+  .preview {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: max(47%, 560px);
+  }
+
+  .photos {
+    position: absolute;
+    inset: 0;
+  }
+
+  .preview::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg), rgb(11 11 13 / 0.55) 14%, rgb(11 11 13 / 0) 34%),
+      linear-gradient(0deg, rgb(11 11 13 / 0.85), rgb(11 11 13 / 0) 42%);
+    content: '';
+  }
+
+  figcaption {
+    position: absolute;
+    z-index: 2;
+    right: var(--pad);
+    bottom: 56px;
+    left: clamp(48px, 6vw, 96px);
+  }
+
+  figcaption .title {
+    font-size: clamp(30px, 2.8vw, 44px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .results .column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview {
+    position: relative;
+    margin: 0 calc(var(--pad) * -1) var(--s5);
+  }
+
+  .preview.result {
+    order: -1;
+  }
+
+  .preview.featured {
+    order: 1;
+    margin-top: var(--s5);
+  }
+
+  .photos {
+    height: min(62.5vw, 34vh);
+  }
+
+  figcaption {
+    padding: var(--s3) var(--pad) 0;
+  }
+
+  .cap-leave-active {
+    right: var(--pad);
+    left: var(--pad);
+  }
+
+  figcaption .title {
+    font-size: 24px;
+  }
+
+  .open::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 560px) {
+  .preview {
+    display: none;
+  }
+}
+
 @keyframes breathe {
   50% {
     opacity: 0.45;
@@ -448,6 +790,12 @@ section:first-of-type > .heading {
   .search-button {
     margin-right: 0;
     color: var(--ink);
+  }
+
+  .search-button svg {
+    width: 18px;
+    height: 18px;
+    translate: none;
   }
 
   .top {
@@ -464,7 +812,7 @@ section:first-of-type > .heading {
   }
 
   .bar input::placeholder {
-    font-size: 17px;
+    font-size: min(17px, 4.4vw);
   }
 
   .row {
@@ -483,9 +831,15 @@ section:first-of-type > .heading {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-layer[open],
   .waiting {
     animation: none;
+  }
+
+  .swap-enter-active,
+  .swap-leave-active,
+  .cap-enter-active,
+  .cap-leave-active {
+    transition: none;
   }
 }
 </style>
