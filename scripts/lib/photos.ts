@@ -3,7 +3,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import { z } from 'zod'
-import { rotatedSize, type Image } from '../../shared/schema/content.ts'
+import type { Image } from '../../shared/schema/content.ts'
+import { rotatedSize } from '../../shared/schema/photo-sizes.ts'
 import {
   photoFolder,
   photoWidths,

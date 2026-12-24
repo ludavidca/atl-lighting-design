@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { defineNuxtModule } from '@nuxt/kit'
 import subsetFont from 'subset-font'
 import { readContent } from '../scripts/lib/content-files.ts'
-import { fontCharacters } from './font-characters.ts'
+import { fontSlices, unicodeRange } from './font-characters.ts'
 
 const require = createRequire(import.meta.url)
 
@@ -30,8 +30,10 @@ const FACES = [
   },
 ]
 
-const fontFace = ({ family, weight, name }: (typeof FACES)[number]) =>
-  `@font-face{font-family:'${family}';font-style:normal;font-weight:${String(weight)};font-display:swap;src:url('./${name}.woff2') format('woff2')}`
+const SLICE = 160
+
+const fontFace = ({ family, weight, name }: (typeof FACES)[number], slice: string, index: number) =>
+  `@font-face{font-family:'${family}';font-style:normal;font-weight:${String(weight)};font-display:swap;src:url('./${name}-${String(index)}.woff2') format('woff2');unicode-range:${unicodeRange(slice)}}`
 
 export default defineNuxtModule({
   meta: { name: 'cn-fonts' },
@@ -44,13 +46,15 @@ export default defineNuxtModule({
     const styles = readdirSync(join(root, 'app'), { recursive: true, encoding: 'utf8' })
       .filter((file) => /\.(vue|css)$/.test(file))
       .map((file) => readFileSync(join(root, 'app', file), 'utf8'))
-    const characters = fontCharacters(
-      [...Object.values(content.files), readFileSync(join(root, 'i18n/locales/cn.json'), 'utf8')],
+    const slices = fontSlices(
+      [readFileSync(join(root, 'i18n/locales/cn.json'), 'utf8')],
+      Object.values(content.files),
+      SLICE,
       styles,
     )
 
     const key = createHash('sha256')
-      .update(characters)
+      .update(slices.join('\n'))
       .update(FACES.map(({ source }) => source).join())
       .update(
         ['@expo-google-fonts/noto-sans-sc', '@expo-google-fonts/noto-serif-sc', 'subset-font']
@@ -66,12 +70,15 @@ export default defineNuxtModule({
 
     rmSync(cache, { recursive: true, force: true })
     mkdirSync(dir, { recursive: true })
+    const faces: string[] = []
     for (const face of FACES) {
-      const subset = await subsetFont(readFileSync(face.source), characters, {
-        targetFormat: 'woff2',
-      })
-      writeFileSync(join(dir, `${face.name}.woff2`), subset)
+      const font = readFileSync(face.source)
+      for (const [index, slice] of slices.entries()) {
+        const subset = await subsetFont(font, slice, { targetFormat: 'woff2' })
+        writeFileSync(join(dir, `${face.name}-${String(index)}.woff2`), subset)
+        faces.push(fontFace(face, slice, index))
+      }
     }
-    writeFileSync(join(dir, 'faces.css'), FACES.map(fontFace).join('\n'))
+    writeFileSync(join(dir, 'faces.css'), faces.join('\n'))
   },
 })

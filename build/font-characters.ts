@@ -40,3 +40,39 @@ export function fontCharacters(jsonTexts: string[], styles: string[] = []): stri
     .sort()
     .join('')
 }
+
+const SHORT = 20
+
+export function fontSlices(
+  everyPage: string[],
+  documents: string[],
+  size: number,
+  styles: string[] = [],
+): string[] {
+  const first = fontCharacters(everyPage, styles)
+  const score = new Map<string, number>()
+  for (const document of documents) {
+    const weights = new Map<string, number>()
+    for (const text of strings(JSON.parse(document))) {
+      const weight = [...text].length <= SHORT ? 1000 : 1
+      for (const character of text) {
+        weights.set(character, Math.max(weights.get(character) ?? 0, weight))
+      }
+    }
+    for (const [character, weight] of weights) {
+      score.set(character, (score.get(character) ?? 0) + weight)
+    }
+  }
+  const rest = [...score.keys()]
+    .filter((character) => !first.includes(character) && !isQuote(character))
+    .sort((a, b) => (score.get(b) ?? 0) - (score.get(a) ?? 0) || (a < b ? -1 : 1))
+  const slices = [first]
+  for (let start = 0; start < rest.length; start += size) {
+    slices.push(rest.slice(start, start + size).join(''))
+  }
+  return slices
+}
+
+export function unicodeRange(characters: string): string {
+  return [...characters].map((c) => `U+${(c.codePointAt(0) ?? 0).toString(16)}`).join(',')
+}

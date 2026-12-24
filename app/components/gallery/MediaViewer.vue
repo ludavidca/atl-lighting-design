@@ -2,7 +2,7 @@
 import { inFullScreenEntry, leaveStaleFullScreenEntry } from './fullScreenHistory'
 import { nextTick } from 'vue'
 import type { Image } from '~~/shared/schema/content'
-import { editedSize } from '~~/shared/schema/photos'
+import { editedSize } from '~~/shared/schema/photo-sizes'
 import { keepPlace, keptPlace, takePlace } from '~/composables/places'
 import { isLanguageSwitch, pathWithoutLocale } from '~/composables/useSiteNav'
 
