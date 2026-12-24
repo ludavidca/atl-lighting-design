@@ -81,6 +81,12 @@ const at = (box: Box) => ({
 })
 const photoBox = computed(() => onScreen(whole(size.value), view.value))
 const cropBox = computed(() => onScreen(crop.value, view.value))
+const REACH = 6
+const reachBox = computed(() => ({
+  ...cropBox.value,
+  x: cropBox.value.x + REACH,
+  y: cropBox.value.y + REACH,
+}))
 const shade = computed(() => {
   const outer = photoBox.value
   const { x, y, width, height } = cropBox.value
@@ -321,10 +327,20 @@ const tilePosition = computed(() => {
       >
         <div ref="stage" class="cropstage">
           <template v-if="stage.width">
-            <img v-if="original" class="croppicture" :src="original" alt="" :style="pictureStyle" />
-            <div class="cropphoto" :style="{ ...at(photoBox), clipPath: shade }" />
-            <div class="cropsel" :style="at(cropBox)">
-              <span v-for="edge in EDGES" :key="edge" :data-edge="edge" />
+            <div class="cropclip">
+              <img
+                v-if="original"
+                class="croppicture"
+                :src="original"
+                alt=""
+                :style="pictureStyle"
+              />
+              <div class="cropphoto" :style="{ ...at(photoBox), clipPath: shade }" />
+            </div>
+            <div class="cropreach">
+              <div class="cropsel" :style="at(reachBox)">
+                <span v-for="edge in EDGES" :key="edge" :data-edge="edge" />
+              </div>
             </div>
           </template>
         </div>

@@ -920,13 +920,18 @@
 .editor .cropbox.zoomed {
   cursor: grab;
 }
-.editor .cropbox:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
 .editor .cropstage {
   position: relative;
   height: 100%;
+}
+.editor .cropclip,
+.editor .cropreach {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.editor .cropreach {
+  inset: -6px;
 }
 .editor .croppicture,
 .editor .cropphoto,

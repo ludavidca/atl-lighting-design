@@ -292,6 +292,22 @@ async function openCrop(page: Page, email: string) {
   return { photo, fit, savedCrop, dragBy }
 }
 
+async function marginIsGrey(page: Page) {
+  const shot = await page.locator('.cropbox').screenshot()
+  const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true })
+  const inset = Math.round(info.width * 0.004) + 2
+  const points = [
+    [inset, info.height / 2],
+    [info.width - 1 - inset, info.height / 2],
+    [info.width / 2, inset],
+    [info.width / 2, info.height - 1 - inset],
+  ]
+  return points.every(([x = 0, y = 0]) => {
+    const at = (Math.round(y) * info.width + Math.round(x)) * info.channels
+    return [0, 1, 2].every((c) => Math.abs((data[at + c] ?? 0) - 0x6b) <= 3)
+  })
+}
+
 const middle = (box: { x: number; y: number; width: number; height: number }) => ({
   x: box.x + box.width / 2,
   y: box.y + box.height / 2,
@@ -315,8 +331,10 @@ test(
     const zoomed = await photo.boundingBox()
     if (!zoomed) throw new Error('no photo')
     expect(zoomed.width).toBeGreaterThan(fit.width * 1.4)
+    expect(await marginIsGrey(page)).toBe(true)
     await dragBy(middle(fit), 80, 60)
     await expect.poll(async () => (await photo.boundingBox())?.x).toBeGreaterThan(zoomed.x + 40)
+    expect(await marginIsGrey(page)).toBe(true)
     await page.getByRole('button', { name: '自由' }).click()
     await page.getByRole('button', { name: '看整张' }).click()
     await expect(page.getByRole('button', { name: '放大' })).toBeFocused()
