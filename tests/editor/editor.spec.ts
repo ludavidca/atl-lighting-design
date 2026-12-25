@@ -147,6 +147,14 @@ const own = (name: string) => {
 }
 
 async function settled(page: Page, locator: Locator) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
   await expect
     .poll(async () => {
       const before = await locator.boundingBox()
@@ -258,14 +266,15 @@ test(
     await crop.click()
     await expect(box).toBeVisible()
     await laidOut()
-    await settled(page, page.locator('.cropphoto'))
-    const handle = await page.locator('.cropsel [data-edge="se"]').boundingBox()
+    const corner = page.locator('.cropsel [data-edge="se"]')
+    const start = await above(page, corner)
+    const handle = await corner.boundingBox()
     if (!handle) throw new Error('no crop handle')
     await page.mouse.move(handle.x + 6, handle.y + 6)
     await page.mouse.down()
     await page.mouse.move(handle.x - 84, handle.y - 134, { steps: 5 })
     await page.mouse.up()
-    await movedTo(page.locator('.cropsel [data-edge="se"]'), handle.y - 140)
+    expect(Math.abs((await above(page, corner)) - (start - 140))).toBeLessThan(2)
     const drawn = await saved()
     expect(drawn?.length).toBeGreaterThan(0)
     expect(await resizedAndBack()).toEqual(drawn)
@@ -327,10 +336,12 @@ async function marginIsGrey(page: Page) {
   })
 }
 
-async function movedTo(handle: Locator, y: number) {
-  await expect
-    .poll(async () => Math.abs(((await handle.boundingBox())?.y ?? 0) - y))
-    .toBeLessThan(2)
+async function above(page: Page, handle: Locator) {
+  const photo = page.locator('.cropphoto')
+  await settled(page, photo)
+  const [mark, whole] = await Promise.all([handle.boundingBox(), photo.boundingBox()])
+  if (!mark || !whole) throw new Error('no crop handle')
+  return mark.y - whole.y
 }
 
 const middle = (box: { x: number; y: number; width: number; height: number }) => ({
@@ -382,14 +393,12 @@ test(
     await expect
       .poll(async () => (await photo.boundingBox())?.width ?? 0)
       .toBeGreaterThan(fit.width * 1.4)
-    await settled(page, photo)
-    const [top, zoomed] = await Promise.all([
-      page.locator('.cropsel [data-edge="n"]').boundingBox(),
-      photo.boundingBox(),
-    ])
+    const edge = page.locator('.cropsel [data-edge="n"]')
+    const start = await above(page, edge)
+    const [top, zoomed] = await Promise.all([edge.boundingBox(), photo.boundingBox()])
     if (!top || !zoomed) throw new Error('no crop handle')
     await dragBy(middle(top), 0, 30)
-    await movedTo(page.locator('.cropsel [data-edge="n"]'), top.y + 30)
+    expect(Math.abs((await above(page, edge)) - (start + 30))).toBeLessThan(2)
     const scale = 1200 / zoomed.width
     const height = Math.round(zoomed.height * scale)
     const saved = await savedCrop()
