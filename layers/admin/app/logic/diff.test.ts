@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
-import { fileDiff } from './diff'
-import { changes, readFile, startDraft, type Draft } from './draft'
+import { fileDiff, type Difference } from './diff'
+import { describe as describeDiff } from './diff-words'
+import { readAwards, toggleProject } from './awards'
+import { changes, readFile, startDraft, writeFile, type Draft } from './draft'
 import {
   addPhotos,
   addProject,
@@ -16,7 +18,8 @@ import {
   updateProject,
 } from './editing'
 import { findNews, updateNews } from './news'
-import { changeLines, discardLine } from './publishing'
+import { discardLine } from './discard'
+import { changeLines, problems } from './publishing'
 
 const fixture = readContent('tests/fixtures/content')
 if (fixture.kind !== 'read') throw new Error('fixture content has links')
@@ -86,11 +89,138 @@ describe('what changed in a file', () => {
     ])
   })
 
+  it('names list items by id, by text and by slug, and notices a switch and a new photo', () => {
+    const award = (id: string, projects: string[]) => ({ id, name: { en: id, cn: id }, projects })
+    const b = { en: 'B', cn: '乙' }
+    const before = { hidden: false, awards: [award('a', ['x'])], about: [] }
+    const after = {
+      hidden: true,
+      image: photo,
+      awards: [award('b', []), award('a', ['x', 'y'])],
+      about: [b],
+    }
+    expect(fileDiff('awards.json', before, after)).toEqual([
+      { kind: 'switch', field: 'hidden', on: true },
+      { kind: 'item', field: 'awards', change: 'added', name: { en: 'b', cn: 'b' }, photos: [] },
+      {
+        kind: 'item',
+        field: 'awards.1.projects',
+        change: 'added',
+        name: 'y',
+        photos: [],
+        within: { en: 'a', cn: 'a' },
+      },
+      { kind: 'item', field: 'about', change: 'added', name: b, photos: [] },
+      { kind: 'photo', field: 'image', before: undefined, after: photo },
+    ])
+  })
+
+  it('calls a moved paragraph a reorder, and a paragraph swapped for a photo a removal and an addition', () => {
+    const one = { type: 'paragraph', text: { en: '1', cn: '一' } }
+    const two = { type: 'paragraph', text: { en: '2', cn: '二' } }
+    const shot = { type: 'image', image: photo }
+    expect(fileDiff('news/a.json', { body: [one, two] }, { body: [two, one] })).toEqual([
+      { kind: 'reordered', field: 'body' },
+    ])
+    expect(fileDiff('news/a.json', { body: [one] }, { body: [shot] })).toEqual([
+      { kind: 'item', field: 'body', change: 'removed', name: one.text, photos: [] },
+      { kind: 'item', field: 'body', change: 'added', photos: [photo] },
+    ])
+  })
+
+  it('shows replaced and removed photos, filled-in and cleared text, and edited lines of a list', () => {
+    const other = { ...photo, id: 'def456' }
+    const before = {
+      cover: photo,
+      image: other,
+      bio: ['a', 'b'],
+      about: [{ en: 'x', cn: '甲' }],
+      caption: { en: 'c', cn: '' },
+    }
+    const after = { cover: other, bio: ['a', 'c'], about: [{ en: 'y', cn: '甲' }], email: 'm@x' }
+    expect(fileDiff('pages/home.json', before, after)).toEqual([
+      { kind: 'photo', field: 'cover', before: photo, after: other },
+      { kind: 'photo', field: 'image', before: other, after: undefined },
+      { kind: 'text', field: 'bio.1', before: 'b', after: 'c' },
+      { kind: 'text', field: 'about.0', side: 'en', before: 'x', after: 'y' },
+      { kind: 'text', field: 'caption', side: 'en', before: 'c', after: '' },
+      { kind: 'text', field: 'email', before: '', after: 'm@x' },
+    ])
+  })
+
+  it('pairs an edited paragraph with the one it most resembles', () => {
+    const a = { type: 'paragraph', text: { en: 'Apples', cn: '苹果' } }
+    const b = { type: 'paragraph', text: { en: 'Bananas', cn: '香蕉' } }
+    const edited = { type: 'paragraph', text: { en: 'Bananas, ripe', cn: '香蕉' } }
+    expect(fileDiff('news/a.json', { body: [a, b] }, { body: [edited] })).toEqual([
+      { kind: 'item', field: 'body', change: 'removed', name: a.text, photos: [] },
+      { kind: 'text', field: 'body.0.text', side: 'en', before: 'Bananas', after: 'Bananas, ripe' },
+    ])
+  })
+
+  it('calls any change to the project order a reorder', () => {
+    const order = { '2024': ['a', 'b'] }
+    expect(fileDiff('order.json', order, order)).toEqual([])
+    expect(fileDiff('order.json', order, { '2024': ['b', 'a'] })).toEqual([
+      { kind: 'reordered', field: '' },
+    ])
+  })
+
   it('shows a deleted project as one item with its name and photos', () => {
     const before = findProject(start(), HOTEL)
     const [found] = diffOf(deleteProject(start(), HOTEL), HOTEL_FILE)
     expect(found).toMatchObject({ kind: 'item', change: 'removed', name: before?.title })
     expect(found?.kind === 'item' && found.photos.length).toBe(before?.images.length)
+  })
+})
+
+describe('what changed, in words', () => {
+  const found: Difference[] = [
+    { kind: 'text', field: 'title', side: 'en', before: '', after: 'Hall' },
+    { kind: 'text', field: 'category', before: 'commercial', after: 'hospitality' },
+    { kind: 'date', field: 'date', before: '2026-09-08', after: '' },
+    { kind: 'switch', field: 'hidden', on: false },
+    { kind: 'switch', field: 'international', on: true },
+    {
+      kind: 'text',
+      field: 'awards.0.result',
+      before: 'won',
+      after: 'shortlisted',
+      within: { en: 'IES', cn: 'IES 奖' },
+    },
+    { kind: 'cropped', field: 'cover', before: photo, after: photo },
+    { kind: 'photo', field: 'zzz', before: photo, after: undefined },
+    { kind: 'photos', field: 'images', added: [photo], removed: [] },
+    { kind: 'reordered', field: 'images' },
+    { kind: 'item', field: 'awards.0.projects', change: 'removed', name: HOTEL, photos: [] },
+    { kind: 'item', field: 'body', change: 'added', photos: [photo] },
+    { kind: 'item', field: '', change: 'added', name: { en: 'Hall', cn: '' }, photos: [] },
+  ]
+  const names = {
+    hospitality: { en: 'Hospitality', cn: '酒店' },
+    [HOTEL]: { en: 'Fangxia', cn: '放下' },
+  }
+
+  it('labels each change with its field and language and writes out names and dates', () => {
+    expect(describeDiff('projects/a.json', found, 'cn', names)).toEqual([
+      { kind: 'text', label: '名称（英文）', before: '（空）', after: 'Hall' },
+      { kind: 'text', label: '分类', before: 'commercial', after: '酒店' },
+      { kind: 'text', label: '日期', before: '2026年9月8日', after: '（空）' },
+      { kind: 'note', label: '', text: '显示在网站上', photos: [] },
+      { kind: 'note', label: '', text: '国际奖项：是', photos: [] },
+      { kind: 'text', label: 'IES 奖 · 结果', before: '获奖', after: '入围' },
+      { kind: 'photo', label: '封面 · 裁剪和旋转', before: photo, after: photo },
+      { kind: 'photo', label: '', before: photo, after: undefined },
+      { kind: 'photos', label: '照片', added: [photo], removed: [] },
+      { kind: 'note', label: '照片', text: '顺序改了', photos: [] },
+      { kind: 'note', label: '', text: '删掉的：放下', photos: [] },
+      { kind: 'note', label: '', text: '新加的', photos: [photo] },
+      { kind: 'note', label: '', text: '新加的：Hall', photos: [] },
+    ])
+    expect(describeDiff('projects/a.json', found.slice(0, 1), 'en', names)[0]).toMatchObject({
+      label: 'Name (English)',
+      before: '(empty)',
+    })
   })
 })
 
@@ -106,6 +236,8 @@ describe('discarding one change', () => {
     const left = discardLine(draft, line)
     expect(changes(left).map(({ path }) => path)).toEqual([NEWS_FILE])
     expect(findNews(left, 'hills-of-light')?.date).toBe('2024-01-02')
+    const [news] = changeLines(left)
+    expect(news && changes(discardLine(left, news))).toEqual([])
   })
 
   it('takes a new project out of the project order too', () => {
@@ -113,6 +245,46 @@ describe('discarding one change', () => {
     const [line] = changeLines(added.draft)
     if (!line) throw new Error('no line')
     expect(changes(discardLine(added.draft, line))).toEqual([])
+  })
+
+  const lineFor = (draft: Draft, path: string) => {
+    const line = changeLines(draft).find((item) => item.path === path)
+    if (!line) throw new Error(`no line for ${path}`)
+    return line
+  }
+
+  it('keeps everything publishable when the order, an award or a slide is undone on its own', () => {
+    const moved = moveProject(start(), HOTEL, 2024, 0)
+    expect(problems(discardLine(moved, lineFor(moved, 'order.json')))).toEqual([])
+    const deleted = deleteProject(start(), HOTEL)
+    for (const path of ['awards.json', 'pages/home.json'])
+      expect(problems(discardLine(deleted, lineFor(deleted, path)))).toEqual([])
+  })
+
+  it('keeps a reorder when an edit to one of the reordered projects is undone', () => {
+    const draft = updateProject(moveProject(start(), 'taibai-valley', 2023, 0), HOTEL, (item) =>
+      setText(item, 'title', 'en', 'X'),
+    )
+    const left = discardLine(draft, lineFor(draft, HOTEL_FILE))
+    expect(changes(left).map(({ path }) => path)).toEqual(['order.json'])
+  })
+
+  it('takes a new project off the awards it was linked to', () => {
+    const added = addProject(start(), 'hospitality')
+    const draft = writeFile(added.draft, 'awards.json', {
+      ...readAwards(added.draft),
+      awards: readAwards(added.draft).awards.map((award, index) =>
+        index === 0 ? toggleProject(award, added.slug) : award,
+      ),
+    })
+    expect(changes(discardLine(draft, lineFor(draft, `projects/${added.slug}.json`)))).toEqual([])
+  })
+
+  it('puts back a deleted project that no award or slide pointed to', () => {
+    const draft = deleteProject(start(), 'lakeside-office')
+    const [line] = changeLines(draft)
+    if (!line) throw new Error('no line')
+    expect(changes(discardLine(draft, line))).toEqual([])
   })
 
   it('puts a deleted project back in its year and place', () => {

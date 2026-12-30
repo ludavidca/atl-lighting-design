@@ -22,12 +22,12 @@ import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
 import {
   afterPublish,
   changeLines,
-  discardLine,
   isWaiting,
   problems,
   type ChangeLine,
   type Publishing,
 } from '../logic/publishing'
+import { discardLine } from '../logic/discard'
 import { landedIn, restoreDraft } from '../logic/restore'
 import {
   isPending,

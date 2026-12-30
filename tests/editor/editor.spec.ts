@@ -471,6 +471,36 @@ test('a removed photo can be undone, and each change shows what changed and can 
   await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
 })
 
+test('deleting a project or a category can be undone, and discarding everything clears the list', async ({
+  page,
+}) => {
+  await editor('undo-delete@example.com')
+  await signIn(page, 'undo-delete@example.com')
+  await page.getByRole('link', { name: '亳都东巷老街' }).click()
+  await page.getByRole('button', { name: '删除这个案例' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: '删除案例' }).click()
+  await expect(page.getByText('案例已删除')).toBeVisible()
+  await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeHidden()
+  await page.getByRole('button', { name: '撤销', exact: true }).click()
+  await expect(page.getByRole('link', { name: '亳都东巷老街' })).toBeVisible()
+
+  await page.getByRole('link', { name: '管理分类' }).click()
+  const remove = page.getByRole('button', { name: '删除分类' })
+  const before = await remove.count()
+  await page.getByRole('button', { name: '添加分类' }).click()
+  await expect(remove).toHaveCount(before + 1)
+  await remove.last().click()
+  await expect(page.getByText('分类已删除')).toBeVisible()
+  await expect(remove).toHaveCount(before)
+  await page.getByRole('button', { name: '撤销', exact: true }).click()
+  await expect(remove).toHaveCount(before + 1)
+
+  await page.getByRole('link', { name: '发布 1', exact: true }).click()
+  await page.getByRole('button', { name: '放弃我的修改，载入最新内容' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: '放弃修改' }).click()
+  await expect(page.getByRole('heading', { name: '网站已是最新' })).toBeVisible()
+})
+
 test('help opens from sign-in, the sidebar and the offline banner, with the editor address and email', async ({
   page,
   context,

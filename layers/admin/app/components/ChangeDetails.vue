@@ -30,15 +30,15 @@ const url = (image: Image) => props.urls[photoFolder(image)]
         </dl>
       </template>
       <template v-else-if="item.kind === 'photos'">
+        <span v-if="item.added.length" class="verb">{{ words.thingsAdded[lang] }}</span>
         <div v-if="item.added.length" class="shots">
-          <span class="verb">{{ words.changeAdded[lang] }}</span>
           <span v-for="photo in item.added" :key="photo.id" class="thumb">
             <img v-if="url(photo)" :src="url(photo)" alt="" />
             <EditorIcon v-else name="photo" />
           </span>
         </div>
+        <span v-if="item.removed.length" class="verb">{{ words.thingsRemoved[lang] }}</span>
         <div v-if="item.removed.length" class="shots gone">
-          <span class="verb">{{ words.changeDeleted[lang] }}</span>
           <span v-for="photo in item.removed" :key="photo.id" class="thumb">
             <img v-if="url(photo)" :src="url(photo)" alt="" />
             <EditorIcon v-else name="photo" />

@@ -7,10 +7,16 @@ import { fieldWord } from './field-names'
 export type Shown =
   | { kind: 'text'; label: string; before: string; after: string }
   | { kind: 'photos'; label: string; added: Image[]; removed: Image[] }
-  | { kind: 'photo'; label: string; before?: Image; after?: Image }
+  | { kind: 'photo'; label: string; before: Image | undefined; after: Image | undefined }
   | { kind: 'note'; label: string; text: string; photos: Image[] }
 
-const NAMED = /(^|\.)(category|body)$/
+const NAMED = /(^|\.)(category|body|project)$/
+const VALUES: Record<string, WordKey> = {
+  won: 'won',
+  shortlisted: 'shortlisted',
+  google: 'mapGoogle',
+  amap: 'mapAmap',
+}
 
 export function describe(
   file: string,
@@ -20,15 +26,24 @@ export function describe(
 ): Shown[] {
   const w = (key: WordKey) => words[key][lang]
   const label = (field: string, side?: Lang) => {
-    const key = fieldWord(file, field)
+    const key = field === 'category' ? 'category' : fieldWord(file, field)
     const marker = side === 'en' ? w('inEnglish') : side === 'cn' ? w('inChinese') : ''
     return `${key ? w(key) : ''}${marker}`
   }
   const named = (value: string) => names[value]?.[lang] || names[value]?.en || value
-  const shown = (value: string, field: string) =>
-    value === '' ? w('emptyText') : NAMED.test(field) ? named(value) : value
+  const shown = (value: string, field: string) => {
+    const word = /(^|\.)(result|map)$/.test(field) ? VALUES[value] : undefined
+    if (word) return w(word)
+    return value === '' ? w('emptyText') : NAMED.test(field) ? named(value) : value
+  }
 
-  return found.map((item): Shown => {
+  return found.map((item) => {
+    const shown = describeOne(item)
+    const within = item.within?.[lang] || item.within?.en
+    return within ? { ...shown, label: [within, shown.label].filter(Boolean).join(' · ') } : shown
+  })
+
+  function describeOne(item: Difference): Shown {
     switch (item.kind) {
       case 'text':
         return {
@@ -62,11 +77,11 @@ export function describe(
           removed: item.removed,
         }
       case 'photo':
-        return { kind: 'photo', label: label(item.field), ...pick(item.before, item.after) }
+        return { kind: 'photo', label: label(item.field), before: item.before, after: item.after }
       case 'cropped':
         return {
           kind: 'photo',
-          label: [label(item.field), w('crop')].filter(Boolean).join(' · '),
+          label: [label(item.field), w('cropAndTurn')].filter(Boolean).join(' · '),
           before: item.before,
           after: item.after,
         }
@@ -75,7 +90,7 @@ export function describe(
       case 'item': {
         const name =
           typeof item.name === 'string' ? named(item.name) : item.name?.[lang] || item.name?.en
-        const verb = w(item.change === 'added' ? 'changeAdded' : 'changeDeleted')
+        const verb = w(item.change === 'added' ? 'thingsAdded' : 'thingsRemoved')
         return {
           kind: 'note',
           label: label(item.field),
@@ -84,13 +99,8 @@ export function describe(
         }
       }
     }
-  })
+  }
 }
 
 const dateFormat = (lang: Lang) =>
   new Intl.DateTimeFormat(LANGUAGE_TAGS[lang], { dateStyle: 'long', timeZone: 'UTC' })
-
-const pick = (before?: Image, after?: Image) => ({
-  ...(before ? { before } : {}),
-  ...(after ? { after } : {}),
-})

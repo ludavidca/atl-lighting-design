@@ -3,18 +3,14 @@ import { MESSAGES } from '../../../../shared/schema/messages'
 import type { PublishResult, PublishStatus } from '../../../../shared/schema/publish'
 import { validateContent, type Problem } from '../../../../shared/schema/validate'
 import {
-  alike,
   changes,
-  discardPath,
   draftTexts,
   readContentFile,
   readFile,
   serialise,
   startDraft,
-  writeFile,
   type Draft,
 } from './draft'
-import { withoutSlug } from './editing'
 
 export type Publishing =
   | { kind: 'idle' }
@@ -103,64 +99,6 @@ export function changeLines(draft: Draft): ChangeLine[] {
     )
   const onlyThem = comesAndGoes.size > 0 && rest(draft) === rest(startDraft(draft.base))
   return onlyThem ? lines.filter((line) => line.path !== ORDER_FILE) : lines
-}
-
-function placeAsLive(draft: Draft, slug: string): Draft {
-  const live = readContentFile(startDraft(draft.base), ORDER_FILE) ?? {}
-  const order = withoutSlug(readContentFile(draft, ORDER_FILE) ?? {}, slug)
-  const home = Object.entries(live).find(([, slugs]) => slugs.includes(slug))
-  if (home) {
-    const [year, slugs] = home
-    const peers = [...(order[year] ?? [])]
-    peers.splice(Math.min(slugs.indexOf(slug), peers.length), 0, slug)
-    order[year] = peers
-  }
-  return settle(draft, ORDER_FILE, order)
-}
-
-function settle(draft: Draft, path: string, value: unknown): Draft {
-  return alike(value, readFile(startDraft(draft.base), path))
-    ? discardPath(draft, path)
-    : writeFile(draft, path, value)
-}
-
-function relink(draft: Draft, slug: string): Draft {
-  const live = startDraft(draft.base)
-  const liveAwards = readContentFile(live, 'awards.json')?.awards ?? []
-  const awards = readContentFile(draft, 'awards.json')
-  const linked = (id: string) =>
-    liveAwards.find((award) => award.id === id)?.projects?.includes(slug) === true
-  let next = awards
-    ? settle(draft, 'awards.json', {
-        ...awards,
-        awards: awards.awards.map((award) =>
-          linked(award.id) && !award.projects?.includes(slug)
-            ? { ...award, projects: [...(award.projects ?? []), slug] }
-            : award,
-        ),
-      })
-    : draft
-  const liveSlides = readContentFile(live, 'pages/home.json')?.slides ?? []
-  const home = readContentFile(next, 'pages/home.json')
-  const pointed = (id: string) =>
-    liveSlides.some((slide) => slide.image.id === id && slide.project === slug)
-  if (home)
-    next = settle(next, 'pages/home.json', {
-      ...home,
-      slides: home.slides.map((slide) =>
-        slide.project === undefined && pointed(slide.image.id)
-          ? { ...slide, project: slug }
-          : slide,
-      ),
-    })
-  return next
-}
-
-export function discardLine(draft: Draft, line: ChangeLine): Draft {
-  let next = discardPath(draft, line.path)
-  if (!line.project) return next
-  if (Object.hasOwn(draft.edits, ORDER_FILE)) next = placeAsLive(next, line.project)
-  return line.kind === 'deleted' ? relink(next, line.project) : next
 }
 
 const SIDES = ['cn', 'en']

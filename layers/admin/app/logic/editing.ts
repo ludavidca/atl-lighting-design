@@ -22,7 +22,7 @@ const PROJECTS = /^projects\/([^/]+)\.json$/
 const NEW_PROJECT = 'new-project'
 
 const projectPath = (slug: string) => `projects/${slug}.json`
-const yearKey = (year: number | null) => (year === null ? NO_YEAR : String(year))
+export const yearKey = (year: number | null) => (year === null ? NO_YEAR : String(year))
 
 export function listProjects(draft: Draft): ProjectFile[] {
   return [...Object.keys(draft.base.files), ...Object.keys(draft.edits)]
@@ -35,7 +35,7 @@ export function findProject(draft: Draft, slug: string): ProjectFile | undefined
   return readProject(draft, projectPath(slug)) ?? undefined
 }
 
-const readOrder = (draft: Draft) => readContentFile(draft, 'order.json') ?? {}
+export const readOrder = (draft: Draft) => readContentFile(draft, 'order.json') ?? {}
 
 export function yearGroups(projects: ProjectFile[], order: OrderFile): YearGroup[] {
   const groups: YearGroup[] = []

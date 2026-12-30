@@ -3,12 +3,12 @@ import { alike } from './draft'
 
 type Side = 'en' | 'cn'
 
-export type Difference =
+export type Difference = (
   | { kind: 'text'; field: string; side?: Side; before: string; after: string }
   | { kind: 'date'; field: string; before: string; after: string }
   | { kind: 'switch'; field: string; on: boolean }
   | { kind: 'photos'; field: string; added: Image[]; removed: Image[] }
-  | { kind: 'photo'; field: string; before?: Image; after?: Image }
+  | { kind: 'photo'; field: string; before: Image | undefined; after: Image | undefined }
   | { kind: 'cropped'; field: string; before: Image; after: Image }
   | { kind: 'reordered'; field: string }
   | {
@@ -18,6 +18,7 @@ export type Difference =
       name?: Text | string
       photos: Image[]
     }
+) & { within?: Text }
 
 const SKIPPED = new Set(['id', 'slug', 'machineTranslated', 'source'])
 const SIDES: readonly string[] = ['en', 'cn']
@@ -73,33 +74,45 @@ function split(path: string): { field: string; side?: Side } {
 const scalar = (value: unknown) =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : ''
 
+function likeness(a: unknown, b: unknown): number {
+  const x = JSON.stringify(a)
+  const y = JSON.stringify(b)
+  let start = 0
+  while (start < x.length && x[start] === y[start]) start++
+  let end = 0
+  while (end < Math.min(x.length, y.length) - start && x.at(-1 - end) === y.at(-1 - end)) end++
+  return start + end
+}
+
 function pairs(before: unknown[], after: unknown[]): [number | undefined, number | undefined][] {
   const keys = [...before, ...after].map(identity)
   if (keys.every((key) => key !== undefined)) return keyedPairs(before, after)
-  const lengths = before.map(() => after.map(() => 0))
-  const at = (i: number, j: number) => lengths[i]?.[j] ?? 0
-  for (let i = before.length - 1; i >= 0; i--)
-    for (let j = after.length - 1; j >= 0; j--) {
-      const row = lengths[i]
-      if (row)
-        row[j] = alike(before[i], after[j])
-          ? at(i + 1, j + 1) + 1
-          : Math.max(at(i + 1, j), at(i, j + 1))
-    }
+  const table: number[][] = []
+  const at = (i: number, j: number) => table[i]?.[j] ?? 0
+  for (let i = before.length - 1; i >= 0; i--) {
+    const row: number[] = []
+    table[i] = row
+    for (let j = after.length - 1; j >= 0; j--)
+      row[j] = alike(before[i], after[j])
+        ? at(i + 1, j + 1) + 1
+        : Math.max(at(i + 1, j), at(i, j + 1))
+  }
   const out: [number | undefined, number | undefined][] = []
   const gapBefore: number[] = []
   const gapAfter: number[] = []
   const flush = () => {
-    while (gapBefore.length || gapAfter.length) {
-      const b = gapBefore.shift()
-      const a = gapAfter.shift()
-      const paired = b !== undefined && a !== undefined && shape(before[b]) === shape(after[a])
-      if (paired) out.push([b, a])
+    const left = gapBefore.splice(0)
+    for (const a of gapAfter.splice(0)) {
+      const best = left
+        .filter((b) => shape(before[b]) === shape(after[a]))
+        .toSorted((p, q) => likeness(before[q], after[a]) - likeness(before[p], after[a]))[0]
+      if (best === undefined) out.push([undefined, a])
       else {
-        if (b !== undefined) out.push([b, undefined])
-        if (a !== undefined) out.push([undefined, a])
+        left.splice(left.indexOf(best), 1)
+        out.push([best, a])
       }
     }
+    for (const b of left) out.push([b, undefined])
   }
   let i = 0
   let j = 0
@@ -133,6 +146,11 @@ function keyedPairs(
   ]
 }
 
+function placed(found: Difference, item: unknown): Difference {
+  const name = isRecord(item) && !isText(item) ? [item.title, item.name].find(isText) : undefined
+  return name && !found.within ? { ...found, within: name } : found
+}
+
 function compareList(path: string, before: unknown[], after: unknown[]): Difference[] {
   const matched = pairs(before, after)
   const common = matched.flatMap(([b, a]) => (b !== undefined && a !== undefined ? [a] : []))
@@ -142,10 +160,11 @@ function compareList(path: string, before: unknown[], after: unknown[]): Differe
   const moved = left.filter((item) => right.some((other) => alike(item, other)))
   const gone = left.filter((item) => !moved.includes(item))
   const come = right.filter((item) => !moved.some((other) => alike(item, other)))
-  const reordered =
-    moved.length > 0 || common.some((index, at) => at > 0 && index < (common[at - 1] ?? 0))
+  const reordered = moved.length > 0 || common.join() !== common.toSorted((a, b) => a - b).join()
   const inner = matched.flatMap(([b, a]) =>
-    b !== undefined && a !== undefined ? compare(join(path, a), before[b], after[a]) : [],
+    b !== undefined && a !== undefined
+      ? compare(join(path, a), before[b], after[a]).map((found) => placed(found, after[a]))
+      : [],
   )
   const listed: Difference[] = photoList
     ? come.length || gone.length
@@ -185,8 +204,8 @@ function compareImage(path: string, before: unknown, after: unknown): Difference
     {
       kind: 'photo',
       field,
-      ...(isImage(before) ? { before } : {}),
-      ...(isImage(after) ? { after } : {}),
+      before: isImage(before) ? before : undefined,
+      after: isImage(after) ? after : undefined,
     },
   ]
 }
@@ -206,6 +225,7 @@ function compare(path: string, before: unknown, after: unknown): Difference[] {
   }
   if (typeof before === 'boolean' || typeof after === 'boolean')
     return [{ kind: 'switch', field: path, on: after === true }]
+  if (scalar(before) === scalar(after)) return []
   if (path.split('.').at(-1) === 'date')
     return [{ kind: 'date', field: path, before: scalar(before), after: scalar(after) }]
   return [{ kind: 'text', ...split(path), before: scalar(before), after: scalar(after) }]

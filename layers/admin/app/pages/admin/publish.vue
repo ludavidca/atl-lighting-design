@@ -403,6 +403,9 @@ const SUMMARY: {
           <EditorIcon name="upload" /><span>{{ w('waitForUploads') }}</span>
         </p>
         <div class="foot-publish">
+          <button class="btn primary" type="button" :disabled="!ready" @click="editor.publish()">
+            <EditorIcon name="publish" />{{ w('publishChanges') }} ({{ lines.length }})
+          </button>
           <button
             v-if="state.kind !== 'conflict' && state.kind !== 'invalid'"
             class="btn quiet"
@@ -410,9 +413,6 @@ const SUMMARY: {
             @click="discarding = true"
           >
             <EditorIcon name="trash" />{{ w('discardMine') }}
-          </button>
-          <button class="btn primary" type="button" :disabled="!ready" @click="editor.publish()">
-            <EditorIcon name="publish" />{{ w('publishChanges') }} ({{ lines.length }})
           </button>
         </div>
       </template>
