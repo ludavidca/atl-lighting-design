@@ -87,3 +87,7 @@ jobs:
       - run: bash scripts/deploy/deploy-functions.sh functions,storage
       - run: scripts/deploy/public-callables.sh "${{ steps.project.outputs.id }}"
         continue-on-error: true
+      - run: scripts/deploy/trigger-invokers.sh "${{ steps.project.outputs.id }}"
+        continue-on-error: true
+      - run: scripts/deploy/storage-cors.sh "${{ steps.project.outputs.id }}" "${{ vars.PHOTO_BUCKET }}"
+        continue-on-error: true
