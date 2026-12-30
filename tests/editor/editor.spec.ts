@@ -486,6 +486,7 @@ test('deleting a project or a category can be undone, and discarding everything 
 
   await page.getByRole('link', { name: '管理分类' }).click()
   const remove = page.getByRole('button', { name: '删除分类' })
+  await expect(remove.first()).toBeVisible()
   const before = await remove.count()
   await page.getByRole('button', { name: '添加分类' }).click()
   await expect(remove).toHaveCount(before + 1)
