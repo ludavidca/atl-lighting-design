@@ -98,11 +98,11 @@ describe('photo pixel check before upload', () => {
       ...u32(height),
     ])
   const webp = (width: number, height: number) =>
-    new Uint8Array(
-      [...'RIFF\0\0\0\0WEBPVP8X\0\0\0\0\0\0\0\0']
-        .map((c) => c.charCodeAt(0))
-        .concat(le24(width - 1), le24(height - 1)),
-    )
+    new Uint8Array([
+      ...new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8X\0\0\0\0\0\0\0\0'),
+      ...le24(width - 1),
+      ...le24(height - 1),
+    ])
 
   it.each([
     ['a GFX100 II JPEG, 11648 × 8736', jpeg(11648, 8736), undefined],
