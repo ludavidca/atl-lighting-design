@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Awards, Image, News, Project, SOURCES, Text } from '../../shared/schema/content.ts'
+import { MAX_PHOTO_PIXELS } from '../../shared/schema/photos.ts'
 import type { CnProject, V1Project } from './parse.ts'
 import {
   best,
@@ -53,7 +54,6 @@ const CLOSE_IN_SIZE = 1.2
 const BIG_ENOUGH = 0.6
 const WIDER = 1.08
 const BANNER = 2
-const MAX_PIXELS = 100_000_000
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
 
@@ -61,8 +61,8 @@ export const photoId = (photo: Downloaded) => photo.sha256.slice(0, 16)
 
 export function fitted({ width, height }: { width: number; height: number }) {
   const pixels = width * height
-  if (pixels <= MAX_PIXELS) return { width, height }
-  const smaller = Math.floor(width * Math.sqrt(MAX_PIXELS / pixels))
+  if (pixels <= MAX_PHOTO_PIXELS) return { width, height }
+  const smaller = Math.floor(width * Math.sqrt(MAX_PHOTO_PIXELS / pixels))
   return { width: smaller, height: Math.round((height * smaller) / width) }
 }
 

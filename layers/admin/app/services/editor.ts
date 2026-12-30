@@ -6,7 +6,7 @@ import type {
   PublishRequest,
   PublishResult,
 } from '../../../../shared/schema/publish'
-import { photoFolder } from '../../../../shared/schema/photos'
+import { photoFolder, pixelProblem } from '../../../../shared/schema/photos'
 import {
   changes,
   draftSnapshot,
@@ -151,7 +151,16 @@ async function runJob(key: string) {
   if (!api || !file || !job) return
   setJob(key, { stage: 'uploading', progress: 0 })
   try {
-    const id = job.id ?? (await photoId(await file.arrayBuffer()))
+    let id = job.id
+    if (!id) {
+      const bytes = await file.arrayBuffer()
+      const problem = pixelProblem(new Uint8Array(bytes))
+      if (problem) {
+        setJob(key, { stage: 'failed', message: MESSAGES[problem] })
+        return
+      }
+      id = await photoId(bytes)
+    }
     setJob(key, { id })
     if ((await api.photoState(id, id)).kind !== 'ready') {
       await api

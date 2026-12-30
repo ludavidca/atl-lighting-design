@@ -4,6 +4,7 @@ import {
   photoWidths,
   PHOTO_FORMATS,
   LARGEST_PHOTO_WIDTH,
+  MAX_PHOTO_PIXELS,
   type Edit,
 } from '../../../shared/schema/photos.ts'
 
@@ -11,7 +12,6 @@ const AVIF_QUALITY = 60
 const webpQuality = (width: number) => (width >= LARGEST_PHOTO_WIDTH ? 70 : 85)
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp', 'tiff'])
-const MAX_PIXELS = 100_000_000
 const PLACEHOLDER_WIDTH = 16
 
 export interface Meta {
@@ -44,13 +44,14 @@ export async function inspect(original: Buffer): Promise<Inspection> {
   if (!ACCEPTED.has(info.format) || !info.width || !info.height) {
     return { kind: 'refused', message: 'photo-type' }
   }
-  if (info.width * info.height > MAX_PIXELS) return { kind: 'refused', message: 'photo-pixels' }
+  if (info.width * info.height > MAX_PHOTO_PIXELS)
+    return { kind: 'refused', message: 'photo-pixels' }
   const { width, height } = info.autoOrient
   return { kind: 'accepted', width, height }
 }
 
 export async function render(original: Buffer, edit: Edit = {}): Promise<Rendered> {
-  let upright = sharp(original, { limitInputPixels: MAX_PIXELS }).autoOrient()
+  let upright = sharp(original, { limitInputPixels: MAX_PHOTO_PIXELS }).autoOrient()
   if (edit.rotate) upright = upright.rotate(edit.rotate)
   if (edit.crop) {
     const { x, y, width, height } = edit.crop
@@ -60,7 +61,10 @@ export async function render(original: Buffer, edit: Edit = {}): Promise<Rendere
     .toColourspace('srgb')
     .raw()
     .toBuffer({ resolveWithObject: true })
-  const raw = { raw: { width: info.width, height: info.height, channels: info.channels } }
+  const raw = {
+    raw: { width: info.width, height: info.height, channels: info.channels },
+    limitInputPixels: MAX_PHOTO_PIXELS,
+  }
 
   const files: Rendered['files'] = []
   for (const width of photoWidths(info)) {

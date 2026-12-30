@@ -56,8 +56,8 @@ export const MESSAGES = {
   },
   'photo-too-large': { en: 'Photos can be at most 30 MB', cn: '照片不能超过 30 MB' },
   'photo-pixels': {
-    en: 'This photo has more than 100 megapixels. Make it smaller and upload it again',
-    cn: '照片超过 1 亿像素，请缩小后重新上传',
+    en: 'This photo has more than 200 megapixels. Make it smaller and upload it again',
+    cn: '照片超过 2 亿像素，请缩小后重新上传',
   },
   'photo-damaged': {
     en: 'This photo file is damaged or incomplete. Upload it again',
