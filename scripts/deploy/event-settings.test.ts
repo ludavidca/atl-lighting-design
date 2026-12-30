@@ -24,7 +24,14 @@ const CORS = [
   },
 ]
 
-function run(script: string, args: string[], refuse: boolean, bucket: unknown = {}) {
+function run(
+  script: string,
+  args: string[],
+  refuse: boolean,
+  { bucket = {}, policy = {} }: { bucket?: object | null; policy?: object } = {},
+) {
+  const summary = join(mkdtempSync(join(tmpdir(), 'summary-')), 'summary')
+  writeFileSync(summary, '')
   const dir = mkdtempSync(join(tmpdir(), 'gcloud-'))
   const calls = join(dir, 'calls')
   writeFileSync(calls, '')
@@ -35,15 +42,15 @@ echo "$*" >> '${calls}'
 for a in "$@"; do case "$a" in --cors-file=*) cp "\${a#--cors-file=}" '${dir}/applied' ;; esac; done
 case "$1 $2 $3" in
   "functions list "*) echo '${JSON.stringify(FUNCTIONS)}' ;;
-  "run services get-iam-policy") echo '{}' ;;
-  "storage buckets describe") echo '${JSON.stringify(bucket)}' ;;
+  "run services get-iam-policy") echo '${JSON.stringify(policy)}' ;;
+  "storage buckets describe") ${bucket === null ? 'exit 1' : `echo '${JSON.stringify(bucket)}'`} ;;
   *) exit ${refuse ? '1' : '0'} ;;
 esac
 `,
   )
   chmodSync(join(dir, 'gcloud'), 0o755)
   const result = spawnSync('bash', [script, ...args], {
-    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ''}`, GITHUB_STEP_SUMMARY: '' },
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ''}`, GITHUB_STEP_SUMMARY: summary },
     encoding: 'utf8',
   })
   const writes = readFileSync(calls, 'utf8')
@@ -52,17 +59,28 @@ esac
   const applied = existsSync(join(dir, 'applied'))
     ? readFileSync(join(dir, 'applied'), 'utf8')
     : undefined
-  return { status: result.status, out: result.stdout, writes, applied }
+  return {
+    status: result.status,
+    out: result.stdout,
+    writes,
+    applied,
+    note: readFileSync(summary, 'utf8'),
+  }
 }
 
 describe('letting Storage events reach their functions', () => {
-  it("grants the trigger's account the invoker role on event functions only", () => {
-    const { status, writes } = run('scripts/deploy/trigger-invokers.sh', ['p'], false)
-    expect(status).toBe(0)
-    expect(writes).toHaveLength(1)
-    expect(writes[0]).toContain(
+  it("grants the trigger's account the invoker role on event functions, only when missing", () => {
+    const missing = run('scripts/deploy/trigger-invokers.sh', ['p'], false)
+    expect(missing.status).toBe(0)
+    expect(missing.writes).toHaveLength(1)
+    expect(missing.writes[0]).toContain(
       `photouploaded --project p --region r --member=serviceAccount:${RUNTIME}`,
     )
+    const present = run('scripts/deploy/trigger-invokers.sh', ['p'], false, {
+      policy: { bindings: [{ role: 'roles/run.invoker', members: [`serviceAccount:${RUNTIME}`] }] },
+    })
+    expect(present.status).toBe(0)
+    expect(present.writes).toHaveLength(0)
   })
 
   it('fails with the command for an owner when the deploy account is refused', () => {
@@ -83,15 +101,17 @@ describe('letting the editor read the photo bucket', () => {
 
   it('changes nothing when the bucket already matches', () => {
     const { status, writes } = run('scripts/deploy/storage-cors.sh', ['p', 'b'], true, {
-      cors_config: CORS,
+      bucket: { cors_config: CORS },
     })
     expect(status).toBe(0)
     expect(writes).toHaveLength(0)
   })
 
-  it('fails with the command for an owner when the deploy account is refused', () => {
-    const { status, out } = run('scripts/deploy/storage-cors.sh', ['p', 'b'], true)
-    expect(status).toBe(1)
-    expect(out).toContain('scripts/deploy/storage-cors.sh p b')
+  it('fails with the command for an owner when the bucket cannot be read or updated', () => {
+    for (const bucket of [{}, null]) {
+      const { status, note } = run('scripts/deploy/storage-cors.sh', ['p', 'b'], true, { bucket })
+      expect(status).toBe(1)
+      expect(note).toContain('scripts/deploy/storage-cors.sh p b')
+    }
   })
 })

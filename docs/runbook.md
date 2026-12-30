@@ -159,7 +159,7 @@ A deleted photo stays as an older version for 30 days, then in soft delete for 3
 Two live settings that photo uploads need. Each deploy checks them at the end and puts them back if they are missing; if the deploy account may not, the run's summary shows the exact command for a project owner.
 
 - **Storage events reach `photoUploaded`.** The trigger's service account needs the Cloud Run invoker role on the function (`scripts/deploy/trigger-invokers.sh`). Without it uploaded photos are never resized: Eventarc gets a 403 before the function runs, so the function logs nothing.
-- **The editor can read photo details from the bucket.** `storage.cors.json` allows GET from `https://<project>.web.app` and `https://<project>.firebaseapp.com` (`scripts/deploy/storage-cors.sh` fills in the project). If the editor moves to a custom domain, add `https://<domain>` to its `origin` list, or the editor cannot read `derived/*/meta.json` there.
+- **The editor can read photo details from the bucket.** `storage.cors.json` allows GET from `https://<project>.web.app` and `https://<project>.firebaseapp.com` (`scripts/deploy/storage-cors.sh` fills in the project). The deploy replaces the bucket's whole CORS list with this file, so an origin added by hand in the console is removed. If the editor moves to a custom domain, add `https://<domain>` to the file's `origin` list, or the editor cannot read `derived/*/meta.json` there.
 
 The local emulators check neither, so `npm run check` passes without them; only the live project shows the problem.
 
