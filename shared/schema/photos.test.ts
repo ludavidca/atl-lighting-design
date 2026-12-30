@@ -97,18 +97,33 @@ describe('photo pixel check before upload', () => {
       ...u32(width),
       ...u32(height),
     ])
-  const webp = (width: number, height: number) =>
-    new Uint8Array([
-      ...new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8X\0\0\0\0\0\0\0\0'),
-      ...le24(width - 1),
-      ...le24(height - 1),
-    ])
+  const webp = (chunk: string, body: number[]) =>
+    new Uint8Array([...new TextEncoder().encode(`RIFF\0\0\0\0WEBP${chunk}\0\0\0\0`), ...body])
+  const side = 16383
+  const lossy = [0, 0, 0, 0x9d, 0x01, 0x2a, side & 0xff, side >> 8, side & 0xff, side >> 8]
+  const bits = ((side - 1) << 14) | (side - 1)
+  const lossless = [
+    0x2f,
+    bits & 0xff,
+    (bits >> 8) & 0xff,
+    (bits >> 16) & 0xff,
+    bits >>> 24,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ]
 
   it.each([
     ['a GFX100 II JPEG, 11648 × 8736', jpeg(11648, 8736), undefined],
     ['a 16384 × 12288 JPEG', jpeg(16384, 12288), 'photo-pixels'],
     ['a 20000 × 10001 PNG', png(20000, 10001), 'photo-pixels'],
-    ['a 16383 × 16383 WebP', webp(16383, 16383), 'photo-pixels'],
+    ['a 4000 × 3000 WebP', webp('VP8X', [0, 0, 0, 0, ...le24(3999), ...le24(2999)]), undefined],
+    ['a 16383 × 16383 lossy WebP', webp('VP8 ', lossy), 'photo-pixels'],
+    ['a 16383 × 16383 lossless WebP', webp('VP8L', lossless), 'photo-pixels'],
+    ['a WebP with an unknown first chunk', webp('ALPH', lossy), undefined],
+    ['a JPEG cut off before its size', jpeg(1, 1).subarray(0, 12), undefined],
     ['a file with no readable header', new Uint8Array([1, 2, 3]), undefined],
   ])('%s', (_, bytes, problem) => {
     expect(pixelProblem(bytes)).toBe(problem)
