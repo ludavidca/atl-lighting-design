@@ -94,6 +94,7 @@ export function useEditorPage(section: Section, back?: { to: string; label: Word
       preview: editor.preview.value?.view ?? null,
       notAdded: editor.notAdded.value,
       canUndo: editor.canUndo.value,
+      undoLabel: editor.undoLabel.value,
     })),
     signInStep,
     onFrame: {

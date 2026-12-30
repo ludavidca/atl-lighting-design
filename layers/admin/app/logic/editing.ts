@@ -64,7 +64,7 @@ export function updateProject(
   return project ? writeFile(draft, projectPath(slug), change(project)) : draft
 }
 
-function withoutSlug(order: OrderFile, slug: string): OrderFile {
+export function withoutSlug(order: OrderFile, slug: string): OrderFile {
   return Object.fromEntries(
     Object.entries(order)
       .map(([key, slugs]) => [key, slugs.filter((item) => item !== slug)] as const)

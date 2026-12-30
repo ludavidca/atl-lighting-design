@@ -61,6 +61,13 @@ function change(update: (item: ProjectFile) => ProjectFile) {
   editor.edit((draft) => updateProject(draft, slug.value, update))
 }
 
+function dropPhoto(id: string) {
+  editor.remove(
+    (draft) => updateProject(draft, slug.value, (item) => removePhoto(item, id)),
+    'photoRemoved',
+  )
+}
+
 function settleName() {
   const renamed = editor.rename(slug.value)
   if (renamed !== slug.value) void navigateTo(`/admin/projects/${renamed}`, { replace: true })
@@ -117,13 +124,13 @@ function moveInSheet(from: number, to: number) {
 function removeInSheet() {
   const photo = sheetPhoto.value
   sheet.value = undefined
-  if (photo) change((item) => removePhoto(item, photo.id))
+  if (photo) dropPhoto(photo.id)
 }
 
 const asking = ref(false)
 async function remove() {
   asking.value = false
-  editor.edit((draft) => deleteProject(draft, slug.value))
+  editor.remove((draft) => deleteProject(draft, slug.value), 'projectDeleted')
   await navigateTo('/admin')
 }
 function hideInstead() {
@@ -166,7 +173,7 @@ function hideInstead() {
           @add="(files) => editor.addFiles(slug, files)"
           @move="(from, to) => change((item) => movePhoto(item, from, to))"
           @cover="(id) => change((item) => setCover(item, id))"
-          @remove="(id) => change((item) => removePhoto(item, id))"
+          @remove="dropPhoto"
           @open="openSheet"
           @retry="(key) => editor.retry(key)"
           @dismiss="(key) => editor.removeJob(key)"

@@ -1172,6 +1172,75 @@
 }
 .editor .foot-publish {
   margin: var(--s4) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.editor .change + .change {
+  border-top: 1px solid var(--line);
+}
+.editor .change .row .btn.quiet {
+  flex: none;
+}
+.editor .change-details {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 14px 52px;
+  display: grid;
+  gap: var(--s3);
+}
+.editor .change-details li {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+.editor .change-details .label {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.editor .change-details del,
+.editor .change-details ins {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.editor .change-details del {
+  color: var(--ink-3);
+}
+.editor .change-details .was-now {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s1) var(--s3);
+  margin: 0;
+}
+.editor .change-details dt {
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+.editor .change-details dd {
+  margin: 0;
+}
+.editor .change-details ins {
+  color: var(--ink);
+}
+.editor .change-details .shots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+}
+.editor .change-details .verb {
+  font-size: 13px;
+  min-width: 3em;
+}
+.editor .change-details .shots.gone .thumb {
+  opacity: 0.5;
+}
+.editor .change-details .thumb span {
+  font-size: 12px;
 }
 .editor .scrim {
   position: fixed;

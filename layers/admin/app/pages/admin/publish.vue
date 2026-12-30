@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { Text } from '~~/shared/schema/content'
 import type { ListedVersion as Version } from '~~/shared/schema/publish'
+import { photoFolder } from '~~/shared/schema/photo-sizes'
+import { readAwards } from '../../logic/awards'
+import { listCategories } from '../../logic/categories'
+import { fileDiff } from '../../logic/diff'
+import { describe, type Shown } from '../../logic/diff-words'
 import { readFile, readProject, startDraft, type Draft } from '../../logic/draft'
+import { listProjects } from '../../logic/editing'
 import { fieldWord } from '../../logic/field-names'
 import type { NewsFile } from '../../logic/news'
 import { summarise } from '../../logic/restore'
@@ -77,6 +83,54 @@ function fieldName(file: string, field: string): string {
   const side = parts.includes('en') ? w('inEnglish') : parts.includes('cn') ? w('inChinese') : ''
   return `${w(key)}${side}`
 }
+
+const names = computed(() => {
+  const draft = editor.draft.value
+  if (!draft) return {}
+  const live = startDraft(draft.base)
+  return Object.fromEntries(
+    [live, draft].flatMap((from) => [
+      ...listCategories(from).map(({ id, name }) => [id, name] as const),
+      ...readAwards(from).bodies.map(({ id, name }) => [id, name] as const),
+      ...listProjects(from).map(({ slug, title }) => [slug, title] as const),
+    ]),
+  )
+})
+
+const opened = ref(new Set<string>())
+function toggle(path: string) {
+  const next = new Set(opened.value)
+  if (!next.delete(path)) next.add(path)
+  opened.value = next
+}
+
+function detailsOf(path: string): Shown[] {
+  const draft = editor.draft.value
+  if (!draft) return []
+  const found = fileDiff(path, readFile(startDraft(draft.base), path), readFile(draft, path))
+  return describe(path, found, editor.lang.value, names.value)
+}
+
+const details = computed(() =>
+  Object.fromEntries([...opened.value].map((path) => [path, detailsOf(path)])),
+)
+
+const urls = computed(() =>
+  Object.fromEntries(
+    Object.values(details.value)
+      .flat()
+      .flatMap((item) =>
+        item.kind === 'photos'
+          ? [...item.added, ...item.removed]
+          : item.kind === 'photo'
+            ? [item.before, item.after].filter((photo) => photo !== undefined)
+            : item.kind === 'note'
+              ? item.photos
+              : [],
+      )
+      .map((image) => [photoFolder(image), editor.photoUrl(image)]),
+  ),
+)
 
 const discarding = ref(false)
 async function discard() {
@@ -278,21 +332,51 @@ const SUMMARY: {
       </div>
       <template v-if="lines.length">
         <section class="list">
-          <div v-for="line in lines" :key="line.path" class="row">
-            <span class="muted"
-              ><EditorIcon
-                :name="line.kind === 'deleted' ? 'trash' : line.kind === 'added' ? 'plus' : 'edit'"
-            /></span>
-            <NuxtLink
-              v-if="line.kind !== 'deleted' && (line.project || pageFor(line.path))"
-              class="txt"
-              :to="line.project ? `/admin/projects/${line.project}` : (pageFor(line.path) ?? '')"
-            >
-              <b>{{ lineTitle(line) }}</b><span>{{ w(KIND[line.kind]) }}</span>
-            </NuxtLink>
-            <div v-else class="txt">
-              <b>{{ lineTitle(line) }}</b><span>{{ w(KIND[line.kind]) }}</span>
+          <div v-for="line in lines" :key="line.path" class="change">
+            <div class="row">
+              <span class="muted"
+                ><EditorIcon
+                  :name="
+                    line.kind === 'deleted' ? 'trash' : line.kind === 'added' ? 'plus' : 'edit'
+                  "
+              /></span>
+              <NuxtLink
+                v-if="line.kind !== 'deleted' && (line.project || pageFor(line.path))"
+                class="txt"
+                :to="line.project ? `/admin/projects/${line.project}` : (pageFor(line.path) ?? '')"
+              >
+                <b>{{ lineTitle(line) }}</b><span>{{ w(KIND[line.kind]) }}</span>
+              </NuxtLink>
+              <div v-else class="txt">
+                <b>{{ lineTitle(line) }}</b><span>{{ w(KIND[line.kind]) }}</span>
+              </div>
+              <button
+                class="btn quiet"
+                type="button"
+                :aria-expanded="opened.has(line.path)"
+                :aria-controls="`details-${line.path}`"
+                @click="toggle(line.path)"
+              >
+                <EditorIcon :name="opened.has(line.path) ? 'up' : 'down'" />{{
+                  w(opened.has(line.path) ? 'hideChanges' : 'seeChanges')
+                }}
+              </button>
+              <button
+                class="btn quiet"
+                type="button"
+                :aria-label="fill(w('undoThis'), { name: lineTitle(line) })"
+                @click="editor.discardLine(line)"
+              >
+                <EditorIcon name="undo" />{{ w('undo') }}
+              </button>
             </div>
+            <ChangeDetails
+              v-if="opened.has(line.path)"
+              :id="`details-${line.path}`"
+              :items="details[line.path] ?? []"
+              :lang="frame.lang"
+              :urls="urls"
+            />
           </div>
         </section>
         <section v-if="blockers.length" class="sec blockers">
@@ -319,6 +403,14 @@ const SUMMARY: {
           <EditorIcon name="upload" /><span>{{ w('waitForUploads') }}</span>
         </p>
         <div class="foot-publish">
+          <button
+            v-if="state.kind !== 'conflict' && state.kind !== 'invalid'"
+            class="btn quiet"
+            type="button"
+            @click="discarding = true"
+          >
+            <EditorIcon name="trash" />{{ w('discardMine') }}
+          </button>
           <button class="btn primary" type="button" :disabled="!ready" @click="editor.publish()">
             <EditorIcon name="publish" />{{ w('publishChanges') }} ({{ lines.length }})
           </button>

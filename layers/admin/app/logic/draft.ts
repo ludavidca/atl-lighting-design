@@ -53,6 +53,11 @@ export function writeFile(draft: Draft, path: string, value: unknown): Draft {
   return { ...draft, edits: { ...draft.edits, [path]: value } }
 }
 
+export function discardPath(draft: Draft, path: string): Draft {
+  const { [path]: _gone, ...edits } = draft.edits
+  return { ...draft, edits }
+}
+
 export function undoEdit(before: Draft, after: Draft, now: Draft): Draft | undefined {
   const paths = [...new Set([...Object.keys(before.edits), ...Object.keys(after.edits)])].filter(
     (path) => before.edits[path] !== after.edits[path],

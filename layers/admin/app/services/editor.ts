@@ -19,7 +19,15 @@ import {
 import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
 import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
 import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
-import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import {
+  afterPublish,
+  changeLines,
+  discardLine,
+  isWaiting,
+  problems,
+  type ChangeLine,
+  type Publishing,
+} from '../logic/publishing'
 import { landedIn, restoreDraft } from '../logic/restore'
 import {
   isPending,
@@ -30,7 +38,7 @@ import {
   type NotAdded,
 } from '../logic/uploads'
 import type { PreviewView } from '../screens'
-import { words, type Lang } from '../words'
+import { words, type Lang, type WordKey } from '../words'
 import type { Account, LinkOutcome, PhotoSize, Services } from './firebase'
 
 type Loading = 'loading' | 'ready' | 'failed'
@@ -103,7 +111,7 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 
 const found = computed(() => (draft.value ? problems(draft.value) : []))
 const pending = computed(() => jobs.value.filter(isPending).length)
-const changeCount = computed(() => (draft.value ? changes(draft.value).length : 0))
+const changeCount = computed(() => (draft.value ? changeLines(draft.value).length : 0))
 
 function setJob(key: string, change: Partial<Job>) {
   jobs.value = jobs.value.map((job) => (job.key === key ? { ...job, ...change } : job))
@@ -230,18 +238,18 @@ function editWith<R extends { draft: Draft }>(change: (current: Draft) => R): R 
   return result
 }
 
-const removal = shallowRef<{ before: Draft; after: Draft }>()
+const removal = shallowRef<{ before: Draft; after: Draft; what: WordKey }>()
 const undone = computed(() => {
   if (!draft.value || !removal.value) return undefined
   return undoEdit(removal.value.before, removal.value.after, draft.value)
 })
 
-function remove(change: (current: Draft) => Draft) {
+function remove(change: (current: Draft) => Draft, what: WordKey = 'removed') {
   const before = draft.value
   if (!before) return
   const after = change(before)
   if (after === before) return
-  const latest = { before, after }
+  const latest = { before, after, what }
   draft.value = after
   removal.value = latest
   setTimeout(() => {
@@ -441,6 +449,10 @@ export function useEditor() {
     remove,
     undo,
     canUndo: computed(() => undone.value !== undefined),
+    undoLabel: computed(() => removal.value?.what ?? 'removed'),
+    discardLine(line: ChangeLine) {
+      remove((current) => discardLine(current, line), 'putBack')
+    },
     load,
     sendLink: async (email: string) =>
       (await services.value?.sendLink(email, lang.value)) ?? 'send',
