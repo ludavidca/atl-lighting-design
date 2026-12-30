@@ -16,7 +16,11 @@
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
       },
       {
-        "regex": "^/([^_].*)?\\.(avif|gif|jpe?g|png|webp)$",
+        "regex": "^/photos/.+\\.(avif|webp)$",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+        "regex": "^/[^_/][^/]*\\.(avif|gif|jpe?g|png|webp)$",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
       },
       {

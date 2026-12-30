@@ -104,12 +104,15 @@ describe('photo processing', () => {
     ],
     ['a half-uploaded JPEG', async () => (await noisy(400, 300)).subarray(0, 2000), 'damaged'],
     [
-      'a 108 megapixel PNG',
+      'a 201 megapixel PNG',
       () =>
-        sharp({ create: { width: 12000, height: 9000, channels: 3, background: '#000' } })
+        sharp({
+          create: { width: 15000, height: 13400, channels: 3, background: '#000' },
+          limitInputPixels: false,
+        })
           .png()
           .toBuffer(),
-      '100 megapixels',
+      '200 megapixels',
     ],
   ])('refuses %s with a readable message and makes no sizes', async (_, make, words) => {
     const { store, data } = memoryStore({ 'originals/p1': await make() })

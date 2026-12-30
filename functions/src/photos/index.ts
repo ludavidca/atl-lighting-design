@@ -4,7 +4,7 @@ import { rateLimit, refuse, requireEditor } from '../editor/access.ts'
 import { ORIGINAL, processEdit, processUpload } from './process.ts'
 import { bucketStore } from './store.ts'
 
-const heavy = { memory: '2GiB', cpu: 2, timeoutSeconds: 540, concurrency: 1 } as const
+const heavy = { memory: '4GiB', cpu: 2, timeoutSeconds: 540, concurrency: 1 } as const
 
 export const photoUploaded = onObjectFinalized(
   { ...heavy, maxInstances: 3, retry: true },
