@@ -156,6 +156,20 @@ describe('the editor', () => {
     expect(editor.jobs.value).toEqual([])
   })
 
+  it('refuses a photo over 200 megapixels without uploading it', async () => {
+    const upload = vi.fn(() => Promise.resolve())
+    const editor = await editorWith({ upload })
+    const header = [0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0x30, 0, 0x40, 0, 3]
+    editor.addFiles(`news:x`, [
+      new File([new Uint8Array(header)], 'gfx.jpg', { type: 'image/jpeg' }),
+    ])
+    await vi.waitFor(() => {
+      expect(editor.jobs.value.map((job) => job.stage)).toEqual(['failed'])
+    })
+    expect(editor.jobs.value[0]?.message?.en).toContain('200 megapixels')
+    expect(upload).not.toHaveBeenCalled()
+  })
+
   it('a new choice of photo replaces the upload that failed; a refused file does not', async () => {
     let refuse = true
     const editor = await editorWith({
