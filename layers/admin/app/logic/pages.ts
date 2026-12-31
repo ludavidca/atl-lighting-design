@@ -107,6 +107,22 @@ const TARGETS: Record<string, (rest: string) => Attach> = {
     })),
 }
 
+const TARGET_FILES: Record<string, (rest: string) => string> = {
+  news: (slug) => `news/${slug}.json`,
+  award: () => 'awards.json',
+  slide: () => 'pages/home.json',
+  'home-photo': () => 'pages/home.json',
+  designer: () => 'pages/home.json',
+  office: () => 'offices.json',
+  careers: () => 'pages/contact.json',
+}
+
+export function targetFile(target: string): string | undefined {
+  const at = target.indexOf(':')
+  if (at === -1) return `projects/${target}.json`
+  return TARGET_FILES[target.slice(0, at)]?.(target.slice(at + 1))
+}
+
 export function attachPhoto(draft: Draft, target: string, image: Image): Draft | 'gone' {
   const [kind = '', rest] = target.split(':')
   const next =

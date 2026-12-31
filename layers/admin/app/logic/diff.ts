@@ -11,6 +11,7 @@ export type Difference = (
   | { kind: 'photo'; field: string; before: Image | undefined; after: Image | undefined }
   | { kind: 'cropped'; field: string; before: Image; after: Image }
   | { kind: 'reordered'; field: string }
+  | { kind: 'confirmed'; field: string; side?: Side }
   | {
       kind: 'item'
       field: string
@@ -53,8 +54,7 @@ function nameOf(value: unknown): Text | string | undefined {
 function identity(value: unknown): string | undefined {
   if (isImage(value)) return value.id
   if (!isRecord(value)) return undefined
-  if (typeof value.id === 'string') return value.id
-  return isImage(value.image) ? value.image.id : undefined
+  return typeof value.id === 'string' ? value.id : undefined
 }
 
 const shape = (value: unknown) =>
@@ -242,11 +242,23 @@ function withoutRepeatedCrops(found: Difference[]): Difference[] {
   })
 }
 
+const marked = (value: unknown): string[] =>
+  isRecord(value) && Array.isArray(value.machineTranslated)
+    ? value.machineTranslated.filter((item) => typeof item === 'string')
+    : []
+
+function confirmed(before: unknown, after: unknown): Difference[] {
+  const still = marked(after)
+  return marked(before)
+    .filter((path) => !still.includes(path))
+    .map((path) => ({ kind: 'confirmed', ...split(path) }))
+}
+
 export function fileDiff(path: string, before: unknown, after: unknown): Difference[] {
   if (before === null || after === null) {
     const item = after ?? before
     return item === null ? [] : [itemChange('', after === null ? 'removed' : 'added', item)]
   }
   if (path === 'order.json') return alike(before, after) ? [] : [{ kind: 'reordered', field: '' }]
-  return withoutRepeatedCrops(compare('', before, after))
+  return [...withoutRepeatedCrops(compare('', before, after)), ...confirmed(before, after)]
 }

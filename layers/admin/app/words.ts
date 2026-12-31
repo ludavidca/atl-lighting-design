@@ -469,6 +469,7 @@ export const words = {
   textBefore: { en: 'Before', cn: '原来' },
   textNow: { en: 'Now', cn: '现在' },
   emptyText: { en: '(empty)', cn: '（空）' },
+  translationChecked: { en: 'Translation checked', cn: '已确认翻译' },
   orderChanged: { en: 'Order changed', cn: '顺序改了' },
   yes: { en: 'Yes', cn: '是' },
   no: { en: 'No', cn: '否' },

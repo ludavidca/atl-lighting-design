@@ -85,6 +85,13 @@ export function describe(
           before: item.before,
           after: item.after,
         }
+      case 'confirmed':
+        return {
+          kind: 'note',
+          label: label(item.field, item.side),
+          text: w('translationChecked'),
+          photos: [],
+        }
       case 'reordered':
         return { kind: 'note', label: label(item.field), text: w('orderChanged'), photos: [] }
       case 'item': {

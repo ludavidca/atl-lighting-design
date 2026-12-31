@@ -8,6 +8,7 @@ import type {
 } from '../../../../shared/schema/publish'
 import { photoFolder } from '../../../../shared/schema/photos'
 import {
+  alike,
   changes,
   draftSnapshot,
   keepLaterEdits,
@@ -18,7 +19,7 @@ import {
 } from '../logic/draft'
 import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
 import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
-import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
+import { attachPhoto, editPhotoEverywhere, targetFile } from '../logic/pages'
 import {
   afterPublish,
   changeLines,
@@ -122,10 +123,18 @@ function moveJobs(from: string, to: string) {
 }
 
 let latestLoad = 0
+let latest: ContentSnapshot | undefined
 async function freshContent(api: Services) {
   const run = ++latestLoad
   const fresh = await api.loadContent()
-  return run === latestLoad ? fresh : undefined
+  if (run !== latestLoad) return undefined
+  latest = fresh
+  return fresh
+}
+
+function dropJobs(keep: (job: Job) => boolean) {
+  for (const job of jobs.value) if (!keep(job)) files.delete(job.key)
+  jobs.value = jobs.value.filter(keep)
 }
 
 async function load() {
@@ -451,7 +460,11 @@ export function useEditor() {
     canUndo: computed(() => undone.value !== undefined),
     undoLabel: computed(() => removal.value?.what ?? 'removed'),
     discardLine(line: ChangeLine) {
-      remove((current) => discardLine(current, line), 'putBack')
+      dropJobs((job) => targetFile(job.project) !== line.path)
+      remove((current) => {
+        const next = discardLine(current, line, latest)
+        return alike(changes(next), changes(current)) ? current : next
+      }, 'putBack')
     },
     load,
     sendLink: async (email: string) =>
@@ -462,6 +475,7 @@ export function useEditor() {
       preview.value = null
       for (const key of Object.values(KEYS).filter((key) => key !== KEYS.lang)) forget(key)
       draft.value = undefined
+      latest = undefined
       removal.value = undefined
       jobs.value = []
       notAdded.value = []
@@ -568,6 +582,8 @@ export function useEditor() {
         const fresh = await freshContent(api)
         if (fresh) draft.value = startDraft(fresh)
         else if (draft.value) draft.value = startDraft(draft.value.base)
+        dropJobs(() => false)
+        removal.value = undefined
         publishing.value = { kind: 'idle' }
         loading.value = 'ready'
       } catch {

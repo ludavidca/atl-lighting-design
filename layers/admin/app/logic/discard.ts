@@ -1,24 +1,30 @@
 import { readAwards } from './awards'
+import { listCategories } from './categories'
 import { alike, discardPath, readFile, startDraft, writeFile, type Draft } from './draft'
 import { listProjects, readOrder, withoutSlug, yearKey } from './editing'
 import { readPage, updatePage } from './pages'
 import type { ChangeLine } from './publishing'
+import type { ContentSnapshot } from '../../../../shared/schema/publish'
 
 const ORDER_FILE = 'order.json'
 const AWARDS_FILE = 'awards.json'
 const HOME_FILE = 'pages/home.json'
 
-const tidy = (draft: Draft, path: string): Draft =>
-  alike(readFile(draft, path), readFile(startDraft(draft.base), path))
-    ? discardPath(draft, path)
-    : draft
+const CATEGORIES_FILE = 'categories.json'
+
+const tidy =
+  (latest: ContentSnapshot) =>
+  (draft: Draft, path: string): Draft =>
+    alike(readFile(draft, path), readFile(startDraft(latest), path))
+      ? discardPath(draft, path, latest)
+      : draft
 
 const keyOf = (order: Record<string, string[]>, slug: string) =>
   Object.keys(order).find((key) => order[key]?.includes(slug))
 
-function placeAsLive(draft: Draft, slug: string): Draft {
+function placeAsLive(draft: Draft, slug: string, latest: ContentSnapshot): Draft {
   const current = readOrder(draft)
-  const live = readOrder(startDraft(draft.base))
+  const live = readOrder(startDraft(latest))
   const liveKey = keyOf(live, slug)
   if (liveKey === undefined || keyOf(current, slug) === liveKey) return draft
   const order = withoutSlug(current, slug)
@@ -27,7 +33,23 @@ function placeAsLive(draft: Draft, slug: string): Draft {
   return writeFile(draft, ORDER_FILE, order)
 }
 
-function repair(draft: Draft): Draft {
+function withCategories(draft: Draft, before: Draft, latest: ContentSnapshot): Draft {
+  const list = listCategories(draft)
+  const live = listCategories(startDraft(latest))
+  const known = [...live, ...listCategories(before)]
+  const missing = [...new Set(listProjects(draft).map((item) => item.category))].filter(
+    (id) => !list.some((item) => item.id === id),
+  )
+  const added = missing.reduce((all, id) => {
+    const category = known.find((item) => item.id === id)
+    if (!category) return all
+    const at = live.findIndex((item) => item.id === id)
+    return at === -1 ? [...all, category] : all.toSpliced(at, 0, category)
+  }, list)
+  return added === list ? draft : writeFile(draft, CATEGORIES_FILE, added)
+}
+
+function repair(draft: Draft, before: Draft, latest: ContentSnapshot): Draft {
   const projects = new Map(
     listProjects(draft).map((item) => [item.slug, yearKey(item.year ?? null)]),
   )
@@ -57,11 +79,14 @@ function repair(draft: Draft): Draft {
       return unlinked
     }),
   }))
-  return [ORDER_FILE, AWARDS_FILE, HOME_FILE].reduce(tidy, withSlides)
+  return [ORDER_FILE, AWARDS_FILE, HOME_FILE, CATEGORIES_FILE].reduce(
+    tidy(latest),
+    withCategories(withSlides, before, latest),
+  )
 }
 
-function relink(draft: Draft, slug: string): Draft {
-  const live = startDraft(draft.base)
+function relink(draft: Draft, slug: string, latest: ContentSnapshot): Draft {
+  const live = startDraft(latest)
   const liveAwards = new Map(readAwards(live).awards.map((award) => [award.id, award.projects]))
   const pointed = new Set(
     readPage(live, HOME_FILE)
@@ -89,9 +114,10 @@ function relink(draft: Draft, slug: string): Draft {
   }))
 }
 
-export function discardLine(draft: Draft, line: ChangeLine): Draft {
-  const next = discardPath(draft, line.path)
-  if (!line.project) return repair(next)
-  const placed = placeAsLive(next, line.project)
-  return repair(line.kind === 'deleted' ? relink(placed, line.project) : placed)
+export function discardLine(draft: Draft, line: ChangeLine, latest = draft.base): Draft {
+  const next = discardPath(draft, line.path, latest)
+  if (!line.project) return repair(next, draft, latest)
+  const placed = placeAsLive(next, line.project, latest)
+  const linked = line.kind === 'deleted' ? relink(placed, line.project, latest) : placed
+  return repair(linked, draft, latest)
 }

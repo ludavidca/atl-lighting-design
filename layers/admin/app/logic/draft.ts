@@ -53,9 +53,11 @@ export function writeFile(draft: Draft, path: string, value: unknown): Draft {
   return { ...draft, edits: { ...draft.edits, [path]: value } }
 }
 
-export function discardPath(draft: Draft, path: string): Draft {
+export function discardPath(draft: Draft, path: string, latest = draft.base): Draft {
   const { [path]: _gone, ...edits } = draft.edits
-  return { ...draft, edits }
+  const { [path]: _old, ...files } = draft.base.files
+  const file = latest.files[path]
+  return { base: { ...draft.base, files: file ? { ...files, [path]: file } : files }, edits }
 }
 
 export function undoEdit(before: Draft, after: Draft, now: Draft): Draft | undefined {

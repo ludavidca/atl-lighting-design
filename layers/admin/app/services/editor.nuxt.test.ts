@@ -6,6 +6,7 @@ import { changes, draftSnapshot, startDraft } from '../logic/draft'
 import { addProject, findProject, setText, updateProject } from '../logic/editing'
 import { addNews, deleteNews } from '../logic/news'
 import { readPage } from '../logic/pages'
+import { changeLines } from '../logic/publishing'
 import type { Services } from './firebase'
 
 const fixture = readContent('tests/fixtures/content')
@@ -136,6 +137,32 @@ describe('the editor', () => {
       expect(editor.jobs.value).toEqual([])
     })
     expect(findProject(draftOf(editor), slug)?.images).toHaveLength(1)
+  })
+
+  it('an upload for a change that was undone, or for anything after discarding all, does not bring it back', async () => {
+    const uploads = [later<undefined>(), later<undefined>()]
+    const editor = await editorWith({
+      upload: async (id: string) => {
+        await uploads[uploaded.size]?.promise
+        uploaded.add(id)
+      },
+    })
+    renameBodu(editor, 'Bodu')
+    editor.addFiles('bodu-east-lane', [bridge()])
+    const [line] = changeLines(draftOf(editor))
+    if (!line) throw new Error('no line')
+    editor.discardLine(line)
+    expect(editor.jobs.value).toEqual([])
+    uploads[0]?.release(undefined)
+    await vi.waitFor(() => {
+      expect(uploaded.size).toBe(1)
+    })
+    renameLake(editor, 'Lake')
+    editor.addFiles('lakeside-office', [bridge()])
+    await editor.discardAndReload()
+    expect(editor.jobs.value).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(changes(draftOf(editor))).toEqual([])
   })
 
   it('says so when a photo finishes uploading after its article was deleted', async () => {
@@ -462,6 +489,23 @@ describe('the editor', () => {
     expect(editor.publishing.value.kind).toBe('conflict')
     await editor.discardAndReload()
     expect(changes(draftOf(editor))).toEqual([])
+    renameBodu(editor, 'Bodu again')
+    expect(versionOf(editor, BODU)).toBe('v-other-editor')
+  })
+
+  it('undoing a change after someone else published puts back their version', async () => {
+    let loads = 0
+    const editor = await editorWith({
+      loadContent: () =>
+        Promise.resolve(loads++ === 0 ? snapshot('a'.repeat(40)) : bumped('b'.repeat(40), BODU)),
+    })
+    renameBodu(editor, 'Bodu')
+    await editor.load()
+    const [line] = changeLines(draftOf(editor))
+    if (!line) throw new Error('no line')
+    editor.discardLine(line)
+    expect(changes(draftOf(editor))).toEqual([])
+    expect(findProject(draftOf(editor), 'bodu-east-lane')?.title.en).toMatch(/^Changed elsewhere/)
     renameBodu(editor, 'Bodu again')
     expect(versionOf(editor, BODU)).toBe('v-other-editor')
   })

@@ -3,6 +3,7 @@ import { readContent } from '../../../../scripts/lib/content-files'
 import { fileDiff, type Difference } from './diff'
 import { describe as describeDiff } from './diff-words'
 import { readAwards, toggleProject } from './awards'
+import { addCategory, deleteCategory, listCategories, renameCategory } from './categories'
 import { changes, readFile, startDraft, writeFile, type Draft } from './draft'
 import {
   addPhotos,
@@ -18,6 +19,7 @@ import {
   updateProject,
 } from './editing'
 import { findNews, updateNews } from './news'
+import { targetFile } from './pages'
 import { discardLine } from './discard'
 import { changeLines, problems } from './publishing'
 
@@ -158,6 +160,13 @@ describe('what changed in a file', () => {
     ])
   })
 
+  it('notes a machine translation that was checked', () => {
+    const before = { machineTranslated: ['title.en'] }
+    expect(fileDiff(HOTEL_FILE, before, { machineTranslated: [] })).toEqual([
+      { kind: 'confirmed', field: 'title', side: 'en' },
+    ])
+  })
+
   it('calls any change to the project order a reorder', () => {
     const order = { '2024': ['a', 'b'] }
     expect(fileDiff('order.json', order, order)).toEqual([])
@@ -192,6 +201,7 @@ describe('what changed, in words', () => {
     { kind: 'photo', field: 'zzz', before: photo, after: undefined },
     { kind: 'photos', field: 'images', added: [photo], removed: [] },
     { kind: 'reordered', field: 'images' },
+    { kind: 'confirmed', field: 'title', side: 'cn' },
     { kind: 'item', field: 'awards.0.projects', change: 'removed', name: HOTEL, photos: [] },
     { kind: 'item', field: 'body', change: 'added', photos: [photo] },
     { kind: 'item', field: '', change: 'added', name: { en: 'Hall', cn: '' }, photos: [] },
@@ -213,6 +223,7 @@ describe('what changed, in words', () => {
       { kind: 'photo', label: '', before: photo, after: undefined },
       { kind: 'photos', label: '照片', added: [photo], removed: [] },
       { kind: 'note', label: '照片', text: '顺序改了', photos: [] },
+      { kind: 'note', label: '名称（中文）', text: '已确认翻译', photos: [] },
       { kind: 'note', label: '', text: '删掉的：放下', photos: [] },
       { kind: 'note', label: '', text: '新加的', photos: [photo] },
       { kind: 'note', label: '', text: '新加的：Hall', photos: [] },
@@ -225,6 +236,32 @@ describe('what changed, in words', () => {
 })
 
 describe('discarding one change', () => {
+  it('knows which file each photo upload is for, so its upload can be dropped', () => {
+    expect(
+      [
+        HOTEL,
+        'news:a',
+        'award:b',
+        'slide:',
+        'home-photo:',
+        'designer:',
+        'office:c',
+        'careers:',
+        'x:y',
+      ].map(targetFile),
+    ).toEqual([
+      HOTEL_FILE,
+      'news/a.json',
+      'awards.json',
+      'pages/home.json',
+      'pages/home.json',
+      'pages/home.json',
+      'offices.json',
+      'pages/contact.json',
+      undefined,
+    ])
+  })
+
   it('puts that item back to what the website shows and keeps the others', () => {
     const draft = updateNews(
       updateProject(start(), HOTEL, (item) => setText(item, 'title', 'en', 'X')),
@@ -278,6 +315,29 @@ describe('discarding one change', () => {
       ),
     })
     expect(changes(discardLine(draft, lineFor(draft, `projects/${added.slug}.json`)))).toEqual([])
+  })
+
+  it('keeps a new category that a project uses when the categories are undone', () => {
+    const added = addCategory(start())
+    const named = renameCategory(
+      renameCategory(added.draft, added.id, 'en', 'Spa'),
+      added.id,
+      'cn',
+      '水疗',
+    )
+    const renamed = renameCategory(named, 'commercial', 'en', 'Offices')
+    const draft = updateProject(renamed, HOTEL, (item) => ({ ...item, category: added.id }))
+    const left = discardLine(draft, lineFor(draft, 'categories.json'))
+    expect(problems(left)).toEqual([])
+    expect(listCategories(left).map(({ id }) => id)).toContain(added.id)
+  })
+
+  it('brings back the category of a deleted project whose category was deleted too', () => {
+    const gone = deleteCategory(deleteProject(start(), 'lakeside-office'), 'commercial')
+    if (gone === 'in-use') throw new Error('commercial still in use')
+    const left = discardLine(gone, lineFor(gone, 'projects/lakeside-office.json'))
+    expect(problems(left)).toEqual([])
+    expect(changes(left).map(({ path }) => path)).toEqual([])
   })
 
   it('puts back a deleted project that no award or slide pointed to', () => {
