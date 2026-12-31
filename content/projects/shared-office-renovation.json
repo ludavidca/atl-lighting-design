@@ -1,10 +1,6 @@
 {
   "slug": "shared-office-renovation",
   "category": "commercial",
-  "title": {
-    "en": "Shared Design Office Renovation",
-    "cn": "联合办公室改造项目"
-  },
   "location": {
     "en": "Shanghai, China",
     "cn": "上海"
@@ -46,13 +42,17 @@
     }
   ],
   "hidden": false,
-  "machineTranslated": [
-    "title.en",
-    "location.en",
-    "description.en"
-  ],
   "source": [
     "cn-site",
     "drive"
-  ]
+  ],
+  "title": {
+    "en": "Shanghai Design Center Renovation",
+    "cn": "联合办公室改造项目"
+  },
+  "machineTranslated": [
+    "location.en",
+    "description.en"
+  ],
+  "year": 2020
 }
