@@ -1,9 +1,19 @@
 import type { ContentFile, ContentSnapshot, Version } from '../../../shared/schema/publish.ts'
 
 export interface Run {
+  id: number
   commit: string
   at: string
   state: 'running' | 'passed' | 'failed'
+  seconds?: number
+}
+
+type Progress = 'waiting' | 'running' | 'done'
+
+export interface Job {
+  name: string
+  state: Progress
+  steps: { name: string; state: Progress }[]
 }
 
 export interface Commit {
@@ -21,6 +31,7 @@ export interface Repo {
   onMain(commit: string): Promise<boolean>
   commit(change: Commit): Promise<CommitResult>
   runs(): Promise<Run[]>
+  jobs(run: number): Promise<Job[]>
 }
 
 export class GithubError extends Error {
@@ -81,6 +92,9 @@ interface ReadData {
 }
 
 const HISTORY_LENGTH = 30
+
+const progress = (status: string): Progress =>
+  status === 'completed' ? 'done' : status === 'in_progress' ? 'running' : 'waiting'
 
 export function github({
   token,
@@ -207,21 +221,44 @@ export function github({
       const query = new URLSearchParams({ branch: BRANCH, event: 'push', per_page: '30' })
       const body = await call<{
         workflow_runs: {
+          id: number
           head_sha: string
           created_at: string
+          run_started_at?: string
+          updated_at?: string
           status: string
           conclusion: string | null
         }[]
       }>(`/repos/${repository}/actions/workflows/${WORKFLOW}/runs?${query.toString()}`)
-      return body.workflow_runs.map((run) => ({
-        commit: run.head_sha,
-        at: run.created_at,
-        state:
+      return body.workflow_runs.map((run) => {
+        const state =
           run.status !== 'completed'
             ? 'running'
             : run.conclusion === 'success'
               ? 'passed'
-              : 'failed',
+              : 'failed'
+        const seconds =
+          state === 'passed' && run.updated_at
+            ? (Date.parse(run.updated_at) - Date.parse(run.run_started_at ?? run.created_at)) / 1000
+            : undefined
+        return {
+          id: run.id,
+          commit: run.head_sha,
+          at: run.created_at,
+          state,
+          ...(seconds !== undefined && seconds > 0 ? { seconds } : {}),
+        }
+      })
+    },
+
+    async jobs(run) {
+      const body = await call<{
+        jobs: { name: string; status: string; steps?: { name: string; status: string }[] }[]
+      }>(`/repos/${repository}/actions/runs/${String(run)}/jobs?per_page=30`)
+      return body.jobs.map((job) => ({
+        name: job.name,
+        state: progress(job.status),
+        steps: (job.steps ?? []).map((step) => ({ name: step.name, state: progress(step.status) })),
       }))
     },
   }

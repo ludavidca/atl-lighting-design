@@ -301,18 +301,29 @@ async function pollStatus() {
   follow(commit)
   let failures = 0
   while (run === polling && following(commit)) {
-    const status = await api.publishStatus(commit).catch(() => undefined)
-    failures = status ? 0 : failures + 1
+    const answer = await api.publishStatus(commit).catch(() => undefined)
+    failures = answer ? 0 : failures + 1
     if (run !== polling || !following(commit)) return
-    const shown = isWaiting(publishing.value)
+    const current = publishing.value
+    const shown = isWaiting(current)
+    const sent = {
+      commit,
+      since: shown ? current.since : Date.now(),
+      ...(answer?.usual
+        ? { usual: answer.usual }
+        : shown && current.usual
+          ? { usual: current.usual }
+          : {}),
+    }
+    const status = answer?.status
     const done = status === 'live' || status === 'failed'
-    if (done && publishing.value.kind !== 'sending') {
+    if (done && current.kind !== 'sending') {
       follow(undefined)
-      if (shown || status === 'failed') publishing.value = { kind: status, commit }
+      if (shown || status === 'failed') publishing.value = { kind: status, ...sent }
       return
     }
-    if (shown && status) publishing.value = { kind: status, commit }
-    else if (shown && failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', commit }
+    if (shown && status) publishing.value = { kind: status, ...sent }
+    else if (shown && failures >= STATUS_TRIES) publishing.value = { kind: 'unchecked', ...sent }
     await sleep(failures >= STATUS_TRIES ? SLOW_POLL_MS : POLL_MS)
   }
 }
@@ -344,11 +355,12 @@ async function publishDraft() {
   const api = services.value
   const sent = draft.value
   if (!api || !sent || publishing.value.kind === 'sending') return
+  const since = Date.now()
   const result = await send(api, { changes: changes(sent) })
   publishing.value =
     result.outcome === 'unreachable'
       ? { kind: 'unreachable', message: result.message }
-      : afterPublish(result)
+      : afterPublish(result, since)
   if (result.outcome === 'published' || result.outcome === 'unchanged') await settle(api, sent)
 }
 
@@ -366,6 +378,7 @@ async function restoreVersion({ draft: restored, discards }: PreparedRestore): P
   const api = services.value
   if (!api || !draft.value || publishing.value.kind === 'sending')
     return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
+  const since = Date.now()
   let result = await send(api, { base: restored.base.commit, changes: changes(restored) })
   if (result.outcome === 'unreachable') {
     const now = await api.loadContent().catch(() => undefined)
@@ -374,7 +387,7 @@ async function restoreVersion({ draft: restored, discards }: PreparedRestore): P
   const current = currentDraft()
   if (!current) return { kind: 'unreachable', message: MESSAGES['publish-failed'] }
   if (result.outcome === 'published' || result.outcome === 'unchanged') {
-    publishing.value = afterPublish(result)
+    publishing.value = afterPublish(result, since)
     draft.value = keepLaterEdits(discards, current, current.base)
     await settle(api, discards)
     return { kind: 'restoring' }
@@ -396,7 +409,12 @@ export async function startEditor(connect: Connect = firebase) {
   let saved = stored<SavedDraft | null>(KEYS.draft, null)
   jobs.value = restoreJobs(stored<Job[]>(KEYS.jobs, []))
   const before = stored<Publishing>(KEYS.publishing, { kind: 'idle' })
-  publishing.value = before.kind === 'sending' ? { kind: 'idle' } : before
+  publishing.value =
+    before.kind === 'sending'
+      ? { kind: 'idle' }
+      : 'commit' in before && typeof before.since !== 'number'
+        ? { ...before, since: Date.now() }
+        : before
   unsettled = stored<string | undefined>(KEYS.following, undefined)
   online.value = navigator.onLine
   addEventListener('online', () => {

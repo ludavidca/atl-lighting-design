@@ -2,15 +2,15 @@ import { photoFolder, referencedImages } from '../../../shared/schema/photos.ts'
 import type {
   ContentFile,
   ContentSnapshot,
+  DeployProgress,
   ListedVersion,
   PublishRequest,
   PublishResult,
-  PublishStatus,
   Version,
 } from '../../../shared/schema/publish.ts'
 import { validateContent, type Problem } from '../../../shared/schema/validate.ts'
 import { refuse } from './access.ts'
-import { GithubError, type Repo, type Run } from './github.ts'
+import { GithubError, type Job, type Repo, type Run } from './github.ts'
 
 export type PhotoReady = (folder: string) => Promise<boolean>
 
@@ -139,13 +139,46 @@ export async function publish(
   throw new GithubError(`The ${String(ATTEMPTS)} attempts all found main had moved`)
 }
 
-export function deployStatus(commit: string, runs: readonly Run[]): PublishStatus {
+type Deploy = { kind: 'saved' | 'live' | 'failed' } | { kind: 'running'; run: Run }
+
+export function deployStatus(commit: string, runs: readonly Run[]): Deploy {
   const own = runs.findIndex((run) => run.commit === commit)
-  if (own === -1) return 'saved'
+  if (own === -1) return { kind: 'saved' }
   const since = runs.slice(0, own + 1)
-  if (since.some((run) => run.state === 'passed')) return 'live'
-  if (since.some((run) => run.state === 'running')) return 'building'
-  return 'failed'
+  if (since.some((run) => run.state === 'passed')) return { kind: 'live' }
+  const running = since.find((run) => run.state === 'running')
+  return running ? { kind: 'running', run: running } : { kind: 'failed' }
+}
+
+const BUILD_STEP = /npm run build/
+
+export function deployStage(jobs: readonly Job[]): 'checking' | 'building' | 'going-live' {
+  const check = jobs.find((job) => job.name === 'check')
+  const deploy = jobs.find((job) => job.name === 'deploy')
+  if (check?.state === 'done' || (deploy && deploy.state !== 'waiting')) return 'going-live'
+  const steps = check?.steps ?? []
+  const build = steps.findIndex((step) => BUILD_STEP.test(step.name))
+  const now = steps.findIndex((step) => step.state !== 'done')
+  return build !== -1 && (now === -1 || now >= build) ? 'building' : 'checking'
+}
+
+const USUAL_FROM = 5
+
+export function usualSeconds(runs: readonly Run[]): number | undefined {
+  const took = runs
+    .flatMap((run) => (run.state === 'passed' && run.seconds ? [run.seconds] : []))
+    .slice(0, USUAL_FROM)
+    .sort((a, b) => a - b)
+  return took.length ? took[Math.floor(took.length / 2)] : undefined
+}
+
+export async function deployProgress(repo: Repo, commit: string): Promise<DeployProgress> {
+  const runs = await repo.runs()
+  const usual = usualSeconds(runs)
+  const deploy = deployStatus(commit, runs)
+  const status =
+    deploy.kind === 'running' ? deployStage(await repo.jobs(deploy.run.id)) : deploy.kind
+  return usual === undefined ? { status } : { status, usual }
 }
 
 export function markLive(versions: readonly Version[], runs: readonly Run[]): ListedVersion[] {
@@ -153,7 +186,7 @@ export function markLive(versions: readonly Version[], runs: readonly Run[]): Li
   const deployed = runs.some((run) => run.state === 'passed')
   const live = versions.find((version) =>
     runs.some((run) => run.commit === version.commit)
-      ? deployStatus(version.commit, runs) === 'live'
+      ? deployStatus(version.commit, runs).kind === 'live'
       : deployed && oldest !== undefined && version.at < oldest,
   )
   return versions.map((version) => ({

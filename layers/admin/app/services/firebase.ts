@@ -23,9 +23,9 @@ import { isEditor, sentWithin, type SendFailure } from '../logic/sign-in'
 import { photoFolder, photoWidths } from '../../../../shared/schema/photos'
 import type {
   ContentSnapshot,
+  DeployProgress,
   PublishRequest,
   PublishResult,
-  PublishStatus,
   ListedVersion,
 } from '../../../../shared/schema/publish'
 
@@ -155,8 +155,7 @@ export async function connect() {
       call<ContentSnapshot>('loadContent', commit === undefined ? null : { commit }),
     listVersions: () => call<ListedVersion[]>('listVersions', null),
     publish: (request: PublishRequest) => call<PublishResult>('publish', request),
-    publishStatus: async (commit: string) =>
-      (await call<{ status: PublishStatus }>('publishStatus', { commit })).status,
+    publishStatus: (commit: string) => call<DeployProgress>('publishStatus', { commit }),
     photoEdited: (image: Image) => call<unknown>('photoEdited', image),
 
     async photoState(folder: string, id: string): Promise<PhotoState> {

@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
-import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
+import type {
+  ContentSnapshot,
+  DeployProgress,
+  PublishResult,
+} from '../../../../shared/schema/publish'
 import { changes, draftSnapshot, startDraft } from '../logic/draft'
 import { addProject, findProject, moveProject, setText, updateProject } from '../logic/editing'
 import { addNews, deleteNews } from '../logic/news'
@@ -17,6 +21,8 @@ const snapshot = (commit: string): ContentSnapshot => ({
     Object.entries(fixture.files).map(([path, text]) => [path, { version: `v-${path}`, text }]),
   ),
 })
+
+const FAILED: DeployProgress = { status: 'failed' }
 
 function later<T>() {
   let release: (value: T) => void = () => undefined
@@ -45,7 +51,7 @@ const fake = (overrides: Partial<Services>): Services => ({
   loadContent: () => Promise.resolve(snapshot('a'.repeat(40))),
   listVersions: () => Promise.resolve([]),
   publish: () => Promise.resolve({ outcome: 'published', commit: 'b'.repeat(40) }),
-  publishStatus: () => Promise.resolve('live'),
+  publishStatus: () => Promise.resolve({ status: 'live' }),
   photoEdited: () => Promise.resolve(null),
   photoState: (id: string) =>
     Promise.resolve(
@@ -227,9 +233,9 @@ describe('the editor', () => {
   it('keeps checking the build after a status check fails', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      const answers = [Promise.reject(new Error('offline')), Promise.resolve('failed' as const)]
+      const answers = [Promise.reject(new Error('offline')), Promise.resolve(FAILED)]
       const editor = await editorWith({
-        publishStatus: () => answers.shift() ?? Promise.resolve('failed'),
+        publishStatus: () => answers.shift() ?? Promise.resolve(FAILED),
       })
       renameLake(editor, 'Lake Office')
       await editor.publish()
@@ -243,13 +249,13 @@ describe('the editor', () => {
   it('says the build could not be checked while the status check keeps failing, and still reports a failed build', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      let answer = () => Promise.reject<'failed'>(new Error('down'))
+      let answer = () => Promise.reject<DeployProgress>(new Error('down'))
       const editor = await editorWith({ publishStatus: () => answer() })
       renameLake(editor, 'Lake Office')
       await editor.publish()
       await vi.advanceTimersByTimeAsync(60_000)
       expect(editor.publishing.value.kind).toBe('unchecked')
-      answer = () => Promise.resolve('failed')
+      answer = () => Promise.resolve(FAILED)
       await vi.advanceTimersByTimeAsync(60_000)
       expect(editor.publishing.value.kind).toBe('failed')
     } finally {
@@ -260,13 +266,13 @@ describe('the editor', () => {
   it('checks the build again as soon as the computer is back online', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      let answer = () => Promise.reject<'live'>(new Error('down'))
+      let answer = () => Promise.reject<DeployProgress>(new Error('down'))
       const editor = await editorWith({ publishStatus: () => answer() })
       renameLake(editor, 'Lake Office')
       await editor.publish()
       await vi.advanceTimersByTimeAsync(60_000)
       expect(editor.publishing.value.kind).toBe('unchecked')
-      answer = () => Promise.resolve('live')
+      answer = () => Promise.resolve<DeployProgress>({ status: 'live' })
       window.dispatchEvent(new Event('online'))
       await vi.advanceTimersByTimeAsync(0)
       expect(editor.publishing.value.kind).toBe('live')
@@ -352,7 +358,7 @@ describe('the editor', () => {
   it('reports a failed earlier build only once a later publish has settled, and could not be sent', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
-      const build = later<'failed'>()
+      const build = later<DeployProgress>()
       let refuse: (error: Error) => void = () => undefined
       let send = () =>
         Promise.resolve<PublishResult>({ outcome: 'published', commit: 'b'.repeat(40) })
@@ -362,29 +368,48 @@ describe('the editor', () => {
       send = () => new Promise<never>((_, reject) => (refuse = reject))
       renameLake(editor, 'Lake House')
       const sending = editor.publish()
-      build.release('failed')
+      build.release(FAILED)
       await vi.advanceTimersByTimeAsync(0)
       expect(editor.publishing.value.kind).toBe('sending')
       refuse(new Error('down'))
       await sending
       expect(editor.publishing.value.kind).toBe('unreachable')
       await vi.advanceTimersByTimeAsync(15_000)
-      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+      expect(editor.publishing.value).toMatchObject({ kind: 'failed', commit: 'b'.repeat(40) })
     } finally {
       vi.useRealTimers()
     }
   })
 
+  it('after a reload keeps the time Publish was pressed and follows the deploy step by step', async () => {
+    const commit = 'b'.repeat(40)
+    localStorage.setItem(
+      'atl-editor-publishing',
+      JSON.stringify({ kind: 'building', commit, since: 1000 }),
+    )
+    const editor = await editorWith({
+      publishStatus: () => Promise.resolve({ status: 'going-live', usual: 330 }),
+    })
+    await vi.waitFor(() => {
+      expect(editor.publishing.value).toEqual({
+        kind: 'going-live',
+        commit,
+        since: 1000,
+        usual: 330,
+      })
+    })
+  })
+
   it('keeps following an earlier build after a reload', async () => {
     localStorage.setItem('atl-editor-following', JSON.stringify('b'.repeat(40)))
-    const editor = await editorWith({ publishStatus: () => Promise.resolve('failed') })
+    const editor = await editorWith({ publishStatus: () => Promise.resolve(FAILED) })
     await vi.waitFor(() => {
-      expect(editor.publishing.value).toEqual({ kind: 'failed', commit: 'b'.repeat(40) })
+      expect(editor.publishing.value).toMatchObject({ kind: 'failed', commit: 'b'.repeat(40) })
     })
   })
 
   it('a late build status for an earlier publish leaves the newer one waiting', async () => {
-    const first = later<'live'>()
+    const first = later<DeployProgress>()
     const commits = ['b'.repeat(40), 'c'.repeat(40)]
     const editor = await editorWith({
       publish: () => Promise.resolve({ outcome: 'published', commit: commits.shift() ?? '' }),
@@ -395,7 +420,7 @@ describe('the editor', () => {
     await editor.publish()
     renameLake(editor, 'Lake House')
     await editor.publish()
-    first.release('live')
+    first.release({ status: 'live' })
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(editor.publishing.value).toMatchObject({ commit: 'c'.repeat(40) })
     expect(editor.publishing.value.kind).not.toBe('live')
@@ -555,7 +580,7 @@ describe('the editor', () => {
   it('still shows the publish as saved when loading afterwards fails', async () => {
     let loads = 0
     const editor = await editorWith({
-      publishStatus: () => Promise.resolve('building'),
+      publishStatus: () => Promise.resolve({ status: 'building' }),
       loadContent: () =>
         loads++ === 0
           ? Promise.resolve(snapshot('a'.repeat(40)))

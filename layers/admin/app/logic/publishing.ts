@@ -12,11 +12,16 @@ import {
   type Draft,
 } from './draft'
 
+interface Sent {
+  commit: string
+  since: number
+  usual?: number
+}
+
 export type Publishing =
   | { kind: 'idle' }
   | { kind: 'sending' }
-  | { kind: PublishStatus; commit: string }
-  | { kind: 'unchecked'; commit: string }
+  | ({ kind: PublishStatus | 'unchecked' } & Sent)
   | { kind: 'conflict'; files: string[] }
   | { kind: 'invalid'; errors: Problem[] }
   | { kind: 'unreachable'; message: Text }
@@ -45,11 +50,11 @@ export function problemFor(found: Record<string, Text>, field: string): Text | u
   return Object.entries(found).find(([path]) => path === field || path.startsWith(`${field}.`))?.[1]
 }
 
-export function afterPublish(result: PublishResult): Publishing {
+export function afterPublish(result: PublishResult, since: number): Publishing {
   switch (result.outcome) {
     case 'published':
     case 'unchanged':
-      return { kind: 'saved', commit: result.commit }
+      return { kind: 'saved', commit: result.commit, since }
     case 'changed-elsewhere':
       return { kind: 'conflict', files: result.files }
     case 'invalid':
@@ -57,10 +62,23 @@ export function afterPublish(result: PublishResult): Publishing {
   }
 }
 
-export function isWaiting(
-  state: Publishing,
-): state is { kind: 'saved' | 'building' | 'unchecked'; commit: string } {
-  return state.kind === 'saved' || state.kind === 'building' || state.kind === 'unchecked'
+const WAITING = ['saved', 'checking', 'building', 'going-live', 'unchecked'] as const
+
+export function isWaiting(state: Publishing): state is { kind: (typeof WAITING)[number] } & Sent {
+  return (WAITING as readonly string[]).includes(state.kind)
+}
+
+const SECOND = 1000
+const USUAL_SECONDS = 300
+
+export function publishClock(since: number, now: number, usual = USUAL_SECONDS) {
+  const seconds = Math.max(0, Math.floor((now - since) / SECOND))
+  const shown = `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`
+  return {
+    shown,
+    minutes: Math.max(1, Math.round(usual / 60)),
+    slow: seconds > usual * 1.5,
+  }
 }
 
 export function canPublish(

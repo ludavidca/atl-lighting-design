@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { publishRequest } from '../../shared/schema/publish.ts'
 import { readContent } from '../../scripts/lib/content-files.ts'
 import { rateLimit, requireEditor } from '../src/editor/access.ts'
-import { github, type Run } from '../src/editor/github.ts'
+import { github, type Job, type Repo, type Run } from '../src/editor/github.ts'
 import {
-  deployStatus,
+  deployProgress,
   loadVersion,
   markLive,
   publish,
@@ -269,20 +269,70 @@ describe('loading a version', () => {
 })
 
 describe('publish status', () => {
-  const run = (commit: string, state: Run['state'], at = '2026-12-02T00:00:00Z'): Run => ({
-    commit,
-    at,
-    state,
+  const run = (
+    commit: string,
+    state: Run['state'],
+    at = '2026-12-02T00:00:00Z',
+    seconds?: number,
+  ): Run => ({ id: commit.charCodeAt(0), commit, at, state, ...(seconds ? { seconds } : {}) })
+  const steps = (names: string[], running: number) =>
+    names.map((name, index) => ({
+      name,
+      state:
+        index < running
+          ? ('done' as const)
+          : index === running
+            ? ('running' as const)
+            : ('waiting' as const),
+    }))
+  const CHECK = [
+    'Set up job',
+    'Run npm run validate',
+    'Run npm run build && npm run check:output',
+    'Run npm run smoke',
+  ]
+  const check = (running: number): Job => ({
+    name: 'check',
+    state: 'running',
+    steps: steps(CHECK, running),
   })
+  const deploy = (state: Job['state']): Job => ({ name: 'deploy', state, steps: [] })
+  const progress = (runs: Run[], jobs: Job[] = []) =>
+    deployProgress(
+      { runs: () => Promise.resolve(runs), jobs: () => Promise.resolve(jobs) } as unknown as Repo,
+      'a',
+    )
 
   it.each([
-    ['saved before its deploy starts', [run('b', 'passed')], 'saved'],
-    ['building while its deploy runs', [run('a', 'running')], 'building'],
-    ['live once its deploy passes', [run('a', 'passed')], 'live'],
-    ['live when a newer deploy passes', [run('c', 'passed'), run('a', 'failed')], 'live'],
-    ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], 'failed'],
-  ] as const)('is %s', (_, runs, status) => {
-    expect(deployStatus('a', runs)).toBe(status)
+    ['saved before its deploy starts', [run('b', 'passed')], [], 'saved'],
+    ['checking while its deploy is queued', [run('a', 'running')], [], 'checking'],
+    ['checking while the content is checked', [run('a', 'running')], [check(1)], 'checking'],
+    [
+      'building while the pages are built',
+      [run('a', 'running')],
+      [check(2), deploy('waiting')],
+      'building',
+    ],
+    ['building while the built pages are tried out', [run('a', 'running')], [check(3)], 'building'],
+    [
+      'going live once the site is being put online',
+      [run('a', 'running')],
+      [{ ...check(4), state: 'done' }, deploy('running')],
+      'going-live',
+    ],
+    ['live once its deploy passes', [run('a', 'passed')], [], 'live'],
+    ['live when a newer deploy passes', [run('c', 'passed'), run('a', 'failed')], [], 'live'],
+    ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], [], 'failed'],
+  ] as const)('is %s', async (_, runs, jobs, status) => {
+    expect((await progress([...runs], [...jobs])).status).toBe(status)
+  })
+
+  it('gives the usual time as the middle of the last five successful deploys', async () => {
+    const runs = [300, 420, 360, 900, 330, 2000].map((seconds, index) =>
+      run(String(index), 'passed', undefined, seconds),
+    )
+    expect(await progress([run('f', 'failed'), ...runs])).toMatchObject({ usual: 360 })
+    expect(await progress([run('a', 'running')])).not.toHaveProperty('usual')
   })
 
   it.each([
