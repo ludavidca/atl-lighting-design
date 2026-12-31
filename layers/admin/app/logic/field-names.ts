@@ -14,6 +14,13 @@ const NAMES: [pattern: RegExp, key: WordKey][] = [
   [/^awards\.json:awards\.\d+\.displayTitle/, 'awardTitle'],
   [/^awards\.json:awards\.\d+\.citation/, 'prizeLines'],
   [/^awards\.json:bodies\.\d+\.name/, 'bodyName'],
+  [/^awards\.json:awards\.\d+\.body/, 'awardingBody'],
+  [/^awards\.json:awards\.\d+\.projects/, 'whichProjects'],
+  [/^awards\.json:awards$/, 'award'],
+  [/^awards\.json:bodies$/, 'awardingBodies'],
+  [/^news\/.*:body/, 'articleText'],
+  [/^categories\.json:$/, 'categories'],
+  [/^offices\.json:$/, 'offices'],
 ]
 
 const PARTS: Record<string, WordKey> = {
@@ -37,9 +44,22 @@ const PARTS: Record<string, WordKey> = {
   role: 'role',
   caption: 'caption',
   about: 'paragraph',
+  year: 'year',
+  date: 'date',
+  hidden: 'hidden',
+  slides: 'slideshow',
+  values: 'values',
+  figures: 'figures',
+  positions: 'positions',
+  result: 'result',
+  international: 'international',
+  map: 'mapApp',
+  photo: 'photo',
+  image: 'photo',
+  displayImage: 'photo',
 }
 
 export function fieldWord(file: string, field: string): WordKey | undefined {
   const known = NAMES.find(([pattern]) => pattern.test(`${file}:${field}`))
-  return known?.[1] ?? PARTS[field.split('.').find((part) => part in PARTS) ?? '']
+  return known?.[1] ?? PARTS[field.split('.').findLast((part) => part in PARTS) ?? '']
 }

@@ -8,6 +8,7 @@ import type {
 } from '../../../../shared/schema/publish'
 import { photoFolder, pixelProblem } from '../../../../shared/schema/photos'
 import {
+  alike,
   changes,
   draftSnapshot,
   keepLaterEdits,
@@ -18,8 +19,16 @@ import {
 } from '../logic/draft'
 import { previewImages, type PreviewInput, type PreviewPage } from '../logic/preview'
 import { editPhoto, findProject, renameProject, updateProject } from '../logic/editing'
-import { attachPhoto, editPhotoEverywhere } from '../logic/pages'
-import { afterPublish, isWaiting, problems, type Publishing } from '../logic/publishing'
+import { attachPhoto, editPhotoEverywhere, targetFile } from '../logic/pages'
+import {
+  afterPublish,
+  changeLines,
+  isWaiting,
+  problems,
+  type ChangeLine,
+  type Publishing,
+} from '../logic/publishing'
+import { discardLine } from '../logic/discard'
 import { landedIn, restoreDraft } from '../logic/restore'
 import {
   isPending,
@@ -30,7 +39,7 @@ import {
   type NotAdded,
 } from '../logic/uploads'
 import type { PreviewView } from '../screens'
-import { words, type Lang } from '../words'
+import { words, type Lang, type WordKey } from '../words'
 import type { Account, LinkOutcome, PhotoSize, Services } from './firebase'
 
 type Loading = 'loading' | 'ready' | 'failed'
@@ -103,7 +112,7 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 
 const found = computed(() => (draft.value ? problems(draft.value) : []))
 const pending = computed(() => jobs.value.filter(isPending).length)
-const changeCount = computed(() => (draft.value ? changes(draft.value).length : 0))
+const changeCount = computed(() => (draft.value ? changeLines(draft.value).length : 0))
 
 function setJob(key: string, change: Partial<Job>) {
   jobs.value = jobs.value.map((job) => (job.key === key ? { ...job, ...change } : job))
@@ -114,10 +123,18 @@ function moveJobs(from: string, to: string) {
 }
 
 let latestLoad = 0
+let latest: ContentSnapshot | undefined
 async function freshContent(api: Services) {
   const run = ++latestLoad
   const fresh = await api.loadContent()
-  return run === latestLoad ? fresh : undefined
+  if (run !== latestLoad) return undefined
+  latest = fresh
+  return fresh
+}
+
+function dropJobs(keep: (job: Job) => boolean) {
+  for (const job of jobs.value) if (!keep(job)) files.delete(job.key)
+  jobs.value = jobs.value.filter(keep)
 }
 
 async function load() {
@@ -239,18 +256,18 @@ function editWith<R extends { draft: Draft }>(change: (current: Draft) => R): R 
   return result
 }
 
-const removal = shallowRef<{ before: Draft; after: Draft }>()
+const removal = shallowRef<{ before: Draft; after: Draft; what: WordKey }>()
 const undone = computed(() => {
   if (!draft.value || !removal.value) return undefined
   return undoEdit(removal.value.before, removal.value.after, draft.value)
 })
 
-function remove(change: (current: Draft) => Draft) {
+function remove(change: (current: Draft) => Draft, what: WordKey = 'removed') {
   const before = draft.value
   if (!before) return
   const after = change(before)
   if (after === before) return
-  const latest = { before, after }
+  const latest = { before, after, what }
   draft.value = after
   removal.value = latest
   setTimeout(() => {
@@ -450,6 +467,14 @@ export function useEditor() {
     remove,
     undo,
     canUndo: computed(() => undone.value !== undefined),
+    undoLabel: computed(() => removal.value?.what ?? 'removed'),
+    discardLine(line: ChangeLine) {
+      dropJobs((job) => targetFile(job.project) !== line.path)
+      remove((current) => {
+        const next = discardLine(current, line, latest)
+        return alike(changes(next), changes(current)) ? current : next
+      }, 'putBack')
+    },
     load,
     sendLink: async (email: string) =>
       (await services.value?.sendLink(email, lang.value)) ?? 'send',
@@ -459,6 +484,7 @@ export function useEditor() {
       preview.value = null
       for (const key of Object.values(KEYS).filter((key) => key !== KEYS.lang)) forget(key)
       draft.value = undefined
+      latest = undefined
       removal.value = undefined
       jobs.value = []
       notAdded.value = []
@@ -565,6 +591,8 @@ export function useEditor() {
         const fresh = await freshContent(api)
         if (fresh) draft.value = startDraft(fresh)
         else if (draft.value) draft.value = startDraft(draft.value.base)
+        dropJobs(() => false)
+        removal.value = undefined
         publishing.value = { kind: 'idle' }
         loading.value = 'ready'
       } catch {

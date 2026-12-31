@@ -56,7 +56,7 @@ function remove(id: string) {
   if (next === 'in-use') refused.value = id
   else {
     refused.value = undefined
-    editor.draft.value = next
+    editor.remove(() => next, 'categoryDeleted')
   }
 }
 

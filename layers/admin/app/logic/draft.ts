@@ -53,12 +53,36 @@ export function writeFile(draft: Draft, path: string, value: unknown): Draft {
   return { ...draft, edits: { ...draft.edits, [path]: value } }
 }
 
+export function discardPath(draft: Draft, path: string, latest = draft.base): Draft {
+  const { [path]: _gone, ...edits } = draft.edits
+  const { [path]: _old, ...files } = draft.base.files
+  const file = latest.files[path]
+  return { base: { ...draft.base, files: file ? { ...files, [path]: file } : files }, edits }
+}
+
+function putBack(before: Draft, now: Draft, path: string): Draft {
+  const { [path]: _now, ...edits } = now.edits
+  const { [path]: _newer, ...files } = now.base.files
+  const file = before.base.files[path]
+  return {
+    base: { ...now.base, files: file ? { ...files, [path]: file } : files },
+    edits: Object.hasOwn(before.edits, path) ? { ...edits, [path]: before.edits[path] } : edits,
+  }
+}
+
 export function undoEdit(before: Draft, after: Draft, now: Draft): Draft | undefined {
   const paths = [...new Set([...Object.keys(before.edits), ...Object.keys(after.edits)])].filter(
     (path) => before.edits[path] !== after.edits[path],
   )
-  if (paths.some((path) => !alike(readFile(now, path), readFile(after, path)))) return undefined
-  return paths.reduce((draft, path) => writeFile(draft, path, readFile(before, path)), now)
+  const rebased = Object.keys({ ...before.base.files, ...after.base.files }).filter(
+    (path) => before.base.files[path] !== after.base.files[path],
+  )
+  const moved = (path: string) => now.base.files[path] !== after.base.files[path]
+  const changed = (path: string) => !alike(readFile(now, path), readFile(after, path))
+  if ([...paths, ...rebased].some(changed) || rebased.some(moved)) return undefined
+  const kept = paths.filter((path) => !rebased.includes(path))
+  const restored = rebased.reduce((draft, path) => putBack(before, draft, path), now)
+  return kept.reduce((draft, path) => writeFile(draft, path, readFile(before, path)), restored)
 }
 
 function filePaths(draft: Draft): string[] {
