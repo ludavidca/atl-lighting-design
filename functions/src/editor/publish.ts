@@ -139,20 +139,23 @@ export async function publish(
   throw new GithubError(`The ${String(ATTEMPTS)} attempts all found main had moved`)
 }
 
-type Deploy = { kind: 'saved' | 'live' | 'failed' } | { kind: 'running'; run: Run }
+type Deploy =
+  { kind: 'saved' | 'live' } | { kind: 'running'; run: Run } | { kind: 'failed'; runs: Run[] }
 
-export function deployStatus(commit: string, runs: readonly Run[]): Deploy {
+function deployStatus(commit: string, runs: readonly Run[]): Deploy {
   const own = runs.findIndex((run) => run.commit === commit)
   if (own === -1) return { kind: 'saved' }
   const since = runs.slice(0, own + 1)
   if (since.some((run) => run.state === 'passed')) return { kind: 'live' }
   const running = since.find((run) => run.state === 'running')
-  return running ? { kind: 'running', run: running } : { kind: 'failed' }
+  if (running) return { kind: 'running', run: running }
+  return { kind: 'failed', runs: [...new Set([since[0], since[own]])] }
 }
 
 const BUILD_STEP = /npm run build/
+const HOSTING_STEP = /firebase deploy --only hosting/
 
-export function deployStage(jobs: readonly Job[]): 'checking' | 'building' | 'going-live' {
+function deployStage(jobs: readonly Job[]): 'checking' | 'building' | 'going-live' {
   const check = jobs.find((job) => job.name === 'check')
   const deploy = jobs.find((job) => job.name === 'deploy')
   if (check?.state === 'done' || (deploy && deploy.state !== 'waiting')) return 'going-live'
@@ -162,9 +165,16 @@ export function deployStage(jobs: readonly Job[]): 'checking' | 'building' | 'go
   return build !== -1 && (now === -1 || now >= build) ? 'building' : 'checking'
 }
 
+const putOnline = (jobs: readonly Job[]) =>
+  jobs.some(
+    (job) =>
+      job.name === 'deploy' &&
+      job.steps.some((step) => HOSTING_STEP.test(step.name) && step.state === 'done'),
+  )
+
 const USUAL_FROM = 5
 
-export function usualSeconds(runs: readonly Run[]): number | undefined {
+function usualSeconds(runs: readonly Run[]): number | undefined {
   const took = runs
     .flatMap((run) => (run.state === 'passed' && run.seconds ? [run.seconds] : []))
     .slice(0, USUAL_FROM)
@@ -172,12 +182,23 @@ export function usualSeconds(runs: readonly Run[]): number | undefined {
   return took.length ? took[Math.floor(took.length / 2)] : undefined
 }
 
+async function online(repo: Repo, runs: readonly Run[]): Promise<'live' | 'failed'> {
+  for (const run of runs) {
+    if (await repo.jobs(run.id).then(putOnline, () => false)) return 'live'
+  }
+  return 'failed'
+}
+
 export async function deployProgress(repo: Repo, commit: string): Promise<DeployProgress> {
   const runs = await repo.runs()
   const usual = usualSeconds(runs)
   const deploy = deployStatus(commit, runs)
   const status =
-    deploy.kind === 'running' ? deployStage(await repo.jobs(deploy.run.id)) : deploy.kind
+    deploy.kind === 'running'
+      ? await repo.jobs(deploy.run.id).then(deployStage, () => 'building' as const)
+      : deploy.kind === 'failed'
+        ? await online(repo, deploy.runs)
+        : deploy.kind
   return usual === undefined ? { status } : { status, usual }
 }
 

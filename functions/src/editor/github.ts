@@ -8,7 +8,7 @@ export interface Run {
   seconds?: number
 }
 
-type Progress = 'waiting' | 'running' | 'done'
+type Progress = 'waiting' | 'running' | 'done' | 'failed'
 
 export interface Job {
   name: string
@@ -93,8 +93,22 @@ interface ReadData {
 
 const HISTORY_LENGTH = 30
 
-const progress = (status: string): Progress =>
-  status === 'completed' ? 'done' : status === 'in_progress' ? 'running' : 'waiting'
+const FAILED = new Set(['failure', 'cancelled', 'timed_out', 'startup_failure'])
+
+const progress = ({
+  status,
+  conclusion,
+}: {
+  status: string
+  conclusion?: string | null
+}): Progress =>
+  status !== 'completed'
+    ? status === 'in_progress'
+      ? 'running'
+      : 'waiting'
+    : FAILED.has(conclusion ?? '')
+      ? 'failed'
+      : 'done'
 
 export function github({
   token,
@@ -253,12 +267,17 @@ export function github({
 
     async jobs(run) {
       const body = await call<{
-        jobs: { name: string; status: string; steps?: { name: string; status: string }[] }[]
+        jobs: {
+          name: string
+          status: string
+          conclusion: string | null
+          steps?: { name: string; status: string; conclusion: string | null }[]
+        }[]
       }>(`/repos/${repository}/actions/runs/${String(run)}/jobs?per_page=30`)
       return body.jobs.map((job) => ({
         name: job.name,
-        state: progress(job.status),
-        steps: (job.steps ?? []).map((step) => ({ name: step.name, state: progress(step.status) })),
+        state: progress(job),
+        steps: (job.steps ?? []).map((step) => ({ name: step.name, state: progress(step) })),
       }))
     },
   }

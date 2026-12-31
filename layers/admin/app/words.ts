@@ -264,8 +264,8 @@ export const words = {
     cn: '改完就发布吧，不要攒太多。',
   },
   buildFailed: {
-    en: 'Publishing did not finish. The website still shows the previous version. Your changes are saved and go online with your next publish. If it fails again, tell David.',
-    cn: '这次发布没有完成，网站还是之前的样子。你的修改已经保存，下次发布时会一起上线。如果再失败，请告诉 David。',
+    en: 'Publishing did not finish. The website still shows the previous version. Your changes are saved and go online with your next publish. To put them online sooner, tell David.',
+    cn: '这次发布没有完成，网站还是之前的样子。你的修改已经保存，下次发布时会一起上线。想早点上线，请告诉 David。',
   },
   conflict: {
     en: 'Not published: someone changed the same item elsewhere after you opened it. Your changes are still here.',

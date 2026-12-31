@@ -297,6 +297,11 @@ describe('publish status', () => {
     steps: steps(CHECK, running),
   })
   const deploy = (state: Job['state']): Job => ({ name: 'deploy', state, steps: [] })
+  const online = (state: Job['state']): Job => ({
+    name: 'deploy',
+    state: 'failed',
+    steps: [{ name: 'Run npx firebase deploy --only hosting --non-interactive', state }],
+  })
   const progress = (runs: Run[], jobs: Job[] = []) =>
     deployProgress(
       { runs: () => Promise.resolve(runs), jobs: () => Promise.resolve(jobs) } as unknown as Repo,
@@ -321,10 +326,76 @@ describe('publish status', () => {
       'going-live',
     ],
     ['live once its deploy passes', [run('a', 'passed')], [], 'live'],
+    [
+      'live when its deploy failed after putting the site online',
+      [run('a', 'failed')],
+      [online('done'), { name: 'deploy', state: 'failed', steps: [] }],
+      'live',
+    ],
+    [
+      'failed when its deploy failed before the site went online',
+      [run('a', 'failed')],
+      [online('failed')],
+      'failed',
+    ],
     ['live when a newer deploy passes', [run('c', 'passed'), run('a', 'failed')], [], 'live'],
     ['failed when its deploy fails', [run('c', 'failed'), run('a', 'failed')], [], 'failed'],
   ] as const)('is %s', async (_, runs, jobs, status) => {
     expect((await progress([...runs], [...jobs])).status).toBe(status)
+  })
+
+  it('reads runs and their job steps from GitHub', async () => {
+    const answers: Record<string, unknown> = {
+      runs: {
+        workflow_runs: [
+          {
+            id: 7,
+            head_sha: 'a',
+            created_at: '2026-12-30T10:00:00Z',
+            run_started_at: '2026-12-30T10:00:00Z',
+            updated_at: '2026-12-30T10:06:00Z',
+            status: 'completed',
+            conclusion: 'success',
+          },
+        ],
+      },
+      jobs: {
+        jobs: [
+          {
+            name: 'check',
+            status: 'in_progress',
+            conclusion: null,
+            steps: [
+              { name: 'Run npm run validate', status: 'completed', conclusion: 'success' },
+              { name: 'Run npm run build', status: 'in_progress', conclusion: null },
+              { name: 'Run npm run smoke', status: 'queued', conclusion: null },
+              { name: 'Upload', status: 'completed', conclusion: 'failure' },
+            ],
+          },
+        ],
+      },
+    }
+    const fetch = vi.fn((url: string | URL | Request) =>
+      Promise.resolve(
+        Response.json(
+          answers[
+            (url instanceof Request ? url.url : url.toString()).includes('/runs/7/jobs')
+              ? 'jobs'
+              : 'runs'
+          ],
+        ),
+      ),
+    )
+    const repo = github({ token: 't', repository: 'owner/site', fetch })
+    expect(await repo.runs()).toEqual([
+      { id: 7, commit: 'a', at: '2026-12-30T10:00:00Z', state: 'passed', seconds: 360 },
+    ])
+    expect((await repo.jobs(7))[0]?.steps.map((step) => step.state)).toEqual([
+      'done',
+      'running',
+      'waiting',
+      'failed',
+    ])
   })
 
   it('gives the usual time as the middle of the last five successful deploys', async () => {
