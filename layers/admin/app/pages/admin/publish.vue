@@ -14,7 +14,9 @@ import { summarise } from '../../logic/restore'
 import {
   canPublish,
   changeLines,
+  isWaiting,
   missingByFile,
+  publishClock,
   type ChangeLine,
   type Publishing,
 } from '../../logic/publishing'
@@ -169,9 +171,11 @@ const blockers = computed(() =>
   }),
 )
 
-const STEPS: { kinds: string[]; label: WordKey }[] = [
+const STEPS: { kinds: Publishing['kind'][]; label: WordKey }[] = [
   { kinds: ['sending'], label: 'stepSending' },
-  { kinds: ['saved', 'building'], label: 'stepBuilding' },
+  { kinds: ['saved', 'checking'], label: 'stepChecking' },
+  { kinds: ['building'], label: 'stepBuilding' },
+  { kinds: ['going-live'], label: 'stepGoingLive' },
   { kinds: ['live'], label: 'stepLive' },
 ]
 const stepClass = (index: number) => {
@@ -198,8 +202,20 @@ async function loadVersions() {
     versions.value = 'failed'
   }
 }
-const inProgress = computed(() =>
-  ['sending', 'saved', 'building', 'live'].includes(state.value.kind),
+const inProgress = computed(() => STEPS.some((step) => step.kinds.includes(state.value.kind)))
+
+const now = ref(Date.now())
+let ticking: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  ticking = setInterval(() => (now.value = Date.now()), 1000)
+})
+onBeforeUnmount(() => {
+  clearInterval(ticking)
+})
+const clock = computed(() =>
+  isWaiting(state.value)
+    ? publishClock(state.value.since, now.value, state.value.usual)
+    : undefined,
 )
 watch(
   () => editor.account.value.kind === 'editor' && !inProgress.value,
@@ -287,6 +303,12 @@ const SUMMARY: {
           {{ w(item.label) }}
         </div>
       </div>
+      <p v-if="clock" class="clock">
+        {{ fill(w('publishClock'), { time: clock.shown, minutes: String(clock.minutes) }) }}
+      </p>
+      <p v-if="clock?.slow" class="note soft">
+        <EditorIcon name="history" /><span>{{ w('publishSlow') }}</span>
+      </p>
       <p v-if="state.kind === 'live'">
         <button class="btn primary" type="button" @click="editor.closePublishing()">
           {{ w('done') }}

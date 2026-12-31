@@ -16,7 +16,7 @@ import {
 import { bucketStore } from '../photos/store.ts'
 import { rateLimit, refuse, requireEditor } from './access.ts'
 import { github, GithubError, type Repo } from './github.ts'
-import { deployStatus, loadVersion, markLive, publish as publishChanges } from './publish.ts'
+import { deployProgress, loadVersion, markLive, publish as publishChanges } from './publish.ts'
 
 const githubToken = defineSecret('GITHUB_TOKEN')
 
@@ -84,6 +84,6 @@ export const publish = editorCall('publish', publishRequest, (data, repo) =>
   publishChanges(repo, photoReady, data),
 )
 
-export const publishStatus = editorCall('publishStatus', statusRequest, async (data, repo) => ({
-  status: deployStatus(data.commit, await repo.runs()),
-}))
+export const publishStatus = editorCall('publishStatus', statusRequest, (data, repo) =>
+  deployProgress(repo, data.commit),
+)

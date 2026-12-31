@@ -264,8 +264,8 @@ export const words = {
     cn: '改完就发布吧，不要攒太多。',
   },
   buildFailed: {
-    en: 'Publishing failed: the website still shows the old version, so this change is not live yet. Ask David.',
-    cn: '发布没有成功：网站还是原来的样子，这次的修改还没上线。请联系 David。',
+    en: 'Publishing did not finish. The website still shows the previous version. Your changes are saved and go online with your next publish. To put them online sooner, tell David.',
+    cn: '这次发布没有完成，网站还是之前的样子。你的修改已经保存，下次发布时会一起上线。想早点上线，请告诉 David。',
   },
   conflict: {
     en: 'Not published: someone changed the same item elsewhere after you opened it. Your changes are still here.',
@@ -318,8 +318,18 @@ export const words = {
   isLive: { en: 'It is live', cn: '已经上线' },
   isLiveBody: { en: 'Visitors now see your changes.', cn: '访客现在看到的是最新内容。' },
   stepSending: { en: '1 · Sending changes', cn: '1 · 发送修改' },
-  stepBuilding: { en: '2 · Building the website', cn: '2 · 生成网站' },
-  stepLive: { en: '3 · Live', cn: '3 · 上线' },
+  stepChecking: { en: '2 · Checking the content', cn: '2 · 检查内容' },
+  stepBuilding: { en: '3 · Building the pages', cn: '3 · 生成网页' },
+  stepGoingLive: { en: '4 · Putting the site online', cn: '4 · 放到网上' },
+  stepLive: { en: '5 · Live', cn: '5 · 上线' },
+  publishClock: {
+    en: '{time} so far · usually about {minutes} minutes',
+    cn: '已用 {time} · 通常约 {minutes} 分钟',
+  },
+  publishSlow: {
+    en: 'Taking longer than usual, but it is still working. No need to worry or do anything.',
+    cn: '比平时慢一些，但还在进行中。不用担心，也不用做什么。',
+  },
   newsHelp: {
     en: 'Newest first, by date. Change the date to move an article.',
     cn: '按日期从新到旧排列。改日期就换位置。',

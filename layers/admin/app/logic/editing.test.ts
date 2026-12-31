@@ -49,6 +49,7 @@ import {
   missingByFile,
   isWaiting,
   problemFor,
+  publishClock,
   problems,
 } from './publishing'
 import { photoId, restoreJobs, screenFiles } from './uploads'
@@ -409,16 +410,28 @@ describe('categories', () => {
 
 describe('publishing', () => {
   it('a conflict keeps the draft and names the files; a publish waits for the build', () => {
-    expect(afterPublish({ outcome: 'changed-elsewhere', files: ['order.json'] })).toEqual({
+    expect(afterPublish({ outcome: 'changed-elsewhere', files: ['order.json'] }, 1)).toEqual({
       kind: 'conflict',
       files: ['order.json'],
     })
-    const saved = afterPublish({ outcome: 'published', commit: 'abc' })
-    expect(saved).toEqual({ kind: 'saved', commit: 'abc' })
+    const saved = afterPublish({ outcome: 'published', commit: 'abc' }, 1)
+    expect(saved).toEqual({ kind: 'saved', commit: 'abc', since: 1 })
     expect(isWaiting(saved)).toBe(true)
-    expect(afterPublish({ outcome: 'unchanged', commit: 'abc' }).kind).toBe('saved')
-    expect(afterPublish({ outcome: 'invalid', errors: [] }).kind).toBe('invalid')
-    expect(isWaiting({ kind: 'failed', commit: 'abc' })).toBe(false)
+    expect(isWaiting({ kind: 'going-live', commit: 'abc', since: 1 })).toBe(true)
+    expect(afterPublish({ outcome: 'unchanged', commit: 'abc' }, 1).kind).toBe('saved')
+    expect(afterPublish({ outcome: 'invalid', errors: [] }, 1).kind).toBe('invalid')
+    expect(isWaiting({ kind: 'failed', commit: 'abc', since: 1 })).toBe(false)
+  })
+
+  it('counts the time since Publish was pressed and says when it runs well past the usual time', () => {
+    const start = Date.parse('2026-12-30T10:00:00Z')
+    expect(publishClock(start, start + 252_000, 360)).toEqual({
+      shown: '4:12',
+      minutes: 6,
+      slow: false,
+    })
+    expect(publishClock(start, start + 600_000).slow).toBe(true)
+    expect(publishClock(start, start + 600_000).minutes).toBe(5)
   })
 
   it('waits for uploads and for every required field before publishing', () => {

@@ -91,7 +91,7 @@ test('T013-1, T013-3, T013-4, T013-12 add a project with photos, survive a reloa
   expect(order.none).toContain('west-lake-teahouse')
 
   await fake('build-failed')
-  await expect(page.getByText('网站还是原来的样子，这次的修改还没上线')).toBeVisible({
+  await expect(page.getByText('这次发布没有完成，网站还是之前的样子')).toBeVisible({
     timeout: 30_000,
   })
 })

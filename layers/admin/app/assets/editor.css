@@ -1141,9 +1141,13 @@
 }
 .editor .steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   margin: var(--s4) 0;
+}
+.editor .clock {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 .editor .steps div {
   font-size: 13.5px;

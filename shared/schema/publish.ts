@@ -72,4 +72,9 @@ export type PublishResult =
   | { outcome: 'changed-elsewhere'; files: string[] }
   | { outcome: 'invalid'; errors: Problem[] }
 
-export type PublishStatus = 'saved' | 'building' | 'live' | 'failed'
+export type PublishStatus = 'saved' | 'checking' | 'building' | 'going-live' | 'live' | 'failed'
+
+export interface DeployProgress {
+  status: PublishStatus
+  usual?: number
+}

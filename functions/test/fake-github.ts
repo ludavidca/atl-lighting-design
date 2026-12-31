@@ -48,6 +48,7 @@ export function fakeGithub(start: Record<string, string>) {
       return Promise.resolve({ kind: 'committed', commit: head })
     },
     runs: () => Promise.resolve(runs),
+    jobs: () => Promise.resolve([]),
   }
 
   return {
@@ -74,7 +75,12 @@ export function fakeGithub(start: Record<string, string>) {
           failures++
         },
         'build-failed': () => {
-          runs.unshift({ commit: head, at: new Date().toISOString(), state: 'failed' })
+          runs.unshift({
+            id: runs.length + 1,
+            commit: head,
+            at: new Date().toISOString(),
+            state: 'failed',
+          })
         },
         file: (path: string) => files.get(path),
         'edit-elsewhere': (path: string) => {
@@ -132,10 +138,12 @@ function serve(repo: Repo, port: number, controls: Controls): Promise<Server> {
           response.statusCode = 404
           return reply({})
         }
+        if (request.url?.includes('/jobs')) return reply({ jobs: [] })
         if (request.url?.includes('/actions/')) {
           const runs = await repo.runs()
           return reply({
             workflow_runs: runs.map((run) => ({
+              id: run.id,
               head_sha: run.commit,
               created_at: run.at,
               ...GITHUB_STATE[run.state],
