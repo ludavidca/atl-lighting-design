@@ -329,7 +329,7 @@ describe('publish status', () => {
     [
       'live when its deploy failed after putting the site online',
       [run('a', 'failed')],
-      [online('done'), { name: 'deploy', state: 'failed', steps: [] }],
+      [online('done'), deploy('failed')],
       'live',
     ],
     [
