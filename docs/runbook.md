@@ -75,6 +75,18 @@ npm run backup -- /Volumes/<drive>/atl-photos --restore <id>
 
 Whichever way, restoring the original makes its uncropped sizes again within a few minutes. If `derived/` was lost too, a cropped or rotated photo also needs its crop saved again in the editor. Then publish anything (or re-run the last deploy in GitHub › Actions) so the build picks them up.
 
+## After loosening a photo limit
+
+A photo is named by its content, so adding the same file again reuses the upload and shows its stored refusal (`derived/<id>/error.json`) without checking it again. After raising a limit (pixels, size or types), process each refused photo again, so the new limit applies. List the refusals, then upload each refused original again; on success the function deletes its `error.json`:
+
+```bash
+gcloud storage ls "gs://$PHOTO_BUCKET/derived/**/error.json"
+gcloud storage cp "gs://$PHOTO_BUCKET/originals/<id>" /tmp/<id>
+gcloud storage cp /tmp/<id> "gs://$PHOTO_BUCKET/originals/<id>"
+```
+
+Copying the object onto itself in one step is refused, so it goes through a local copy. Then press Retry on the photo in the editor, or add it again.
+
 ## Back up the photos
 
 Once a month, with the backup drive plugged in:
