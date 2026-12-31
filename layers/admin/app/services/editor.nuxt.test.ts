@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContent } from '../../../../scripts/lib/content-files'
 import type { ContentSnapshot, PublishResult } from '../../../../shared/schema/publish'
 import { changes, draftSnapshot, startDraft } from '../logic/draft'
-import { addProject, findProject, setText, updateProject } from '../logic/editing'
+import { addProject, findProject, moveProject, setText, updateProject } from '../logic/editing'
 import { addNews, deleteNews } from '../logic/news'
 import { readPage } from '../logic/pages'
 import { changeLines } from '../logic/publishing'
@@ -508,6 +508,28 @@ describe('the editor', () => {
     expect(findProject(draftOf(editor), 'bodu-east-lane')?.title.en).toMatch(/^Changed elsewhere/)
     renameBodu(editor, 'Bodu again')
     expect(versionOf(editor, BODU)).toBe('v-other-editor')
+  })
+
+  it('undoing the Undo of a change someone else also published brings it back still in conflict', async () => {
+    const theirs = bumped('b'.repeat(40), BODU)
+    const order = theirs.files['order.json']
+    if (!order) throw new Error('no order')
+    const years = JSON.parse(order.text) as Record<string, string[]>
+    const reordered = { ...years, '2025': (years['2025'] ?? []).toReversed() }
+    theirs.files['order.json'] = { version: 'v-other-order', text: JSON.stringify(reordered) }
+    let loads = 0
+    const editor = await editorWith({
+      loadContent: () => Promise.resolve(loads++ === 0 ? snapshot('a'.repeat(40)) : theirs),
+    })
+    editor.edit((current) => moveProject(current, 'bodu-east-lane', 2020, 0))
+    await editor.load()
+    const line = changeLines(draftOf(editor)).find((item) => item.path === BODU)
+    if (!line) throw new Error('no line')
+    editor.discardLine(line)
+    expect(changes(draftOf(editor))).toEqual([])
+    editor.undo()
+    expect(versionOf(editor, BODU)).toBe(`v-${BODU}`)
+    expect(versionOf(editor, 'order.json')).toBe('v-order.json')
   })
 
   it('comes back idle after a reload in the middle of sending', async () => {
