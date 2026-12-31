@@ -55,6 +55,22 @@
         "width": 1920,
         "height": 1246
       }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "4003d37e6409cff75fae21133bfd4babe91c9cfa7883242f0abf184923f44418",
+        "width": 8169,
+        "height": 6127
+      }
+    },
+    {
+      "type": "image",
+      "image": {
+        "id": "a02fd5464d5381d63b77f196d1a071f4709a030ee170d9ab14c4a755a893fcc6",
+        "width": 9552,
+        "height": 6368
+      }
     }
   ],
   "cover": {
@@ -69,7 +85,6 @@
     "body.1.text.en",
     "body.2.text.en",
     "body.3.text.en",
-    "body.4.text.en",
     "body.5.text.en"
   ],
   "source": [
